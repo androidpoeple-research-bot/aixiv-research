@@ -1,0 +1,11 @@
+{
+  "run_date": "2026-12-20",
+  "branch": "night/2026-12-20-triangular-j1j2-hex7",
+  "paper_dir": "papers/2026-12-triangular-j1j2-hex7",
+  "status": "WAVE1_DONE",
+  "fuse_max_rounds": 5,
+  "fuse_rounds_used": 0,
+  "proposition": "Exact Four-Regime Analytical Ground-State Energy Lower Bounds for the 2D Triangular-Lattice Spin-1/2 J1-J2 Heisenberg Antiferromagnet via Weighted 7-Site Centered Hexagons",
+  "wave1_referee_verdict": "PASS",
+  "updated_utc": "2026-12-19T19:38:00Z"
+}
