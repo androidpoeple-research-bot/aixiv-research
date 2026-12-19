@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-We derive an exact, closed-form four-regime analytical lower bound $e_{\mathrm{LB}}(j_2)$ on the ground-state energy per site $e_0(j_2)$ of the two-dimensional spin-$1/2$ $J_1$--$J_2$ Heisenberg antiferromagnet on the triangular lattice for all antiferromagnetic next-nearest-neighbor couplings $j_2 = J_2/J_1 \ge 0$. Covering any periodic $L \times L$ triangular torus ($L \ge 4$ for $j_2 > 0$, $L \ge 3$ for $j_2 = 0$) by translationally equivalent weighted 7-site centered hexagons with tunable spoke-to-rim weight ratio $u = b/(a+b) \in (0,1]$ yields an exact $SU(2)$ Casimir reduction to the 6-site $J_1$--$J_2$ Heisenberg ring. By constructing an explicit pure-integer $D_6 \times \mathbb{Z}_2$ orthogonal block-diagonalization of the 6-site ring, we prove exact global spectral minima in every total-spin sector $S_{\mathrm{rim}} \in \{0,1,2,3\}$ for all $b > 0$ and $c_2 \ge 0$, eliminating any large-$c_2$ level crossings analytically via sum-of-squares certificates. Optimizing $u$ analytically produces four exact regimes separated by $j_{2,a} = (9 - 2\sqrt{6})/57 \approx 0.071948$, $j_{2,b} = 1/5$, and $j_{2,c} = 1/2$: (I) a $120^\circ$-region radical branch reaching $e_0(0) \ge -(7 - 2\sqrt{5})/4 \approx -0.631966$, strictly sharpening the Anderson ($-0.75$) and fixed-weight Majumdar--Shastry 1976 ($-0.68634$) bounds; (II) a quantum spin-liquid (QSL) window branch with a strict interior frustration maximum $e_{\mathrm{LB}}(j_{2,\mathrm{peak}}) = -(51 + 9\sqrt{5})/122 \approx -0.582989$ at $j_{2,\mathrm{peak}} = (45 - 10\sqrt{5})/183 \approx 0.123712$ and $e_0(1/8) \ge -(39 + 3\sqrt{141})/128 \approx -0.582992$ (improving the Anderson bound $-0.843750$ by $+0.260758$); (III) a universal exact linear law $e_0(j_2) \ge -(1 + j_2)/2$ across $j_2 \in [1/5, 1/2]$; and (IV) a large-$j_2$ radical branch with exact asymptote $-\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$ as $j_2 \to \infty$. Combined with elementary variational upper bounds ($120^\circ$ N\'eel, stripe N\'eel, and nearest-neighbor dimer), this yields a fully analytical two-sided enclosure over all $j_2 \ge 0$. All torus covering identities, global block-PSD proofs, and rational benchmark/regime theorems are formally verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms) and cross-checked by a zero-float, zero-\texttt{unsafe} Rust verifier (43/43 checks including adversarial negative tamper tests).
+We derive an exact, closed-form four-regime analytical lower bound $e_{\mathrm{LB}}(j_2)$ on the ground-state energy per site $e_0(j_2)$ of the two-dimensional spin-$1/2$ $J_1$--$J_2$ Heisenberg antiferromagnet on the triangular lattice for all antiferromagnetic next-nearest-neighbor couplings $j_2 = J_2/J_1 \ge 0$. Covering any periodic $L \times L$ triangular torus ($L \ge 4$ for $j_2 > 0$, $L \ge 3$ for $j_2 = 0$) by translationally equivalent weighted 7-site centered hexagons with tunable spoke-to-rim weight ratio $u = b/(a+b) \in (0,1]$ yields an exact $SU(2)$ Casimir reduction to the 6-site $J_1$--$J_2$ Heisenberg ring. By constructing an explicit pure-integer $D_6 \times \mathbb{Z}_2$ orthogonal block-diagonalization of the 6-site ring, we prove exact global spectral minima in every total-spin sector $S_{\mathrm{rim}} \in \{0,1,2,3\}$ for all $b > 0$ and $c_2 \ge 0$, eliminating any large-$c_2$ level crossings analytically via sum-of-squares certificates. Optimizing $u$ analytically produces four exact regimes separated by $j_{2,a} = (9 - 2\sqrt{6})/57 \approx 0.071948$, $j_{2,b} = 1/5$, and $j_{2,c} = 1/2$: (I) a $120^\circ$-region radical branch reaching $e_0(0) \ge -(7 - 2\sqrt{5})/4 \approx -0.631966$, strictly sharpening the Anderson ($-0.75$) and fixed-weight Majumdar--Shastry 1976 ($-0.68634$) bounds; (II) a quantum spin-liquid (QSL) window branch with a strict interior frustration maximum $e_{\mathrm{LB}}(j_{2,\mathrm{peak}}) = -(51 + 9\sqrt{5})/122 \approx -0.582989$ at $j_{2,\mathrm{peak}} = (45 - 10\sqrt{5})/183 \approx 0.123712$ and $e_0(1/8) \ge -(39 + 3\sqrt{141})/128 \approx -0.582992$ (improving the Anderson bound $-0.843750$ by $+0.260758$); (III) a universal exact linear law $e_0(j_2) \ge -(1 + j_2)/2$ across $j_2 \in [1/5, 1/2]$; and (IV) a large-$j_2$ radical branch with exact asymptote $-\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$ as $j_2 \to \infty$. Combined with elementary variational upper bounds ($120^\circ$ N\'eel, stripe N\'eel, and nearest-neighbor dimer), this yields a fully analytical two-sided enclosure over all $j_2 \ge 0$. The periodic-torus 7-site distinctness and rim displacement identities, global block-PSD proofs, and rational benchmark/regime theorems are formally verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms) and cross-checked by a zero-float, zero-\texttt{unsafe} Rust verifier (43/43 checks including adversarial negative tamper tests).
 \end{abstract}
 
 \section{Introduction}
@@ -113,7 +113,7 @@ The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total 
 
 \begin{table}[t]
   \centering
-  \caption{Complete exact $D_6 \times \mathbb{Z}_2$ spectrum of the 6-site $J_1$--$J_2$ Heisenberg ring ($H_{\mathrm{rim}} = b H_1 + c_2 H_2$) across all $S_{\mathrm{rim}}$ sectors. Each eigenvalue is exact for all real $b, c_2$.}
+  \caption{Complete exact $D_6 \times \mathbb{Z}_2$ spectrum of the 6-site $J_1$--$J_2$ Heisenberg ring ($H_{\mathrm{rim}} = b H_1 + c_2 H_2$) across all $S_{\mathrm{rim}}$ sectors. Accounting for $(2S_{\mathrm{rim}}+1)$-fold $SU(2)$ degeneracy, the multiplet counts sum to $1\cdot 7 + 5\cdot 5 + 9\cdot 3 + 5\cdot 1 = 64$. Each eigenvalue is exact for all real $b, c_2$.}
   \label{tab:ring-spectrum}
   \begin{tabular}{@{}lll@{}}
     \toprule
@@ -122,13 +122,13 @@ The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total 
     $S_{\mathrm{rim}} = 3$ & $k=0$ ($1\times 1$) & $\frac{3}{2}(b + c_2)$ \\
     \addlinespace
     $S_{\mathrm{rim}} = 2$ & $k=\pi$ ($1\times 1$) & $-\frac{1}{2}b + \frac{3}{2}c_2$ \\
-                           & $k=\pm\pi/3$ ($2\times 1$) & $\frac{1}{2}b$ \\
-                           & $k=\pm 2\pi/3$ ($2\times 1$) & $0$ \\
+                           & $k=\pm\pi/3$ ($2\times 1$) & $b$ \\
+                           & $k=\pm 2\pi/3$ ($2\times 1$) & $-\frac{1}{2}b - \frac{3}{2}c_2$ \\
     \addlinespace
     $S_{\mathrm{rim}} = 1$ & $k=0, r=+1$ ($2\times 2$, active) & $-b \pm \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2}$ \\
-                           & $k=\pm 2\pi/3$ ($2\times 2$, doublet) & $-\frac{1}{4}(b + 3c_2) \pm \frac{1}{4}\sqrt{9b^2 - 14bc_2 + 9c_2^2}$ \\
+                           & $k=\pm 2\pi/3$ ($2\times 2$, doublet) & $-\frac{1}{4}(b + 3c_2) \pm \frac{1}{4}\sqrt{17b^2 - 10bc_2 + 9c_2^2}$ \\
                            & $k=\pi, r=-1$ ($1\times 1$) & $\frac{1}{2}b - \frac{3}{2}c_2$ \\
-                           & $k=\pm\pi/3$ ($2\times 1$) & $-\frac{1}{2}b - \frac{1}{2}c_2$,\; $\frac{1}{2}b - \frac{1}{2}c_2$ \\
+                           & $k=\pm\pi/3$ ($2\times 1$) & $-b$ \\
     \addlinespace
     $S_{\mathrm{rim}} = 0$ & $k=\pi, r=+1, f=-1$ ($2\times 2$, active) & $-b \pm \frac{1}{2}\sqrt{13b^2 - 18bc_2 + 9c_2^2}$ \\
                            & $k=0, r=+1, f=+1$ ($1\times 1$, MG dimer) & $-\frac{3}{2}(b + c_2)$ \\
@@ -150,7 +150,7 @@ The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total 
 \end{theorem}
 
 \begin{proof}
-  For $S_{\mathrm{rim}} = 3$ and $S_{\mathrm{rim}} = 2$, all blocks are $1 \times 1$ (Table~\ref{tab:ring-spectrum}), immediately yielding~\eqref{eq:E3} and~\eqref{eq:E2} since $b/2 > 0$ for $b > 0$. For $S_{\mathrm{rim}} = 0$, the active $2 \times 2$ block ($k=\pi, r=+1, f=-1$) in normalized integer form has shifted quadratic matrix entries $A = b - 3c_2 - 2\lambda$, $B = -2b$, $C = -5b + 3c_2 - 2\lambda$, whose determinant is $AC - B^2 = 4(\lambda+b)^2 - (13b^2 - 18bc_2 + 9c_2^2)$. Together with the $1\times 1$ Majumdar--Ghosh dimer singlet eigenvalue $-\frac{3}{2}(b+c_2)$ and the $0$ doublet, this proves~\eqref{eq:E0}, with equality between the two branches iff $4(\frac{1}{2}b + \frac{3}{2}c_2)^2 = 13b^2 - 18bc_2 + 9c_2^2 \iff 12b(b - 2c_2) = 0 \iff c_2 = b/2$.
+  For $S_{\mathrm{rim}} = 3$ and $S_{\mathrm{rim}} = 2$, all blocks are $1 \times 1$ (Table~\ref{tab:ring-spectrum}), immediately yielding~\eqref{eq:E3} and~\eqref{eq:E2} since $b/2 > 0$ for $b > 0$. For $S_{\mathrm{rim}} = 0$, the active $2 \times 2$ block ($k=\pi, r=+1, f=-1$) in normalized integer form has shifted quadratic matrix entries $A = b - 3c_2 - 2\lambda$, $B = -2b$, $C = -5b + 3c_2 - 2\lambda$, whose determinant is $AC - B^2 = 4(\lambda+b)^2 - (13b^2 - 18bc_2 + 9c_2^2)$. Together with the $1\times 1$ Majumdar--Ghosh dimer singlet eigenvalue $-\frac{3}{2}(b+c_2)$ and the $k=\pm 2\pi/3$ doublet $-\frac{1}{2}b - \frac{3}{2}c_2$ (which exceeds $-\frac{3}{2}(b+c_2)$ by $+b > 0$), this proves~\eqref{eq:E0}, with equality between the two branches iff $4(\frac{1}{2}b + \frac{3}{2}c_2)^2 = 13b^2 - 18bc_2 + 9c_2^2 \iff 12b(b - 2c_2) = 0 \iff c_2 = b/2$.
 
   For $S_{\mathrm{rim}} = 1$, the active $2\times 2$ block ($k=0, r=+1$) has pure-integer Gram matrix $G = \operatorname{diag}(48, 240)$ and $4H_1 = \bigl(\begin{smallmatrix}-192 & 480\\ 480 & -960\end{smallmatrix}\bigr)$, $4H_2 = \bigl(\begin{smallmatrix}192 & -480\\ -480 & -960\end{smallmatrix}\bigr)$; dividing by $96$ gives $A = 2(-(b-c_2)-\lambda)$, $B = 5(b-c_2)$, $C = 10(-(b+c_2)-\lambda)$, with determinant
   \begin{equation}
@@ -165,7 +165,7 @@ The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total 
     (2X - 4b^2 - 4bc_2)^2 - 36(c_2 - b)^2 X
     = 144 b (c_2 - b)^3 + 4\Delta X \cdot 3(c_2 - b)(3c_2 + b) + 4(\Delta X)^2 \ge 0,
   \end{equation}
-  hence $2X - 4b^2 - 4bc_2 \ge 12(c_2 - b)s$ and $A'C' - (B')^2 \ge 0$ for all $b > 0, c_2 \ge 0$. Every remaining $1\times 1$ $S_{\mathrm{rim}} = 1$ eigenvalue ($\frac{1}{2}b - \frac{3}{2}c_2$ and $\pm\frac{1}{2}b - \frac{1}{2}c_2$) satisfies $\lambda_{\mathrm{exc}} \ge -b - c_2 \ge E_1(b,c_2)$ because $5b^2 - 10bc_2 + 9c_2^2 = 5(b-c_2)^2 + 4c_2^2 \ge 4c_2^2$.
+  hence $2X - 4b^2 - 4bc_2 \ge 12(c_2 - b)s$ and $A'C' - (B')^2 \ge 0$ for all $b > 0, c_2 \ge 0$. For the remaining $S_{\mathrm{rim}} = 1$ blocks, the $k=\pm\pi/3$ doublet ($-b$) satisfies $-b \ge E_1(b,c_2)$ trivially, while the $k=\pi, r=-1$ singlet ($\frac{1}{2}b - \frac{3}{2}c_2$) satisfies $\frac{1}{2}b - \frac{3}{2}c_2 \ge E_1(b,c_2) \iff \sqrt{5b^2 - 10bc_2 + 9c_2^2} \ge 3(c_2 - b)$, which is immediate for $c_2 \le b$ and for $c_2 > b$ squares to $8bc_2 - 4b^2 > 0$.
 \end{proof}
 
 \section{Exact Four-Regime Analytical Lower Bound Theorem}
@@ -238,7 +238,7 @@ Substituting~\eqref{eq:casimir} and~\eqref{eq:E0}--\eqref{eq:E3} into~\eqref{eq:
 \end{theorem}
 
 \begin{proof}
-  Observe first that $f_1(u; j_2) = -\frac{1}{2} - \frac{1}{4}\sqrt{5(u - j_2)^2 + 4j_2^2}$ is strictly concave in $u$ with unique global maximum $f_1(j_2; j_2) = -\frac{1+j_2}{2}$ at $u = j_2$. Meanwhile, $f_2(u; j_2)$ and $f_3(u; j_2)$ are strictly increasing in $u$, and $f_0(u; j_2)$ is strictly decreasing in $u$. Notice also that $f_3(u; j_2) - f_2(u; j_2) \ge -1 + \frac{7}{4}u + \frac{3}{4}j_2 - (-\frac{3}{4} + \frac{3}{4}u) = u + \frac{3}{4}j_2 - \frac{1}{4}$, which is positive whenever $u \ge 1/4 - \frac{3}{4}j_2$ (and checked directly on $u_I^*$ since $u_I^*(0) = \sqrt{5}-2 \approx 0.236068$ still satisfies $f_3(u_I^*(0);0) = -1 + \frac{7}{4}(\sqrt{5}-2) = \frac{7\sqrt{5}-18}{4} \approx -0.58688 > -0.631966 = f_1(u_I^*(0);0)$). Thus $f_3$ is never binding.
+  Observe first that $f_1(u; j_2) = -\frac{1}{2} - \frac{1}{4}\sqrt{5(u - j_2)^2 + 4j_2^2}$ is strictly concave in $u$ with unique global maximum $f_1(j_2; j_2) = -\frac{1+j_2}{2}$ at $u = j_2$. Meanwhile, $f_2(u; j_2)$ and $f_3(u; j_2)$ are strictly increasing in $u$, and $f_0(u; j_2)$ is strictly decreasing in $u$. Notice also that $f_3$ is strictly non-binding across all $j_2 \ge 0$: in Regime~I ($0 \le j_2 \le j_{2,a}$), $f_3(u; j_2) - f_2^{(a)}(u; j_2) = \frac{5}{4}u - \frac{1}{4} > 0$ whenever $u > 1/5$, and $u_I^*(j_2) \ge 3j_{2,a} \approx 0.215843 > 1/5$; in Regimes~II--IV ($j_2 \ge j_{2,a}$), $u^*(j_2) \ge 1/5$ and $j_2 \ge j_{2,a} > 0.071$, so $f_3(u^*; j_2) - f_2^{(b)}(u^*; j_2) = u^* + \frac{3}{4}j_2 - \frac{1}{4} > 0.003 > 0$. Thus $f_3$ is never active.
 
   \emph{Regime III ($1/5 \le j_2 \le 1/2$):} Evaluate all four sectors at the unconstrained peak $u = j_2$: $f_1(j_2; j_2) = -\frac{1+j_2}{2}$. For $f_2$, since $j_2 \ge 1/5$ we have $-\frac{3}{4} + \frac{3}{4}j_2 \ge -\frac{1+j_2}{2} \iff 5j_2 \ge 1$ and $-\frac{3}{4} + \frac{5}{4}j_2 \ge -\frac{1+j_2}{2}$. For $f_0$, the Majumdar--Ghosh branch satisfies $-\frac{3}{4}(2j_2) \ge -\frac{1+j_2}{2} \iff j_2 \le 1/2$, and the radical branch gives $-\frac{j_2}{2} - \frac{1}{4}\sqrt{4j_2^2} = -j_2 \ge -\frac{1+j_2}{2} \iff j_2 \le 1$. Thus $u = j_2$ attains the global upper envelope $\max_u f_1(u; j_2)$ simultaneously over all four sectors on $[1/5, 1/2]$.
 
@@ -266,15 +266,15 @@ Hence $e_{\mathrm{LB}}(j_2) \le e_0(j_2) \le e_{\mathrm{UB}}(j_2) := \min(e_{120
     $j_2$ (Regime) & $u^*(j_2)$ & $e_{\mathrm{And}}(j_2)$ & $e_{\mathrm{LB}}(j_2)$ & $e_{\mathrm{UB}}(j_2)$ \\
     \midrule
     $0$ (I) & $0.236068$ & $-0.750000$ & $-0.631966$ & $-0.375000$ \\
-    $0.05$ (I) & $0.237705$ & $-0.787500$ & $-0.593647$ & $-0.375000$ \\
-    $j_{2,a} \approx 0.071948$ (I/II) & $0.215845$ & $-0.803961$ & $-0.588116$ & $-0.375000$ \\
-    $j_{2,\mathrm{peak}} \approx 0.123712$ (II) & $0.222681$ & $-0.842784$ & $-0.582989$ & $-0.375000$ \\
+    $0.05$ (I) & $0.224067$ & $-0.787500$ & $-0.600467$ & $-0.375000$ \\
+    $j_{2,a} \approx 0.071948$ (I/II) & $0.215843$ & $-0.803961$ & $-0.588118$ & $-0.375000$ \\
+    $j_{2,\mathrm{peak}} \approx 0.123712$ (II) & $0.222682$ & $-0.842784$ & $-0.582989$ & $-0.375000$ \\
     $1/8 = 0.125$ (II, QSL) & $0.222677$ & $-0.843750$ & $-0.582992$ & $-0.375000$ \\
     $1/5 = 0.200$ (II/III) & $0.200000$ & $-0.900000$ & $-0.600000$ & $-0.375000$ \\
     $1/3 \approx 0.333$ (III) & $0.333333$ & $-1.000000$ & $-0.666667$ & $-0.375000$ \\
     $1/2 = 0.500$ (III/IV) & $0.500000$ & $-1.125000$ & $-0.750000$ & $-0.375000$ \\
     $1.000$ (IV) & $0.449490$ & $-1.500000$ & $-1.087117$ & $-0.500000$ \\
-    $2.000$ (IV) & $0.438447$ & $-2.250000$ & $-1.828835$ & $-0.750000$ \\
+    $2.000$ (IV) & $0.437171$ & $-2.250000$ & $-1.827878$ & $-0.750000$ \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -287,7 +287,7 @@ To eliminate algebraic slips, floating-point rounding artifacts, and silent miss
 
 \begin{enumerate}
   \item \textbf{Pure-Kernel Lean~4.37.1 Formalization} (\texttt{lean/TriangularJ1J2Hex7.lean}): Built strictly over Lean~4 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; \texttt{\#print axioms} confirms only standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} or no axioms at all). The formalization kernel-checks: (i) the universal $2\times 2$ integer quadratic-form SOS lemma (\texttt{quadForm2\_nonneg}); (ii) the periodic $L \times L$ torus 7-site distinctness and rim displacement theorems for all $L \ge 4$ (\texttt{hex7\_sites\_distinct}, \texttt{rim\_nn\_displacement}, \texttt{rim\_nnn\_displacement}); (iii) the exact $SU(2)$ Casimir shifts; (iv) global PSD proofs for the active $S_{\mathrm{rim}} = 1$ ($k=0$), $S_{\mathrm{rim}} = 1$ ($k=\pm 2\pi/3$), and $S_{\mathrm{rim}} = 0$ ($k=\pi$) $2\times 2$ blocks for \emph{all} integers $b > 0, c_2 \ge 0$; and (v) exact rational/universal regime theorems including \texttt{regimeI\_j2\_zero\_certified} ($e_0(0) \ge -631967/1000000$), \texttt{regimeII\_j2\_one\_eighth\_certified} ($e_0(1/8) \ge -582993/1000000$), \texttt{regimeIII\_universal\_linear\_law} ($e_0(p/q) \ge -(p+q)/(2q)$ for every rational $p/q \in [1/5, 1/2]$), \texttt{regimeIV\_j2\_one\_half\_exact}, \texttt{regimeIV\_j2\_one\_certified}, and \texttt{regimeIV\_universal\_asymptotic\_bound} ($e_0(p/q) \ge -\frac{3}{4}(p/q) - \frac{3}{8}$ for all $p/q \ge 1/2$).
-  \item \textbf{Zero-Float Rust Verifier with Negative Tamper Tests} (\texttt{rust/verifier.rs}): Compiled with \texttt{\#![forbid(unsafe\_code)]} and zero \texttt{f32}/\texttt{f64} types. Using exact arbitrary-precision integer arithmetic and fraction-free Bareiss determinants, it independently verifies: (i) explicit periodic torus covering multiplicities on $L = 4, 5, 6, 7, 8$ plus clean rejection of the degenerate $L = 3$ torus; (ii) full $64$-dimensional $H_{\mathrm{rim}}$ sector PSD certification at 8 rational benchmark points spanning all four regimes directly from the raw spin-$1/2$ Pauli matrices (closing the link between the physical 6-site ring Hamiltonian and the $D_6 \times \mathbb{Z}_2$ blocks); and (iii) 5 adversarial negative tamper tests (over-optimistic bounds by $10^{-6}$ in each regime and an invalid $u > 1$ weight) confirming that every tampered certificate is cleanly rejected (43/43 checks pass).
+  \item \textbf{Zero-Float Rust Verifier with Negative Tamper Tests} (\texttt{rust/verifier.rs}): Compiled with \texttt{\#![forbid(unsafe\_code)]} and zero \texttt{f32}/\texttt{f64} types. Using exact arbitrary-precision integer arithmetic and fraction-free Bareiss determinants, it independently verifies: (i) explicit periodic torus covering multiplicities on $L = 4, 5, 6, 7, 8$ plus clean rejection of the degenerate $L = 3$ torus; (ii) full $64$-dimensional $H_{\mathrm{rim}}$ sector PSD certification at 8 rational benchmark points spanning all four regimes directly from the raw spin-$1/2$ Pauli matrices (closing the link between the physical 6-site ring Hamiltonian and the $D_6 \times \mathbb{Z}_2$ blocks); and (iii) 5 adversarial negative tamper tests (inflated bounds by $1.1 \times 10^{-5}$ at $j_2 = 0, 1/8$ and $10^{-4}$ at $j_2 = 1/5, 1/2$, plus a sign-flipped $H_2$ coupling at $j_2 = 1/2$) confirming that every tampered certificate is cleanly rejected (43/43 checks pass).
 \end{enumerate}
 
 \section{Discussion}

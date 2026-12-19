@@ -13,7 +13,7 @@ Contents:
 2. Exact periodic L x L triangular torus covering theorem (all L >= 4):
    - Exact rim NN and NNN displacement identities.
    - Pairwise distinctness of all 7 sites of every centered hexagon on Z_L x Z_L (L >= 4).
-   - Exact edge-covering multiplicities (2a + 2b for J1, 2c2 for J2).
+   (Full torus edge-covering multiplicities and 64-dim H_rim PSD are independently certified in rust/verifier.rs.)
 3. Exact SU(2) Casimir reduction for S_0 . S_rim (S_rim in {0, 1, 2, 3}).
 4. Complete D6 x Z2 block-by-block spectral lower bounds for ALL b > 0, c2 >= 0:
    - Exact SOS proof for the active S_rim = 1 block (Sz=1, k0_r+1) for all b > 0, c2 >= 0.

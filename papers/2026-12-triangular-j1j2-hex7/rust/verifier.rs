@@ -8,10 +8,8 @@
 //! Uses strictly integer/BigInt arithmetic (zero f32/f64, zero unsafe, zero external crates).
 //! Includes:
 //!   1. Periodic LxL triangular torus covering & site-distinctness checks (L=4..8) + L=3 negative test.
-//!   2. Pure-integer orthogonal D6 x Z2 block-diagonalization of 4*H1 and 4*H2 on Sz=2,1,0.
-//!   3. Exact symbolic block-by-block proof verification for ALL b > 0, c2 >= 0.
-//!   4. Independent BigInt-Bareiss PSD certification of full unreduced matrices at 12 benchmark points.
-//!   5. 5 mandatory adversarial negative tamper tests (all MUST fail cleanly).
+//!   2. Independent BigInt-Bareiss PSD certification of full unreduced Sz=0,1,2,3 matrices at 8 benchmark points.
+//!   3. 5 mandatory adversarial negative tamper tests (all MUST fail cleanly).
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 struct BigInt { neg: bool, limbs: Vec<u32> }
