@@ -25,7 +25,8 @@ attained by **exactly two** complementary divisor sets: $D_{\mathrm{odd}}(n)$ an
 - **Zero-Float Rust Verifier** (`rust/verify_icg_energy.rs`): `#![forbid(unsafe_code)]`, `rustc -O --edition 2024 -D warnings`, zero `f32`/`f64`; passed all 4 gates (56 prime-power decompositions, 25 exact rational $LDL^T$ PSD/PD certs, exhaustive global enumeration across 10 multi-prime orders for $r \in \{2,3,4\}$, and 4 negative tamper tests).
 - **Wave 3 Doc Tavern v5.0 Parallel Blind Audit**:
   - `E1` (Spectral Graph Theory Referee): `VERDICT: PASS` (0 blocking gaps; 5 minor boundary/clarity nits applied and re-verified).
-  - `E2` (Formal Verification & Reproducibility Auditor): `VERDICT: PASS` (0 blocking discrepancies; 3 minor header/metadata nits applied and re-verified).
+  - `D1` (Citation & Bibliography Forensic Auditor — 11/11 live primary-source verified): Initial `FAIL` caught 2 real bibliography defects (`SanderSander2013` wrong page range `107--118` -> `no. 2, 19--40`; unverifiable secondary ID `aiXiv:2610.02954` removed) plus 2 chronology/semantic polishes (`JiangYang2026odd`, `IlicBasic2011`); all 4 fixed in EN + ZH and re-compiled cleanly.
+  - `D2` / `E2` (Formal Verification & Reproducibility Auditor): `VERDICT: PASS` (0 blocking discrepancies; 3 minor header/metadata nits applied and re-verified).
 - **Manuscripts & aiXiv Preflight**:
   - Standalone EN PDF (`paper/main.pdf`, `pdflatex`, 9 pages, 0 errors).
   - Standalone ZH PDF (`paper/main_zh.pdf`, `lualatex`, 5 pages, 0 errors).

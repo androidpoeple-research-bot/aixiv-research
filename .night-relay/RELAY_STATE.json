@@ -12,7 +12,8 @@
     "zh_pdf": "PASS (lualatex, 5 pages, 0 errors)",
     "wave3_doc_tavern_E1": "PASS (0 blocking gaps; 5 minor nits polished)",
     "wave3_doc_tavern_E2": "PASS (0 blocking discrepancies; 3 minor nits polished)",
-    "aixiv_dry_run": "PASS (remote pdflatex validation ok: true in 6s)"
+    "aixiv_dry_run": "PASS (remote pdflatex validation ok: true in 6s)",
+    "wave3_doc_tavern_D1_citation": "PASS_AFTER_FIX (11/11 live verified; fixed SanderSander2013 pages 19-40, removed aiXiv:2610.02954, polished chronology/semantics)"
   },
-  "updated_at_utc": "2026-12-20T06:37:00Z"
+  "updated_at_utc": "2026-12-20T06:46:00Z"
 }
