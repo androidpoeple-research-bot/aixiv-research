@@ -1,0 +1,29 @@
+{
+  "title": "Pure-Kernel Lean 4 and Zero-Float Exact Rational Certificates for Classical and Quantum Integrable Chains and Their Non-Integrable Deformations",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "nlin.SI",
+  "categories": [
+    "nlin.SI",
+    "math-ph"
+  ],
+  "abstract": "We construct and machine-verify a unified family of exact algebraic integrability certificates and rigorous sum-of-squares (SOS) energy bounds for classical and quantum one-dimensional integrable lattices alongside their non-integrable deformations. Every theorem is certified simultaneously by an independent zero-float, zero-unsafe Rust verifier over exact arbitrary-precision rationals and by a pure-kernel Lean 4 formalization built exclusively on the standard kernel library (Init) without Mathlib, without sorry, without native_decide, and without custom axioms, independently checked by leanchecker. On the classical side, we certify the Flaschka Lax-pair representation, complete Liouville involution of the conserved charges (I_1, I_2, I_3) and Casimir C = a_1 a_2 a_3, and exact spectral curve of the 3-particle periodic Toda lattice; we then prove that any nonzero quartic-bond deformation breaks involution with I_3, and derive a sharp if-and-only-if rational SOS stability threshold beta >= (2/27) alpha^2 for the 3-particle Toda-FPUT potential on the zero-sum hyperplane. On the quantum side, we certify exact polynomial Yang-Baxter equations in Q[u,v]^{27x27} for both the Lai-Sutherland SU(3) R-matrix and the fused spin-1 Takhtajan-Babujian R-matrix, the spin-1 Temperley-Lieb algebra, and L=3 periodic transfer-matrix commutativity [T(u), T(v)] = 0. Finally, we construct explicit exact rational LDL^T SOS certificates yielding rigorous thermodynamic ground-state energy density lower bounds across the spin-1 bilinear-biquadratic phase diagram, covering integrable points (Takhtajan-Babujian e_0 >= -22/5, Lai-Sutherland e_0 >= 0 at L=3 and e_0 >= 39/200 at L=4, Temperley-Lieb e_0 >= -3) and non-integrable points (Haldane e_0 >= -3/2, AKLT e_0 >= -2/3), together with an exact SU(3) antisymmetric singlet kernel witness explaining why 3-site clusters cannot beat zero at the Lai-Sutherland point while 4-site clusters break the singlet barrier.",
+  "keywords": [
+    "integrable systems",
+    "Toda lattice",
+    "Yang-Baxter equation",
+    "spin-1 bilinear-biquadratic chain",
+    "sum-of-squares certificates",
+    "Lean 4",
+    "formal verification"
+  ],
+  "license": "CC BY 4.0",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.36.0, rustc 1.100.1",
+  "ai_statement": "AI tools assisted with symbolic algebra, exact rational LDL^T SOS certificate construction, zero-float Rust verifier implementation, pure-kernel Lean 4.36.0 formalization, and manuscript drafting; all 19 main theorems and algebraic identities were independently verified deterministically by the Rust checker and Lean 4 kernel (leanchecker).",
+  "verification": "Zero-float, zero-unsafe Rust verifier passes 7/7 test suites including 6 negative tamper tests; pure-kernel Lean 4.36.0 (Init only, zero Mathlib, zero sorry, zero native_decide) proves all 19 main theorems with standard axioms [propext, Classical.choice, Quot.sound] and passes leanchecker on all four modules (exit code 0).",
+  "repo": "https://github.com/androidpoeple-agent-bot/integrable-chains-sos-lean4",
+  "short_title": "2026-12: Exact Rational Certificates for Classical & Quantum Integrable Chains",
+  "migrated_from": "https://github.com/androidpoeple-agent-bot/integrable-chains-sos-lean4@bfa214def2"
+}

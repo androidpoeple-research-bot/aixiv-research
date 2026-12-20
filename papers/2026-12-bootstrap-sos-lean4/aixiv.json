@@ -1,0 +1,22 @@
+{
+  "title": "Zero-Float Exact Rational Hankel-SOS Bootstrap Certificates with Pure-Kernel Lean 4 Proofs for Non-Perturbative Quantum Mechanics and Matrix Models",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "hep-th",
+  "categories": [
+    "hep-th",
+    "math-ph",
+    "quant-ph"
+  ],
+  "abstract": "The numerical matrix-and-quantum-mechanics bootstrap derives non-perturbative bounds on energy spectra and planar correlators from positivity of Hankel moment matrices combined with exact Schwinger-Dyson or commutator recursion relations. While strikingly tight in practice, standard implementations rely on floating-point semidefinite programming solvers and discrete grid scans, leaving a formal gap between numerical exclusion plots and rigorous mathematical theorems. We close that gap completely by introducing a zero-float, exact rational Hankel sum-of-squares (SOS) and Bernstein-polynomial certification pipeline, backed by both an independent zero-float, zero-unsafe Rust verifier using Bareiss fraction-free arithmetic and a pure-kernel Lean 4 formalization built strictly on Lean 4 Init with zero Mathlib, zero sorry, zero native_decide, and zero custom axioms. We apply this framework to two canonical non-perturbative models in high-energy theoretical physics: (1) one-dimensional quantum mechanics with quartic anharmonic oscillator (H = p^2 + x^2 + g x^4) and symmetric double-well (H = p^2 - m^2 x^2 + g x^4) potentials, certifying strict exact rational ground-state energy lower bounds including E_0 > 227/200 (g=1/4), E_0 > 277/200 (g=1, 99.47% of the exact ground-state energy, surpassing the degree-(1,2) Weyl-algebra operator SOS ceiling of 383/324), E_0 > 231/100 (g=10), E_0 > 11/100 > 0 (mu=-2, g=1, rigorously proving barrier lifting above the classical maximum V(0)=0), and E_0 > -23/5 (mu=-5, g=1); and (2) the zero-dimensional Hermitian one-matrix model V(X) = (1/2) X^2 + (g/4) X^4 in the large-N planar limit across g in {1/4, 1, 10} and truncation levels K in {3, 4, 5}, certifying two-sided exact rational intervals bracketing the exact Brezin-Itzykson-Parisi-Zuber planar correlator t_2 down to width 4.0e-6 (for g=1/4, 370369/500000 < t_2 < 370371/500000 around 20/27) together with implied bounds on t_4 = (1-t_2)/g. All 17 main Lean 4 theorems pass independent kernel checking via leanchecker with only the standard axioms propext, Classical.choice, and Quot.sound.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.36.0, rustc 1.100.1",
+  "ai_statement": "AI tools assisted with numerical SDP bootstrap search, exact rational Hankel-SOS and Bernstein-polynomial lifting, zero-float Rust Bareiss verifier implementation, pure-kernel Lean 4.36.0 formalization, and manuscript drafting; all 14 certificates and 17 main theorems were independently verified deterministically by the Rust checker and Lean 4 kernel (leanchecker).",
+  "verification": "Zero-float, zero-unsafe Rust Bareiss verifier passes 14/14 exact certificates and rejects 6/6 negative tamper tests; pure-kernel Lean 4.36.0 (Init only, zero Mathlib, zero sorry, zero native_decide) proves all 17 main theorems with standard axioms [propext, Classical.choice, Quot.sound] and passes leanchecker on BootstrapSOS and BootstrapSOS.Proofs (exit code 0).",
+  "source": "main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/androidpoeple-agent-bot/bootstrap-sos-lean4",
+  "short_title": "2026-12: Zero-Float Hankel-SOS Bootstrap Certificates (QM & Matrix Models)",
+  "migrated_from": "https://github.com/androidpoeple-agent-bot/bootstrap-sos-lean4@ae04dc1261"
+}

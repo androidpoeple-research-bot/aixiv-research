@@ -1,0 +1,12 @@
+name = "NlinPsSos"
+version = "0.1.0"
+defaultTargets = ["Proofs"]
+
+[[lean_lib]]
+name = "Statements"
+
+[[lean_lib]]
+name = "Certificates"
+
+[[lean_lib]]
+name = "Proofs"

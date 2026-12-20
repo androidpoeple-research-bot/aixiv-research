@@ -1,0 +1,22 @@
+{
+  "title": "Pure-Kernel Lean 4 and Zero-Float Exact Rational Sum-of-Squares Certificates for Canonical Pattern-Forming and Soliton Lattice Models",
+  "abstract": "Variational ground-state problems in pattern formation and nonlinear lattice soliton theory are traditionally studied via numerical continuation, direct energy minimization, or floating-point semidefinite relaxations whose feasibility can be compromised by rounding errors near rank-deficient optimal faces. We establish a machine-checked, zero-float certification framework combining exact rational sum-of-squares (SOS) decompositions with pure-kernel Lean 4 formal proofs for two canonical models of nonlinear physics: (i) the one- and two-dimensional discrete Swift-Hohenberg (Brazovskii) pattern-forming energy functional, and (ii) the discrete phi^4 kink (polynomial Frenkel-Kontorova) soliton lattice. Using interior-point semidefinite programming solely as an untrusted candidate generator, we apply exact facial reduction and rational affine projection to obtain fifteen compact, exact rational Gram matrices and telescoping null Lagrangians or discrete superpotentials. For the 1D Swift-Hohenberg lattice (c=3, gamma=1), we certify sharp rational energy-density lower bounds across five control parameters r in {-1/5, 0, 1/2, 1, 2}, achieving exact zero-gap closure both for the uniform state at r=-1/5 (E_LB = E_UB = 0) and for the exact rational period-3 crystal (2,-1,-1) at r=2 (E_LB = E_UB = -7/6). For the 2D square-lattice Swift-Hohenberg model (c=4, gamma=1), an exact decoupled Legendre-shift SOS identity certifies lower bounds across r in {-1/4, 0, 1/2, 2, 4} bracketing the subcritical transition from the uniform state to a 4x4 dimer-spot crystal and a re-entrant 2x1 stripe phase. For the discrete phi^4 kink lattice across kappa in {1/4, 1/2, 1, 2, 4}, 3-site discrete Bogomol'nyi SOS certificates yield lower bounds reaching 93.4% to 99.2% of the bond-centered kink energy, while exact rational upper bounds rigorously establish E_bond^2 < (8/9) kappa = E_cont^2 below the continuum Bogomol'nyi limit at all five couplings. Every certificate is independently verified by a zero-float, zero-unsafe Rust checker (passing 15/15 certificates and rejecting 7/7 adversarial tamper tests) and formally proved over arbitrary ordered commutative rings in pure-kernel Lean 4 without Mathlib, without native-code evaluation, and with zero custom axioms, audited by leanchecker. All fifteen exact rational certificates are printed verbatim in the Appendix.",
+  "category": "nlin.PS",
+  "categories": [
+    "nlin.PS",
+    "math-ph"
+  ],
+  "date": "2026-12-11",
+  "authors": [
+    "MingKai Su"
+  ],
+  "license": "CC BY 4.0",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Clarabel, Lean 4.36.0, rustc 1.100.1",
+  "ai_statement": "AI tools assisted with numerical SDP candidate generation, exact rational facial-reduction lifting, zero-float Rust verifier implementation, pure-kernel Lean 4.36.0 formalization, and manuscript drafting; all 15 certificates were independently verified deterministically by the Rust checker and Lean 4 kernel (leanchecker).",
+  "verification": "Zero-float, zero-unsafe Rust verifier passes 15/15 exact certificates and rejects 7/7 negative tamper tests; pure-kernel Lean 4.36.0 (Init only, zero Mathlib, zero sorry, zero native_decide) proves all 15 main theorems with standard axioms [propext, Classical.choice, Quot.sound] and passes leanchecker Proofs (exit code 0).",
+  "repo": "https://github.com/androidpoeple-agent-bot/pattern-soliton-sos-lean4",
+  "aixiv_id": "2612.03861",
+  "short_title": "2026-12: Exact Rational SOS Certificates for Pattern-Forming & Soliton Lattices",
+  "migrated_from": "https://github.com/androidpoeple-agent-bot/pattern-soliton-sos-lean4@c60ef98f3e"
+}
