@@ -35,7 +35,7 @@
 \begin{abstract}
 设 $n = \prod_{k=1}^r p_k^{a_k}$ 为具有 $r \ge 2$ 个互异素因子与正整数指数 $a_1, \dots, a_r \ge 1$ 的合数，且总素因子重数 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数。
 近期，Jiang 与 Yang（\texttt{arXiv:2610.36883}，2026年10月）通过双块路径积加权割分析，确定了 $r = 2$ 个素数（$p, q \ge 5$ 且 $a + b$ 为偶数）时整循环图 $\ICG_n(D)$ 的最大能量 $\Emax(n)$。
-本文将这一结果推广至\emph{任意} $r \ge 2$ 个互异素因子的情形（注：在 $r = 2$ 时，本文的一般素数幂门槛 $p_k \ge 13$ 较 \texttt{arXiv:2610.36883} 的 $p, q \ge 5$ 更为严格）：我们证明，只要 $p_1, \dots, p_r \ge 13$（在无平方因子情形 $a_1 = \dots = a_r = 1$ 下只需 $p_1, \dots, p_{2m} \ge 7$），在所有非空真因子集 $D \subsetneq \mathrm{Div}(n)$ 上整循环图的精确最大能量为
+本文将这一结果推广至\emph{任意} $r \ge 2$ 个互异素因子的情形（注：在 $r = 2$ 时，本文的一般素数幂门槛 $p_k \ge 13$ 较 \texttt{arXiv:2610.36883} 的 $p, q \ge 5$ 更为严格）：我们证明，只要 $p_1, \dots, p_r \ge 13$（在无平方因子情形 $a_1 = \dots = a_r = 1$ 下只需 $p_1, \dots, p_{2m} \ge 7$），在所有非空真因子集 $D \subseteq \mathrm{Div}^*(n)$ 上整循环图的精确最大能量为
 \[
   \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
 \]
@@ -226,12 +226,20 @@
 这就完成了全部归纳，再结合 \eqref{eq:zh-energy-cut} 即证得定理~\ref{thm:zh-main}。 \qed
 
 \section{Lean~4 纯内核形式化与零浮点 Rust 验证}
-定理~\ref{thm:zh-main} 主体依赖本文书面证明，配套源码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。其中 15 条核心代数 SOS 四点割不等式、Kronecker 割切片恒等式、三弦不等式、素数幂不等式与归纳收口标量不等式已在纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}，仅 \texttt{Init}，0 \texttt{sorry}，0 \texttt{native\_decide}）中完成机检；具体地，\texttt{energy\_dual\_opt} 形式化的是单调性引理 $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$（而非完整的能量-割对偶式 \eqref{eq:zh-energy-cut}）。一般 $a$ 的伸缩分解、矩阵级 PSD 组装、Case~1--4b 穷举与向 $B_a(p)\otimes M$ 的提升由书面证明完成，未在 Lean 中形式化。
-同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、10 组 $r \in \{2,3,4\}$ 精确 \texttt{i128} 全局穷举计算（表~\ref{tab:zh-exhaustive} 含 7 组定理区间样本与 1 组探索样本 $7^2\cdot 11\cdot 13$，另含 $3\cdot 5\cdot 7\cdot 11$ 与 $5^2\cdot 7\cdot 11$ 两组探索样本）以及 4 项负向篡改测试。
+定理~\ref{thm:zh-main} 主体依赖本文书面证明，配套源码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。基于纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}，仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}；\texttt{\#print axioms} 仅依赖 \texttt{[propext, Classical.choice, Quot.sound]}），Lean 文件机检了以下 15 条精确代数与标量陈述：
+\begin{itemize}
+  \item \texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{three\_point\_bipLap\_two}：对任意维数 $N$、任意满足 $\Delta(M) \pm M \succeq 0$（即 $L_M \ge 0$）的整数矩阵 $M \in \mathbb{Z}^{N \times N}$ 及任意 $a_0, b_0, a_1, b_1 \in \mathbb{Z}^N$，精确不等式 $L_M(a_1, b_1) \le 3(L_M(a_1, b_0) + L_M(a_0, b_0) + L_M(a_0, b_1))$、$L_M(a_1, b_1) \le 2L_M(a_0, b_1) + 4(L_M(a_0, b_0) + L_M(a_1, b_0))$，以及在附加平移不变性（核）假设 \texttt{heq}：$\forall x, y \in \mathbb{Z}^N,\; L_M(x + a_0, y + b_1) = L_M(x, y)$（对应 \eqref{eq:zh-2term} 背后的 $(a_0, b_1) \in \ker(L_M)$ 条件）下的两项不等式 $L_M(a_1, b_1) \le 2(L_M(a_0, b_0) + L_M(a_1, b_0))$（定理~\ref{thm:zh-four-point}）；
+  \item \texttt{kron\_cut\_slice\_id}：对任意有限整数矩阵 $A, M$ 与分块向量 $(\zeta, \xi)$，精确恒等式 $L_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v} L_M(\zeta^{(u)}, \xi^{(v)})$；
+  \item \texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}：对所有 $a,b,c,d \in \mathbb{Z}$，$(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$；
+  \item \texttt{gSeq\_closed}、\texttt{base\_ratio\_four\_fifths}、\texttt{outermost\_block\_dominates\_ga}：对所有 $p \ge 13, a \ge 2$，闭式 $(p+1)g_a(p) = p^a(p-1) + 2(-1)^a$、一维比例 $5 p^{a-2}(p-1)(p-3) \ge 4 g_a(p)$，以及最外层块下界 $4 p^{a-2}(p-1)(2p-10) > 5 g_a(p)$；
+  \item \texttt{sqfree\_step\_strict}、\texttt{general\_step\_case1\_strict}、\texttt{general\_step\_case4a\_strict}、\texttt{general\_step\_case4b\_strict}、\texttt{general\_step\_both\_ends\_strict}、\texttt{energy\_dual\_opt}：归纳收口标量不等式 $(2c-6)g > (c-1)g$（$c \ge 6$）、$3(c-7)g > (c-1)g$（$c \ge 12$）、$4(2c-10)g > 5(c-1)g$（$c \ge 12$）、$8(c-2)g > 5(c-1)g$（$c \ge 12$），以及单调性引理 $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$（而非完整的能量-割对偶式 \eqref{eq:zh-energy-cut}）。
+\end{itemize}
+一般 $a$ 的伸缩分解 \eqref{eq:zh-decomp}、矩阵级 PSD/PD 组装、Case~1--4b 穷举与向 $B_a(p) \otimes M$ 的提升由书面证明完成，未在 Lean 中形式化。
+同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、10 组 $r \in \{2,3,4\}$ 精确 \texttt{i128} 全局穷举计算（含 7 组定理区间样本与 3 组探索小素数样本，见表~\ref{tab:zh-exhaustive}）以及 4 项负向篡改测试。
 
 \begin{table}[ht]
 \centering
-\caption{定理~\ref{thm:zh-main} 在 $r \in \{2,3,4\}$ 偶 $\Omega(n)$ 阶上的精确穷举核验（精确 \texttt{i128} 算术）。}
+\caption{定理~\ref{thm:zh-main} 在 $r \in \{2,3,4\}$ 偶 $\Omega(n)$ 阶上的精确穷举核验（精确 \texttt{i128} 算术；标注“探索”的阶数低于定理~\ref{thm:zh-main} 的 $p_k \ge 13$ 或无平方因子 $p_k \ge 7$ 门槛）。}
 \label{tab:zh-exhaustive}
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -245,6 +253,8 @@ $7^2 \cdot 11 \cdot 13 = 7{,}007$（$r=3$，探索） & $97{,}788$ & $2$（$\Dod
 $13^2 \cdot 17 \cdot 19 = 54{,}587$（$r=3$） & $918{,}216$ & $2$（$\Dodd, \Deven^*$） \\
 $7 \cdot 11 \cdot 13 \cdot 17 = 17{,}017$（$r=4$，无平方因子） & $406{,}576$ & $2$（$\Dodd, \Deven^*$） \\
 $13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$（$r=4$，无平方因子） & $2{,}822{,}896$ & $2$（$\Dodd, \Deven^*$） \\
+$3 \cdot 5 \cdot 7 \cdot 11 = 1{,}155$（$r=4$，探索） & $14{,}000$ & $2$（$\Dodd, \Deven^*$） \\
+$5^2 \cdot 7 \cdot 11 = 1{,}925$（$r=3$，探索） & $22{,}136$ & $2$（$\Dodd, \Deven^*$） \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -252,7 +262,7 @@ $13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$（$r=4$，无平方因子） & $2{,}8
 \begin{thebibliography}{9}
 \bibitem{IlicBasic2011} A.~Ili\'c and M.~Ba\v{s}i\'c, \emph{New results on the energy of integral circulant graphs}, Appl.\ Math.\ Comput.\ \textbf{218} (2011), 3470--3482.
 \bibitem{JiangYang2026opp} J.~Jiang and C.~Yang, \emph{Energy Maximisation for Integral Circulant Graphs with Opposite-Parity Exponents}, arXiv:2608.29523 (August 2026).
-\bibitem{JiangYang2026odd} J.-W.~Jiang and C.-H.~Yang, \emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants}, arXiv:2608.29523v2 (August 2026).
+\bibitem{JiangYang2026odd} J.-W.~Jiang and C.-H.~Yang, \emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants}, arXiv:2608.29523v2 (30 October 2026).
 \bibitem{JiangYang2026same} J.~Jiang and C.~Yang, \emph{Maximum Energy of Integral Circulant Graphs with Same-Parity Exponents}, arXiv:2610.36883 (October 2026).
 \bibitem{KlotzSander2007} W.~Klotz and T.~Sander, \emph{Some properties of unitary Cayley graphs}, Electron.\ J.\ Combin.\ \textbf{14} (2007), \#R45.
 \bibitem{LeSander2012} T.~A.~Le and J.~W.~Sander, \emph{Extremal energies of integral circulant graphs via multiplicativity}, Linear Algebra Appl.\ \textbf{437} (2012), 1408--1421.
