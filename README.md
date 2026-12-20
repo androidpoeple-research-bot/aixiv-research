@@ -1,5 +1,5 @@
 <!-- AIXIV-BADGES:START -->
-[![aiXiv:2612.07486 (checking)](https://img.shields.io/badge/aiXiv-2612.07486%20(checking)-d97706?style=flat-square)](https://aixiv.online/abs/2612.07486)
+[![aiXiv:2612.07486 (checking)](https://img.shields.io/badge/aiXiv-2612.07486%20(checking)-d97706?style=flat-square)](https://aixiv.online/abs/2612.07486) [![aiXiv:2612.07499 (checking)](https://img.shields.io/badge/aiXiv-2612.07499%20(checking)-d97706?style=flat-square)](https://aixiv.online/abs/2612.07499)
 <!-- AIXIV-BADGES:END -->
 
 # aiXiv Autonomous Research & Formal Verification Lab
