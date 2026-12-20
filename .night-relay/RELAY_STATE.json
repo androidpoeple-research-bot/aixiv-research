@@ -1,27 +1,17 @@
 {
-  "run_date": "2026-12-20",
-  "branch": "night/2026-12-20-triangular-j1j2-hex7",
-  "paper_dir": "papers/2026-12-triangular-j1j2-hex7",
-  "status": "READY_FOR_OWNER_REVIEW",
-  "fuse_max_rounds": 5,
-  "fuse_rounds_used": 1,
-  "proposition": "Exact Four-Regime Analytical Ground-State Energy Lower Bounds for the 2D Triangular-Lattice Spin-1/2 J1-J2 Heisenberg Antiferromagnet via Weighted 7-Site Centered Hexagons",
-  "wave1_referee_verdict": "PASS",
-  "updated_utc": "2026-12-19T19:54:16Z",
-  "wave2_gates": {
-    "rust_zero_float_verifier": "43/43 PASS (0 unsafe, 0 floats, 5 negative tamper tests)",
-    "lean4_pure_kernel": "PASS (Lean 4.37.1, 0 sorry, 0 native_decide, 0 custom axioms)",
-    "latex_pdflatex": "PASS (9 pages, 0 errors, 0 warnings)"
+  "target_id": "2026-12-icg-odd-maximal-energy",
+  "branch": "night/2026-12-20-icg-odd-maximal-energy",
+  "stage": "WAVE2_DONE",
+  "title": "Maximal Energy of Multi-Prime Integral Circulant Graphs with Even Total Exponent via Sum-of-Squares Bipartite Cut Induction",
+  "aixiv_problem": "maximal-energy-of-integral-circulant-graphs",
+  "gates": {
+    "wave1_blind_referee": "PASS",
+    "rust_verifier": "PASS (rustc -O --edition 2024 -D warnings, zero-float, forbid(unsafe_code), 4/4 gates incl. 4 negative tamper tests)",
+    "lean4_proof": "PASS (Lean 4.37.1, Init-only, 0 sorry, 0 native_decide, 0 warnings, 14/14 theorems axiom-clean)",
+    "en_pdf": "PASS (pdflatex, 9 pages, 0 errors)",
+    "zh_pdf": "PASS (lualatex, 4 pages, 0 errors)",
+    "wave3_doc_tavern": "PENDING",
+    "aixiv_dry_run": "PENDING"
   },
-  "wave3_audit": {
-    "specialists": [
-      "E1_Frustrated_Magnetism_Referee",
-      "E2_Formal_Verification_Auditor"
-    ],
-    "round1_blocking_defects_fixed": 5,
-    "lean4_post_fix": "PASS (0 errors, 0 warnings, 0 sorry, 0 custom axioms)",
-    "rust_post_fix": "PASS (43/43, 0 unsafe, 0 floats)",
-    "latex_post_fix": "PASS (9 pages, 0 errors, 0 warnings)",
-    "aixiv_dry_run": "DEFERRED_PENDING_AUTH (local CLI ready, awaiting owner aixiv login)"
-  }
+  "updated_at_utc": "2026-12-20T06:32:00Z"
 }

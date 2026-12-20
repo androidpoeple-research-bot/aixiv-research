@@ -1,0 +1,184 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\ICG}{\operatorname{ICG}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Emax}{\mathcal{E}_{\max}}
+\newcommand{\Deven}{\mathcal{D}_{\mathrm{even}}}
+\newcommand{\Dodd}{\mathcal{D}_{\mathrm{odd}}}
+
+\title{基于平方和二分割归纳的多素因子偶总指数整循环图精确最大能量}
+\author{苏铭楷（MingKai Su）}
+\date{2026年12月20日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $n = \prod_{k=1}^r p_k^{a_k}$ 为具有 $r \ge 2$ 个互异素因子与正整数指数 $a_1, \dots, a_r \ge 1$ 的合数，且总素因子重数 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数。
+近期，Jiang 与 Yang（\texttt{arXiv:2610.36883}，2026年10月）通过双块路径积加权割分析，确定了 $r = 2$ 个素数（$p, q \ge 5$ 且 $a + b$ 为偶数）时整循环图 $\ICG_n(D)$ 的最大能量 $\Emax(n)$。
+本文将这一结果推广至\emph{任意} $r \ge 2$ 个互异素因子的情形：我们证明，只要 $p_1, \dots, p_r \ge 13$（在无平方因子情形 $a_1 = \dots = a_r = 1$ 下只需 $p_1, \dots, p_{2m} \ge 7$），在所有非空真因子集 $D \subsetneq \mathrm{Div}(n)$ 上整循环图的精确最大能量为
+\[
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\]
+且该最大值\emph{恰好由两个}互补的棋盘因子集达到：奇重数因子集 $\Dodd(n)$ 与去掉 $n$ 后的偶重数因子集 $\Deven^*(n) = \Deven(n) \setminus \{n\}$，其中 $d_a(p) = (2a+1)p^a + 4\sum_{j=0}^{a-1}(-1)^{a-j}(j+1)p^j$，$g_a(p) = (p^a(p-1) + 2(-1)^a)/(p+1)$。
+我们的证明摒弃了仅适用于双因子的路径积分类讨论，提出了一套维数无关的纯代数平方和（SOS）二分割归纳框架：通过 4 行三弦二次转移证明每个符号共轭素数幂 Ramanujan 变换 $B_a(p)$ 均满足二分半正定性（$\Delta_a(p) - B_a(p) \succeq 0$ 且 $\Delta_a(p) + B_a(p) \succ 0$），导出在任意张量维数下均成立的三项与加权 $2/4/4$ 四点二分割不等式，并在任意 $r$ 重 Kronecker 积上保持统一的 $4/5$ 非平凡割下界比例。
+全部核心代数 SOS 恒等式、素数幂算术不等式与归纳割主导定理均在纯内核 Lean~4.37.1 中完成形式化证明（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}），并由独立的零浮点 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）在 $r \in \{2, 3, 4\}$ 穷举与负向篡改测试上完成交叉核验。
+\end{abstract}
+
+\section{引言}
+对有限简单图 $G$，若其邻接矩阵特征值为 $\lambda_1, \dots, \lambda_n$，Gutman 定义其\emph{图能量}为 $\mathcal{E}(G) = \sum_{i=1}^n |\lambda_i|$ \cite{LiShiGutman2012}。
+阶为 $n \ge 2$ 的\emph{整循环图}（又称 gcd 图）$\ICG_n(D)$ 以 $\mathbb{Z}/n\mathbb{Z}$ 为顶点集，两个相异顶点 $u, v$ 相邻当且仅当 $\gcd(u - v, n) \in D$，其中 $D$ 为真因子集 $\mathrm{Div}^*(n) = \{d \mid n : 1 \le d < n\}$ 的非空子集。
+由 So 的刻画 \cite{So2006}，这类图恰好是所有特征值均为整数的循环图。
+借助 Ramanujan 和 $c_m(g) = \mu(m/\gcd(m,g))\,\varphi(m)/\varphi(m/\gcd(m,g))$，图 $\ICG_n(D)$ 的特征值为 $\lambda_g(D) = \sum_{d \in D} c_{n/d}(g)$（重数 $\varphi(n/g)$，$g \mid n$）\cite{KlotzSander2007}，因此
+\begin{equation}\label{eq:zh-energy-ram}
+  \mathcal{E}(\ICG_n(D)) = \sum_{g \mid n} \varphi(n/g) \left| \sum_{d \in D} c_{n/d}(g) \right|.
+\end{equation}
+
+确定极值 $\Emax(n) = \max_{\emptyset \ne D \subseteq \mathrm{Div}^*(n)} \mathcal{E}(\ICG_n(D))$ 及全部极大因子集的研究进展如下：
+\begin{itemize}
+  \item 对于素数幂阶 $n = p^a$（$r = 1$），Sander 与 Sander \cite{SanderSander2011,SanderSander2013} 给出了精确能量公式并完全确定了 $\Emax(p^a)$ 及全部极大因子集；乘性界与特类结果见 \cite{IlicBasic2011,LeSander2012}。
+  \item 对于 $n = p^2 q^3$，Rold\'an \cite{Roldan2026} 建立了棋盘因子集的 Kronecker 谱分解并猜想其对所有互异奇素数全局最优。
+  \item 对于异奇偶指数 $n = p^{2r} q^{2s+1}$（$r = 2, q \ge 5$），Jiang 与 Yang \cite{JiangYang2026opp} 利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性，并在 \cite{JiangYang2026odd} 中推进了奇总指数情形。
+  \item 对于同奇偶指数 $n = p^a q^b$（$r = 2$，$a + b$ 为偶数，$p, q \ge 5$），由于顶端坐标 $d = n$ 处的正负抵消导致直接半正定界不再紧致，Jiang 与 Yang \cite{JiangYang2026same} 将问题化归为终端分离加权割，通过 22 页的双块路径积分析证明了 $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2g_a(p)g_b(q)]$ 且仅有 $\Dodd(n)$ 与 $\Deven^*(n)$ 两个极大因子集。
+\end{itemize}
+
+文献 \cite{JiangYang2026same} 留下的自然公开问题是：当 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数时，上述精确公式与双极大集唯一性是否对\emph{任意} $r \ge 2$ 个互异素因子均成立。本文给出肯定回答。
+
+\begin{definition}
+对整数 $k \ge 1$ 与 $p \ge 3$，定义素数幂多项式
+\[
+  d_k(p) := (2k + 1)p^k + 4\sum_{j=0}^{k-1} (-1)^{k-j}(j + 1)p^j, \qquad
+  g_k(p) := \frac{p^k(p - 1) + 2(-1)^k}{p + 1}.
+\]
+对 $n = \prod_{k=1}^r p_k^{a_k}$，记 $\Omega(d) = \sum_{k=1}^r x_k$ 为因子 $d = \prod_{k=1}^r p_k^{x_k}$ 的总素因子重数，并定义两个互补真因子集
+\[
+  \Dodd(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ 为奇数}\}, \qquad
+  \Deven^*(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ 为偶数}\}.
+\]
+\end{definition}
+
+\begin{theorem}[多素因子偶总指数整循环图最大能量]\label{thm:zh-main}
+设 $n = \prod_{k=1}^r p_k^{a_k}$ 具有 $r \ge 2$ 个互异素因子、正整数指数 $a_1, \dots, a_r \ge 1$，且总重数 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数。假设满足下列条件之一：
+\begin{enumerate}
+  \item[(a)] \textbf{一般素数幂情形：}对所有 $1 \le k \le r$ 有 $p_k \ge 13$；
+  \item[(b)] \textbf{无平方因子情形：}$a_1 = \dots = a_r = 1$（$r = 2m \ge 2$）且对所有 $1 \le k \le r$ 有 $p_k \ge 7$。
+\end{enumerate}
+则在所有非空真因子集 $D \subseteq \mathrm{Div}^*(n)$ 上，
+\begin{equation}\label{eq:zh-main}
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\end{equation}
+且等号\emph{恰好由两个}真因子集 $\Dodd(n)$ 与 $\Deven^*(n)$ 达到。
+\end{theorem}
+
+\section{加权 Ramanujan 变换与终端分离割化归}
+沿用 \cite{JiangYang2026opp,JiangYang2026same} 的记号，定义对称 $(a+1)\times(a+1)$ 加权 Ramanujan 变换 $(T_a(p))_{y,x} = \varphi(p^{a-y})c_{p^{a-x}}(p^y)$，取符号对角阵 $S_a = \diag(1, -1, \dots, (-1)^a)$，令 $B_a(p) := (-1)^a S_a T_a(p) S_a$ 及行和对角阵 $\Delta_a(p) := \diag(B_a(p)\mathbf{1})$。
+在指标集 $I = \prod_{k=1}^r \{0, \dots, a_k\}$（顶指标 $t = (a_1, \dots, a_r)$，维数 $N = \prod_{k=1}^r (a_k+1)$）上，由 $\Omega(n)$ 为偶数得 $(-1)^{\Omega(n)} = +1$，从而符号共轭张量积为
+\[
+  C := S K S = \bigotimes_{k=1}^r B_{a_k}(p_k), \qquad
+  \Delta := \diag(C\mathbf{1}) = \bigotimes_{k=1}^r \Delta_{a_k}(p_k),
+\]
+其总元素和 $\tau = \prod_{k=1}^r d_{a_k}(p_k)$，末行/末列和 $\gamma = \Delta_{t,t} = \prod_{k=1}^r g_{a_k}(p_k)$。
+定义二分割权 $\cut_M(\zeta, \xi) := \tfrac{1}{2}(\mathbf{1}^T M \mathbf{1} - \zeta^T M \xi)$。
+由于 $(n e_t + K y)_t \ge 0$ 恒成立，令 $\zeta = Sz, \xi = Sy$ 后即得精确能量-割对应关系 \cite[Lemma~2.1]{JiangYang2026same}：
+\begin{equation}\label{eq:zh-energy-cut}
+  2\mathcal{E}(\ICG_n(D)) = n + \tau - 2 \min_{\substack{\zeta \in \{\pm 1\}^N \\ \zeta_t = +1}} \cut_C(\zeta, \xi).
+\end{equation}
+两个终端割 $(\mathbf{1}, \mathbf{1} - 2e_t)$ 与 $(-\mathbf{1} + 2e_t, -\mathbf{1})$ 的割权均为 $\gamma$，分别对应 $\Deven^*(n)$ 与 $\Dodd(n)$。
+
+\section{伸缩路径块分解、4 行 SOS 半正定性与四点割不等式}
+记反对角路径阵 $(P_j)_{u,v} = \mathbf{1}_{\{u+v \in \{j-1,j\}\}}$（$P_0 = [1]$），$J_{a,j}(A)$ 为右下角嵌入，$E_a = e_a e_a^T$，$H_j(c) := c P_j - J_{j,j-1}(P_{j-1})$。
+
+\begin{lemma}[伸缩分解与 4 行 SOS 二分半正定性]\label{lem:zh-decomp-psd}
+对任意素数 $p \ge 3$ 与 $a \ge 1$，成立精确分解
+\begin{equation}\label{eq:zh-decomp}
+  B_a(p) = \sum_{\substack{2 \le j \le a \\ j \equiv a \pmod 2}} p^{j-2}(p-1)\, J_{a,j}(H_j(p)) +
+  \begin{cases}
+    E_a, & a \text{ 为偶数}, \\
+    J_{a,1}(H_1(p-1)), & a \text{ 为奇数}.
+  \end{cases}
+\end{equation}
+在路径顶点编号 $v_{2(j-u)} = r_u, v_{2v+1} = c_v$（端点 $v_0 = r_j, v_{2j+1} = c_j$）下，$H_j(c)$ 的负权边恰为 $j$ 条始于偶指标的长为 3 的弦 $(v_{2k}, v_{2k+3})$（权 $-1$），故每条外边与奇始边仅被 1 条三弦覆盖，每条内部偶始边至多被 2 条三弦覆盖。
+利用精确平方和不等式 $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$，对所有 $j \ge 1, c \ge 7$（及 $j = 1, c \ge 3$）均有 $\Delta(H_j(c)) \pm H_j(c) \succeq 0$。
+进而对所有 $p_k \ge 7$，张量积 $C = \bigotimes_{k=1}^r B_{a_k}(p_k)$ 满足 $\Delta - C \succeq 0$ 且 $\Delta + C \succ 0$，且 $\cut_C(\alpha, \beta) = 0$ 当且仅当 $\alpha = \beta = \pm\mathbf{1}$。
+\end{lemma}
+
+\begin{theorem}[维数无关 SOS 四点二分割不等式]\label{thm:zh-four-point}
+设 $N$ 为任意维数，$M \in \mathbb{Z}^{N \times N}$ 满足二分半正定性（即二分 Laplacian 二次型 $L_M(x, y) = \sum r_i x_i^2 + \sum c_j y_j^2 - 2 x^T M y \ge 0$），则对任意四个符号向量 $\alpha_0, \beta_0, \alpha_1, \beta_1 \in \{\pm 1\}^N$，均有
+\begin{align}
+  \cut_M(\alpha_1, \beta_1) &\le 3\bigl(\cut_M(\alpha_1, \beta_0) + \cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_0, \beta_1)\bigr), \label{eq:zh-3term} \\
+  \cut_M(\alpha_1, \beta_1) &\le 2\,\cut_M(\alpha_0, \beta_1) + 4\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr). \label{eq:zh-weighted}
+\end{align}
+当 $\alpha_0 = \beta_1 = \pm\mathbf{1}$ 时进一步有 $\cut_M(\alpha_1, \beta_1) \le 2(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0))$。
+\end{theorem}
+
+\begin{proof}
+取 $X_1 = (\alpha_0, \beta_1), X_2 = (-\alpha_0, -\beta_0), X_3 = (\alpha_1, \beta_0)$，则 $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$。由二次型恒等式 $3(L_M(X_1)+L_M(X_2)+L_M(X_3)) - L_M(X_1+X_2+X_3) = L_M(X_1-X_2)+L_M(X_2-X_3)+L_M(X_3-X_1) \ge 0$ 与 $2L_M(X_1)+4L_M(X_2)+4L_M(X_3)-L_M(X_1+X_2+X_3) = L_M(X_1-X_2-X_3)+2L_M(X_2-X_3) \ge 0$，同除以 4 即得证。
+\end{proof}
+
+\section{对素因子个数 $r$ 的归纳证明}
+利用精确 Kronecker 割切片恒等式 $\cut_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v}\,\cut_M(\zeta^{(u)}, \xi^{(v)})$ 以及终端切片下界 $\cut_M(\alpha, -\mathbf{1}) = \sum_{\alpha_u = +1} \Delta_u \ge g(M)$（等号当且仅当 $\alpha = -\mathbf{1} + 2e_{t_M}$），我们对因子个数 $m = 1, \dots, r$ 归纳证明定理~\ref{thm:zh-main}：
+\begin{itemize}
+  \item \textbf{无平方因子情形（$p_k \ge 7, c = p_m - 1 \ge 6$）：}对 $H_1(c) \otimes M$，若仅 $E_0 > 0$（或仅 $E_2 > 0$），割权恰为 $(c-1)E_0$，在终端分离时由终端切片下界取到严格唯一极小值 $(c-1)g$；若至少两条路径边非零，由 \eqref{eq:zh-weighted} 得 $c(E_0+E_1+E_2) - D \ge (2c-6)g > (c-1)g$。
+  \item \textbf{一般素数幂情形（$p_k \ge 13$）：}维持双归纳假设 (IH1) 任意非平凡割满足 $\cut_{C_m} \ge \frac{4}{5} g_m$，以及 (IH2) 当 $m \ge 2$ 时任意终端分离割满足 $\cut_{C_m} \ge g_m$ 且仅两个终端割取等。
+  基步 $m = 1$ 由 $p_1^{a_1-2}(p_1-1)(p_1-3) \ge \frac{4}{5} g_{a_1}(p_1)$（$p_1 \ge 13, a_1 \ge 2$）保证。
+  归纳步中，对每个块 $H_j(c) \otimes M$（$c \ge 12$）：全常切片（Case~1）有 $(c-7)d(M) \ge 3(c-7)g > (c-1)g$；单端非平凡（Case~2）给出精确值 $(c-1)E_0$（终端分离时唯一取等，非终端时连同所有内嵌块整体求和精确保持 $g_a(p)E_0 \ge \frac{4}{5}g_m$）；内点非平凡（Case~4a）同时激活一条奇始边（残权 $\ge c-3$）与一条偶始边（残权 $\ge c-7$），总贡献 $\ge \frac{4}{5}(2c-10)g > (c-1)g$；端点与内边同时非零（Case~4b）残权分别 $\ge c-2$ 与 $\ge c-8$，同样严格大于 $(c-1)g$；且当最外块 $H_a(p)$ 处于非 Case~2 时，仅最外块本身即贡献 $\ge \frac{4}{5}p^{a-2}(p-1)(2p-10)g > g_a(p)g$。由 \eqref{eq:zh-energy-cut} 即得定理~\ref{thm:zh-main}。 \qed
+\end{itemize}
+
+\section{Lean~4 纯内核形式化与零浮点 Rust 验证}
+全部核心定理（\texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{three\_point\_bipLap\_two}、\texttt{kron\_cut\_slice\_id}、\texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}、\texttt{gSeq\_closed}、\texttt{base\_ratio\_four\_fifths}、\texttt{sqfree\_step\_strict}、\texttt{general\_step\_case1\_strict}、\texttt{general\_step\_case4a\_strict}、\texttt{general\_step\_case4b\_strict}、\texttt{general\_step\_both\_ends\_strict}、\texttt{outermost\_block\_dominates\_ga}、\texttt{energy\_dual\_opt}）已在纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}）中完成零警告编译，\texttt{\#print axioms} 仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、表~\ref{tab:zh-exhaustive} 中的 $r \in \{2,3,4\}$ 全局穷举核验以及 4 项负向篡改测试。
+
+\begin{table}[ht]
+\centering
+\caption{定理~\ref{thm:zh-main} 在 $r \in \{2,3,4\}$ 偶 $\Omega(n)$ 阶上的精确穷举核验（精确 \texttt{i128} 算术）。}
+\label{tab:zh-exhaustive}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+阶数 $n$ & 精确 $\Emax(n)$ & 极大因子集个数 \\
+\midrule
+$7 \cdot 11 = 77$（$r=2$，无平方因子） & $240$ & $2$（$\Dodd, \Deven^*$） \\
+$13 \cdot 17 = 221$（$r=2$，无平方因子） & $768$ & $2$（$\Dodd, \Deven^*$） \\
+$13^2 \cdot 17^2 = 48{,}841$（$r=2$） & $476{,}248$ & $2$（$\Dodd, \Deven^*$） \\
+$13^3 \cdot 17 = 37{,}349$（$r=2$） & $306{,}528$ & $2$（$\Dodd, \Deven^*$） \\
+$7^2 \cdot 11 \cdot 13 = 7{,}007$（$r=3$） & $97{,}788$ & $2$（$\Dodd, \Deven^*$） \\
+$13^2 \cdot 17 \cdot 19 = 54{,}587$（$r=3$） & $918{,}216$ & $2$（$\Dodd, \Deven^*$） \\
+$7 \cdot 11 \cdot 13 \cdot 17 = 17{,}017$（$r=4$，无平方因子） & $406{,}576$ & $2$（$\Dodd, \Deven^*$） \\
+$13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$（$r=4$，无平方因子） & $2{,}822{,}896$ & $2$（$\Dodd, \Deven^*$） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{IlicBasic2011} A.~Ili\'c and M.~Ba\v{s}i\'c, \emph{New results on the energy of integral circulant graphs}, Appl.\ Math.\ Comput.\ \textbf{218} (2011), 3470--3482.
+\bibitem{JiangYang2026opp} J.~Jiang and C.~Yang, \emph{Energy Maximisation for Integral Circulant Graphs with Opposite-Parity Exponents}, arXiv:2608.29523 (August 2026).
+\bibitem{JiangYang2026odd} J.-W.~Jiang and C.-H.~Yang, \emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants}, Semantic Scholar Corpus ID 291543112 (August 2026).
+\bibitem{JiangYang2026same} J.~Jiang and C.~Yang, \emph{Maximum Energy of Integral Circulant Graphs with Same-Parity Exponents}, arXiv:2610.36883 / aiXiv:2610.02954 (October 2026).
+\bibitem{KlotzSander2007} W.~Klotz and T.~Sander, \emph{Some properties of unitary Cayley graphs}, Electron.\ J.\ Combin.\ \textbf{14} (2007), \#R45.
+\bibitem{LeSander2012} T.~A.~Le and J.~W.~Sander, \emph{Extremal energies of integral circulant graphs via multiplicativity}, Linear Algebra Appl.\ \textbf{437} (2012), 1408--1421.
+\bibitem{LiShiGutman2012} X.~Li, Y.~Shi, and I.~Gutman, \emph{Graph Energy}, Springer, New York, 2012.
+\bibitem{Roldan2026} D.~Rold\'an, \emph{Graph Energy Maximisation for Integral Circulant Graphs of Order $n = p^2 q^3$}, arXiv:2604.09491 (April 2026).
+\bibitem{SanderSander2011} J.~W.~Sander and T.~Sander, \emph{Integral circulant graphs of prime power order with maximal energy}, Linear Algebra Appl.\ \textbf{435} (2011), 3212--3232.
+\bibitem{SanderSander2013} J.~W.~Sander and T.~Sander, \emph{The exact maximal energy of integral circulant graphs with prime power order}, Contrib.\ Discrete Math.\ \textbf{8} (2013), 107--118.
+\bibitem{So2006} W.~So, \emph{Integral circulant graphs}, Discrete Math.\ \textbf{306} (2006), 153--158.
+\end{thebibliography}
+
+\end{document}
