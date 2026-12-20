@@ -980,6 +980,117 @@ fn verify_kink_cert(cert: &Json, tamper_mode: Option<&str>) -> Result<String, St
     Ok(format!("{name}: PASS (rank={rank}, E_LB < E_bond < E_cont & E_bond < E_site)"))
 }
 
+
+fn parse_flat_basis_polys(j: &Json) -> Vec<Poly3> {
+    j.as_arr()
+        .iter()
+        .map(|poly| {
+            let mut m = Poly3::new();
+            for term in poly.as_arr() {
+                let t = term.as_arr();
+                let deg = (t[0].as_usize(), t[1].as_usize(), t[2].as_usize());
+                let n = match &t[3] { Json::NumStr(s) => BigInt::from_str_dec(s).expect("n"), _ => panic!("num") };
+                let d = match &t[4] { Json::NumStr(s) => BigInt::from_str_dec(s).expect("d"), _ => panic!("den") };
+                let c = BigRat::new(n, d);
+                poly3_add_term(&mut m, deg, c);
+            }
+            m
+        })
+        .collect()
+}
+
+fn verify_site_kink_cert(cert: &Json, tamper_mode: Option<&str>) -> Result<String, String> {
+    let obj = cert.as_obj();
+    let name = obj["name"].as_str();
+    let kappa = obj["kappa"].as_rat_pair();
+    let e_site_lb = obj["E_site_LB"].as_rat_pair();
+    let e_bond_ub = obj["E_bond_UB"].as_rat_pair();
+    let pn_lb = obj["Delta_E_PN_LB"].as_rat_pair();
+    let mut c0 = obj["c0"].as_rat_pair();
+    if tamper_mode == Some("tamper_c0") {
+        c0 = c0.add(&BigRat::from_i64(1, 100));
+    }
+    let w_coeffs: Vec<BigRat> = obj["W_coeffs"].as_arr().iter().map(Json::as_rat_pair).collect();
+    if w_coeffs.len() != 4 {
+        return Err(format!("{name}: expected 4 W_coeffs"));
+    }
+
+    let bulk_basis = parse_flat_basis_polys(&obj["bulk_basis"]);
+    let mut q_bulk = parse_matrix(&obj["Q_bulk"]);
+    if tamper_mode == Some("break_bulk_psd") {
+        q_bulk[0][0] = q_bulk[0][0].sub(&BigRat::from_i64(10, 1));
+    }
+    let rank_b = verify_exact_psd_ldlt(&q_bulk)?;
+
+    let orig_basis = parse_flat_basis_polys(&obj["orig_basis"]);
+    let mut q_orig = parse_matrix(&obj["Q_orig"]);
+    if tamper_mode == Some("break_orig_psd") {
+        q_orig[0][0] = q_orig[0][0].sub(&BigRat::from_i64(10, 1));
+    }
+    let rank_o = verify_exact_psd_ldlt(&q_orig)?;
+
+    // Check 2 * (c0 + W(1)) == E_site_LB
+    let mut w1 = BigRat::zero();
+    for wc in &w_coeffs {
+        w1 = w1.add(wc);
+    }
+    if c0.add(&w1).mul(&BigRat::from_i64(2, 1)) != e_site_lb {
+        return Err(format!("{name}: 2*(c0 + W(1)) != E_site_LB"));
+    }
+
+    // Bulk identity: (kappa/2)(y-x)^2 + (1/8)(x^2-1)^2 + (1/8)(y^2-1)^2 - (W(y) - W(x)) == v_bulk^T Q_bulk v_bulk
+    let mut lhs_b = Poly3::new();
+    poly3_add_term(&mut lhs_b, (2, 0, 0), kappa.mul(&BigRat::from_i64(1, 2)));
+    poly3_add_term(&mut lhs_b, (1, 1, 0), kappa.mul(&BigRat::from_i64(-1, 1)));
+    poly3_add_term(&mut lhs_b, (0, 2, 0), kappa.mul(&BigRat::from_i64(1, 2)));
+    poly3_add_term(&mut lhs_b, (4, 0, 0), BigRat::from_i64(1, 8));
+    poly3_add_term(&mut lhs_b, (2, 0, 0), BigRat::from_i64(-1, 4));
+    poly3_add_term(&mut lhs_b, (0, 4, 0), BigRat::from_i64(1, 8));
+    poly3_add_term(&mut lhs_b, (0, 2, 0), BigRat::from_i64(-1, 4));
+    poly3_add_term(&mut lhs_b, (0, 0, 0), BigRat::from_i64(1, 4));
+    for (idx, wc) in w_coeffs.iter().enumerate() {
+        let deg = idx + 1;
+        poly3_add_term(&mut lhs_b, (0, deg, 0), wc.mul(&BigRat::from_i64(-1, 1)));
+        poly3_add_term(&mut lhs_b, (deg, 0, 0), wc.clone());
+    }
+    let rhs_b = expand_gram_poly3(&bulk_basis, &q_bulk);
+    if lhs_b != rhs_b {
+        return Err(format!("{name}: exact site-kink bulk polynomial identity mismatch"));
+    }
+
+    // Origin identity: 1/4 + (kappa/2 - 1/4)*x^2 + (1/8)*x^4 - W(x) - c0 == v_orig^T Q_orig v_orig
+    let mut lhs_o = Poly3::new();
+    poly3_add_term(&mut lhs_o, (0, 0, 0), BigRat::from_i64(1, 4).sub(&c0));
+    poly3_add_term(&mut lhs_o, (2, 0, 0), kappa.mul(&BigRat::from_i64(1, 2)).sub(&BigRat::from_i64(1, 4)));
+    poly3_add_term(&mut lhs_o, (4, 0, 0), BigRat::from_i64(1, 8));
+    for (idx, wc) in w_coeffs.iter().enumerate() {
+        let deg = idx + 1;
+        poly3_add_term(&mut lhs_o, (deg, 0, 0), wc.mul(&BigRat::from_i64(-1, 1)));
+    }
+    let rhs_o = expand_gram_poly3(&orig_basis, &q_orig);
+    if lhs_o != rhs_o {
+        return Err(format!("{name}: exact site-kink origin polynomial identity mismatch"));
+    }
+
+    // Check PN barrier strictly positive: E_site_LB - E_bond_UB == Delta_E_PN_LB > 0
+    let diff = e_site_lb.sub(&e_bond_ub);
+    if diff != pn_lb || !BigRat::zero().lt(&diff) {
+        return Err(format!("{name}: Peierls-Nabarro lower bound check failed"));
+    }
+
+    // Check E_site_LB^2 > (8/9)*kappa when beats_E_cont is true
+    let beats_cont = kappa == BigRat::from_i64(1, 4);
+    if beats_cont {
+        let e_cont_sq = kappa.mul(&BigRat::from_i64(8, 9));
+        if !e_cont_sq.lt(&e_site_lb.pow(2)) {
+            return Err(format!("{name}: E_site_LB^2 <= E_cont^2"));
+        }
+    }
+
+    let extra = if beats_cont { ", E_site_LB > E_cont" } else { "" };
+    Ok(format!("{name}: PASS (rank_bulk={rank_b}, rank_orig={rank_o}, PN_LB > 0{extra})"))
+}
+
 fn verify_all(json_str: &str) -> Result<Vec<String>, String> {
     let root = JsonParser::new(json_str).parse_val();
     let obj = root.as_obj();
@@ -992,6 +1103,11 @@ fn verify_all(json_str: &str) -> Result<Vec<String>, String> {
     }
     for c in obj["phi4_kink"].as_arr() {
         msgs.push(verify_kink_cert(c, None)?);
+    }
+    if let Some(site_arr) = obj.get("phi4_site_kink") {
+        for c in site_arr.as_arr() {
+            msgs.push(verify_site_kink_cert(c, None)?);
+        }
     }
     Ok(msgs)
 }
@@ -1018,6 +1134,14 @@ fn run_tamper_tests(json_str: &str) -> Result<(), String> {
             return Err(format!("tamper test kink/{mode} unexpectedly passed"));
         }
     }
+    if let Some(site_arr) = obj.get("phi4_site_kink") {
+        let site0 = &site_arr.as_arr()[0];
+        for mode in ["break_bulk_psd", "break_orig_psd", "tamper_c0"] {
+            if verify_site_kink_cert(site0, Some(mode)).is_ok() {
+                return Err(format!("tamper test site_kink/{mode} unexpectedly passed"));
+            }
+        }
+    }
     Ok(())
 }
 
@@ -1042,7 +1166,7 @@ fn main() {
         }
     }
     match run_tamper_tests(&data) {
-        Ok(()) => println!("=== NEGATIVE TAMPER TESTS: ALL 7 INVALID PERTURBATIONS REJECTED ==="),
+        Ok(()) => println!("=== NEGATIVE TAMPER TESTS: ALL 10 INVALID PERTURBATIONS REJECTED ==="),
         Err(e) => {
             eprintln!("TAMPER TEST FAILED: {e}");
             process::exit(1);
@@ -1059,7 +1183,7 @@ mod tests {
         let data = fs::read_to_string("../certificates/certificates.json")
             .expect("certificates.json must exist");
         let msgs = verify_all(&data).expect("all 15 certificates must pass");
-        assert_eq!(msgs.len(), 15);
+        assert_eq!(msgs.len(), 18);
         run_tamper_tests(&data).expect("all 7 negative tamper tests must be rejected");
     }
 }

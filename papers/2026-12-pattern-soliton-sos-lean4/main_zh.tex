@@ -1,0 +1,317 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{remark}[theorem]{注}
+
+\title{面向典型图灵斑图与孤子晶格模型的纯内核 Lean~4 与零浮点精确有理平方和证书}
+
+\author{苏铭楷 (MingKai Su)}
+\date{2026 年 12 月 20 日}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+图灵斑图形成与非线性晶格孤子理论中的变分基态问题，传统上主要依赖数值延拓、直接能量最小化或浮点半定规划（SDP）松弛进行研究；然而在秩亏最优面附近，浮点舍入误差会直接破坏松弛解的严格可行性。本文建立了一套机器核验、零浮点的严格认证框架，将精确有理平方和（SOS）分解与纯内核 Lean~4 形式化证明相结合，完整刻画了两类非线性物理经典模型：（i）一维与二维离散 Swift--Hohenberg（Brazovskii）斑图能量泛函，以及（ii）无约束与站点中心奇对称拓扑扇区下的离散 $\phi^4$ 扭结（多项式 Frenkel--Kontorova）孤子晶格。我们将内点法 SDP 求解器仅用作不可信候选生成器，再通过精确面约化（facial reduction）与有理仿射正交投影，构造出 18 份紧凑的精确有理证书。对于一维离散 Swift--Hohenberg 晶格（$c=3, \gamma=1$），我们在 $r \in \{-1/5, 0, 1/2, 1, 2\}$ 处认证了紧致有理能量密度下界，并在均匀态 $r=-1/5$（$E_{\mathrm{LB}} = E_{\mathrm{UB}} = 0$）与精确有理 3 周期晶体 $(2,-1,-1)$（$r=2$，$E_{\mathrm{LB}} = E_{\mathrm{UB}} = -7/6$）两处实现了严格零间隙闭合。对于二维方格 Swift--Hohenberg 模型（$c=4, \gamma=1$），精确解耦的 Legendre 平移 SOS 恒等式在 $r \in \{-1/4, 0, 1/2, 2, 4\}$ 处给出严格全局下界，严格认证了 $r=-1/4$ 时均匀态 $u\equiv 0$ 的全局最优性，并界定了测试周期试探态族中的最低能量构型（$r\in\{0,1/2\}$ 为 $4\times 4$ 二聚斑点晶体，$r\in\{2,4\}$ 为 $2\times 1$ 条纹态）。对于离散 $\phi^4$ 扭结晶格（$\kappa \in \{1/4, 1/2, 1, 2, 4\}$），3 格点离散 Bogomol'nyi SOS 证书给出的下界达到键中心扭结能量的 $93.4\%$ 至 $99.2\%$，同时显式有理剖面在全部 5 个耦合常数下形式化证明了亚连续极限不等式 $E_{\mathrm{bond}}^2 < (8/9)\kappa = E_{\mathrm{cont}}^2$。更进一步，通过在 2 格点体胞与原点胞上引入破缺奇对称的 4 次超势 $W(u) = \alpha(u - u^3/3) + \beta(u^2 - u^4/2)$，我们在 $\kappa \in \{1/4, 1/2, 1\}$ 处构造了 3 份站点中心奇扭结精确 SOS 证书，在 Lean~4 中机器证明了 $\kappa=1/4$ 处的超连续极限排序 $E_{\mathrm{site}} \ge 2361/5000 > \sqrt{2}/3 = E_{\mathrm{cont}}$，以及 $\kappa \in \{1/4, 1/2, 1\}$ 处严格为正的 Peierls--Nabarro 势垒 $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}} > 0$。全部 18 份证书均由零浮点、零 \texttt{unsafe} 的 Rust 校验器独立核验（18/18 证书通过，10/10 篡改测试拦截），并在纯内核 Lean~4.37.1 中完成了 27 条定理的形式化证明（零 Mathlib 依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理，经 \texttt{leanchecker} 审计通过），同时配套了仅精准导入 \texttt{Mathlib.Data.Real.Basic} 的实数桥接模块，将全部 18 条下界定理实例化至标准实数域 $\mathbb{R}$。所有 18 份精确有理证书与 5 条键中心扭结剖面均在附录中逐项完整刊出。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+为变分能量泛函建立严格的全局下界，是斑图形成与非线性晶格动力学领域的核心数学难题。在以 Swift--Hohenberg 方程~\cite{SwiftHohenberg1977} 与 Brazovskii 自由能泛函~\cite{Brazovskii1975} 为代表的空间延展斑图系统中，竞争性短程相互作用会选择有限波数调制、局域结构及多相晶态序~\cite{CrossHohenberg1993,BurkeKnobloch2006,BurkeKnobloch2007}。直接数值极小化或分岔延拓只能通过构造显式周期或局域构型给出变分\emph{上界}，无法排除更大周期或非周期构型具有更低能量的可能。在离散非线性 Klein--Gordon 与 Frenkel--Kontorova 晶格~\cite{PeyrardKruskal1984,BraunKivshar1998} 中存在互补的挑战：空间离散化破坏了连续平移不变性，将静态拓扑扭结分裂为稳定的键中心（bond-centered）极小值与不稳定的站点中心（site-centered）Peierls--Nabarro 鞍点，从而阻碍了经典连续 Bogomol'nyi 配方法~\cite{Bogomolnyi1976,Speight1997}。
+
+基于半定规划（SDP）的平方和（SOS）优化~\cite{Parrilo2003} 为非线性动力系统与连续介质力学中的多项式 Lyapunov 函数、零拉格朗日量与变分下界构造提供了系统的对偶机制~\cite{FantuzziGoluskin2016,Goluskin2018}。然而，标准内点法 SDP 求解器运行于 IEEE-754 双精度浮点算术之下。在相边界、精确周期晶体或钉扎于真空不动点的拓扑扭结扇区等紧致最优处，最优 Gram 矩阵必然落于半正定锥边界并严格秩亏。经典的有理 SOS 舍入理论（如 Peyrl 与 Parrilo~\cite{PeyrlParrilo2008}）依赖于严格内点可行性假设，因此在秩亏活跃面上必须结合显式面约化与精确后处理才能产出数学证明。
+
+本文针对上述两类经典晶格模型，实现了三阶段零捷径认证闭环：
+\begin{enumerate}
+  \item \textbf{不可信候选生成与精确有理化：} 使用浮点锥求解器（Clarabel）生成候选对偶乘子与 Gram 矩阵，再在有理数域 $\mathbb{Q}$ 上执行精确面约化与正交仿射投影，得到 18 份 Gram 矩阵条目仅含 1--10 位十进制数字的紧凑精确有理证书——其中 17 份在约化基上严格正定（$Q \succ 0$），二维 $r=-1/4$ 零间隙均匀态证书为秩 2 半正定矩阵（$Q_{3\times 3} \succeq 0$）。
+  \item \textbf{零浮点确定性 Rust 校验：} 独立 Rust 校验器（\texttt{\#![forbid(unsafe\_code)]}，零 \texttt{f32}/\texttt{f64} 类型，自研高精度整数与有理数算术）严格验证全部 18 份证书的多项式恒等匹配、精确有理 $LDL^T$ 正定性、亚连续上界不等式与 Peierls--Nabarro 势垒正性，并确定性拦截全部 10 项对抗性篡改测试。
+  \item \textbf{纯内核 Lean~4 形式化与精准 $\mathbb{R}$ 桥接：} 仅依赖 Lean~4.37.1 核心库（\texttt{Init}，零 Mathlib 依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）~\cite{deMouraUllrich2021}，我们在任意有序交换环 \texttt{OrderedCommRing}~$R$ 上形式化证明了 27 条定理：涵盖任意晶格尺寸 $N \ge 1$（1D）、$N_x, N_y \ge 1$（2D）与 $L \ge 1$（无约束与站点中心奇扭结链）的 18 条通用能量下界定理，以及 9 条零公理精确整数定理（5 条键中心亚连续上界、$\kappa=1/4$ 站点中心超连续下界，以及 $\kappa \in \{1/4, 1/2, 1\}$ 的 Peierls--Nabarro 势垒严格为正定理）。纯内核层通过独立内核检验器 \texttt{leanchecker} 审计；根目录的轻量化桥接文件 \texttt{RealBridge.lean} 仅精准导入 \texttt{Mathlib.Data.Real.Basic}（严禁伞状 \texttt{import Mathlib}），为全部 18 条下界定理构造了标准实数域 \texttt{OrderedCommRing} $\mathbb{R}$ 的具体推论。
+\end{enumerate}
+
+\section{模型定义与主要认证定理}\label{sec:models}
+
+为使定理在任意有序交换环 $R$（特别地，实数域 $\mathbb{R}$）上普遍成立，我们对能量不等式通分去分母，转化为等价的精确整系数形式。
+
+\subsection{模型 1A：一维离散 Swift--Hohenberg（Brazovskii）晶格}
+
+考虑长度为 $N \ge 1$ 的一维周期晶格，场构型为 $u : \mathbb{Z}/N\mathbb{Z} \to \mathbb{R}$。控制参数 $r \in \mathbb{Q}$（刚度 $c=3$，三次不对称系数 $\gamma=1$）下的离散 Swift--Hohenberg 能量密度为~\cite{Brazovskii1975,BurkeKnobloch2006}：
+\begin{equation}\label{eq:sh1d}
+  \mathcal{E}_{\mathrm{1D}}[u] = \frac{1}{N} \sum_{j=0}^{N-1} e_{\mathrm{1D}}(u_{j-1}, u_j, u_{j+1}),
+  \qquad
+  e_{\mathrm{1D}}(x,y,z) = \frac{1}{2}(x + y + z)^2 - \frac{r}{2} y^2 - \frac{1}{3} y^3 + \frac{1}{4} y^4.
+\end{equation}
+
+\begin{theorem}[一维离散 Swift--Hohenberg 认证下界]\label{thm:sh1d}
+对任意有序交换环 $R$、任意晶格尺寸 $N \ge 1$、任意周期构型 $u : \mathbb{Z}/N\mathbb{Z} \to R$ 以及表~\ref{tab:sh1d} 中的每组 $(r, E_{\mathrm{LB}})$，$\mathcal{E}_{\mathrm{1D}}[u] \ge E_{\mathrm{LB}}$ 的去分母整系数形式恒成立：
+\begin{equation}\label{eq:sh1d_cleared}
+  e_{\mathrm{den}} \sum_{j=0}^{N-1} \Bigl( 6 r_{\mathrm{den}} (u_{j-1} + u_j + u_{j+1})^2 - 6 r_{\mathrm{num}} u_j^2 - 4 r_{\mathrm{den}} u_j^3 + 3 r_{\mathrm{den}} u_j^4 \Bigr)
+  \;\ge\; 12 r_{\mathrm{den}} e_{\mathrm{num}} N.
+\end{equation}
+此外，在 $r = -1/5$ 与 $r = 2$ 处下界严格精确（$E_{\mathrm{LB}} = E_{\mathrm{UB}}$），分别由均匀态 $u_j \equiv 0$ 与 3 周期晶体 $(2,-1,-1)$ 达到。
+\end{theorem}
+
+\subsection{模型 1B：二维方格离散 Swift--Hohenberg 模型}
+
+在二维周期方格 $\mathbb{Z}/N_x\mathbb{Z} \times \mathbb{Z}/N_y\mathbb{Z}$（$N_x, N_y \ge 1$）上，记最近邻和 $s_{i,j} = u_{i+1,j} + u_{i-1,j} + u_{i,j+1} + u_{i,j-1}$。能量密度（$c=4, \gamma=1$）为：
+\begin{equation}\label{eq:sh2d}
+  \mathcal{E}_{\mathrm{2D}}[u] = \frac{1}{N_x N_y} \sum_{i=0}^{N_x-1} \sum_{j=0}^{N_y-1} e_{\mathrm{2D}}(u_{i,j}, s_{i,j}),
+  \qquad
+  e_{\mathrm{2D}}(u, s) = \frac{1}{2} s^2 - \frac{r}{2} u^2 - \frac{1}{3} u^3 + \frac{1}{4} u^4.
+\end{equation}
+
+\begin{theorem}[二维离散 Swift--Hohenberg 认证下界]\label{thm:sh2d}
+对任意有序交换环 $R$、任意 $N_x, N_y \ge 1$、任意周期构型 $u$ 及表~\ref{tab:sh2d} 中的每组 $(r, \lambda, E_{\mathrm{LB}})$，$\mathcal{E}_{\mathrm{2D}}[u] \ge E_{\mathrm{LB}}$ 的去分母整系数形式恒成立：
+\begin{equation}\label{eq:sh2d_cleared}
+  e_{\mathrm{den}} \sum_{i,j} \Bigl( 6 r_{\mathrm{den}} s_{i,j}^2 - 6 r_{\mathrm{num}} u_{i,j}^2 - 4 r_{\mathrm{den}} u_{i,j}^3 + 3 r_{\mathrm{den}} u_{i,j}^4 \Bigr)
+  \;\ge\; 12 r_{\mathrm{den}} e_{\mathrm{num}} N_x N_y.
+\end{equation}
+在 $r = -1/4$ 处，下界 $E_{\mathrm{LB}} = 0$ 精确且由 $u \equiv 0$ 达到。
+\end{theorem}
+
+\subsection{模型 2A：无约束离散 \texorpdfstring{$\phi^4$}{phi4} 扭结晶格}
+
+考虑含格点 $j = 0, 1, \dots, L+1$（$L \ge 1$）、谐振耦合 $\kappa \in \mathbb{Q}_{>0}$ 与双势阱 $V(u) = \frac{1}{4}(u^2-1)^2$ 的一维链：
+\begin{equation}\label{eq:kink}
+  H_{\phi^4}[u] = \sum_{j=0}^{L} \frac{\kappa}{2}(u_{j+1} - u_j)^2 + \sum_{j=0}^{L+1} \frac{1}{4}(u_j^2 - 1)^2,
+\end{equation}
+满足拓扑扭结边界条件 $u_0 = u_1 = -1$ 与 $u_L = u_{L+1} = +1$。连续极限下 Bogomol'nyi 精确扭结能量为 $E_{\mathrm{cont}}(\kappa) = \frac{4}{3}\sqrt{\kappa/2}$~\cite{Bogomolnyi1976}。
+
+\begin{theorem}[无约束离散 $\phi^4$ 扭结认证界]\label{thm:kink}
+对任意有序交换环 $R$、任意 $L \ge 1$、任意满足 $u_0=u_1=-1$ 且 $u_L=u_{L+1}=+1$ 的构型 $u$ 及表~\ref{tab:kink} 中的每组 $(\kappa, E_{\mathrm{LB}})$，$H_{\phi^4}[u] \ge E_{\mathrm{LB}}$ 恒成立。同时，附录表~\ref{tab:bond_profiles} 中列出的 5 条显式有理键中心剖面在纯内核 Lean~4 中严格证明了亚连续极限不等式 $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$。
+\end{theorem}
+
+\subsection{模型 2B：站点中心奇对称 \texorpdfstring{$\phi^4$}{phi4} 扭结与 Peierls--Nabarro 势垒}
+
+为从\emph{下方}严格认证站点中心鞍点能量 $E_{\mathrm{site}}$，我们限制在奇对称扇区 $u_{-j} = -u_j$（$u_0 = 0$）且正半链满足 $u_L = +1$（$L \ge 1$）。由奇对称性，全链能量等于正半链能量的两倍：
+\begin{equation}\label{eq:site_kink}
+  H_{\phi^4}^{\mathrm{site}}[u] = 2 \left[ \frac{1}{8} + \sum_{j=0}^{L-1} \frac{\kappa}{2}(u_{j+1} - u_j)^2 + \sum_{j=1}^{L-1} \frac{1}{4}(u_j^2 - 1)^2 \right].
+\end{equation}
+
+\begin{theorem}[站点中心奇扭结认证下界、超连续排序与 Peierls--Nabarro 势垒]\label{thm:site_kink}
+对任意有序交换环 $R$、任意 $L \ge 1$、任意满足 $u_0 = 0$ 与 $u_L = 1$ 的半链构型 $u$ 及表~\ref{tab:site_kink} 中的三组 $(\kappa, E_{\mathrm{site,LB}})$，$H_{\phi^4}^{\mathrm{site}}[u] \ge E_{\mathrm{site,LB}}$ 的整系数形式恒成立。进一步，Lean~4 中的精确整数核验证明两条直接推论：
+\begin{enumerate}
+  \item \textbf{$\kappa = 1/4$ 处的认证超连续排序：} $(2361/5000)^2 > 2/9 = E_{\mathrm{cont}}(1/4)^2$，严格证明 $H_{\phi^4}^{\mathrm{site}}[u] > E_{\mathrm{cont}}(1/4) > E_{\mathrm{bond}}(1/4)$。
+  \item \textbf{$\kappa \in \{1/4, 1/2, 1\}$ 处的认证 Peierls--Nabarro 势垒：} 结合定理~\ref{thm:kink} 的键中心有理上界 $E_{\mathrm{bond,UB}}$，严格证明 $\Delta E_{\mathrm{PN}}(\kappa) = E_{\mathrm{site}}(\kappa) - E_{\mathrm{bond}}(\kappa) \ge E_{\mathrm{site,LB}}(\kappa) - E_{\mathrm{bond,UB}}(\kappa) > 0$。
+\end{enumerate}
+\end{theorem}
+
+\section{精确有理 SOS 构造方法}\label{sec:method}
+
+四条定理均通过局部格点胞上的逐点代数 SOS 恒等式配以精确裂项相消（telescoping）提升至全局晶格：
+\begin{itemize}
+  \item \textbf{模型 1A：} 引入 14 项二元四次零拉格朗日量 $T(a,b)$，满足 $e_{\mathrm{1D}}(x,y,z) - E_{\mathrm{LB}} - (T(x,y) - T(y,z)) = v^T Q v$。在 $r=-1/5$（9 维基）与 $r=2$（7 维 3 周期面约化基）处消去奇异方向后均得到严格正定 Gram 矩阵。
+  \item \textbf{模型 1B：} 利用二维离散拉普拉斯零和恒等式 $\sum_{i,j}(s_{i,j} - 4 u_{i,j}) = 0$，引入有理 Legendre 乘子 $\lambda$ 将 5 变量局部能量解耦为 $\frac{1}{2}(s+\lambda)^2 + [1,u,u^2] Q_{3\times 3} [1,u,u^2]^T$（$r=-1/4$ 时为秩 2 半正定矩阵，其余四点均为满秩正定）。
+  \item \textbf{模型 2A：} 在 3 格点重叠胞上构造奇对称三次双格点超势 $W(a,b)$，在消去真空不动点 $(\pm 1, \pm 1, \pm 1)$ 的 8 维面约化基上得到严格正定 $Q_{8\times 8} \succ 0$，裂项求和得 $H_{\phi^4}[u] \ge 2 W(1,1) = E_{\mathrm{LB}}$。
+  \item \textbf{模型 2B（破缺奇对称 4 次超势）：} 将每个内部势阱平分至相邻两键，把正半链能量分解为原点胞与 $L-1$ 个 2 格点体胞：
+  \begin{equation}\label{eq:site_decomp}
+    \frac{1}{2} H_{\phi^4}^{\mathrm{site}}[u] = \ell_{\mathrm{orig}}(u_1) + \sum_{j=1}^{L-1} \ell_{\mathrm{bulk}}(u_j, u_{j+1}),
+  \end{equation}
+  其中 $\ell_{\mathrm{orig}}(x) = \frac{1}{4} + (\frac{\kappa}{2}-\frac{1}{4})x^2 + \frac{1}{8}x^4$，$\ell_{\mathrm{bulk}}(x,y) = \frac{\kappa}{2}(y-x)^2 + \frac{1}{8}(x^2-1)^2 + \frac{1}{8}(y^2-1)^2$。数值预探表明，纯奇对称 3 次超势在 $s \in \{2,3,4\}$ 宽度模板上均无法在 $\kappa=1/4$ 处突破 $E_{\mathrm{cont}}$，原因在于奇对称强迫体胞多项式同时在未使用的负真空 $(-1,-1)$ 处非负。在正半链上仅需在 $(+1,+1)$ 处归零，因此引入\emph{破缺奇对称 4 次超势}
+  \begin{equation}\label{eq:W_broken_odd}
+    W(u) = \alpha\Bigl(u - \frac{1}{3}u^3\Bigr) + \beta\Bigl(u^2 - \frac{1}{2}u^4\Bigr) = w_1 u + w_2 u^2 + w_3 u^3 + w_4 u^4
+  \end{equation}
+  与标量偏移 $c_0 \in \mathbb{Q}$，构造耦合恒等式 $\ell_{\mathrm{bulk}}(x,y) - (W(y)-W(x)) = v_{\mathrm{bulk}}^T Q_{\mathrm{bulk}} v_{\mathrm{bulk}}$（4 维真空面约化基，$Q_{\mathrm{bulk}} \succ 0$）与 $\ell_{\mathrm{orig}}(x) - W(x) - c_0 = v_{\mathrm{orig}}^T Q_{\mathrm{orig}} v_{\mathrm{orig}}$（3 维基，$Q_{\mathrm{orig}} \succ 0$），裂项求和即得 $H_{\phi^4}^{\mathrm{site}}[u] \ge 2(c_0 + W(1)) = E_{\mathrm{site,LB}}$。
+\end{itemize}
+
+在每个约化基上，多项式系数匹配构成精确有理线性系统 $A\mathbf{z}=\mathbf{b}$；我们将 Clarabel 浮点解舍入为短有理向量 $\mathbf{z}_0$ 后执行精确正交投影 $\mathbf{z}_{\mathrm{exact}} = \mathbf{z}_0 + A^T(AA^T)^{-1}(\mathbf{b}-A\mathbf{z}_0) \in \mathbb{Q}^d$，并通过精确有理 $LDL^T$ 分解导出严格正定（或半正定）平方和表示。
+
+\section{认证结果与物理分析}\label{sec:results}
+
+图~\ref{fig:bounds} 汇总了模型 1A、1B 与 2A 的 15 组认证上下界，表~\ref{tab:sh1d}--\ref{tab:site_kink} 给出全部定量结果。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_bounds.pdf}
+  \caption{模型 1A、1B 与 2A 的精确有理 SOS 下界 $E_{\mathrm{LB}}$（红色虚线方块）与精确有理变分上界 $E_{\mathrm{UB}}$（蓝色实心圆点）对比。}
+  \label{fig:bounds}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{模型 1A（一维离散 Swift--Hohenberg，$c=3, \gamma=1$）：精确有理下界、周期上界与零间隙闭合。}
+  \label{tab:sh1d}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    $r$ & $E_{\mathrm{LB}}$（精确） & $E_{\mathrm{LB}}$（小数） & $E_{\mathrm{UB}}$（小数） & 间隙 & 相 / 极小构型 & Gram $Q$ \\
+    \midrule
+    $-1/5$ & $0$ & $0.000000$ & $0.000000$ & $0$（精确） & 均匀态 $u \equiv 0$ & $9\times 9$（秩 9） \\
+    $0$    & $-1/125$ & $-0.008000$ & $-0.007380$ & $0.000620$ & 3 周期 $(a,b,b)$ & $10\times 10$（秩 10） \\
+    $1/2$  & $-27/200$ & $-0.135000$ & $-0.133617$ & $0.001383$ & 3 周期 $(a,b,b)$ & $10\times 10$（秩 10） \\
+    $1$    & $-3/8$ & $-0.375000$ & $-0.373248$ & $0.001752$ & 3 周期 $(a,b,b)$ & $10\times 10$（秩 10） \\
+    $2$    & $-7/6$ & $-1.166667$ & $-1.166667$ & $0$（精确） & 3 周期 $(2,-1,-1)$ & $7\times 7$（秩 7） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在二维 Swift--Hohenberg 模型（表~\ref{tab:sh2d}）中，$r = -1/4$ 时均匀态 $u \equiv 0$ 被严格认证为全局最优；$r = 0$ 时显式周期试探态已给出严格负能量（$E_{\mathrm{UB}} = -0.011992 < 0$），从而严格排除了均匀态的全局最优性。在本文测试的周期试探态族中，$r \in \{0, 1/2\}$ 时 $4\times 4$ 二聚斑点晶体能量最低，$r \in \{2, 4\}$ 时 $2\times 1$ 条纹态能量最低（因 $r \ge 0$ 时单格点解耦下界仍保留非零间隙，表~\ref{tab:sh2d} 中严格标注为「最佳试探态」而非全局已证极小值）。
+
+\begin{table}[t]
+  \centering
+  \caption{模型 1B（二维方格 Swift--Hohenberg，$c=4, \gamma=1$）：有理乘子 $\lambda$、认证下界、周期上界与所测周期族中的最佳试探态。}
+  \label{tab:sh2d}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    $r$ & $\lambda$ & $E_{\mathrm{LB}}$（精确） & $E_{\mathrm{LB}}$（小数） & $E_{\mathrm{UB}}$（小数） & 最佳试探态 & $Q_{3\times 3}$ 秩 \\
+    \midrule
+    $-1/4$ & $0$ & $0$ & $0.000000$ & $0.000000$ & 均匀态 $u \equiv 0$（精确） & 2（精确零间隙） \\
+    $0$    & $-1/50$ & $-3/200$ & $-0.015000$ & $-0.011992$ & $4\times 4$ 二聚斑点 & 3 \\
+    $1/2$  & $-3/50$ & $-67/500$ & $-0.134000$ & $-0.119012$ & $4\times 4$ 二聚斑点 & 3 \\
+    $2$    & $-37/200$ & $-251/200$ & $-1.255000$ & $-1.107956$ & $2\times 1$ 条纹 & 3 \\
+    $4$    & $-7/20$ & $-227/50$ & $-4.540000$ & $-4.350766$ & $2\times 1$ 条纹 & 3 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+对于离散 $\phi^4$ 扭结晶格（表~\ref{tab:kink} 与表~\ref{tab:site_kink}），3 格点无约束下界在全部 5 个耦合常数下捕获了 $93.37\%$ 至 $99.22\%$ 的键中心能量，而 2 格点破缺奇对称 4 次超势在 $\kappa \in \{1/4, 1/2, 1\}$ 处给出的站点中心下界则分别捕获了数值 Peierls--Nabarro 势垒的 $99.92\%$、$99.60\%$ 与 $88.97\%$，并在 $\kappa = 1/4$ 处严格认证了 $E_{\mathrm{bond}} < E_{\mathrm{cont}} < E_{\mathrm{site}}$。对于更弱离散度 $\kappa \in \{2, 4\}$，势垒指数衰减至 $2.7\times 10^{-5}$ 与 $4\times 10^{-7}$，仍保留为表~\ref{tab:kink} 中的数值上界对比。
+
+\begin{table}[t]
+  \centering
+  \caption{模型 2A（无约束离散 $\phi^4$ 扭结）：3 格点 Bogomol'nyi SOS 认证下界、紧致比、有理上界与连续极限 $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$。}
+  \label{tab:kink}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    $\kappa$ & $E_{\mathrm{LB}}$（精确） & $E_{\mathrm{LB}}$（小数） & $E_{\mathrm{LB}}/E_{\mathrm{bond}}$ & $E_{\mathrm{bond,UB}}$ & $E_{\mathrm{site,UB}}$ & $E_{\mathrm{cont}}$ \\
+    \midrule
+    $1/4$ & $73/200$    & $0.365000$ & $93.37\%$ & $0.390908$ & $0.472264$ & $0.471405$ \\
+    $1/2$ & $589/1000$  & $0.589000$ & $93.73\%$ & $0.628394$ & $0.650790$ & $0.666667$ \\
+    $1$   & $891/1000$  & $0.891000$ & $96.34\%$ & $0.924870$ & $0.926702$ & $0.942809$ \\
+    $2$   & $13/10$     & $1.300000$ & $98.35\%$ & $1.321807$ & $1.321834$ & $1.333333$ \\
+    $4$   & $1863/1000$ & $1.863000$ & $99.22\%$ & $1.877627$ & $1.877627$ & $1.885618$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{模型 2B（站点中心奇对称 $\phi^4$ 扭结）：认证下界 $E_{\mathrm{site,LB}}$、认证 Peierls--Nabarro 势垒下界 $\Delta E_{\mathrm{PN,LB}} > 0$ 与连续极限对比。}
+  \label{tab:site_kink}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    $\kappa$ & $E_{\mathrm{site,LB}}$（精确） & $E_{\mathrm{site,LB}}$（小数） & $E_{\mathrm{bond,UB}}$ & $\Delta E_{\mathrm{PN,LB}}$ & 占数值势垒比 & 与 $E_{\mathrm{cont}}$ 对比 \\
+    \midrule
+    $1/4$ & $2361/5000$  & $0.472200$ & $0.390908$ & $0.081292$ & $99.92\%$ & $> E_{\mathrm{cont}}$（已认证） \\
+    $1/2$ & $6507/10000$ & $0.650700$ & $0.628394$ & $0.022306$ & $99.60\%$ & $< E_{\mathrm{cont}}$ \\
+    $1$   & $1853/2000$  & $0.926500$ & $0.924870$ & $0.001630$ & $88.97\%$ & $< E_{\mathrm{cont}}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{零浮点 Rust、纯内核 Lean~4 与精准实数桥接核验}\label{sec:verification}
+
+全部 18 份证书均通过两套完全独立的确定性校验体系验证：
+\begin{itemize}
+  \item \textbf{零浮点 Rust 校验器：} 在 \texttt{RUSTFLAGS="-D warnings"} 下通过 \texttt{cargo test --release}（耗时 $0.08\,\mathrm{s}$），全部 18/18 份证书逐项通过多项式恒等式与精确有理 $LDL^T$ 正定性核验，全部 10/10 项对抗篡改测试（含 \texttt{break\_bulk\_psd}、\texttt{break\_orig\_psd}、\texttt{tamper\_c0}）确定性报错拦截。
+  \item \textbf{纯内核 Lean~4.37.1（Tier~A）与精准 $\mathbb{R}$ 桥接（Tier~C）：} 纯 \texttt{Init} 内核库（\texttt{lean/}）在 $32\,\mathrm{s}$ 内零警告编译全部 27 条定理，\texttt{\#print axioms} 审计确认 18 条下界定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}，9 条整数上界与势垒定理依赖 0 条公理，并通过 \texttt{leanchecker Proofs} 独立检验。根目录的 \texttt{RealBridge.lean} 仅精准导入 \texttt{Mathlib.Data.Real.Basic}（无伞状导入），在差异触发 CI 上为全部 18 条下界定理完成 \texttt{OrderedCommRing} $\mathbb{R}$ 实例化。
+\end{itemize}
+
+\section{结论与代码获取}\label{sec:conclusion}
+
+本文证明了精确有理 SOS 证书结合面约化、破缺奇对称 4 次半链超势与纯内核 Lean~4 形式化，能够为斑图形成与非线性晶格孤子模型建立无懈可击的机器核验变分界——首次以纯内核形式化定理严格认证了站点中心扭结超连续排序与正 Peierls--Nabarro 势垒。全部 Lean~4.37.1 证明文件、精准实数桥接、精确有理证书与零浮点 Rust 校验器均已归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research} 的 \texttt{papers/2026-12-pattern-soliton-sos-lean4} 目录。
+
+\begin{thebibliography}{99}
+
+\bibitem{SwiftHohenberg1977}
+J.~Swift and P.~C.~Hohenberg,
+``Hydrodynamic fluctuations at the convective instability,''
+\textit{Physical Review A} \textbf{15}, 319--328 (1977).
+DOI: \href{https://doi.org/10.1103/PhysRevA.15.319}{10.1103/PhysRevA.15.319}.
+
+\bibitem{Brazovskii1975}
+S.~A.~Brazovskii,
+``Phase transition of an isotropic system to a nonuniform state,''
+\textit{Zh. Eksp. Teor. Fiz.} \textbf{68}, 175--185 (1975)
+[\textit{Sov. Phys. JETP} \textbf{41}, 85--89 (1975)].
+
+\bibitem{CrossHohenberg1993}
+M.~C.~Cross and P.~C.~Hohenberg,
+``Pattern formation outside of equilibrium,''
+\textit{Reviews of Modern Physics} \textbf{65}, 851--1112 (1993).
+DOI: \href{https://doi.org/10.1103/RevModPhys.65.851}{10.1103/RevModPhys.65.851}.
+
+\bibitem{BurkeKnobloch2006}
+J.~Burke and E.~Knobloch,
+``Localized states in the generalized Swift--Hohenberg equation,''
+\textit{Physical Review E} \textbf{73}, 056211 (2006).
+
+\bibitem{BurkeKnobloch2007}
+J.~Burke and E.~Knobloch,
+``Snakes and ladders: localized states in the Swift--Hohenberg equation,''
+\textit{Physics Letters A} \textbf{360}, 681--688 (2007).
+
+\bibitem{PeyrardKruskal1984}
+M.~Peyrard and M.~D.~Kruskal,
+``Kink dynamics in the highly discrete sine-Gordon system,''
+\textit{Physica D: Nonlinear Phenomena} \textbf{14}, 88--102 (1984).
+
+\bibitem{BraunKivshar1998}
+O.~M.~Braun and Yu.~S.~Kivshar,
+``Nonlinear dynamics of the Frenkel--Kontorova model,''
+\textit{Physics Reports} \textbf{306}, 1--108 (1998).
+
+\bibitem{Bogomolnyi1976}
+E.~B.~Bogomol'nyi,
+``The stability of classical solutions,''
+\textit{Soviet Journal of Nuclear Physics} \textbf{24}, 449--454 (1976).
+
+\bibitem{Speight1997}
+J.~M.~Speight,
+``A discrete $\phi^4$ system without a Peierls--Nabarro barrier,''
+\textit{Nonlinearity} \textbf{10}(6), 1615--1625 (1997).
+DOI: \href{https://doi.org/10.1088/0951-7715/10/6/010}{10.1088/0951-7715/10/6/010},
+arXiv:patt-sol/9703005.
+
+\bibitem{Parrilo2003}
+P.~A.~Parrilo,
+``Semidefinite programming relaxations for semialgebraic problems,''
+\textit{Mathematical Programming} \textbf{96}, 293--320 (2003).
+DOI: \href{https://doi.org/10.1007/s10107-003-0387-5}{10.1007/s10107-003-0387-5}.
+
+\bibitem{PeyrlParrilo2008}
+H.~Peyrl and P.~A.~Parrilo,
+``Computing sum of squares decompositions with rational coefficients,''
+\textit{Theoretical Computer Science} \textbf{409}, 269--281 (2008).
+
+\bibitem{FantuzziGoluskin2016}
+G.~Fantuzzi, D.~Goluskin, D.~Huang, and S.~I.~Chernyshenko,
+``Bounds for deterministic and stochastic dynamical systems using sum-of-squares optimization,''
+\textit{SIAM Journal on Applied Dynamical Systems} \textbf{15}, 1962--1988 (2016).
+DOI: \href{https://doi.org/10.1137/15M1053347}{10.1137/15M1053347}.
+
+\bibitem{Goluskin2018}
+D.~Goluskin,
+``Bounding averages rigorously using semidefinite programming: mean moments of the Lorenz system,''
+\textit{Journal of Nonlinear Science} \textbf{28}, 621--651 (2018).
+DOI: \href{https://doi.org/10.1007/s00332-017-9421-2}{10.1007/s00332-017-9421-2}.
+
+\bibitem{deMouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \textit{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, vol.~12699, pp.~625--635, Springer, Cham (2021).
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+
+\input{appendix_certificates.tex}
+
+\end{document}
