@@ -2,5 +2,7 @@
   "aixiv_id": "2612.07486",
   "category": "cond-mat.str-el",
   "short_title": "2026-12: Exact Four-Regime Bounds for 2D Triangular J1-J2 Heisenberg AF",
-  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3"
+  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3",
+  "ai_contribution": "ai-assisted",
+  "ai_statement": "AI-assisted research workflow with automated referee and verification gates (see WAVE1_REFEREE_AUDIT.md and OWNER_REVIEW_HANDOFF.md). All key theorems, periodic-torus covering identities, and global block-PSD proofs are formally verified in pure-kernel Lean 4.37.1 (zero Mathlib, zero sorry, zero custom axioms) and cross-checked by a zero-float, zero-unsafe Rust verifier (43/43 checks including adversarial tamper tests); human owner review governs approval and publication."
 }
