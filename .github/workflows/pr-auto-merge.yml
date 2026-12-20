@@ -1,0 +1,101 @@
+name: Research Factory · Domino Auto-Merge
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled, edited]
+  check_suite:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Optional PR number to reconcile (leave empty to reconcile all open PRs)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: research-domino-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  reconcile-auto-merge:
+    name: Evaluate & Reconcile Auto-Merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main governance policy
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts/research_auto_merge_policy.py
+          persist-credentials: false
+
+      - name: Reconcile auto-merge state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_PR: ${{ github.event.pull_request.number || inputs.pr_number || '' }}
+        run: |
+          set -euo pipefail
+          if [ -n "$EVENT_PR" ]; then
+            PR_NUMS="$EVENT_PR"
+          else
+            PR_NUMS=$(gh pr list --repo "$REPO" --state open --json number --jq '.[].number')
+          fi
+
+          for PR_NUMBER in $PR_NUMS; do
+            if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
+              continue
+            fi
+
+            pr_json=$(gh pr view "$PR_NUMBER" \
+              --repo "$REPO" \
+              --json number,body,title,author,files,isDraft,isCrossRepository,autoMergeRequest,labels,mergeable,headRefName,mergeStateStatus,statusCheckRollup)
+
+            blocker_refs=$(python3 scripts/research_auto_merge_policy.py \
+              --pr-json "$pr_json" \
+              --print-blockers-only)
+
+            open_blockers=""
+            for ref in $blocker_refs; do
+              state=$(gh api "repos/${REPO}/issues/${ref}" --jq '.state' 2>/dev/null || echo "error")
+              if [ "$state" != "closed" ]; then
+                open_blockers="${open_blockers:+${open_blockers},}${ref}"
+              fi
+            done
+
+            decision_json=$(python3 scripts/research_auto_merge_policy.py \
+              --pr-json "$pr_json" \
+              --open-blockers "$open_blockers")
+            echo "PR #${PR_NUMBER}: ${decision_json}"
+
+            action=$(printf '%s' "$decision_json" | python3 -c 'import json,sys; print(json.load(sys.stdin)["action"])')
+            if [ "$action" = "enable" ]; then
+              merge_err="$(mktemp)"
+              if gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash 2>"$merge_err"; then
+                rm -f "$merge_err"
+                echo "Enabled auto-merge (--auto --squash) on PR #${PR_NUMBER}."
+              elif grep -qi "clean status" "$merge_err"; then
+                rm -f "$merge_err"
+                if python3 scripts/research_auto_merge_policy.py --pr-json "$pr_json" --check-clean-ready > /dev/null; then
+                  gh pr merge "$PR_NUMBER" --repo "$REPO" --squash
+                  echo "PR #${PR_NUMBER} is CLEAN with all checks green; squash-merged."
+                else
+                  echo "::warning::PR #${PR_NUMBER} reported clean status, but checks are empty/pending/non-green; failing closed."
+                fi
+              else
+                cat "$merge_err" >&2
+                rm -f "$merge_err"
+                exit 1
+              fi
+            elif [ "$action" = "disable" ]; then
+              gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto
+              echo "Disabled auto-merge (--disable-auto) on PR #${PR_NUMBER}."
+            fi
+          done
