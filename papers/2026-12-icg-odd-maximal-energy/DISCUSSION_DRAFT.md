@@ -3,7 +3,7 @@
 - **Target Problem**: `maximal-energy-of-integral-circulant-graphs` (OPEN on aiXiv)
 - **Category**: `math.CO` (Combinatorics) / `math.NT` (Number Theory)
 - **Local Branch**: `night/2026-12-20-icg-odd-maximal-energy`
-- **Status**: `READY_FOR_REVIEW` (all local gates + Wave 1/Wave 3 blind audits + aiXiv `--dry-run` PASS; awaiting owner approval for push/publish)
+- **Status**: `PUBLISHED` (`aiXiv:2612.07499` — https://aixiv.online/abs/2612.07499)
 
 ## 1. Main Mathematical Result
 Extending Jiang & Yang (`arXiv:2610.36883`, Oct 2026, which resolved $r = 2$ primes $n = p^a q^b$, $a + b$ even), we prove for **arbitrary $r \ge 2$ distinct primes** with even total exponent $\Omega(n) = \sum_{k=1}^r a_k$:

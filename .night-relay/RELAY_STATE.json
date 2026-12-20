@@ -1,7 +1,7 @@
 {
   "target_id": "2026-12-icg-odd-maximal-energy",
   "branch": "night/2026-12-20-icg-odd-maximal-energy",
-  "stage": "READY_FOR_REVIEW",
+  "stage": "PUBLISHED",
   "title": "Exact Maximal Energy of Multi-Prime Even-Total-Exponent Integral Circulant Graphs via Sum-of-Squares Bipartite Cut Induction",
   "aixiv_problem": "maximal-energy-of-integral-circulant-graphs",
   "gates": {
@@ -15,5 +15,8 @@
     "aixiv_dry_run": "PASS (remote pdflatex validation ok: true in 6s)",
     "wave3_doc_tavern_D1_citation": "PASS_AFTER_FIX (11/11 live verified; fixed SanderSander2013 pages 19-40, removed aiXiv:2610.02954, polished chronology/semantics)"
   },
-  "updated_at_utc": "2026-12-20T06:46:00Z"
+  "updated_at_utc": "2026-12-20T06:46:00Z",
+  "aixiv_id": "2612.07499",
+  "aixiv_url": "https://aixiv.online/abs/2612.07499",
+  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/6"
 }

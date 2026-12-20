@@ -11,5 +11,7 @@
   "license": "CC-BY-4.0",
   "abstract": "Let n = prod_{k=1}^r p_k^{a_k} be a composite integer with r >= 2 distinct primes and positive exponents whose total multiplicity Omega(n) = sum_{k=1}^r a_k is even. Extending Jiang and Yang (arXiv:2610.36883, r = 2), we resolve the multi-prime maximal graph energy problem for integral circulant graphs ICG_n(D) for arbitrary r >= 2 distinct primes whenever all p_k >= 13 (and all p_k >= 7 in the squarefree case), proving E_max(n) = (1/2)(n + prod d_{a_k}(p_k) - 2 prod g_{a_k}(p_k)) with exactly two complementary maximizers D_odd(n) and D_even(n) \\ {n}. Our dimension-independent Sum-of-Squares bipartite cut induction is backed by pure-kernel Lean 4.37.1 formalization (Init only, 0 sorry, 0 native_decide) and a standalone zero-float Rust verifier.",
   "category": "math.CO",
-  "short_title": "2026-12: Exact Maximal Energy of Multi-Prime Even-Omega Integral Circulant Graphs"
+  "short_title": "2026-12: Exact Maximal Energy of Multi-Prime Even-Omega Integral Circulant Graphs",
+  "aixiv_id": "2612.07499",
+  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/6"
 }
