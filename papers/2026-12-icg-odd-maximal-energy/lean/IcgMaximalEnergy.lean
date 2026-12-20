@@ -8,13 +8,15 @@
   1. Dimension-independent Sum-of-Squares 4-point bipartite cut inequalities (3-term, weighted 2/4/4,
      and 2-term) for ANY finite bipartite PSD matrix M of arbitrary dimension N.
   2. Exact Kronecker cut-slice identity: `L_{A ⊗ M}(ζ, ξ) = ∑_{u,v} A_{u,v} L_M(ζ^(u), ξ^(v))`.
-  3. Exact 3-chord quadratic transfer lemmas proving `Δ(H_j(c)) ± H_j(c) ⪰ 0` for all `c ≥ 7`.
-  4. Exact prime-power arithmetic: `g_a(p)` recurrence, positivity, and the 1D `4/5` cut-dominance
-     base bound `5 * p^(a-2) * (p-1) * (p-3) ≥ 4 * g_a(p)` for all `p ≥ 13, a ≥ 2`.
-  5. Exact inductive cut-dominance and terminal-cut uniqueness steps for:
-       (a) Squarefree multi-prime products (`H_1(p-1) ⊗ M`, `p ≥ 7`, arbitrary `r ≥ 2`), and
-       (b) General prime-power multi-prime products (`H_j(c) ⊗ M`, `c ≥ 12` / `p ≥ 13`, `j ≥ 1`, `r ≥ 2`).
-  6. Energy-to-cut correspondence and exact maximizer characterization.
+  3. Exact 3-chord scalar quadratic transfer inequalities (`three_chord_sos_minus`, `three_chord_sos_plus`)
+     underlying the PSD/PD certification of `Δ(H_j(c)) ± H_j(c)`.
+  4. Exact prime-power arithmetic: `gSeq_closed`, positivity, `base_ratio_four_fifths`
+     (`5 * p^(a-2) * (p-1) * (p-3) ≥ 4 * g_a(p)`), and `outermost_block_dominates_ga` for `p ≥ 13, a ≥ 2`.
+  5. Exact inductive cut-dominance inequalities for:
+       (a) Squarefree step (`sqfree_step_strict`, `c ≥ 6`), and
+       (b) General prime-power steps (`general_step_case1_strict`, `general_step_case4a_strict`,
+           `general_step_case4b_strict`, `general_step_both_ends_strict`, `c ≥ 12`).
+  6. Energy-to-cut duality and exact optimality equivalence (`energy_dual_opt`, `energy_dual_eq_iff`).
 -/
 
 namespace IcgMaximalEnergy
@@ -644,6 +646,7 @@ end IcgMaximalEnergy
 #print axioms IcgMaximalEnergy.kron_cut_slice_id
 #print axioms IcgMaximalEnergy.three_chord_sos_minus
 #print axioms IcgMaximalEnergy.three_chord_sos_plus
+#print axioms IcgMaximalEnergy.gSeq_closed
 #print axioms IcgMaximalEnergy.base_ratio_four_fifths
 #print axioms IcgMaximalEnergy.sqfree_step_strict
 #print axioms IcgMaximalEnergy.general_step_case1_strict

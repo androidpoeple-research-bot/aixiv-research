@@ -57,7 +57,7 @@
 \begin{itemize}
   \item 对于素数幂阶 $n = p^a$（$r = 1$），Sander 与 Sander \cite{SanderSander2011,SanderSander2013} 给出了精确能量公式并完全确定了 $\Emax(p^a)$ 及全部极大因子集；乘性界与特类结果见 \cite{IlicBasic2011,LeSander2012}。
   \item 对于 $n = p^2 q^3$，Rold\'an \cite{Roldan2026} 建立了棋盘因子集的 Kronecker 谱分解并猜想其对所有互异奇素数全局最优。
-  \item 对于异奇偶指数 $n = p^{2r} q^{2s+1}$（$r = 2, q \ge 5$），Jiang 与 Yang \cite{JiangYang2026opp} 利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性，并在 \cite{JiangYang2026odd} 中推进了奇总指数情形。
+  \item 对于异奇偶指数 $n = p^{2u} q^{2s+1}$（$r = 2, q \ge 5$），Jiang 与 Yang \cite{JiangYang2026opp} 利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性，并在 \cite{JiangYang2026odd} 中推进了奇总指数情形。
   \item 对于同奇偶指数 $n = p^a q^b$（$r = 2$，$a + b$ 为偶数，$p, q \ge 5$），由于顶端坐标 $d = n$ 处的正负抵消导致直接半正定界不再紧致，Jiang 与 Yang \cite{JiangYang2026same} 将问题化归为终端分离加权割，通过 22 页的双块路径积分析证明了 $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2g_a(p)g_b(q)]$ 且仅有 $\Dodd(n)$ 与 $\Deven^*(n)$ 两个极大因子集。
 \end{itemize}
 
@@ -145,7 +145,7 @@
 
 \section{Lean~4 纯内核形式化与零浮点 Rust 验证}
 全部核心定理（\texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{three\_point\_bipLap\_two}、\texttt{kron\_cut\_slice\_id}、\texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}、\texttt{gSeq\_closed}、\texttt{base\_ratio\_four\_fifths}、\texttt{sqfree\_step\_strict}、\texttt{general\_step\_case1\_strict}、\texttt{general\_step\_case4a\_strict}、\texttt{general\_step\_case4b\_strict}、\texttt{general\_step\_both\_ends\_strict}、\texttt{outermost\_block\_dominates\_ga}、\texttt{energy\_dual\_opt}）已在纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}）中完成零警告编译，\texttt{\#print axioms} 仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
-同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、表~\ref{tab:zh-exhaustive} 中的 $r \in \{2,3,4\}$ 全局穷举核验以及 4 项负向篡改测试。
+同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、10 组 $r \in \{2,3,4\}$ 全局穷举核验（表~\ref{tab:zh-exhaustive} 展示其中 8 组定理区间样本，另含 $3\cdot 5\cdot 7\cdot 11$ 与 $5^2\cdot 7\cdot 11$ 两组小素数探索样本）以及 4 项负向篡改测试。
 
 \begin{table}[ht]
 \centering
