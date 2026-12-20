@@ -1305,10 +1305,228 @@ private theorem kink_of_cert (c : KinkCert) (hvalid : kinkCertValid c = true) :
     le_of_sub_nonneg hsum
   exact nat_cancel_ofNat hscale_pos hscaled
 
+
+-- ============================================================================
+-- Section 5B: Model 2B Site-Centered Odd φ⁴ Kink (Peierls–Nabarro Barrier)
+-- ============================================================================
+
+private def siteBulkLocal (k_num k_den : Int) (x y : R) : R :=
+  let d := sub y x
+  let vx := sub (pow x 2) one
+  let vy := sub (pow y 2) one
+  add (mul (ofInt (12 * k_num)) (mul d d))
+      (add (mul (ofInt (3 * k_den)) (mul vx vx))
+           (mul (ofInt (3 * k_den)) (mul vy vy)))
+
+private def siteOrigLocal (k_num k_den : Int) (x : R) : R :=
+  let vx := sub (pow x 2) one
+  add (ofInt (3 * k_den))
+      (add (mul (ofInt (12 * k_num)) (mul x x))
+           (mul (ofInt (3 * k_den)) (mul vx vx)))
+
+private def siteBulkSparse (k_num k_den : Int) : Poly3Sparse :=
+  let d : Poly3Sparse := [((0,1,0), 1), ((1,0,0), -1)]
+  let vx : Poly3Sparse := [((2,0,0), 1), ((0,0,0), -1)]
+  let vy : Poly3Sparse := [((0,2,0), 1), ((0,0,0), -1)]
+  scaleSparse3 (12 * k_num) (mulSparse3 d d) ++
+  scaleSparse3 (3 * k_den) (mulSparse3 vx vx) ++
+  scaleSparse3 (3 * k_den) (mulSparse3 vy vy)
+
+private def siteOrigSparse (k_num k_den : Int) : Poly3Sparse :=
+  let x1 : Poly3Sparse := [((1,0,0), 1)]
+  let vx : Poly3Sparse := [((2,0,0), 1), ((0,0,0), -1)]
+  [((0,0,0), 3 * k_den)] ++
+  scaleSparse3 (12 * k_num) (mulSparse3 x1 x1) ++
+  scaleSparse3 (3 * k_den) (mulSparse3 vx vx)
+
+private def evalSiteW (c : SiteKinkCert) (x : R) : R :=
+  add (mul (ofInt c.w1) x)
+      (add (mul (ofInt c.w2) (pow x 2))
+           (add (mul (ofInt c.w3) (pow x 3))
+                (mul (ofInt c.w4) (pow x 4))))
+
+private def siteWDiffSparse (c : SiteKinkCert) : Poly3Sparse :=
+  [ ((0,1,0), c.w1), ((0,2,0), c.w2), ((0,3,0), c.w3), ((0,4,0), c.w4),
+    ((1,0,0), -c.w1), ((2,0,0), -c.w2), ((3,0,0), -c.w3), ((4,0,0), -c.w4) ]
+
+private def siteOrigSubSparse (c : SiteKinkCert) : Poly3Sparse :=
+  [ ((0,0,0), c.c0),
+    ((1,0,0), c.w1), ((2,0,0), c.w2), ((3,0,0), c.w3), ((4,0,0), c.w4) ]
+
+private theorem evalSparse3_siteBulkLocal (k_num k_den : Int) (x y z : R) :
+    evalSparse3 x y z (siteBulkSparse k_num k_den) = siteBulkLocal k_num k_den x y := by
+  unfold siteBulkSparse siteBulkLocal
+  simp only [evalSparse3_append, evalSparse3_scale, evalSparse3_mul]
+  have hd : evalSparse3 x y z [((0,1,0), 1), ((1,0,0), -1)] = sub y x := by
+    simp only [evalSparse3, evalMono3, pow, one_mul, mul_one, ofInt_one, ofInt_neg_one, neg_mul, add_zero, sub]
+  have hvx : evalSparse3 x y z [((2,0,0), 1), ((0,0,0), -1)] = sub (pow x 2) one := by
+    simp only [evalSparse3, evalMono3, pow, one_mul, mul_one, ofInt_one, ofInt_neg_one, add_zero, sub]
+  have hvy : evalSparse3 x y z [((0,2,0), 1), ((0,0,0), -1)] = sub (pow y 2) one := by
+    simp only [evalSparse3, evalMono3, pow, one_mul, mul_one, ofInt_one, ofInt_neg_one, add_zero, sub]
+  rw [hd, hvx, hvy, add_assoc]
+
+private theorem evalSparse3_siteOrigLocal (k_num k_den : Int) (x y z : R) :
+    evalSparse3 x y z (siteOrigSparse k_num k_den) = siteOrigLocal k_num k_den x := by
+  unfold siteOrigSparse siteOrigLocal
+  simp only [evalSparse3_append, evalSparse3_scale, evalSparse3_mul]
+  have h0 : evalSparse3 x y z [((0,0,0), 3 * k_den)] = ofInt (3 * k_den) := by
+    simp only [evalSparse3, evalMono3, pow, mul_one, add_zero]
+  have hx1 : evalSparse3 x y z [((1,0,0), 1)] = x := by
+    simp only [evalSparse3, evalMono3, pow, one_mul, mul_one, ofInt_one, add_zero]
+  have hvx : evalSparse3 x y z [((2,0,0), 1), ((0,0,0), -1)] = sub (pow x 2) one := by
+    simp only [evalSparse3, evalMono3, pow, one_mul, mul_one, ofInt_one, ofInt_neg_one, add_zero, sub]
+  rw [h0, hx1, hvx, add_assoc]
+
+private theorem evalSparse3_siteWDiff (c : SiteKinkCert) (x y z : R) :
+    evalSparse3 x y z (siteWDiffSparse c) = sub (evalSiteW c y) (evalSiteW c x) := by
+  unfold siteWDiffSparse evalSiteW sub
+  simp only [evalSparse3, evalMono3, add_zero, ofInt_neg, neg_mul, neg_add]
+  have hpow0 : ∀ a : R, pow a 0 = one := fun _ => rfl
+  have hpow1 : ∀ a : R, pow a 1 = a := fun a => by show mul one a = a; exact one_mul a
+  simp only [hpow0, hpow1, mul_one, one_mul]
+  simp only [add_assoc]
+
+private theorem evalSparse3_siteOrigSub (c : SiteKinkCert) (x y z : R) :
+    evalSparse3 x y z (siteOrigSubSparse c) = add (ofInt c.c0) (evalSiteW c x) := by
+  unfold siteOrigSubSparse evalSiteW
+  have hpow0 : ∀ a : R, pow a 0 = one := fun _ => rfl
+  have hpow1 : ∀ a : R, pow a 1 = a := fun a => by show mul one a = a; exact one_mul a
+  simp only [evalSparse3, evalMono3, hpow0, hpow1, mul_one, add_zero]
+
+private theorem evalSiteW_one (c : SiteKinkCert) :
+    evalSiteW c (one : R) = ofInt (c.w1 + c.w2 + c.w3 + c.w4) := by
+  unfold evalSiteW
+  simp only [pow_one_val, mul_one, ofInt_add, add_assoc]
+
+private theorem add_rearr_5 (A B C D E : R) :
+    add (add (add A B) C) (add D (add C E)) =
+    add (add (add A D) (add B (add C C))) E := by
+  rw [← add_assoc (add (add A B) C) D (add C E)]
+  rw [← add_assoc (add (add (add A B) C) D) C E]
+  congr 1
+  rw [add_assoc (add A B) C D, add_comm C D, ← add_assoc (add A B) D C]
+  rw [add_assoc A B D, add_comm B D, ← add_assoc A D B]
+  rw [add_assoc (add A D) B C, add_assoc (add A D) (add B C) C, add_assoc B C C]
+
+private theorem sumNat_siteBulk_eq_total
+    (M : Nat) (k_num k_den : Int) (u : Nat → R) (h0 : u 0 = zero) :
+    add (siteOrigLocal k_num k_den (u 1))
+        (sumNat M (fun j => siteBulkLocal k_num k_den (u (j + 1)) (u (j + 2)))) =
+    add (phi4SiteTotal (M + 1) k_num k_den u)
+        (mul (ofInt (3 * k_den)) (mul (sub (pow (u (M + 1)) 2) one) (sub (pow (u (M + 1)) 2) one))) := by
+  induction M with
+  | zero =>
+    unfold siteOrigLocal phi4SiteTotal
+    simp only [Nat.add_sub_cancel, sumNat, zero_add, add_zero, h0, sub_zero]
+    rw [← add_assoc, add_comm (ofInt (3 * k_den)) (mul (ofInt (12 * k_num)) (mul (u 1) (u 1)))]
+  | succ m ih =>
+    rw [sumNat_succ, ← add_assoc, ih]
+    unfold phi4SiteTotal siteBulkLocal
+    simp only [Nat.add_sub_cancel]
+    have h6 : ∀ a : R, add (mul (ofInt (3 * k_den)) a) (mul (ofInt (3 * k_den)) a) =
+        mul (ofInt (6 * k_den)) a := by
+      intro a
+      rw [← right_distrib, ← ofInt_add]
+      have : 3 * k_den + 3 * k_den = 6 * k_den := by omega
+      rw [this]
+    have h1 := add_rearr_5
+      (sumNat (m + 1) (fun j => mul (ofInt (12 * k_num)) (mul (sub (u (j + 1)) (u j)) (sub (u (j + 1)) (u j)))))
+      (add (ofInt (3 * k_den)) (sumNat m (fun j => mul (ofInt (6 * k_den)) (mul (sub (pow (u (j + 1)) 2) one) (sub (pow (u (j + 1)) 2) one)))))
+      (mul (ofInt (3 * k_den)) (mul (sub (pow (u (m + 1)) 2) one) (sub (pow (u (m + 1)) 2) one)))
+      (mul (ofInt (12 * k_num)) (mul (sub (u (m + 2)) (u (m + 1))) (sub (u (m + 2)) (u (m + 1)))))
+      (mul (ofInt (3 * k_den)) (mul (sub (pow (u (m + 2)) 2) one) (sub (pow (u (m + 2)) 2) one)))
+    rw [h1, h6, add_assoc (ofInt (3 * k_den))]; rfl
+
+def siteKinkCertValid (c : SiteKinkCert) : Bool :=
+  (0 < c.scale) &&
+  (c.c0 + c.w1 + c.w2 + c.w3 + c.w4 == Int.ofNat c.scale * (12 * c.k_den * c.e_num)) &&
+  let lhsBulk := scaleSparse3 (Int.ofNat c.scale * c.e_den) (siteBulkSparse c.k_num c.k_den) ++
+                 scaleSparse3 (-1) (siteWDiffSparse c)
+  let lhsOrig := scaleSparse3 (Int.ofNat c.scale * c.e_den) (siteOrigSparse c.k_num c.k_den) ++
+                 scaleSparse3 (-1) (siteOrigSubSparse c)
+  poly3SosEqCheck lhsBulk c.bulkSos && poly3SosEqCheck lhsOrig c.origSos
+
+private theorem add_cancel_w (A B C D W : R) :
+    add (add A (add (neg C) (neg W))) (add B (add (neg D) W)) =
+    add (add A B) (add (neg C) (neg D)) := by
+  rw [← add_assoc A (neg C) (neg W), ← add_assoc B (neg D) W]
+  have hswap : ∀ (x y z w : R), add (add x y) (add z w) = add (add x z) (add y w) := by
+    intro x y z w
+    rw [add_assoc x y (add z w), ← add_assoc y z w, add_comm y z, add_assoc z y w, ← add_assoc x z (add y w)]
+  rw [hswap (add A (neg C)) (neg W) (add B (neg D)) W]
+  rw [add_comm (neg W) W, add_neg_cancel, add_zero]
+  exact hswap A (neg C) B (neg D)
+
+private theorem siteKink_of_cert (c : SiteKinkCert) (hvalid : siteKinkCertValid c = true) :
+    Phi4SiteKinkBoundStmt c.k_num c.k_den c.e_num c.e_den := by
+  unfold siteKinkCertValid at hvalid
+  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hvalid
+  have hscale_pos : 0 < c.scale := hvalid.1.1
+  have hboundary : c.c0 + c.w1 + c.w2 + c.w3 + c.w4 = Int.ofNat c.scale * (12 * c.k_den * c.e_num) := hvalid.1.2
+  have hbulk : poly3SosEqCheck (scaleSparse3 (Int.ofNat c.scale * c.e_den) (siteBulkSparse c.k_num c.k_den) ++ scaleSparse3 (-1) (siteWDiffSparse c)) c.bulkSos = true := hvalid.2.1
+  have horig : poly3SosEqCheck (scaleSparse3 (Int.ofNat c.scale * c.e_den) (siteOrigSparse c.k_num c.k_den) ++ scaleSparse3 (-1) (siteOrigSubSparse c)) c.origSos = true := hvalid.2.2
+  intro R _ L hL u h0 hL1
+  have ⟨M, hLM⟩ : ∃ M : Nat, L = M + 1 := ⟨L - 1, by omega⟩
+  subst hLM
+  have hptOrig : le zero (sub
+      (mul (ofNat c.scale) (mul (ofInt c.e_den) (siteOrigLocal c.k_num c.k_den (u 1))))
+      (add (ofInt c.c0) (evalSiteW c (u 1)))) := by
+    have heq := evalSparse3_eq_sos_of_check (u 1) zero zero _ _ horig
+    have hnn := evalSparse3_sos_nonneg (u 1) zero zero c.origSos
+    rw [← heq] at hnn
+    rw [evalSparse3_append, evalSparse3_scale, evalSparse3_siteOrigLocal,
+        evalSparse3_scale, evalSparse3_siteOrigSub] at hnn
+    rw [ofInt_neg_one, neg_mul, one_mul, ofInt_mul, ofInt_ofNat, mul_assoc] at hnn
+    exact hnn
+  have hptBulk : ∀ j : Nat,
+      le zero (sub
+        (mul (ofNat c.scale) (mul (ofInt c.e_den) (siteBulkLocal c.k_num c.k_den (u (j + 1)) (u (j + 2)))))
+        (sub (evalSiteW c (u (j + 2))) (evalSiteW c (u (j + 1))))) := by
+    intro j
+    have heq := evalSparse3_eq_sos_of_check (u (j + 1)) (u (j + 2)) zero _ _ hbulk
+    have hnn := evalSparse3_sos_nonneg (u (j + 1)) (u (j + 2)) zero c.bulkSos
+    rw [← heq] at hnn
+    rw [evalSparse3_append, evalSparse3_scale, evalSparse3_siteBulkLocal,
+        evalSparse3_scale, evalSparse3_siteWDiff] at hnn
+    rw [ofInt_neg_one, neg_mul, one_mul, ofInt_mul, ofInt_ofNat, mul_assoc] at hnn
+    exact hnn
+  have hsumBulk := sumNat_nonneg M _ (fun j _ => hptBulk j)
+  rw [sumNat_sub, sumNat_mul_left, sumNat_mul_left] at hsumBulk
+  have htel : sumNat M (fun j => sub (evalSiteW c (u (j + 2))) (evalSiteW c (u (j + 1)))) =
+      sub (evalSiteW c (u (M + 1))) (evalSiteW c (u 1)) := by
+    let g : Nat → R := fun j => evalSiteW c (u (j + 1))
+    exact sumNat_telescope M g
+  rw [htel, hL1, evalSiteW_one] at hsumBulk
+  have hcomb := add_nonneg hptOrig hsumBulk
+  have htot : add (siteOrigLocal c.k_num c.k_den (u 1))
+                  (sumNat M (fun j => siteBulkLocal c.k_num c.k_den (u (j + 1)) (u (j + 2)))) =
+              phi4SiteTotal (M + 1) c.k_num c.k_den u := by
+    rw [sumNat_siteBulk_eq_total M c.k_num c.k_den u h0, hL1, pow_one_val, sub_self, mul_zero, mul_zero, add_zero]
+  have hlhs_eq :
+      add (sub (mul (ofNat c.scale) (mul (ofInt c.e_den) (siteOrigLocal c.k_num c.k_den (u 1))))
+               (add (ofInt c.c0) (evalSiteW c (u 1))))
+          (sub (mul (ofNat c.scale) (mul (ofInt c.e_den) (sumNat M (fun j => siteBulkLocal c.k_num c.k_den (u (j + 1)) (u (j + 2))))))
+               (sub (ofInt (c.w1 + c.w2 + c.w3 + c.w4)) (evalSiteW c (u 1)))) =
+      sub (mul (ofNat c.scale) (mul (ofInt c.e_den) (phi4SiteTotal (M + 1) c.k_num c.k_den u)))
+          (mul (ofNat c.scale) (ofInt (12 * c.k_den * c.e_num))) := by
+    rw [← htot, left_distrib, left_distrib]
+    have hbd : (add (ofInt c.c0) (ofInt (c.w1 + c.w2 + c.w3 + c.w4)) : R) =
+        mul (ofNat c.scale) (ofInt (12 * c.k_den * c.e_num)) := by
+      rw [← ofInt_add]
+      have hsum_i : c.c0 + (c.w1 + c.w2 + c.w3 + c.w4) = Int.ofNat c.scale * (12 * c.k_den * c.e_num) := by omega
+      rw [hsum_i, ofInt_mul, ofInt_ofNat]
+    rw [← hbd]
+    unfold sub
+    simp only [neg_add, neg_neg]
+    exact add_cancel_w _ _ _ _ _
+  rw [hlhs_eq] at hcomb
+  have hscaled := le_of_sub_nonneg hcomb
+  exact nat_cancel_ofNat hscale_pos hscaled
+
 end RingLemmas
 
 -- ============================================================================
--- Section 6: All 15 Certified Main Theorems (Pure Kernel Reduction `by decide`)
+-- Section 6: All 27 Certified Main Theorems (Pure Kernel Reduction `by decide`)
 -- ============================================================================
 
 -- Model 1A: 1D Discrete Swift–Hohenberg (Brazovskii), c = 3, γ = 1
@@ -1325,14 +1543,34 @@ theorem sh2d_r_1_2_bound    : stmt_sh2d_r_1_2    := sh2d_of_cert cert_sh2d_r_1_2
 theorem sh2d_r_2_bound      : stmt_sh2d_r_2      := sh2d_of_cert cert_sh2d_r_2      (by decide)
 theorem sh2d_r_4_bound      : stmt_sh2d_r_4      := sh2d_of_cert cert_sh2d_r_4      (by decide)
 
--- Model 2: Discrete φ⁴ Kink (Polynomial Frenkel–Kontorova), 3-site Bogomol'nyi SOS
+-- Model 2A: Discrete φ⁴ Kink (Global 3-site Bogomol'nyi SOS Lower Bounds)
 theorem kink_kappa_1_4_bound : stmt_kink_kappa_1_4 := kink_of_cert cert_kink_kappa_1_4 (by decide)
 theorem kink_kappa_1_2_bound : stmt_kink_kappa_1_2 := kink_of_cert cert_kink_kappa_1_2 (by decide)
 theorem kink_kappa_1_bound   : stmt_kink_kappa_1   := kink_of_cert cert_kink_kappa_1   (by decide)
 theorem kink_kappa_2_bound   : stmt_kink_kappa_2   := kink_of_cert cert_kink_kappa_2   (by decide)
 theorem kink_kappa_4_bound   : stmt_kink_kappa_4   := kink_of_cert cert_kink_kappa_4   (by decide)
 
--- Axiom audit for all 15 main theorems
+-- Model 2B: Site-Centered Odd φ⁴ Kink SOS Lower Bounds (3 certificates)
+theorem site_kink_kappa_1_4_bound : stmt_site_kink_kappa_1_4 := siteKink_of_cert cert_site_kink_kappa_1_4 (by decide)
+theorem site_kink_kappa_1_2_bound : stmt_site_kink_kappa_1_2 := siteKink_of_cert cert_site_kink_kappa_1_2 (by decide)
+theorem site_kink_kappa_1_bound   : stmt_site_kink_kappa_1   := siteKink_of_cert cert_site_kink_kappa_1   (by decide)
+
+-- Model 2C: Bond-Centered Sub-Continuum Upper Bounds E_bond^2 < (8/9) * κ (5 theorems)
+theorem kink_bond_subcont_kappa_1_4 : BondSubContStmt 1 4 10000 bond_profile_kappa_1_4 := by unfold BondSubContStmt; decide
+theorem kink_bond_subcont_kappa_1_2 : BondSubContStmt 1 2 10000 bond_profile_kappa_1_2 := by unfold BondSubContStmt; decide
+theorem kink_bond_subcont_kappa_1   : BondSubContStmt 1 1 10000 bond_profile_kappa_1   := by unfold BondSubContStmt; decide
+theorem kink_bond_subcont_kappa_2   : BondSubContStmt 2 1 10000 bond_profile_kappa_2   := by unfold BondSubContStmt; decide
+theorem kink_bond_subcont_kappa_4   : BondSubContStmt 4 1 10000 bond_profile_kappa_4   := by unfold BondSubContStmt; decide
+
+-- Model 2D: Site-Centered Kink Strictly Exceeds Continuum Bogomol'nyi Limit at κ = 1/4
+theorem site_exceeds_cont_kappa_1_4 : 9 * 2361 * 2361 > 2 * 5000 * 5000 := by decide
+
+-- Model 2E: Strictly Positive Peierls–Nabarro Barrier (E_bond_UB < E_site_LB) at κ ∈ {1/4, 1/2, 1}
+theorem pn_barrier_pos_kappa_1_4 : PeierlsNabarroPosStmt 1 4 2361 5000  10000 bond_profile_kappa_1_4 := by unfold PeierlsNabarroPosStmt; decide
+theorem pn_barrier_pos_kappa_1_2 : PeierlsNabarroPosStmt 1 2 6507 10000 10000 bond_profile_kappa_1_2 := by unfold PeierlsNabarroPosStmt; decide
+theorem pn_barrier_pos_kappa_1   : PeierlsNabarroPosStmt 1 1 1853 2000  10000 bond_profile_kappa_1   := by unfold PeierlsNabarroPosStmt; decide
+
+-- Axiom audit for all 27 main theorems
 #print axioms sh1d_r_neg1_5_bound
 #print axioms sh1d_r_0_bound
 #print axioms sh1d_r_1_2_bound
@@ -1348,5 +1586,17 @@ theorem kink_kappa_4_bound   : stmt_kink_kappa_4   := kink_of_cert cert_kink_kap
 #print axioms kink_kappa_1_bound
 #print axioms kink_kappa_2_bound
 #print axioms kink_kappa_4_bound
+#print axioms site_kink_kappa_1_4_bound
+#print axioms site_kink_kappa_1_2_bound
+#print axioms site_kink_kappa_1_bound
+#print axioms kink_bond_subcont_kappa_1_4
+#print axioms kink_bond_subcont_kappa_1_2
+#print axioms kink_bond_subcont_kappa_1
+#print axioms kink_bond_subcont_kappa_2
+#print axioms kink_bond_subcont_kappa_4
+#print axioms site_exceeds_cont_kappa_1_4
+#print axioms pn_barrier_pos_kappa_1_4
+#print axioms pn_barrier_pos_kappa_1_2
+#print axioms pn_barrier_pos_kappa_1
 
 end NlinPsSos

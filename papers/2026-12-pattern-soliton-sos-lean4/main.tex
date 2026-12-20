@@ -23,30 +23,30 @@
 \title{Pure-Kernel Lean~4 and Zero-Float Exact Rational Sum-of-Squares Certificates for Canonical Pattern-Forming and Soliton Lattice Models}
 
 \author{MingKai Su}
-\date{December 11, 2026}
+\date{December 20, 2026}
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-Variational ground-state problems in pattern formation and nonlinear lattice soliton theory are traditionally studied via numerical continuation, direct energy minimization, or floating-point semidefinite relaxations whose feasibility can be compromised by rounding errors near rank-deficient optimal faces. We establish a machine-checked, zero-float certification framework combining exact rational sum-of-squares (SOS) decompositions with pure-kernel Lean~4 formal proofs for two canonical models of nonlinear physics: (i) the one- and two-dimensional discrete Swift--Hohenberg (Brazovskii) pattern-forming energy functional, and (ii) the discrete $\phi^4$ kink (polynomial Frenkel--Kontorova) soliton lattice. Using interior-point semidefinite programming solely as an untrusted candidate generator, we apply exact facial reduction and rational affine projection to obtain fifteen compact, exact rational Gram matrices and telescoping null Lagrangians or discrete superpotentials. For the 1D Swift--Hohenberg lattice ($c=3, \gamma=1$), we certify sharp rational energy-density lower bounds across five control parameters $r \in \{-1/5, 0, 1/2, 1, 2\}$, achieving exact zero-gap closure both for the uniform state at $r=-1/5$ ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = 0$) and for the exact rational period-3 crystal $(2,-1,-1)$ at $r=2$ ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = -7/6$). For the 2D square-lattice Swift--Hohenberg model ($c=4, \gamma=1$), an exact decoupled Legendre-shift SOS identity certifies lower bounds across $r \in \{-1/4, 0, 1/2, 2, 4\}$ bracketing the subcritical transition from the uniform state to a $4 \times 4$ dimer-spot crystal and a re-entrant $2 \times 1$ stripe phase. For the discrete $\phi^4$ kink lattice across $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, 3-site discrete Bogomol'nyi SOS certificates yield lower bounds reaching $93.4\%$ to $99.2\%$ of the bond-centered kink energy, while exact rational upper bounds rigorously establish $E_{\mathrm{bond}}^2 < (8/9)\kappa = E_{\mathrm{cont}}^2$ below the continuum Bogomol'nyi limit at all five couplings. Every certificate is independently verified by a zero-float, zero-unsafe Rust checker (passing 15/15 certificates and rejecting 7/7 adversarial tamper tests) and formally proved over arbitrary ordered commutative rings in pure-kernel Lean~4 without Mathlib, without native-code evaluation, and with zero custom axioms, audited by \texttt{leanchecker}. All fifteen exact rational certificates are printed verbatim in the Appendix.
+Variational ground-state problems in pattern formation and nonlinear lattice soliton theory are traditionally studied via numerical continuation, direct energy minimization, or floating-point semidefinite relaxations whose feasibility can be compromised by rounding errors near rank-deficient optimal faces. We establish a machine-checked, zero-float certification framework combining exact rational sum-of-squares (SOS) decompositions with pure-kernel Lean~4 formal proofs for two canonical models of nonlinear physics: (i) the one- and two-dimensional discrete Swift--Hohenberg (Brazovskii) pattern-forming energy functional, and (ii) the discrete $\phi^4$ kink (polynomial Frenkel--Kontorova) soliton lattice in both unconstrained and site-centered odd topological sectors. Using interior-point semidefinite programming solely as an untrusted candidate generator, we apply exact facial reduction and rational affine projection to obtain eighteen compact, exact rational certificates. For the 1D Swift--Hohenberg lattice ($c=3, \gamma=1$), we certify tight rational energy-density lower bounds across $r \in \{-1/5, 0, 1/2, 1, 2\}$, achieving exact zero-gap closure both for the uniform state at $r=-1/5$ ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = 0$) and for the exact rational period-3 crystal $(2,-1,-1)$ at $r=2$ ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = -7/6$). For the 2D square-lattice Swift--Hohenberg model ($c=4, \gamma=1$), an exact decoupled Legendre-shift SOS identity certifies lower bounds across $r \in \{-1/4, 0, 1/2, 2, 4\}$, certifying global optimality of $u \equiv 0$ at $r = -1/4$ and bracketing the lowest-energy periodic trial states ($4 \times 4$ dimer-spot at $r \in \{0, 1/2\}$ and $2 \times 1$ stripe at $r \in \{2, 4\}$). For the discrete $\phi^4$ kink lattice across $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, 3-site discrete Bogomol'nyi SOS certificates yield lower bounds reaching $93.4\%$ to $99.2\%$ of the bond-centered kink energy, while explicit rational profiles formally certify $E_{\mathrm{bond}}^2 < (8/9)\kappa = E_{\mathrm{cont}}^2$ below the continuum Bogomol'nyi limit at all five couplings. Furthermore, introducing a broken-odd degree-4 superpotential $W(u) = \alpha(u - u^3/3) + \beta(u^2 - u^4/2)$ on a 2-site bulk plus origin stencil yields three exact site-centered odd kink SOS certificates at $\kappa \in \{1/4, 1/2, 1\}$, machine-proving both the super-continuum ordering $E_{\mathrm{site}} \ge 2361/5000 > \sqrt{2}/3 = E_{\mathrm{cont}}$ at $\kappa = 1/4$ and strictly positive Peierls--Nabarro barriers $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}} > 0$ at $\kappa \in \{1/4, 1/2, 1\}$. Every certificate is independently verified by a zero-float, zero-unsafe Rust checker (18/18 certificates passed, 10/10 adversarial tamper tests rejected) and formally proved in pure-kernel Lean~4.37.1 (27 theorems with zero Mathlib dependency, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms, audited by \texttt{leanchecker}), complemented by a targeted \texttt{Mathlib.Data.Real.Basic} bridge instantiating \texttt{OrderedCommRing} $\mathbb{R}$ for all 18 lower-bound theorems. All eighteen exact rational certificates and five bond-centered kink profiles are printed verbatim in the Appendix.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
 Establishing rigorous global lower bounds on variational energy functionals is a central mathematical challenge in pattern formation and nonlinear lattice dynamics. In spatially extended pattern-forming systems---epitomized by the Swift--Hohenberg equation~\cite{SwiftHohenberg1977} and the Brazovskii free-energy functional~\cite{Brazovskii1975}---competing short-range interactions select finite-wavelength modulations, localized structures, and multi-phase crystalline order~\cite{CrossHohenberg1993,BurkeKnobloch2006,BurkeKnobloch2007}. Direct numerical minimization or bifurcation continuation yields variational \emph{upper} bounds by exhibiting explicit periodic or localized configurations, but cannot by itself rule out lower-energy states of arbitrarily large period or aperiodic morphology. A complementary challenge arises in discrete nonlinear Klein--Gordon and Frenkel--Kontorova lattices~\cite{PeyrardKruskal1984,BraunKivshar1998}, where spatial discretization breaks continuous translational invariance, splits static topological kinks into stable bond-centered minima and unstable site-centered Peierls--Nabarro saddle points, and obstructs the classical continuum Bogomol'nyi completion of the square~\cite{Bogomolnyi1976,Speight1997}.
 
-Sum-of-squares (SOS) optimization via semidefinite programming (SDP)~\cite{Parrilo2003} provides a systematic dual mechanism for constructing polynomial Lyapunov functions, null Lagrangians, and variational lower bounds in nonlinear dynamics and continuum mechanics~\cite{FantuzziGoluskin2016,Goluskin2018}. However, standard interior-point SDP solvers operate in IEEE-754 double-precision floating point. At sharp or exact variational optima---such as phase boundaries, exact periodic crystals, or topological kink sectors pinned to vacuum fixed points---the optimal Gram matrix lies on the boundary of the positive semidefinite cone and is strictly rank-deficient. Floating-point solvers then return slightly infeasible or weakly negative-eigenvalue matrices that cannot serve as mathematical proofs without exact post-processing~\cite{PeyrlParrilo2008}.
+Sum-of-squares (SOS) optimization via semidefinite programming (SDP)~\cite{Parrilo2003} provides a systematic dual mechanism for constructing polynomial Lyapunov functions, null Lagrangians, and variational lower bounds in nonlinear dynamics and continuum mechanics~\cite{FantuzziGoluskin2016,Goluskin2018}. However, standard interior-point SDP solvers operate in IEEE-754 double-precision floating point. At sharp or exact variational optima---such as phase boundaries, exact periodic crystals, or topological kink sectors pinned to vacuum fixed points---the optimal Gram matrix lies on the boundary of the positive semidefinite cone and is strictly rank-deficient. Floating-point solvers then return slightly infeasible or weakly negative-eigenvalue matrices that cannot serve as mathematical proofs without exact post-processing; indeed, classical rational SOS rounding guarantees rely on strict interior feasibility~\cite{PeyrlParrilo2008}, making explicit facial reduction essential on rank-deficient active faces.
 
 In this work, we close this gap completely for two canonical lattice models in pattern formation and soliton theory by implementing a three-stage, zero-shortcut verification triad:
 \begin{enumerate}
-  \item \textbf{Untrusted candidate generation and exact rationalization:} A floating-point conic solver (Clarabel) proposes candidate dual multipliers and Gram matrices, which are then subjected to exact facial reduction (on zero-gap and kink faces) and exact rational orthogonal affine projection in $\mathbb{Q}$ to obtain compact, strictly positive definite rational Gram matrices $Q \succ 0$ whose entries have only 1--9 digits.
-  \item \textbf{Zero-float deterministic Rust verification:} A standalone Rust verifier (\texttt{\#![forbid(unsafe\_code)]}, zero floating-point types or operations, self-contained arbitrary-precision integer and rational arithmetic) verifies exact polynomial identity matching and exact rational $LDL^T$ positivity for all 15 certificates, and rejects all 7 adversarial tamper perturbations.
-  \item \textbf{Pure-kernel Lean~4 formalization:} Using only the Lean~4 core library (\texttt{Init}, with zero Mathlib dependency, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms)~\cite{deMouraUllrich2021}, we prove all 15 universal lattice energy lower-bound theorems directly over any \texttt{OrderedCommRing}~$R$ (in particular $\mathbb{R}$), for arbitrary lattice sizes $N \ge 1$ (1D), $N_x, N_y \ge 1$ (2D), and $L \ge 1$ (kink chain), and audit the compiled environment with the independent kernel checker \texttt{leanchecker}.
+  \item \textbf{Untrusted candidate generation and exact rationalization:} A floating-point conic solver (Clarabel) proposes candidate dual multipliers and Gram matrices, which are then subjected to exact facial reduction (on zero-gap and kink faces) and exact rational orthogonal affine projection in $\mathbb{Q}$ to obtain 18 compact exact rational certificates whose Gram matrix entries have 1--10 digits, with strictly positive definite matrices $Q \succ 0$ on the stated reduced bases in 17 cases and a rank-2 positive semidefinite matrix $Q_{3\times 3} \succeq 0$ for the exact zero-gap uniform bound at $r=-1/4$ in 2D.
+  \item \textbf{Zero-float deterministic Rust verification:} A standalone Rust verifier (\texttt{\#![forbid(unsafe\_code)]}, zero floating-point types or operations, self-contained arbitrary-precision integer and rational arithmetic) verifies exact polynomial identity matching, exact rational $LDL^T$ positivity, exact upper-bound sub-continuum inequalities, and Peierls--Nabarro barrier positivity for all 18 certificates, and rejects all 10 adversarial tamper perturbations.
+  \item \textbf{Pure-kernel Lean~4 formalization and targeted $\mathbb{R}$ bridge:} Using only the Lean~4.37.1 core library (\texttt{Init}, with zero Mathlib dependency, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms)~\cite{deMouraUllrich2021}, we prove 27 machine-checked theorems: all 18 universal lattice energy lower-bound theorems directly over any \texttt{OrderedCommRing}~$R$ for arbitrary lattice sizes $N \ge 1$ (1D), $N_x, N_y \ge 1$ (2D), and $L \ge 1$ (both unconstrained and site-centered odd kink chains), plus 9 zero-axiom exact integer theorems certifying all five sub-continuum bond-centered kink bounds, the super-continuum site-centered bound at $\kappa = 1/4$, and strict Peierls--Nabarro barrier positivity at $\kappa \in \{1/4, 1/2, 1\}$. The pure-kernel layer is audited by \texttt{leanchecker}, and a separate targeted bridge (\texttt{RealBridge.lean}) importing solely \texttt{Mathlib.Data.Real.Basic} instantiates \texttt{OrderedCommRing} $\mathbb{R}$ to deliver concrete real-valued corollaries for all 18 lower bounds.
 \end{enumerate}
 
-The paper is organized as follows. Section~\ref{sec:models} defines the three lattice functionals (1D and 2D discrete Swift--Hohenberg and the discrete $\phi^4$ kink chain) and states our main certified theorems. Section~\ref{sec:method} details the exact rational SOS construction, facial reduction, and discrete Bogomol'nyi superpotential framework. Section~\ref{sec:results} presents the quantitative bounds, phase sequences, exact zero-gap closures, and discrete-versus-continuum kink comparisons. Section~\ref{sec:verification} documents the Rust and pure-kernel Lean~4 verification triad. Appendix~\ref{app:certificates} prints all 15 exact rational SOS certificates verbatim for direct inspection and independent reproduction.
+The paper is organized as follows. Section~\ref{sec:models} defines the lattice functionals (1D and 2D discrete Swift--Hohenberg, unconstrained discrete $\phi^4$ kink, and site-centered odd $\phi^4$ kink) and states our main certified theorems. Section~\ref{sec:method} details the exact rational SOS construction, facial reduction, discrete Bogomol'nyi superpotentials, and the broken-odd degree-4 superpotential required for site-centered kinks. Section~\ref{sec:results} presents the quantitative bounds, trial-pattern comparisons, exact zero-gap closures, and certified discrete-versus-continuum and Peierls--Nabarro kink bounds. Section~\ref{sec:verification} documents the Rust, pure-kernel Lean~4, and targeted $\mathbb{R}$-bridge verification stack. Appendix~\ref{app:certificates} prints all 18 exact rational SOS certificates and all 5 bond-centered kink profiles verbatim for direct inspection and independent reproduction.
 
 \section{Models and Main Certified Theorems}\label{sec:models}
 
@@ -90,7 +90,7 @@ For every ordered commutative ring $R$, every $N_x, N_y \ge 1$, every periodic c
 At $r = -1/4$, the bound $E_{\mathrm{LB}} = 0$ is exact and attained by $u \equiv 0$.
 \end{theorem}
 
-\subsection{Model 2: Discrete \texorpdfstring{$\phi^4$}{phi4} Kink (Polynomial Frenkel--Kontorova) Lattice}
+\subsection{Model 2A: Unconstrained Discrete \texorpdfstring{$\phi^4$}{phi4} Kink Lattice}
 
 Consider a 1D chain of sites $j = 0, 1, \dots, L+1$ ($L \ge 1$) with nearest-neighbor harmonic coupling $\kappa \in \mathbb{Q}_{>0}$ and symmetric double-well on-site potential $V(u) = \frac{1}{4}(u^2 - 1)^2$:
 \begin{equation}\label{eq:kink}
@@ -98,20 +98,41 @@ Consider a 1D chain of sites $j = 0, 1, \dots, L+1$ ($L \ge 1$) with nearest-nei
 \end{equation}
 subject to topological kink boundary conditions $u_0 = u_1 = -1$ and $u_L = u_{L+1} = +1$ (the two-site vacuum clamping at each end accommodates 3-site telescoping superpotentials without boundary artifacts; extending any finite kink by additional $-1$ or $+1$ vacuum sites leaves $H_{\phi^4}[u]$ invariant). In the continuum limit $\kappa = 1/h^2 \to \infty$, Bogomol'nyi's identity~\cite{Bogomolnyi1976} gives the exact kink energy $E_{\mathrm{cont}}(\kappa) = \frac{4}{3}\sqrt{\kappa/2}$. On the standard discrete lattice~\eqref{eq:kink}, however, discretization lowers the bond-centered kink energy strictly below $E_{\mathrm{cont}}(\kappa)$ and creates a Peierls--Nabarro barrier $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}} > 0$~\cite{PeyrardKruskal1984,Speight1997,BraunKivshar1998}.
 
-\begin{theorem}[Certified Discrete $\phi^4$ Kink Bogomol'nyi SOS Lower Bounds]\label{thm:kink}
+\begin{theorem}[Certified Unconstrained Discrete $\phi^4$ Kink Bounds]\label{thm:kink}
 For every ordered commutative ring $R$, every chain length $L \ge 1$, every configuration $u : \mathbb{N} \to R$ satisfying $u_0 = u_1 = -1$ and $u_L = u_{L+1} = +1$, and each pair $(\kappa, E_{\mathrm{LB}})$ in Table~\ref{tab:kink}, the exact cleared-denominator form of $H_{\phi^4}[u] \ge E_{\mathrm{LB}}$ holds identically:
 \begin{equation}\label{eq:kink_cleared}
   e_{\mathrm{den}} \left( \sum_{j=0}^{L} 6 \kappa_{\mathrm{num}} (u_{j+1} - u_j)^2 + \sum_{j=0}^{L+1} 3 \kappa_{\mathrm{den}} (u_j^2 - 1)^2 \right)
   \;\ge\; 12 \kappa_{\mathrm{den}} e_{\mathrm{num}},
 \end{equation}
-where $\kappa = \kappa_{\mathrm{num}}/\kappa_{\mathrm{den}}$ and $E_{\mathrm{LB}} = e_{\mathrm{num}}/e_{\mathrm{den}}$. Furthermore, at all five couplings $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, explicit rational bond-centered kink profiles certify the strict sub-continuum inequality $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ via exact integer arithmetic.
+where $\kappa = \kappa_{\mathrm{num}}/\kappa_{\mathrm{den}}$ and $E_{\mathrm{LB}} = e_{\mathrm{num}}/e_{\mathrm{den}}$. Furthermore, at all five couplings $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, the explicit rational bond-centered profiles in Table~\ref{tab:bond_profiles} formally certify the strict sub-continuum inequality $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ in pure-kernel Lean~4 via exact integer arithmetic.
+\end{theorem}
+
+\subsection{Model 2B: Site-Centered Odd Discrete \texorpdfstring{$\phi^4$}{phi4} Kink and Peierls--Nabarro Barrier}
+
+To certify the site-centered Peierls--Nabarro saddle energy $E_{\mathrm{site}}$ from \emph{below}---rather than merely estimating it from above by a trial profile---we restrict to the site-centered odd topological sector $u_{-j} = -u_j$ ($u_0 = 0$) with vacuum boundary $u_L = +1$ ($L \ge 1$). By odd reflection symmetry, the full-chain energy equals twice the positive half-line energy:
+\begin{equation}\label{eq:site_kink}
+  H_{\phi^4}^{\mathrm{site}}[u] = 2 \left[ \frac{1}{8} + \sum_{j=0}^{L-1} \frac{\kappa}{2}(u_{j+1} - u_j)^2 + \sum_{j=1}^{L-1} \frac{1}{4}(u_j^2 - 1)^2 \right].
+\end{equation}
+Here the constant $\frac{1}{8}$ is half of the origin on-site barrier $V(0) = \frac{1}{4}$.
+
+\begin{theorem}[Certified Site-Centered Kink Lower Bounds, Super-Continuum Ordering, and Peierls--Nabarro Barriers]\label{thm:site_kink}
+For every ordered commutative ring $R$, every half-line length $L \ge 1$, every configuration $u : \mathbb{N} \to R$ satisfying $u_0 = 0$ and $u_L = 1$, and each pair $(\kappa, E_{\mathrm{site,LB}})$ in Table~\ref{tab:site_kink}, the exact cleared-denominator form of $H_{\phi^4}^{\mathrm{site}}[u] \ge E_{\mathrm{site,LB}}$ holds identically:
+\begin{equation}\label{eq:site_kink_cleared}
+  e_{\mathrm{den}} \left( 3 \kappa_{\mathrm{den}} + \sum_{j=0}^{L-1} 12 \kappa_{\mathrm{num}} (u_{j+1} - u_j)^2 + \sum_{j=1}^{L-1} 6 \kappa_{\mathrm{den}} (u_j^2 - 1)^2 \right)
+  \;\ge\; 12 \kappa_{\mathrm{den}} e_{\mathrm{num}}.
+\end{equation}
+In particular, machine-checked exact integer arithmetic in Lean~4 establishes two immediate corollaries:
+\begin{enumerate}
+  \item \textbf{Certified super-continuum ordering at $\kappa = 1/4$:} $E_{\mathrm{site,LB}} = 2361/5000$ satisfies $(2361/5000)^2 = 5{,}574{,}321 / 25{,}000{,}000 > 2/9 = E_{\mathrm{cont}}(1/4)^2$, so every site-centered odd kink at $\kappa = 1/4$ satisfies $H_{\phi^4}^{\mathrm{site}}[u] > E_{\mathrm{cont}}(1/4) > E_{\mathrm{bond}}(1/4)$.
+  \item \textbf{Certified Peierls--Nabarro barriers at $\kappa \in \{1/4, 1/2, 1\}$:} Combining~\eqref{eq:site_kink_cleared} with the explicit rational bond-centered upper bounds $E_{\mathrm{bond,UB}}$ of Theorem~\ref{thm:kink} proves strictly positive Peierls--Nabarro energy barriers $\Delta E_{\mathrm{PN}}(\kappa) = E_{\mathrm{site}}(\kappa) - E_{\mathrm{bond}}(\kappa) \ge E_{\mathrm{site,LB}}(\kappa) - E_{\mathrm{bond,UB}}(\kappa) > 0$ at $\kappa \in \{1/4, 1/2, 1\}$ (Table~\ref{tab:site_kink}).
+\end{enumerate}
 \end{theorem}
 
 \section{Exact Rational SOS Methodology}\label{sec:method}
 
 \subsection{Telescoping Null Lagrangians and Discrete Superpotentials}
 
-All three theorems are established by lifting a pointwise algebraic sum-of-squares identity on a local stencil to the global lattice via exact telescoping:
+All four theorems are established by lifting a pointwise algebraic sum-of-squares identity on a local stencil to the global lattice via exact telescoping:
 \begin{itemize}
   \item \textbf{Model 1A (1D Swift--Hohenberg):} For any two-variable degree-4 polynomial $T(a,b) \in \mathbb{Q}[a,b]$ (14 monomials of total degree $1 \le i+j \le 4$), the discrete divergence $T(u_{j-1}, u_j) - T(u_j, u_{j+1})$ sums to zero over any periodic ring $\mathbb{Z}/N\mathbb{Z}$. Thus, if
   \begin{equation}\label{eq:sos_sh1d}
@@ -123,7 +144,7 @@ All three theorems are established by lifting a pointwise algebraic sum-of-squar
     e_{\mathrm{2D}}(u, s) + \lambda(s - 4u) - E_{\mathrm{LB}} = \frac{1}{2}(s + \lambda)^2 + [1, u, u^2] \, Q_{3\times 3} \, [1, u, u^2]^T.
   \end{equation}
   This reduces the entire 5-variable 2D stencil to a single $3 \times 3$ rational Gram matrix $Q_{3\times 3} \succeq 0$ and a single rational Legendre multiplier $\lambda \in \mathbb{Q}$, while remaining valid for all $(N_x, N_y)$ simultaneously.
-  \item \textbf{Model 2 (Discrete $\phi^4$ Kink):} Grouping the energy~\eqref{eq:kink} into overlapping 3-site cells $(u_j, u_{j+1}, u_{j+2})$ gives
+  \item \textbf{Model 2A (Unconstrained Discrete $\phi^4$ Kink):} Grouping the energy~\eqref{eq:kink} into overlapping 3-site cells $(u_j, u_{j+1}, u_{j+2})$ gives
   \[
     H_{\phi^4}[u] = \sum_{j=0}^{L-1} \ell_{\mathrm{kink}}(u_j, u_{j+1}, u_{j+2}),
   \]
@@ -132,31 +153,47 @@ All three theorems are established by lifting a pointwise algebraic sum-of-squar
     \ell_{\mathrm{kink}}(x,y,z) - \bigl(W(y,z) - W(x,y)\bigr) = v(x,y,z)^T Q v(x,y,z)
   \end{equation}
   with $Q \succeq 0$, then summing from $j=0$ to $L-1$ telescopes cleanly to $H_{\phi^4}[u] \ge W(1,1) - W(-1,-1) = 2 W(1,1) = E_{\mathrm{LB}}$. Equation~\eqref{eq:sos_kink} is a 3-site discrete generalization of Bogomol'nyi's identity: whereas the continuum bound uses a 1-site superpotential $W_{\mathrm{cont}}(u) = \sqrt{\kappa/2}(u - u^3/3)$, the 2-site polynomial $W(u_j, u_{j+1})$ captures nearest-neighbor discreteness corrections directly.
+  \item \textbf{Model 2B (Site-Centered Odd $\phi^4$ Kink and Broken-Odd Degree-4 Superpotential):} Splitting each interior on-site well $\frac{1}{4}(u_j^2-1)^2$ equally between its two adjacent bonds decomposes the half-line energy~\eqref{eq:site_kink} into an origin cell ($u_0 = 0$) and $L-1$ identical 2-site bulk cells:
+  \begin{equation}\label{eq:site_decomp}
+    \frac{1}{2} H_{\phi^4}^{\mathrm{site}}[u] = \ell_{\mathrm{orig}}(u_1) + \sum_{j=1}^{L-1} \ell_{\mathrm{bulk}}(u_j, u_{j+1}),
+  \end{equation}
+  where $\ell_{\mathrm{orig}}(x) = \frac{1}{4} + (\frac{\kappa}{2} - \frac{1}{4})x^2 + \frac{1}{8}x^4$ and $\ell_{\mathrm{bulk}}(x,y) = \frac{\kappa}{2}(y-x)^2 + \frac{1}{8}(x^2-1)^2 + \frac{1}{8}(y^2-1)^2$. Crucially, we found empirically that any pure odd degree-3 superpotential fails to certify $E_{\mathrm{site}} > E_{\mathrm{cont}}$ at $\kappa = 1/4$ on stencils of width $s \in \{2, 3, 4\}$, because enforcing odd symmetry $W(-u) = -W(u)$ forces the bulk SOS polynomial to remain nonnegative at the unused negative vacuum $(-1,-1)$ as well as at $(+1,+1)$. On the positive half-line, however, the bulk polynomial need only vanish at $(+1,+1)$. Introducing a \emph{broken-odd degree-4} 1-site superpotential
+  \begin{equation}\label{eq:W_broken_odd}
+    W(u) = \alpha\Bigl(u - \frac{1}{3}u^3\Bigr) + \beta\Bigl(u^2 - \frac{1}{2}u^4\Bigr) = w_1 u + w_2 u^2 + w_3 u^3 + w_4 u^4
+  \end{equation}
+  (which satisfies $W(0) = 0$ and $W'(1) = 0$, breaking $u \mapsto -u$ symmetry) together with an origin shift $c_0 \in \mathbb{Q}$ yields two coupled SOS identities:
+  \begin{align}
+    \ell_{\mathrm{bulk}}(x,y) - \bigl(W(y) - W(x)\bigr) &= v_{\mathrm{bulk}}(x,y)^T Q_{\mathrm{bulk}} v_{\mathrm{bulk}}(x,y), \label{eq:sos_site_bulk} \\
+    \ell_{\mathrm{orig}}(x) - W(x) - c_0 &= v_{\mathrm{orig}}(x)^T Q_{\mathrm{orig}} v_{\mathrm{orig}}(x). \label{eq:sos_site_orig}
+  \end{align}
+  Summing~\eqref{eq:sos_site_orig} at $x=u_1$ and~\eqref{eq:sos_site_bulk} over $j=1,\dots,L-1$ telescopes directly to $\frac{1}{2} H_{\phi^4}^{\mathrm{site}}[u] \ge c_0 + W(u_L) = c_0 + W(1)$, proving $H_{\phi^4}^{\mathrm{site}}[u] \ge 2(c_0 + W(1)) = E_{\mathrm{site,LB}}$ for all $L \ge 1$ (including $L=1$, where the bulk sum is empty and~\eqref{eq:sos_site_orig} alone suffices).
 \end{itemize}
 
 \subsection{Facial Reduction and Exact Rational Affine Projection}
 
-A key obstacle to exact SOS certification is rank deficiency on active faces~\cite{PeyrlParrilo2008}. Whenever a lower bound is tight at a nontrivial minimizer or pinned to vacuum fixed points, the full 10-monomial basis $\{1, x, y, z, x^2, xy, xz, y^2, yz, z^2\}$ necessarily produces a singular Gram matrix $Q$:
+A key obstacle to exact SOS certification is rank deficiency on active faces: rational rounding theorems such as Peyrl and Parrilo~\cite{PeyrlParrilo2008} require a strictly feasible interior point ($Q \succ 0$), which fails whenever a lower bound is tight at a nontrivial minimizer or pinned to vacuum fixed points. On the full 10-monomial basis $\{1, x, y, z, x^2, xy, xz, y^2, yz, z^2\}$, such active zeros necessarily produce a singular Gram matrix $Q$:
 \begin{itemize}
   \item At $r=-1/5$ in Model~1A, the uniform minimizer $(0,0,0)$ forces the constant monomial $1$ out of the basis, yielding a strictly positive definite $9 \times 9$ Gram matrix.
-  \item At $r=2$ in Model~1A, the exact period-3 crystal $(2,-1,-1)$ and its cyclic shifts $(-1,2,-1)$ and $(-1,-1,2)$ all vanish on the SOS polynomial. Imposing these three zeros restricts the 10-dimensional quadratic space to a 7-dimensional facial-reduced basis $v = (x+y+z,\, x^2-x-2,\, y^2-y-2,\, z^2-z-2,\, (x+1)(y+1),\, (y+1)(z+1),\, (x+1)(z+1))^T$, on which $Q_{7\times 7} \succ 0$ is strictly positive definite!
-  \item In Model~2, the vacuum configurations $(-1,-1,-1)$ and $(+1,+1,+1)$ both have zero local energy and zero superpotential difference, forcing $v(\pm 1, \pm 1, \pm 1) = 0$. The resulting 8-dimensional facial-reduced basis $v = (y-x,\, z-y,\, x^2-1,\, y^2-1,\, z^2-1,\, xy-1,\, yz-1,\, xz-1)^T$ yields a strictly positive definite $8 \times 8$ Gram matrix $Q_{8\times 8} \succ 0$ at every coupling $\kappa$.
+  \item At $r=2$ in Model~1A, the exact period-3 crystal $(2,-1,-1)$ and its cyclic shifts $(-1,2,-1)$ and $(-1,-1,2)$ all vanish on the SOS polynomial. Imposing these three zeros restricts the 10-dimensional quadratic space to a 7-dimensional facial-reduced basis $v = (x+y+z,\, x^2-x-2,\, y^2-y-2,\, z^2-z-2,\, (x+1)(y+1),\, (y+1)(z+1),\, (x+1)(z+1))^T$, on which $Q_{7\times 7} \succ 0$ is strictly positive definite.
+  \item At $r=-1/4$ in Model~1B, the exact uniform minimizer $u \equiv 0$ leaves the first row and column of $Q_{3\times 3}$ identically zero on $[1, u, u^2]^T$, so $Q_{3\times 3} \succeq 0$ has rank~2 (strictly positive definite on $[u, u^2]^T$).
+  \item In Model~2A, the vacuum configurations $(-1,-1,-1)$ and $(+1,+1,+1)$ both have zero local energy and zero superpotential difference, forcing $v(\pm 1, \pm 1, \pm 1) = 0$. The resulting 8-dimensional facial-reduced basis $v = (y-x,\, z-y,\, x^2-1,\, y^2-1,\, z^2-1,\, xy-1,\, yz-1,\, xz-1)^T$ yields a strictly positive definite $8 \times 8$ Gram matrix $Q_{8\times 8} \succ 0$ at every coupling $\kappa$.
+  \item In Model~2B, the bulk polynomial~\eqref{eq:sos_site_bulk} vanishes at the single vacuum $(1,1)$, reducing the 6-monomial 2-variable quadratic space to the 4-dimensional basis $v_{\mathrm{bulk}}(x,y) = (y-x,\, x^2-1,\, xy-1,\, y^2-1)^T$ with $Q_{\mathrm{bulk}} \succ 0$ (rank~4), while the origin cell~\eqref{eq:sos_site_orig} uses the full 3-dimensional basis $v_{\mathrm{orig}}(x) = (1, x, x^2)^T$ with $Q_{\mathrm{orig}} \succ 0$ (rank~3).
 \end{itemize}
 
-On each reduced basis, the polynomial matching constraints form an exact rational linear system $A \mathbf{z} = \mathbf{b}$ in the vectorized upper-triangular entries of $Q$ and the coefficients of $T$ (or $W$). Given a floating-point interior-point solution $\mathbf{z}_{\mathrm{fp}}$ from Clarabel (with a tiny conservative backoff on $E_{\mathrm{LB}}$ for non-exact points), we round $\mathbf{z}_{\mathrm{fp}}$ to a short rational vector $\mathbf{z}_0 \in \mathbb{Q}^d$ and project orthogonally onto the exact affine subspace in exact rational arithmetic:
+On each reduced basis, the polynomial matching constraints form an exact rational linear system $A \mathbf{z} = \mathbf{b}$ in the vectorized upper-triangular entries of $Q$ and the coefficients of $T$ (or $W, c_0$). Given a floating-point interior-point solution $\mathbf{z}_{\mathrm{fp}}$ from Clarabel (with a tiny conservative backoff on $E_{\mathrm{LB}}$ for non-exact points), we round $\mathbf{z}_{\mathrm{fp}}$ to a short rational vector $\mathbf{z}_0 \in \mathbb{Q}^d$ and project orthogonally onto the exact affine subspace in exact rational arithmetic:
 \begin{equation}\label{eq:proj}
   \mathbf{z}_{\mathrm{exact}} = \mathbf{z}_0 + A^T (A A^T)^{-1} (\mathbf{b} - A \mathbf{z}_0) \in \mathbb{Q}^d.
 \end{equation}
-Because $Q$ is strictly positive definite on the facial-reduced space, small rounding perturbations remain well inside the interior of the PSD cone, and exact rational $LDL^T$ factorization ($Q = L D L^T$ with strictly positive rational pivots $D_{ii} > 0$) yields an explicit sum of rational-weighted squares of degree-2 polynomials with compact integer denominators.
+Because $Q$ is strictly positive definite on each facial-reduced space, small rounding perturbations remain well inside the interior of the PSD cone, and exact rational $LDL^T$ factorization ($Q = L D L^T$ with strictly positive rational pivots $D_{ii} > 0$) yields an explicit sum of rational-weighted squares of degree-2 polynomials with compact integer denominators.
 
 \section{Certified Results and Physical Analysis}\label{sec:results}
 
-Figure~\ref{fig:bounds} summarizes all fifteen certified lower bounds alongside exact rational variational upper bounds across the three models.
+Figure~\ref{fig:bounds} summarizes the fifteen periodic and unconstrained kink certified lower bounds alongside exact rational variational upper bounds, while Table~\ref{tab:site_kink} presents the three new certified site-centered kink lower bounds and Peierls--Nabarro barriers.
 
 \begin{figure}[t]
   \centering
   \includegraphics[width=\textwidth]{fig_bounds.pdf}
-  \caption{Certified exact rational SOS lower bounds $E_{\mathrm{LB}}$ (red dashed squares) and exact rational variational upper bounds $E_{\mathrm{UB}}$ (blue solid circles) across all three canonical models: (a) 1D discrete Swift--Hohenberg ($c=3, \gamma=1$) exhibiting exact zero-gap closure at $r=-1/5$ and $r=2$; (b) 2D square-lattice Swift--Hohenberg ($c=4, \gamma=1$) spanning uniform, $4\times 4$ dimer-spot, and $2\times 1$ stripe regimes; (c) discrete $\phi^4$ kink energy bracket $E_{\mathrm{LB}} \le E_{\mathrm{bond}} < E_{\mathrm{site}}$ compared with the continuum Bogomol'nyi energy $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$.}
+  \caption{Certified exact rational SOS lower bounds $E_{\mathrm{LB}}$ (red dashed squares) and exact rational variational upper bounds $E_{\mathrm{UB}}$ (blue solid circles) across Models~1A, 1B, and~2A: (a) 1D discrete Swift--Hohenberg ($c=3, \gamma=1$) exhibiting exact zero-gap closure at $r=-1/5$ and $r=2$; (b) 2D square-lattice Swift--Hohenberg ($c=4, \gamma=1$) comparing certified lower bounds against uniform, $4\times 4$ dimer-spot, and $2\times 1$ stripe trial states; (c) discrete $\phi^4$ kink energy bracket $E_{\mathrm{LB}} \le E_{\mathrm{bond}} < E_{\mathrm{site}}$ compared with the continuum Bogomol'nyi energy $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$.}
   \label{fig:bounds}
 \end{figure}
 
@@ -181,19 +218,19 @@ Table~\ref{tab:sh1d} reports our certified bounds for Model~1A. Because of the c
   \end{tabular}
 \end{table}
 
-\subsection{2D Discrete Swift--Hohenberg: Dimer-Spot Crystal to Stripe Sequence}
+\subsection{2D Discrete Swift--Hohenberg: Certified Bounds and Periodic Trial Morphologies}
 
-Table~\ref{tab:sh2d} summarizes Model~1B. Using the exact decoupled identity~\eqref{eq:sos_sh2d}, a single $3 \times 3$ rational Gram matrix certifies global lower bounds for all $N_x, N_y \ge 1$. Comparing against exact rational periodic trial states reveals a clean two-stage symmetry-breaking sequence: (i) for $r = -1/4$, the uniform state $u \equiv 0$ is certified globally optimal ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = 0$); (ii) at $r = 0$ and $r = 1/2$, the lowest-energy state is a $4 \times 4$ two-level dimer-spot crystal ($1/4$ of sites at $a > 0$, $3/4$ at $b < 0$, arranged so every site has exactly one $a$-neighbor and three $b$-neighbors, giving uniform neighbor sum $s = a + 3b$); (iii) by $r = 2$ and $r = 4$, a $2 \times 1$ stripe state (alternating rows of $a$ and $b$, giving uniform neighbor sum $s = 2a + 2b$) overtakes the dimer-spot crystal as the dominant pattern.
+Table~\ref{tab:sh2d} summarizes Model~1B. Using the exact decoupled identity~\eqref{eq:sos_sh2d}, a single $3 \times 3$ rational Gram matrix certifies global lower bounds for all $N_x, N_y \ge 1$. At $r = -1/4$, the uniform state $u \equiv 0$ is certified globally optimal ($E_{\mathrm{LB}} = E_{\mathrm{UB}} = 0$). By $r = 0$, the uniform state is certified non-optimal because explicit periodic trial states already achieve strictly negative energy ($E_{\mathrm{UB}} = -0.011992 < 0$). Among the periodic trial families evaluated (uniform, checkerboard, $2\times 1$ stripe, and $4\times 4$ two-level dimer-spot crystals), the lowest-energy trial state is the $4 \times 4$ dimer-spot crystal ($1/4$ of sites at $a > 0$, $3/4$ at $b < 0$, with uniform neighbor sum $s = a + 3b$) at $r \in \{0, 1/2\}$, whereas the $2 \times 1$ stripe state (alternating rows of $a$ and $b$, with uniform neighbor sum $s = 2a + 2b$) achieves the lowest energy among our trial families at $r \in \{2, 4\}$. Because the decoupled 1-site Legendre bound leaves a nonzero gap $E_{\mathrm{UB}} - E_{\mathrm{LB}} > 0$ for $r \ge 0$, these trial patterns represent the best upper-bound candidates within the tested families rather than globally certified minimizers.
 
 \begin{table}[t]
   \centering
-  \caption{Model~1B (2D square-lattice Swift--Hohenberg, $c=4, \gamma=1$): exact rational Legendre multiplier $\lambda$, certified lower bound $E_{\mathrm{LB}}$, exact periodic upper bound $E_{\mathrm{UB}}$, and winning pattern morphology.}
+  \caption{Model~1B (2D square-lattice Swift--Hohenberg, $c=4, \gamma=1$): exact rational Legendre multiplier $\lambda$, certified lower bound $E_{\mathrm{LB}}$, exact periodic upper bound $E_{\mathrm{UB}}$, and best trial pattern among the periodic families tested.}
   \label{tab:sh2d}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    $r$ & $\lambda$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{UB}}$ (dec.) & Winning pattern & $Q_{3\times 3}$ rank \\
+    $r$ & $\lambda$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{UB}}$ (dec.) & Best trial pattern & $Q_{3\times 3}$ rank \\
     \midrule
-    $-1/4$ & $0$ & $0$ & $0.000000$ & $0.000000$ & Uniform $u \equiv 0$ & 2 (exact 0-gap) \\
+    $-1/4$ & $0$ & $0$ & $0.000000$ & $0.000000$ & Uniform $u \equiv 0$ (exact) & 2 (exact 0-gap) \\
     $0$    & $-1/50$ & $-3/200$ & $-0.015000$ & $-0.011992$ & $4\times 4$ dimer-spot & 3 \\
     $1/2$  & $-3/50$ & $-67/500$ & $-0.134000$ & $-0.119012$ & $4\times 4$ dimer-spot & 3 \\
     $2$    & $-37/200$ & $-251/200$ & $-1.255000$ & $-1.107956$ & $2\times 1$ stripe & 3 \\
@@ -202,21 +239,17 @@ Table~\ref{tab:sh2d} summarizes Model~1B. Using the exact decoupled identity~\eq
   \end{tabular}
 \end{table}
 
-\subsection{Discrete \texorpdfstring{$\phi^4$}{phi4} Kink: Discrete Bogomol'nyi Bounds and Sub-Continuum Proof}
+\subsection{Unconstrained Discrete \texorpdfstring{$\phi^4$}{phi4} Kink: Discrete Bogomol'nyi Bounds and Sub-Continuum Proof}
 
-Table~\ref{tab:kink} presents our certified 3-site discrete Bogomol'nyi SOS bounds for Model~2 across $\kappa \in \{1/4, 1/2, 1, 2, 4\}$. Even with a fixed 3-site stencil and degree-3 odd superpotential $W(a,b)$, the certified lower bound captures $93.37\%$ of the true bond-centered kink energy at strong discreteness ($\kappa = 1/4$) and tightens monotonically to $99.22\%$ at $\kappa = 4$. Moreover, evaluating $H_{\phi^4}$ on exact rationalized bond-centered and site-centered kink profiles (verified in exact rational arithmetic by the Rust checker) proves two notable physical features:
-\begin{enumerate}
-  \item At every coupling $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, the bond-centered kink sits strictly below the continuum Bogomol'nyi limit: $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$.
-  \item At strong discreteness ($\kappa = 1/4$), the site-centered Peierls--Nabarro saddle lies \emph{above} the continuum limit ($E_{\mathrm{bond}} < E_{\mathrm{cont}} < E_{\mathrm{site}}$), whereas for $\kappa \ge 1/2$ both static kinks lie below $E_{\mathrm{cont}}$ ($E_{\mathrm{bond}} < E_{\mathrm{site}} < E_{\mathrm{cont}}$), with the Peierls--Nabarro barrier $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}}$ decaying exponentially from $0.081356$ at $\kappa=1/4$ to $4 \times 10^{-7}$ at $\kappa = 4$.
-\end{enumerate}
+Table~\ref{tab:kink} presents our certified 3-site discrete Bogomol'nyi SOS bounds for Model~2A across $\kappa \in \{1/4, 1/2, 1, 2, 4\}$. Even with a fixed 3-site stencil and degree-3 odd superpotential $W(a,b)$, the certified lower bound captures $93.37\%$ of the true bond-centered kink energy at strong discreteness ($\kappa = 1/4$) and tightens monotonically to $99.22\%$ at $\kappa = 4$. Evaluating $H_{\phi^4}$ on the five explicit rational bond-centered profiles in Table~\ref{tab:bond_profiles} (verified in both Rust and pure-kernel Lean~4) rigorously proves that at every coupling $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, the bond-centered kink sits strictly below the continuum Bogomol'nyi limit: $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$.
 
 \begin{table}[t]
   \centering
-  \caption{Model~2 (discrete $\phi^4$ kink / polynomial Frenkel--Kontorova lattice): certified 3-site Bogomol'nyi SOS lower bound $E_{\mathrm{LB}}$, tightness ratio $E_{\mathrm{LB}}/E_{\mathrm{bond}}$, exact rational bond- and site-centered kink upper bounds, and continuum Bogomol'nyi energy $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$.}
+  \caption{Model~2A (unconstrained discrete $\phi^4$ kink lattice): certified 3-site Bogomol'nyi SOS lower bound $E_{\mathrm{LB}}$, tightness ratio $E_{\mathrm{LB}}/E_{\mathrm{bond}}$, exact rational bond- and site-centered kink upper bounds, and continuum Bogomol'nyi energy $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$.}
   \label{tab:kink}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
-    $\kappa$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{LB}}/E_{\mathrm{bond}}$ & $E_{\mathrm{bond}}$ & $E_{\mathrm{site}}$ & $E_{\mathrm{cont}}$ \\
+    $\kappa$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{LB}}/E_{\mathrm{bond}}$ & $E_{\mathrm{bond,UB}}$ & $E_{\mathrm{site,UB}}$ & $E_{\mathrm{cont}}$ \\
     \midrule
     $1/4$ & $73/200$    & $0.365000$ & $93.37\%$ & $0.390908$ & $0.472264$ & $0.471405$ \\
     $1/2$ & $589/1000$  & $0.589000$ & $93.73\%$ & $0.628394$ & $0.650790$ & $0.666667$ \\
@@ -227,31 +260,55 @@ Table~\ref{tab:kink} presents our certified 3-site discrete Bogomol'nyi SOS boun
   \end{tabular}
 \end{table}
 
-\section{Zero-Float Rust and Pure-Kernel Lean~4 Verification}\label{sec:verification}
+\subsection{Site-Centered Odd \texorpdfstring{$\phi^4$}{phi4} Kink: Certified Super-Continuum Ordering and Peierls--Nabarro Barriers}
 
-To ensure that no floating-point error, unverified solver assumption, or silent proof shortcut enters our certified bounds, all 15 certificates are verified through two completely independent deterministic checkers:
+Table~\ref{tab:site_kink} reports our three certified site-centered odd kink lower bounds for Model~2B at $\kappa \in \{1/4, 1/2, 1\}$. Using only a 2-site bulk stencil ($4\times 4$ Gram matrix) and 1-site origin cell ($3\times 3$ Gram matrix) with the broken-odd degree-4 superpotential~\eqref{eq:W_broken_odd}, the certified lower bounds reach $99.98\%$ of $E_{\mathrm{site,UB}}$ at $\kappa = 1/4$ and $\kappa = 1/2$, and $99.98\%$ at $\kappa = 1$. Two sharp physical consequences follow with full machine-checked rigor:
+\begin{enumerate}
+  \item At $\kappa = 1/4$, the certified lower bound $E_{\mathrm{site,LB}} = 2361/5000 = 0.472200$ strictly exceeds $E_{\mathrm{cont}}(1/4) = \sqrt{2}/3 \approx 0.471405$ (with $E_{\mathrm{site,LB}}^2 - 2/9 = +7.506 \times 10^{-4} > 0$), proving the two-sided ordering $E_{\mathrm{bond}}(1/4) < E_{\mathrm{cont}}(1/4) < E_{\mathrm{site}}(1/4)$ without relying on any numerical upper bound for $E_{\mathrm{site}}$.
+  \item At $\kappa \in \{1/4, 1/2, 1\}$, subtracting the exact rational bond-centered upper bound $E_{\mathrm{bond,UB}}$ from $E_{\mathrm{site,LB}}$ certifies strictly positive Peierls--Nabarro barriers $\Delta E_{\mathrm{PN,LB}} > 0$ capturing $99.92\%$, $99.60\%$, and $88.97\%$ of the numerical barrier height $\Delta E_{\mathrm{PN,num}} = E_{\mathrm{site,UB}} - E_{\mathrm{bond,UB}}$, respectively. For weaker discreteness ($\kappa \in \{2, 4\}$), the barrier decays exponentially to $2.7 \times 10^{-5}$ and $4 \times 10^{-7}$ and remains a numerical upper-bound comparison in Table~\ref{tab:kink}.
+\end{enumerate}
+
+\begin{table}[t]
+  \centering
+  \caption{Model~2B (site-centered odd discrete $\phi^4$ kink): certified lower bound $E_{\mathrm{site,LB}}$, exact bond-centered upper bound $E_{\mathrm{bond,UB}}$, certified Peierls--Nabarro barrier lower bound $\Delta E_{\mathrm{PN,LB}} = E_{\mathrm{site,LB}} - E_{\mathrm{bond,UB}} > 0$, capture fraction relative to $\Delta E_{\mathrm{PN,num}}$, and continuum comparison.}
+  \label{tab:site_kink}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    $\kappa$ & $E_{\mathrm{site,LB}}$ (exact) & $E_{\mathrm{site,LB}}$ (dec.) & $E_{\mathrm{bond,UB}}$ (dec.) & $\Delta E_{\mathrm{PN,LB}}$ (dec.) & $\% \Delta E_{\mathrm{PN,num}}$ & $E_{\mathrm{site,LB}}$ vs.\ $E_{\mathrm{cont}}$ \\
+    \midrule
+    $1/4$ & $2361/5000$  & $0.472200$ & $0.390908$ & $0.081292$ & $99.92\%$ & $> E_{\mathrm{cont}}$ (certified) \\
+    $1/2$ & $6507/10000$ & $0.650700$ & $0.628394$ & $0.022306$ & $99.60\%$ & $< E_{\mathrm{cont}}$ \\
+    $1$   & $1853/2000$  & $0.926500$ & $0.924870$ & $0.001630$ & $88.97\%$ & $< E_{\mathrm{cont}}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Zero-Float Rust, Pure-Kernel Lean~4, and Targeted \texorpdfstring{$\mathbb{R}$}{R}-Bridge Verification}\label{sec:verification}
+
+To ensure that no floating-point error, unverified solver assumption, or silent proof shortcut enters our certified bounds, all 18 certificates are verified through independent deterministic checkers:
 
 \subsection{Zero-Float, Zero-Unsafe Rust Verifier}
 
-Our standalone Rust verifier (\texttt{rust\_verifier/src/main.rs}, zero external crate dependencies, \texttt{\#![forbid(unsafe\_code)]}, zero \texttt{f32}/\texttt{f64} types) implements arbitrary-precision integers (\texttt{BigInt}), exact reduced rationals (\texttt{BigRat}), exact rational $LDL^T$ factorization, and an exact JSON parser. Compiled with \texttt{RUSTFLAGS="-D warnings"} and executed via \texttt{cargo test --release} (runtime $0.09\,\mathrm{s}$), it checks:
+Our standalone Rust verifier (\texttt{rust\_verifier/src/main.rs}, zero external crate dependencies, \texttt{\#![forbid(unsafe\_code)]}, zero \texttt{f32}/\texttt{f64} types) implements arbitrary-precision integers (\texttt{BigInt}), exact reduced rationals (\texttt{BigRat}), exact rational $LDL^T$ factorization, and an exact JSON parser. Compiled with \texttt{RUSTFLAGS="-D warnings"} and executed via \texttt{cargo test --release} (runtime $0.08\,\mathrm{s}$), it checks:
 \begin{itemize}
-  \item \textbf{All 15 positive certificates:} Exact coefficient-by-coefficient polynomial equality in $\mathbb{Q}[x,y,z]$ between the target local polynomial (minus telescoping difference) and $v^T Q v$, strict positivity of all $LDL^T$ pivots on the reduced basis (or nonnegativity on the exact 0-gap rank-2 matrix at $r=-1/4$ in 2D), exact upper-bound evaluation, and exact zero-float proof of $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa$ for all 5 discrete $\phi^4$ kinks. All 15/15 pass.
-  \item \textbf{Adversarial negative tamper suite:} Seven targeted corruptions---\texttt{raise\_lb} (increasing $E_{\mathrm{LB}}$ by $10^{-6}$), \texttt{break\_psd} (perturbing a diagonal Gram entry to induce a negative pivot), \texttt{tamper\_null\_lagrangian} (perturbing a coefficient of $T$), and \texttt{tamper\_superpotential} (perturbing $W$)---are all deterministically rejected (7/7).
+  \item \textbf{All 18 positive certificates:} Exact coefficient-by-coefficient polynomial equality in $\mathbb{Q}[x,y,z]$ (or $\mathbb{Q}[x,y]$ and $\mathbb{Q}[x]$) between the target local polynomial (minus telescoping difference) and $v^T Q v$, strict positivity of all $LDL^T$ pivots on the reduced bases (or rank-2 nonnegativity on $r=-1/4$ in 2D), exact rational evaluation of all upper bounds, exact zero-float proof of $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa$ for all 5 couplings, $E_{\mathrm{site,LB}}^2 > 2/9$ at $\kappa=1/4$, and $\Delta E_{\mathrm{PN,LB}} > 0$ for $\kappa \in \{1/4, 1/2, 1\}$. All 18/18 pass.
+  \item \textbf{Adversarial negative tamper suite:} Ten targeted corruptions---\texttt{raise\_lb}, \texttt{break\_psd}, \texttt{tamper\_null\_lagrangian}, \texttt{tamper\_superpotential}, \texttt{break\_bulk\_psd}, \texttt{break\_orig\_psd}, and \texttt{tamper\_c0}---are all deterministically rejected (10/10).
 \end{itemize}
 
-\subsection{Pure-Kernel Lean~4 Formalization and \texorpdfstring{\texttt{leanchecker}}{leanchecker} Audit}
+\subsection{Pure-Kernel Lean~4 Formalization, \texorpdfstring{\texttt{leanchecker}}{leanchecker}, and Targeted \texorpdfstring{$\mathbb{R}$}{R} Bridge}
 
-Our Lean~4 formalization (Lean~4.36.0, pure \texttt{Init} without Mathlib, organized cleanly into \texttt{Statements.lean}, \texttt{Certificates.lean}, and \texttt{Proofs.lean}) proves Theorems~\ref{thm:sh1d}, \ref{thm:sh2d}, and \ref{thm:kink} over an abstract typeclass \texttt{OrderedCommRing R}. A single unified 3-variable degree-4 sparse polynomial reflection engine (\texttt{evalSparse3} and tail-recursive \texttt{coeffOfMul3Acc}) bridges kernel-reduced integer coefficient checks (\texttt{by decide}) to universal algebraic identities in $R$, combined with formal proofs of periodic telescoping (\texttt{sumNat\_periodic\_zero}, \texttt{sumNat\_periodic\_zero\_prev}), 2D discrete Laplacian cancellation via sum-swapping (\texttt{sumNat\_swap}), and 3-site kink telescoping (\texttt{sumNat\_kinkLocal\_eq\_total}).
-
-Running \texttt{lake build} compiles all 15 main theorems in $28\,\mathrm{s}$ with zero errors and zero warnings. Auditing all 15 theorem names via \texttt{\#print axioms} confirms that every theorem depends \emph{exclusively} on the three standard Lean core axioms \texttt{[propext, Classical.choice, Quot.sound]}---with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}, and zero custom axioms. Finally, running the independent kernel type-checker \texttt{leanchecker Proofs} succeeds with exit code~0.
+Our formalization follows a two-layer minimum-dependency architecture on Lean~4.37.1:
+\begin{enumerate}
+  \item \textbf{Tier~A Pure-Kernel Core (\texttt{lean/Statements.lean}, \texttt{Certificates.lean}, \texttt{Proofs.lean}):} Built with zero external dependencies (\texttt{Init} only, zero Mathlib), this layer proves 27 machine-checked theorems: all 18 universal energy lower-bound theorems (Theorems~\ref{thm:sh1d}, \ref{thm:sh2d}, \ref{thm:kink}, and~\ref{thm:site_kink}) over an abstract typeclass \texttt{OrderedCommRing R}, plus 9 exact integer theorems certifying the 5 sub-continuum bond-centered kink bounds (\texttt{kink\_bond\_subcont\_kappa\_*}), the super-continuum site-centered bound at $\kappa=1/4$ (\texttt{site\_exceeds\_cont\_kappa\_1\_4}), and the 3 Peierls--Nabarro barrier positivity theorems (\texttt{pn\_barrier\_pos\_kappa\_*}). A unified 3-variable degree-4 sparse polynomial reflection engine (\texttt{evalSparse3} and tail-recursive \texttt{coeffOfMul3Acc}) bridges kernel-reduced integer coefficient checks (\texttt{by decide}) to universal algebraic identities in $R$. Running \texttt{lake build} compiles all 27 theorems in $32\,\mathrm{s}$ with zero errors and zero warnings. Auditing via \texttt{\#print axioms} confirms that all 18 lower-bound theorems depend \emph{exclusively} on \texttt{[propext, Classical.choice, Quot.sound]} and all 9 integer upper/PN theorems depend on \emph{zero axioms}---with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}, and zero custom axioms---and \texttt{leanchecker Proofs} exits with status~0.
+  \item \textbf{Tier~C Targeted $\mathbb{R}$ Bridge (\texttt{RealBridge.lean}):} To directly close the instantiation gap from abstract \texttt{OrderedCommRing R} to the standard Mathlib real numbers $\mathbb{R}$ without polluting the pure-kernel core, a lightweight root-level bridge package (\texttt{lakefile.toml}, \texttt{RealBridge.lean}) imports \emph{solely} \texttt{Mathlib.Data.Real.Basic} (forbidding umbrella \texttt{import Mathlib}), constructs the concrete instance \texttt{OrderedCommRing} $\mathbb{R}$ from standard real-number ring and order axioms, and exports concrete real-valued corollaries (\texttt{*\_real}) for all 18 lower-bound theorems, verified automatically by diff-scoped CI.
+\end{enumerate}
 
 \section{Conclusion}\label{sec:conclusion}
 
-We have demonstrated that exact rational sum-of-squares certificates, paired with facial reduction on active pattern/soliton faces and pure-kernel Lean~4 formalization, deliver airtight, machine-checked variational lower bounds for canonical models of pattern formation and nonlinear lattice solitons. The methodology scales naturally to higher-order discrete stencils, multi-component Swift--Hohenberg systems, and discrete nonlinear Schr\"odinger breathers, providing a reproducible bridge between numerical nonlinear physics and formal theorem proving.
-
+We have demonstrated that exact rational sum-of-squares certificates, paired with facial reduction on active pattern/soliton faces, broken-odd degree-4 half-line superpotentials, and pure-kernel Lean~4 formalization, deliver airtight, machine-checked variational bounds for canonical models of pattern formation and nonlinear lattice solitons---including rigorous lower bounds on site-centered Peierls--Nabarro saddles and strictly positive Peierls--Nabarro barriers. The methodology scales naturally to higher-order discrete stencils, multi-component Swift--Hohenberg systems, and discrete nonlinear Schr\"odinger breathers, providing a reproducible bridge between numerical nonlinear physics and formal theorem proving.
 
 \paragraph{Code and Certificate Availability.}
-All Lean~4.36.0 proof files, exact rational certificates, and the zero-float Rust verifier are publicly archived at \url{https://github.com/androidpoeple-agent-bot/pattern-soliton-sos-lean4}.
+All Lean~4.37.1 proof files (both the pure-kernel \texttt{Init}-only core and the targeted \texttt{RealBridge.lean} instantiation), exact rational certificates, and the zero-float Rust verifier are publicly archived in the \texttt{papers/2026-12-pattern-soliton-sos-lean4} directory of \url{https://github.com/androidpoeple-research-bot/aixiv-research}.
 
 \begin{thebibliography}{99}
 
@@ -300,8 +357,8 @@ E.~B.~Bogomol'nyi,
 
 \bibitem{Speight1997}
 J.~M.~Speight,
-``A discrete $\phi^4$ system without Peierls--Nabarro barrier,''
-\textit{Nonlinearity} \textbf{10}, 1615--1625 (1997).
+``A discrete $\phi^4$ system without a Peierls--Nabarro barrier,''
+\textit{Nonlinearity} \textbf{10}(6), 1615--1625 (1997).
 DOI: \href{https://doi.org/10.1088/0951-7715/10/6/010}{10.1088/0951-7715/10/6/010},
 arXiv:patt-sol/9703005.
 
@@ -331,7 +388,8 @@ DOI: \href{https://doi.org/10.1007/s00332-017-9421-2}{10.1007/s00332-017-9421-2}
 \bibitem{deMouraUllrich2021}
 L.~de~Moura and S.~Ullrich,
 ``The Lean 4 Theorem Prover and Programming Language,''
-in \textit{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, Springer, Cham (2021).
+in \textit{Automated Deduction -- CADE 28}, Lecture Notes in Computer Science, vol.~12699, pp.~625--635, Springer, Cham (2021).
+DOI: \href{https://doi.org/10.1007/978-3-030-79876-5_37}{10.1007/978-3-030-79876-5\_37}.
 
 \end{thebibliography}
 

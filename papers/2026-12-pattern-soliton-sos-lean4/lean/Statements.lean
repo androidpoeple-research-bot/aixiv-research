@@ -232,6 +232,59 @@ def stmt_kink_kappa_1   : Prop := Phi4KinkBoundStmt 1 1 891 1000
 def stmt_kink_kappa_2   : Prop := Phi4KinkBoundStmt 2 1 13 10
 def stmt_kink_kappa_4   : Prop := Phi4KinkBoundStmt 4 1 1863 1000
 
+
+-- ============================================================================
+-- Model 2B: Site-Centered Odd φ⁴ Kink & Peierls–Nabarro Barrier Specifications
+-- ============================================================================
+
+/-- Cleared-denominator total discrete `φ⁴` site-centered odd kink energy `12 * k_den * H_{φ⁴}^{site}`
+    on half-line sites `u 0, u 1, ..., u L` (`u 0 = 0`, `u (-j) = -u j`, `u L = 1`):
+    `H_{φ⁴}^{site} = 2 * [1/8 + ∑_{j=0}^{L-1} (κ/2)(u_{j+1} - u_j)^2 + ∑_{j=1}^{L-1} (1/4)(u_j^2 - 1)^2]`. -/
+def phi4SiteTotal (L : Nat) (k_num k_den : Int) (u : Nat → R) : R :=
+  let gradSum := sumNat L (fun j =>
+    let d := sub (u (j + 1)) (u j)
+    mul (ofInt (12 * k_num)) (mul d d))
+  let potSum := add (ofInt (3 * k_den)) (sumNat (L - 1) (fun j =>
+    let v := sub (pow (u (j + 1)) 2) one
+    mul (ofInt (6 * k_den)) (mul v v)))
+  add gradSum potSum
+
+/-- Universal site-centered odd kink lower-bound statement for Model 2B:
+    For any ordered commutative ring `R`, any `L ≥ 1`, and any half-line configuration
+    with `u 0 = 0` and `u L = 1`, `H_{φ⁴}^{site}[u] ≥ e_num / e_den`. -/
+def Phi4SiteKinkBoundStmt (k_num k_den e_num e_den : Int) : Prop :=
+  ∀ {R : Type} [OrderedCommRing R] (L : Nat) (_hL : 1 ≤ L) (u : Nat → R),
+    u 0 = zero → u L = one →
+    le (ofInt (12 * k_den * e_num))
+       (mul (ofInt e_den) (phi4SiteTotal L k_num k_den u))
+
+def stmt_site_kink_kappa_1_4 : Prop := Phi4SiteKinkBoundStmt 1 4 2361 5000
+def stmt_site_kink_kappa_1_2 : Prop := Phi4SiteKinkBoundStmt 1 2 6507 10000
+def stmt_site_kink_kappa_1   : Prop := Phi4SiteKinkBoundStmt 1 1 1853 2000
+
+/-- Exact cleared-denominator integer energy `4 * D^4 * k_den * H_{φ⁴}[ns / D]`
+    for an explicit rational kink profile `ns / D` (`ns : List Int`). -/
+def kinkScaledEnergyNum (k_num k_den D : Int) (ns : List Int) : Int :=
+  let grad := (ns.zip (ns.drop 1)).foldl
+    (fun acc p => acc + 2 * k_num * D * D * (p.2 - p.1) * (p.2 - p.1)) 0
+  let pot := ns.foldl
+    (fun acc a => acc + k_den * (a * a - D * D) * (a * a - D * D)) 0
+  grad + pot
+
+/-- Exact rational upper-bound statement `E_{bond,UB}^2 < (8/9) * κ = E_{cont}^2`
+    certified directly from an explicit profile `ns / D` with pinned vacuum ends `±D`. -/
+def BondSubContStmt (k_num k_den D : Int) (ns : List Int) : Prop :=
+  ns.head? = some (-D) ∧ ns.getLast? = some D ∧
+  let s := kinkScaledEnergyNum k_num k_den D ns
+  9 * s * s < 8 * k_num * k_den * (4 * D * D * D * D) * (4 * D * D * D * D)
+
+/-- Strict Peierls–Nabarro barrier positivity statement `E_{bond,UB} < E_{site,LB}`
+    (so combined with `Phi4SiteKinkBoundStmt`, `ΔE_{PN} = E_{site} - E_{bond} > 0`). -/
+def PeierlsNabarroPosStmt (k_num k_den e_num e_den D : Int) (ns : List Int) : Prop :=
+  ns.head? = some (-D) ∧ ns.getLast? = some D ∧
+  let s := kinkScaledEnergyNum k_num k_den D ns
+  e_den * s < 4 * D * D * D * D * k_den * e_num
+
 end EnergyFunctionals
 
 end NlinPsSos
