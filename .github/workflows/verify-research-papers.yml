@@ -10,18 +10,20 @@ permissions:
 
 jobs:
   policy-unit-tests:
-    name: Governance Policy Unit Tests
+    name: Governance Policy & Lean Import Audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Run Sans-I/O auto-merge policy unit tests
+      - name: Run Sans-I/O policy & audit unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Hard-ban umbrella `import Mathlib` & forbidden Lean constructs across papers/
+        run: python3 scripts/audit_lean_imports_and_axioms.py papers
 
   lean4-pure-kernel:
-    name: Pure-Kernel Lean 4 Verification
+    name: Pure-Kernel Lean 4 Verification (Tier A Init)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -32,7 +34,7 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Verify every Lean 4 project/file under papers/*/lean/
+      - name: Verify every Tier-A (Init-only) Lean 4 project/file under papers/*/lean/
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -43,11 +45,11 @@ jobs:
           fi
           for d in "${lean_dirs[@]}"; do
             if [ -f "$d/lakefile.toml" ] || [ -f "$d/lakefile.lean" ]; then
-              echo "=== Pure-kernel Lake build: $d ==="
-              if grep -rnE '^\s*(sorry|admit)\b|native_decide' "$d" --include='*.lean'; then
-                echo "::error::Forbidden construct (sorry / admit / native_decide) detected in $d!"
-                exit 1
+              if grep -qi 'mathlib' "$d"/lakefile.*; then
+                echo "Skipping Mathlib project $d (handled by Tier-B lean4-mathlib-targeted)."
+                continue
               fi
+              echo "=== Pure-kernel Lake build: $d ==="
               (cd "$d" && lake build)
             else
               for f in "$d"/*.lean; do
@@ -60,6 +62,61 @@ jobs:
                 fi
               done
             fi
+          done
+
+  lean4-mathlib-targeted:
+    name: Targeted Mathlib Lean 4 Verification (Tier B Diff-Scoped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changed Tier-B Mathlib Lake projects
+        id: detect
+        run: |
+          set -euo pipefail
+          python3 - << 'PY' >> "$GITHUB_OUTPUT"
+          import pathlib, subprocess, os
+
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          base_ref = os.environ.get("GITHUB_BASE_REF", "main")
+          changed = set()
+          if event == "pull_request":
+              out = subprocess.check_output(["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True)
+              changed = set(out.splitlines())
+
+          mathlib_dirs = []
+          for lf in sorted(list(pathlib.Path("papers").glob("*/lakefile.*")) + list(pathlib.Path("papers").glob("*/lean/lakefile.*"))):
+              if "mathlib" in lf.read_text(encoding="utf-8", errors="ignore").lower():
+                  d = lf.parent.as_posix()
+                  if event != "pull_request" or any(c.startswith(d + "/") or c == d for c in changed):
+                      mathlib_dirs.append(d)
+
+          print("dirs=" + " ".join(mathlib_dirs))
+          PY
+      - name: Install elan (only when Tier-B Mathlib projects changed)
+        if: steps.detect.outputs.dirs != ''
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build changed Tier-B Mathlib projects with targeted cache fetch
+        if: steps.detect.outputs.dirs != ''
+        run: |
+          set -euo pipefail
+          for d in ${{ steps.detect.outputs.dirs }}; do
+            echo "=== Tier-B Targeted Mathlib build: $d ==="
+            python3 scripts/audit_lean_imports_and_axioms.py "$d"
+            MODS=$(python3 scripts/audit_lean_imports_and_axioms.py --print-mathlib-imports "$d")
+            echo "Targeted Mathlib imports: $MODS"
+            (
+              cd "$d"
+              if [ -n "$MODS" ]; then
+                lake exe cache get $MODS || lake exe cache get
+              fi
+              lake build
+            )
           done
 
   rust-zero-float:
@@ -85,7 +142,6 @@ jobs:
               echo "::error file=$f::Missing #![forbid(unsafe_code)]!"
               exit 1
             fi
-            # Check non-comment lines for forbidden floating-point types
             if grep -vE '^\s*(//|/\*|\*)' "$f" | grep -Eq '\b(f32|f64)\b'; then
               echo "::error file=$f::Forbidden floating-point type (f32/f64) detected in verifier!"
               exit 1
