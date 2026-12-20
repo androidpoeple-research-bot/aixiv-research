@@ -1,0 +1,64 @@
+{
+  "campaign_id": "2026-12-coloring-channel-sunflower-t4",
+  "title": "Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels (arXiv:2612.27023v1, Conjecture VII.14) and Advancing the t=5, 6 Frontiers",
+  "primary_source": "https://arxiv.org/html/2612.27023v1",
+  "created_at_utc": "2026-12-20T16:50:00Z",
+  "nodes": [
+    {
+      "id": "N1_finite_t4_c11_20",
+      "statement": "Exhaustive zero-float certification of Conjecture VII.14 for t=4, c=11..20 (full 15-subset positivity, 0 CE, 0 ties)",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/PROBE_DATA.md"
+    },
+    {
+      "id": "N2_finite_t5_t6",
+      "statement": "Exhaustive 100% Mobius-Descartes certification for t=5, c=5..7 and t=6, c=3 (1,074 certs, first solved t=6 case)",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/PROBE_DATA.md"
+    },
+    {
+      "id": "N3_pillar1_asymptotic_cap",
+      "statement": "Exact rational proof that zeta_4(c) <= zeta*_4 + 1/(5c^2) < 66/125 = 0.528 for all c >= 21",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/probes/probe_summary.rs"
+    },
+    {
+      "id": "N4_pillar2_nested_chain",
+      "statement": "Elementary 10-line induction: R_U(z0) > 0 on a nested chain implies P_I(z) > 0 on [0, z0]",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/SPEC.md"
+    },
+    {
+      "id": "N5_pillar3_local_cone",
+      "statement": "Zero-float i128 proof that all 10 transverse partials >= m_perp = 0.012938 on B_eps, giving c_0 = 16 <= 20",
+      "status": "PROBED",
+      "dependencies": ["N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain"],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/PROBE_DATA.md"
+    },
+    {
+      "id": "N6_pillar4_global_6d_closure",
+      "statement": "Close 100% of Delta_4 \\ B_eps with 0 uncertified stack boxes (<50k target via S_4 symmetry, multilinear collapse, Bernstein/centered-form) and reconcile +0.0172 vs +0.0079 margin",
+      "status": "OPEN",
+      "dependencies": ["N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain", "N5_pillar3_local_cone"],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/SPEC.md"
+    },
+    {
+      "id": "N7_lean4_tier_a",
+      "statement": "Tier A (Init/Std, zero Mathlib, zero sorry/native_decide) Lean 4 formalization of Pillars 1-3, t=6 c=3 (1,074 certs), and compact Pillar 4 (or explicitly disclosed Rust outer table)",
+      "status": "OPEN",
+      "dependencies": ["N2_finite_t5_t6", "N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain", "N5_pillar3_local_cone", "N6_pillar4_global_6d_closure"],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/SPEC.md"
+    },
+    {
+      "id": "N8_bilingual_preprints_and_audit",
+      "statement": "Standalone EN (pdflatex) & ZH (lualatex) PDFs + aixiv.json + Doc Tavern v5 blind audit + aixiv --dry-run",
+      "status": "OPEN",
+      "dependencies": ["N1_finite_t4_c11_20", "N7_lean4_tier_a"],
+      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/SPEC.md"
+    }
+  ]
+}
