@@ -13,5 +13,8 @@
   "category": "math.CO",
   "short_title": "2026-12: Exact Maximal Energy of Multi-Prime Even-Omega Integral Circulant Graphs",
   "aixiv_id": "2612.07499",
-  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/6"
+  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/6",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust 1.100.1"
 }

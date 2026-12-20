@@ -57,11 +57,11 @@
 \begin{itemize}
   \item 对于素数幂阶 $n = p^a$（$r = 1$），Sander 与 Sander \cite{SanderSander2011,SanderSander2013} 给出了精确能量公式并完全确定了 $\Emax(p^a)$ 及全部极大因子集；偶阶闭式与极小能量见 \cite{IlicBasic2011}，乘性极值界见 \cite{LeSander2012}。
   \item 对于 $n = p^2 q^3$，Rold\'an \cite{Roldan2026} 建立了棋盘因子集的 Kronecker 谱分解并猜想其对所有互异奇素数全局最优。
-  \item 对于异奇偶指数 $n = p^{2u} q^{2s+1}$（$r = 2, q \ge 5$），Jiang 与 Yang \cite{JiangYang2026opp} 利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性，并同期在 \cite{JiangYang2026odd} 中探讨了奇总指数情形。
+  \item 对于奇总指数 $\Omega(n)$，Jiang 与 Yang \cite{JiangYang2026opp,JiangYang2026odd}（\texttt{arXiv:2608.29523} 的 v1 与 v2）利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性——v1 覆盖 $n = p^{2u} q^{2s+1}$（$q \ge 5$），v2 已推广至任意 $r \ge 2$ 个互异奇素数且 $\Omega(n)$ 为奇的情形。
   \item 对于同奇偶指数 $n = p^a q^b$（$r = 2$，$a + b$ 为偶数，$p, q \ge 5$），由于顶端坐标 $d = n$ 处的正负抵消导致直接半正定界不再紧致，Jiang 与 Yang \cite{JiangYang2026same} 将问题化归为终端分离加权割，通过 22 页的双块路径积分析证明了 $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2g_a(p)g_b(q)]$ 且仅有 $\Dodd(n)$ 与 $\Deven^*(n)$ 两个极大因子集。
 \end{itemize}
 
-文献 \cite{JiangYang2026same} 留下的自然公开问题是：当 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数时，上述精确公式与双极大集唯一性是否对\emph{任意} $r \ge 2$ 个互异素因子均成立。本文给出肯定回答。
+由此自然引出多素数偶 $\Omega(n)$ 推广问题：当 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数时，上述精确公式与双极大集唯一性是否对\emph{任意} $r \ge 2$ 个互异素因子均成立。本文在显式素数门槛下（一般素数幂 $p_k \ge 13$，无平方因子 $p_k \ge 7$；注：在 $r=2$ 时一般门槛 $p_k \ge 13$ 较前人 $p,q \ge 5$ 略紧）给出肯定回答。
 
 \begin{definition}
 对整数 $k \ge 1$ 与 $p \ge 3$，定义素数幂多项式
@@ -144,8 +144,8 @@
 \end{itemize}
 
 \section{Lean~4 纯内核形式化与零浮点 Rust 验证}
-全部核心定理（\texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{three\_point\_bipLap\_two}、\texttt{kron\_cut\_slice\_id}、\texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}、\texttt{gSeq\_closed}、\texttt{base\_ratio\_four\_fifths}、\texttt{sqfree\_step\_strict}、\texttt{general\_step\_case1\_strict}、\texttt{general\_step\_case4a\_strict}、\texttt{general\_step\_case4b\_strict}、\texttt{general\_step\_both\_ends\_strict}、\texttt{outermost\_block\_dominates\_ga}、\texttt{energy\_dual\_opt}）已在纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}）中完成零警告编译，\texttt{\#print axioms} 仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
-同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、10 组 $r \in \{2,3,4\}$ 全局穷举核验（表~\ref{tab:zh-exhaustive} 展示其中 8 组定理区间样本，另含 $3\cdot 5\cdot 7\cdot 11$ 与 $5^2\cdot 7\cdot 11$ 两组小素数探索样本）以及 4 项负向篡改测试。
+定理~\ref{thm:zh-main} 主体依赖本文书面证明，配套源码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。其中 15 条核心代数 SOS 四点割不等式、Kronecker 割切片恒等式、三弦不等式、素数幂不等式与归纳收口标量不等式已在纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}，仅 \texttt{Init}，0 \texttt{sorry}，0 \texttt{native\_decide}）中完成机检（一般 $a$ 的伸缩分解、矩阵级 PSD 组装、Case~1--4b 穷举与向 $B_a(p)\otimes M$ 的提升由书面证明完成，未在 Lean 中形式化）。
+同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解验证、25 组精确有理 $LDL^T$ 半正定/正定核验、10 组 $r \in \{2,3,4\}$ 精确 \texttt{i128} 全局穷举计算（表~\ref{tab:zh-exhaustive} 含 7 组定理区间样本与 1 组探索样本 $7^2\cdot 11\cdot 13$，另含 $3\cdot 5\cdot 7\cdot 11$ 与 $5^2\cdot 7\cdot 11$ 两组探索样本）以及 4 项负向篡改测试。
 
 \begin{table}[ht]
 \centering
@@ -159,7 +159,7 @@ $7 \cdot 11 = 77$（$r=2$，无平方因子） & $240$ & $2$（$\Dodd, \Deven^*$
 $13 \cdot 17 = 221$（$r=2$，无平方因子） & $768$ & $2$（$\Dodd, \Deven^*$） \\
 $13^2 \cdot 17^2 = 48{,}841$（$r=2$） & $476{,}248$ & $2$（$\Dodd, \Deven^*$） \\
 $13^3 \cdot 17 = 37{,}349$（$r=2$） & $306{,}528$ & $2$（$\Dodd, \Deven^*$） \\
-$7^2 \cdot 11 \cdot 13 = 7{,}007$（$r=3$） & $97{,}788$ & $2$（$\Dodd, \Deven^*$） \\
+$7^2 \cdot 11 \cdot 13 = 7{,}007$（$r=3$，探索） & $97{,}788$ & $2$（$\Dodd, \Deven^*$） \\
 $13^2 \cdot 17 \cdot 19 = 54{,}587$（$r=3$） & $918{,}216$ & $2$（$\Dodd, \Deven^*$） \\
 $7 \cdot 11 \cdot 13 \cdot 17 = 17{,}017$（$r=4$，无平方因子） & $406{,}576$ & $2$（$\Dodd, \Deven^*$） \\
 $13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$（$r=4$，无平方因子） & $2{,}822{,}896$ & $2$（$\Dodd, \Deven^*$） \\
