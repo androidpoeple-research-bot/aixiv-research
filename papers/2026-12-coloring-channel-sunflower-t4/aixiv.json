@@ -4,12 +4,11 @@
     "MingKai Su"
   ],
   "categories": [
-    "cs.IT",
-    "math.CO"
+    "cs.IT"
   ],
   "license": "CC-BY-4.0",
-  "abstract": "Bariffi, Cohen, Wachter-Zeh, and Yaakobi (arXiv:2612.27023v1) link the zero-error capacity of coloring channels to Cartier-Foata trace monoids and Shearer's Lovasz Local Lemma threshold, conjecturing (Conjecture VII.14) that for all integers t >= 2 and c >= 2 the optimal coloring profiles are precisely the best uniform sunflowers with core size in X_sun(t, c). We completely settle Conjecture VII.14 for t = 4 and every integer c >= 2 and advance the finite open frontiers to t = 5, c in {5, 6, 7} and t = 6, c = 3 (the first solved t = 6 case). Our four-pillar proof combines a uniform rational root cap zeta_4(c) < 66/125 for all c >= 21, nested-chain positivity induction across all 15 induced subset polynomials, strict transverse derivative positivity (>= 1/40) on a local cone B_eps, and global exclusion on Delta_4 \\ B_eps via an exact 2D degree-4 near-sunflower shell (238 closed boxes) plus a 5D S_4-symmetric Lagrange dual powered by a Walsh-Hadamard matching lower bound 12M >= 4 s_2^2 - 3 sum g_j^2 and an exact s_3^2-cancellation identity (332,777 closed boxes, 0 uncertified, 170ms in zero-float Rust). Twenty core algebraic, interval, and Mobius-Descartes theorems are machine-checked in pure-kernel Lean 4.37.1 (Init only, 0 sorry, 0 native_decide), paired with independently replayable forbid(unsafe_code) zero-float Rust verifiers and negative tamper tests.",
-  "category": "cs.IT",
+  "abstract": "We completely settle Conjecture VII.14 of Bariffi, Cohen, Wachter-Zeh, and Yaakobi (arXiv:2612.27023v1) for t=4 and every integer c>=2 -- proving that uniform sunflowers uniquely maximize zero-error coloring-channel capacity -- and advance the finite frontiers to t=5, c in {5,6,7} and t=6, c=3 (the first solved t=6 open case). Our proof combines four pillars: (1) an explicit uniform rational root cap zeta_4(c) < 66/125 for all c >= 21 via x*(c) = floor((3c+5)/10); (2) nested-chain positivity induction across all 15 induced subset polynomials; (3) strict transverse derivative positivity (>= 1/40) on a local cone B_eps around the optimal sunflower; and (4) global exclusion on Delta_4 \\ B_eps via a 2D degree-4 near-sunflower shell (238 closed boxes) and a 5D S_4-symmetric Lagrange dual powered by a new Walsh-Hadamard matching lower bound 12M >= 4 s_2^2 - 3 sum g_j^2 and exact s_3^2 cancellation (332,777 closed boxes, 0 uncertified, ~165 ms in zero-float Rust). All 21 audited core theorems (34 public / 39 total declarations) are machine-checked in pure-kernel Lean 4.37.1 (Init only, zero sorry, zero native_decide), paired with independently replayable zero-float Rust verifiers (rust/pillar4_verifier.rs, rust/finite_frontier_verifier.rs, probes/probe_summary.rs) and negative tamper tests.",
+  "category": "math.CO",
   "short_title": "2026-12: Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels",
   "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4",
   "ai_contribution": "ai-derived",

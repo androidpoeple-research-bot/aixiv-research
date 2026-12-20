@@ -2,13 +2,13 @@
   "slug": "2026-12-coloring-channel-sunflower-t4",
   "branch": "night/2026-12-21-coloring-channel-sunflower-t4",
   "mode": "CAMPAIGN",
-  "status": "WAVE2_DONE",
+  "status": "READY_FOR_REVIEW",
   "aixiv_auth_ready": true,
   "formalization_tier": "Tier A (Init/Std)",
   "topic_summary": "Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels (arXiv:2612.27023v1, Conjecture VII.14) for all c >= 2 via Walsh-Hadamard matching bounds and advancing t=5 (c<=7) and t=6 (c=3) frontiers.",
   "paper_dir": "papers/2026-12-coloring-channel-sunflower-t4",
   "discussion_draft_path": "papers/2026-12-coloring-channel-sunflower-t4/DISCUSSION_DRAFT.md",
-  "last_verified_commit": "164ba4c",
+  "last_verified_commit": "781e78d",
   "gates": {
     "wave1_dedup_aixiv": "PASS (0 hits in 17,445 indexed results)",
     "wave1_blind_referee": "PASS",
@@ -18,5 +18,7 @@
     "wave2_en_pdf": "PASS (pdflatex, 5 pages, 0 errors, 0 undefined refs, 5/5 live-verified citations)",
     "wave2_zh_pdf": "PASS (lualatex + Noto Serif CJK SC, 4 pages, 0 errors, 0 undefined refs, 5/5 live-verified citations)"
   },
-  "updated_at_utc": "2026-12-20T17:20:00Z"
+  "updated_at_utc": "2026-12-20T17:20:00Z",
+  "aixiv_dry_run_passed": true,
+  "wave3_audit_status": "PASSED_AFTER_FIXES"
 }

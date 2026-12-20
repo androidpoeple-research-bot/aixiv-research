@@ -7,7 +7,9 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{geometry}
+\usepackage{xurl}
 \usepackage{hyperref}
+\emergencystretch=3em
 
 \geometry{margin=1in}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
@@ -27,9 +29,9 @@
 \maketitle
 
 \begin{abstract}
-Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着色信道的零误差容量与 Cartier--Foata 迹幺半群及 Shearer 的 Lov\'asz 局部引理阈值相联系，并提出猜想~VII.14：对任意整数 $t \ge 2$ 与 $c \ge 2$，最优着色轮廓恰为核大小属于 $X_{\mathrm{sun}}(t,c)$ 的均匀向日葵。除解析证明 $t \le 3$（定理~VII.10）与 $c=2$（定理~VII.13）外，原作者通过计算机穷举认证了 $t=4, c \le 10$ 及 $t=5, c \le 4$，留待解决的开放前沿为 $t=4, c \ge 11$、$t=5, c \ge 5$ 与 $t \ge 6, c \ge 3$。
+Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着色信道的零误差容量与 Cartier--Foata 迹幺半群及 Shearer 的 Lov\'asz 局部引理阈值相联系，并提出猜想~VII.14：对任意整数 $t \ge 2$ 与 $c \ge 2$，最优着色轮廓恰为核大小属于 $X_{\mathrm{sun}}(t,c)$ 的均匀向日葵。除解析证明 $t=3, c \ge 3$（定理~VII.10）、$c=2$（定理~VII.13）以及 $t=2$ 情形外，原作者通过计算机穷举认证了 $t=4, c \le 10$ 及 $t=5, c \le 4$，留待解决的开放前沿为 $t=4, c \ge 11$、$t=5, c \ge 5$ 与 $t \ge 6, c \ge 3$。
 
-本文彻底解决 $t=4$ 对\emph{一切}整数 $c \ge 2$ 的猜想~VII.14——这是允许两两不交共享颜色签名的首个结构非平凡情形——并将有限开放前沿推进至 $t=5, c \in \{5,6,7\}$ 及首个 $t=6$ 开放例 $t=6, c=3$。无穷族 $t=4, \forall c \ge 2$ 的证明由四大支柱构成：（1）取显式核大小 $x^*(c)=\lfloor(3c+5)/10\rfloor$，一致证明对所有 $c \ge 21$ 均有根上界 $\zeta_4(c) < 66/125 = 0.528$；（2）针对全部 $15$ 个诱导子集多项式的嵌套链正性归纳；（3）在最优向日葵邻域锥 $B_\varepsilon$ 上证明全部 $10$ 个横向偏导严格 $\ge 1/40$；（4）在 $\Delta_4 \setminus B_\varepsilon$ 上将精确 2D 四次近向日葵壳层（$238$ 闭合盒）与基于新发现的 Walsh--Hadamard 匹配下界 $12M \ge 4s_2^2 - 3\sum g_j^2$ 及精确 $s_3^2$ 抵消恒等式的 5D $S_4$-对称拉格朗日对偶结合，在零浮点 Rust 中以 $170\,\mathrm{ms}$ 闭合 $332{,}777$ 盒（$0$ 未认证盒、$0$ 反例）。全部 $20$ 条核心代数、区间与 M\"obius--Descartes 定理已在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 \texttt{sorry}、零 \texttt{native\_decide}）中机器验证，并配套独立可复现的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器与负向篡改测试。
+本文彻底解决 $t=4$ 对\emph{一切}整数 $c \ge 2$ 的猜想~VII.14——这是允许两两不交共享颜色签名的首个结构非平凡情形——并将有限开放前沿推进至 $t=5, c \in \{5,6,7\}$ 及首个 $t=6$ 开放例 $t=6, c=3$。无穷族 $t=4, \forall c \ge 2$ 的证明由四大支柱构成：（1）取显式核大小 $x^*(c)=\lfloor(3c+5)/10\rfloor$，一致证明对所有 $c \ge 21$ 均有根上界 $\zeta_4(c) < 66/125 = 0.528$；（2）针对全部 $15$ 个诱导子集多项式的嵌套链正性归纳；（3）在最优向日葵邻域锥 $B_\varepsilon$ 上证明全部 $10$ 个横向偏导严格 $\ge 1/40$；（4）在 $\Delta_4 \setminus B_\varepsilon$ 上将精确 2D 四次近向日葵壳层（$238$ 闭合盒）与基于新发现的 Walsh--Hadamard 匹配下界 $12M \ge 4s_2^2 - 3\sum g_j^2$ 及精确 $s_3^2$ 抵消恒等式的 5D $S_4$-对称拉格朗日对偶结合，在零浮点 Rust 中以约 $165\,\mathrm{ms}$ 闭合 $332{,}777$ 盒（$0$ 未认证盒、$0$ 反例）。全部 $21$ 条核心审计定理（共 $34$ 条公开 / $39$ 条总声明）已在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 \texttt{sorry}、零 \texttt{native\_decide}）中机器验证，并配套独立可复现的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器与负向篡改测试。
 \end{abstract}
 
 \section{引言与主要定理}
@@ -49,7 +51,7 @@ Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着
 \end{theorem}
 
 \begin{theorem}[$t=5,6$ 有限前沿推进]\label{thm:frontiers-zh}
-对全部开放前沿实例 $(t,c) \in \{(5,5), (5,6), (5,7), (6,3)\}$ 以及 $(4,c)$（$11 \le c \le 20$），猜想~VII.14 均严格唯一成立（零反例、零平局）。其中 $(6,3)$ 为首个获解的 $t=6$ 开放情形（$X_{\mathrm{sun}}(6,3)=\{1\}$，阈值 $L = 7.153$）。
+对全部开放前沿实例 $(t,c) \in \{(5,5), (5,6), (5,7), (6,3)\}$ 以及 $(4,c)$（$11 \le c \le 20$），猜想~VII.14 均严格唯一成立（零反例、零平局）。其中 $(6,3)$ 为首个获解的 $t=6$ 开放情形（$X_{\mathrm{sun}}(6,3)=\{1\}$，$z_0 = 1000/7153$，$1/z_0 = 7.153$）。
 \end{theorem}
 
 \section{归一化多项式与四大证明支柱}
@@ -81,7 +83,11 @@ Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着
 
 \subsection{支柱 3：局部锥 $B_\varepsilon$ 横向偏导严格正性}
 
-令 $s_\perp = \sum_{2 \le |J| \le 3}\alpha_J$，定义局部锥 $B_\varepsilon = \{s_\perp \le 0.02,\; \alpha_{1234} \in [0.26, 0.34]\}$。在 $B_\varepsilon \times [0.527529, 0.528]$ 上，缩放整数区间引擎在 Lean~4 中无公理验证全部 $10$ 个横向偏导满足 $\partial_{\alpha_{ij}} N \ge 1/40$ 且 $\partial_{\alpha_{ijk}} N \ge 1/40$（\texttt{pillar3\_pair\_deriv\_pos\_cert}、\texttt{pillar3\_triple\_deriv\_pos\_cert}），故对所有 $c \ge 21$ 及 $B_\varepsilon$ 内非向日葵轮廓（$s_\perp \ge 1/c > 0$）均有 $N(\alpha, \zeta_4(c)) > 0$。
+令 $s_\perp = \sum_{2 \le |J| \le 3}\alpha_J$，定义局部锥 $B_\varepsilon = \{s_\perp \le 0.02,\; \alpha_{1234} \in [0.26, 0.34]\}$。因 $\zeta_4(c) \ge \zeta^*_4 > 0.527529$（\texttt{zeta4\_star\_gt\_527529}），在 $B_\varepsilon \times [0.527529, 0.528]$ 上取 $p_{\mathrm{lo}} = 0.609280$、$s_{\max} = 0.02$，缩放整数区间引擎在 Lean~4 中无公理验证全部 $10$ 个横向偏导满足
+\[
+  \frac{\partial N}{\partial \alpha_{ij}} \ge \zeta p_{\mathrm{lo}}^2(2p_{\mathrm{lo}}-1) - s_{\max}\zeta^2 \ge \frac{1}{40}, \qquad
+  \frac{\partial N}{\partial \alpha_{ijk}} \ge \zeta p_{\mathrm{lo}}(3p_{\mathrm{lo}}^2-1) - 2s_{\max}\zeta^2 \ge \frac{1}{40}
+\]（\texttt{pillar3\_pair\_deriv\_pos\_cert}、\texttt{pillar3\_triple\_deriv\_pos\_cert}）。由于任何合法整数轮廓的 $\alpha_{1234} = w_{1234}/c$（$w_{1234} \in \{0,\dots,c\}$ 为整数），由 $\zeta_4(c)$ 的定义恒有 $N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) \ge 0$（尽管在 $B_\varepsilon$ 内部 $N_{\mathrm{sun}}(a, 66/125) < 0$），故对所有 $c \ge 21$ 及 $B_\varepsilon$ 内非向日葵轮廓（$s_\perp \ge 1/c > 0$）均有 $N(\alpha, \zeta_4(c)) \ge N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) + \frac{1}{40} s_\perp > 0$。
 
 \subsection{支柱 4：基于 Walsh--Hadamard 匹配下界的 $\Delta_4 \setminus B_\varepsilon$ 全局排除}
 
@@ -107,10 +113,10 @@ Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着
 （Lean~4 定理 \texttt{triple\_degree\_sq\_cancel}）。
 \end{lemma}
 
-由此 $(s_3, M)$ 贡献转化为关于 $s_3 \ge 0$ 的分段线性凸函数，可解析取到精确最小值；配合两组闭式三元环对偶与中心型泰勒包络，零浮点 \texttt{i128} 验证器在 $170\,\mathrm{ms}$ 内以 $332{,}777$ 闭合盒（$0$ 未认证盒、$0$ 反例）彻底闭合高 $s_\perp$ 残余区。
+由此 $(s_3, M)$ 贡献转化为关于 $s_3 \ge 0$ 的分段线性凸函数，可解析取到精确最小值；配合两组闭式三元环对偶与中心型泰勒包络，零浮点 \texttt{i128} 验证器在约 $165\,\mathrm{ms}$ 内以 $332{,}777$ 闭合盒（$0$ 未认证盒、$0$ 反例）彻底闭合高 $s_\perp$ 残余区。
 
 \begin{remark}[边界余量核查]\label{rem:margin-zh}
-在 $\zeta = 66/125$ 下，$\Delta_4 \setminus B_\varepsilon$ 的真实极小值位于 $B_\varepsilon$ 的纯向日葵边界：$(\alpha_{1234}, s_\perp)=(0.260, 0)$ 处 $N = +0.000525861$，$(0.340, 0)$ 处 $N = +0.000661836$；而 $B_\varepsilon$ 内部 $(0.298543, 0)$ 处 $N = -0.000470134$（由支柱~3 覆盖）。高维随机采样（$+0.007929$）与对称面（$+0.017238$）未触及该狭窄边界，高 $s_\perp$ 残余区采样最小值则 $\ge +0.012089$。
+在 $\zeta = 66/125$ 下，$\Delta_4 \setminus B_\varepsilon$ 的真实极小值位于 $B_\varepsilon$ 的纯向日葵边界：$(\alpha_{1234}, s_\perp)=(0.260, 0)$ 处 $N = +0.000525861$，$(0.340, 0)$ 处 $N = +0.000661836$；而 $B_\varepsilon$ 内部 $(0.298543, 0)$ 处 $N = -0.000470135$（由支柱~3 覆盖）。高维随机采样（$+0.007929$）与对称面（$+0.017238$）未触及该狭窄边界，高 $s_\perp$ 残余区采样最小值则 $\ge +0.012089$。
 \end{remark}
 
 \section{有限前沿认证与形式化范围说明}
@@ -119,20 +125,21 @@ Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着
 \centering
 \caption{零浮点精确认证汇总（\texttt{rustc 1.100.1 -O --edition 2024 -D warnings}，\texttt{\#![forbid(unsafe\_code)]}）。}
 \label{tab:frontiers-zh}
+\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 验证区间 & 精确证书规模与耗时 & 结论 \\
 \midrule
-$t=4, c=11\dots 20$ & $c=20$ 计 $40{,}562{,}267$ 叶子（总计 $35.4\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
-$t=5, c=4\dots 7$ & $c=7$ 计 $3{,}919{,}931$ 叶子（总计 $3.23\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
-$t=6, c=2, 3$ & $c=3$ 计 $6{,}705$ 叶子（$11\,\mathrm{ms}$，$T=7153/1000$） & $0$ 反例 / $0$ 平局 \\
-支柱 4（$\Delta_4 \setminus B_\varepsilon$） & $238$（2D）+$332{,}777$（5D）+$3{,}887$（$|U|=3$）盒（$170\,\mathrm{ms}$） & $0$ 未认证盒 \\
+$t=4, c=11\dots 20$ & $c=20$ 计 $39{,}362{,}901$ 叶子（总计 $99{,}906{,}906$，约 $2.5\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
+$t=5, c=4\dots 7$ & $c=7$ 计 $19{,}303{,}522$ 叶子（总计 $21{,}932{,}759$，约 $13.8\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
+$t=6, c=2, 3$ & $c=3$ 计 $17{,}032$ 叶子（约 $22\,\mathrm{ms}$，$z_0=1000/7153$） & $0$ 反例 / $0$ 平局 \\
+支柱 4（$\Delta_4 \setminus B_\varepsilon$） & $238$（2D）+$332{,}777$（5D）+$3{,}887$（$|U|=3$）盒（约 $165\,\mathrm{ms}$） & $0$ 未认证盒 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{形式化诚实边界与可复现仓库。}
-\texttt{lean/SunflowerT4.lean} 中的全部 $20$ 条核心定理（支柱~1--3、支柱~4 的 Walsh--Hadamard 与 $s_3^2$ 抵消恒等式，以及 M\"obius--Descartes 正性内核）均在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}，\texttt{\#print axioms} 仅含标准公理）中机器证明；$332{,}777$ 盒支柱~4 分支定界与有限前沿穷举由独立可复现的零浮点 Rust 验证器及负向篡改测试完成认证。全部代码与证明归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}。
+\texttt{lean/SunflowerT4.lean} 中的全部 $21$ 条核心审计定理（共 $34$ 条公开 / $39$ 条总声明）（支柱~1--3、支柱~4 的 Walsh--Hadamard 与 $s_3^2$ 抵消恒等式，以及 M\"obius--Descartes 正性内核）均在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}，\texttt{\#print axioms} 仅含标准公理）中机器证明；$332{,}777$ 盒支柱~4 分支定界与有限前沿穷举由独立可复现的零浮点 Rust 验证器（\texttt{rust/pillar4\_verifier.rs}、\texttt{rust/finite\_frontier\_verifier.rs}、\texttt{probes/probe\_summary.rs}）及负向篡改测试完成认证。全部代码与证明归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}。
 
 \begin{thebibliography}{9}
 

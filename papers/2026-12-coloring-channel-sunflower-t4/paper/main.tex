@@ -5,7 +5,9 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{geometry}
+\usepackage{xurl}
 \usepackage{hyperref}
+\emergencystretch=3em
 
 \geometry{margin=1in}
 \hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
@@ -25,9 +27,9 @@
 \maketitle
 
 \begin{abstract}
-Bariffi, Cohen, Wachter-Zeh, and Yaakobi (\texttt{arXiv:2612.27023v1}) link the zero-error capacity of coloring channels to Cartier--Foata trace monoids and Shearer's Lov\'asz Local Lemma threshold, conjecturing (Conjecture~VII.14) that for all integers $t \ge 2$ and $c \ge 2$, the optimal coloring profiles are precisely the best uniform sunflowers with core size in $X_{\mathrm{sun}}(t,c)$. Beyond their analytic resolutions for $t \le 3$ (Theorem~VII.10) and $c=2$ (Theorem~VII.13), they exhaustively verified $t=4, c \le 10$ and $t=5, c \le 4$, leaving $t=4, c \ge 11$, $t=5, c \ge 5$, and $t \ge 6, c \ge 3$ open.
+Bariffi, Cohen, Wachter-Zeh, and Yaakobi (\texttt{arXiv:2612.27023v1}) link the zero-error capacity of coloring channels to Cartier--Foata trace monoids and Shearer's Lov\'asz Local Lemma threshold, conjecturing (Conjecture~VII.14) that for all integers $t \ge 2$ and $c \ge 2$, the optimal coloring profiles are precisely the best uniform sunflowers with core size in $X_{\mathrm{sun}}(t,c)$. Beyond their analytic resolutions for $t=3, c \ge 3$ (Theorem~VII.10), $c=2$ (Theorem~VII.13), and the case $t=2$, they exhaustively verified $t=4, c \le 10$ and $t=5, c \le 4$, leaving $t=4, c \ge 11$, $t=5, c \ge 5$, and $t \ge 6, c \ge 3$ open.
 
-We completely settle Conjecture~VII.14 for $t=4$ and \emph{every} integer $c \ge 2$---the first structurally non-trivial regime permitting pairwise-disjoint shared color signatures---and advance the finite frontiers to $t=5, c \in \{5,6,7\}$ and $t=6, c=3$ (the first solved $t=6$ open case). Our proof of the infinite family $t=4, \forall c \ge 2$ rests on four pillars: (1) a uniform rational root cap $\zeta_4(c) < 66/125 = 0.528$ for all $c \ge 21$ via $x^*(c) = \lfloor(3c+5)/10\rfloor$; (2) nested-chain positivity induction for all $15$ induced subset polynomials; (3) strict transverse derivative positivity ($\ge 1/40$) on a local cone $B_\varepsilon$ around the optimal sunflower; and (4) global exclusion on $\Delta_4 \setminus B_\varepsilon$ combining an exact 2D degree-$4$ near-sunflower shell ($238$ closed boxes) with a 5D $S_4$-symmetric Lagrange dual powered by a new Walsh--Hadamard matching lower bound $12M \ge 4s_2^2 - 3\sum g_j^2$ and an exact $s_3^2$-cancellation identity ($332{,}777$ closed boxes, $0$ uncertified, $170\,\mathrm{ms}$ in zero-float Rust). Twenty core algebraic, interval, and M\"obius--Descartes theorems are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero \texttt{sorry}, zero \texttt{native\_decide}), paired with independently replayable \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifiers and negative tamper tests.
+We completely settle Conjecture~VII.14 for $t=4$ and \emph{every} integer $c \ge 2$---the first structurally non-trivial regime permitting pairwise-disjoint shared color signatures---and advance the finite frontiers to $t=5, c \in \{5,6,7\}$ and $t=6, c=3$ (the first solved $t=6$ open case). Our proof of the infinite family $t=4, \forall c \ge 2$ rests on four pillars: (1) a uniform rational root cap $\zeta_4(c) < 66/125 = 0.528$ for all $c \ge 21$ via $x^*(c) = \lfloor(3c+5)/10\rfloor$; (2) nested-chain positivity induction for all $15$ induced subset polynomials; (3) strict transverse derivative positivity ($\ge 1/40$) on a local cone $B_\varepsilon$ around the optimal sunflower; and (4) global exclusion on $\Delta_4 \setminus B_\varepsilon$ combining an exact 2D degree-$4$ near-sunflower shell ($238$ closed boxes) with a 5D $S_4$-symmetric Lagrange dual powered by a new Walsh--Hadamard matching lower bound $12M \ge 4s_2^2 - 3\sum g_j^2$ and an exact $s_3^2$-cancellation identity ($332{,}777$ closed boxes, $0$ uncertified, $\approx 165\,\mathrm{ms}$ in zero-float Rust). Twenty-one audited core algebraic, interval, and M\"obius--Descartes theorems ($34$ public / $39$ total declarations) are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero \texttt{sorry}, zero \texttt{native\_decide}), paired with independently replayable \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifiers and negative tamper tests.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -38,7 +40,7 @@ In molecular data storage and protein identification, coloring channels observe 
 \end{equation}
 where the sum ranges over all families $\mathcal{J}$ of pairwise-disjoint non-empty subsets of $[t] = \{1,\dots,t\}$, and $w_J \in \mathbb{Z}_{\ge 0}$ counts symbols appearing in precisely the colorings indexed by $J$, subject to $\sum_{J \ni j} w_J = c$ for every $j \in [t]$.
 
-A \emph{uniform sunflower} with core size $x \in \{0,\dots,c\}$ sets $w_{[t]} = x$, $w_{\{j\}} = c - x$ for all $j \in [t]$, and $w_J = 0$ for all $2 \le |J| \le t-1$. Let $\Theta_{\mathrm{sun}}(t,c)$ denote the maximum growth rate over uniform sunflowers and $X_{\mathrm{sun}}(t,c)$ the set of achieving core sizes. Bariffi et al.~\cite{bariffi2026capacity} proved that uniform sunflowers are uniquely optimal for $t \le 3$ (Theorem~VII.10) and $c=2$ (Theorem~VII.13), exhaustively checked $t=4, c \le 10$ and $t=5, c \le 4$ in exact integer arithmetic, and formulated Conjecture~VII.14: for all $t \ge 2$ and $c \ge 2$, $\Theta(t,c) = \Theta_{\mathrm{sun}}(t,c)$ and $\mathcal{O}(t,c)$ consists exclusively of uniform sunflowers with core size in $X_{\mathrm{sun}}(t,c)$.
+A \emph{uniform sunflower} with core size $x \in \{0,\dots,c\}$ sets $w_{[t]} = x$, $w_{\{j\}} = c - x$ for all $j \in [t]$, and $w_J = 0$ for all $2 \le |J| \le t-1$. Let $\Theta_{\mathrm{sun}}(t,c)$ denote the maximum growth rate over uniform sunflowers and $X_{\mathrm{sun}}(t,c)$ the set of achieving core sizes. Bariffi et al.~\cite{bariffi2026capacity} proved that uniform sunflowers are uniquely optimal for $t=3, c \ge 3$ (Theorem~VII.10), $c=2$ (Theorem~VII.13), and $t=2$, exhaustively checked $t=4, c \le 10$ and $t=5, c \le 4$ in exact integer arithmetic, and formulated Conjecture~VII.14: for all $t \ge 2$ and $c \ge 2$, $\Theta(t,c) = \Theta_{\mathrm{sun}}(t,c)$ and $\mathcal{O}(t,c)$ consists exclusively of uniform sunflowers with core size in $X_{\mathrm{sun}}(t,c)$.
 
 \begin{remark}[Alphabet-Size Scope Caveat]\label{rem:alphabet}
 Following Section~II (Problem~II.13) of~\cite{bariffi2026capacity}, the alphabet size $q$ is \emph{not} fixed: a profile in $\mathcal{P}_c^{(t)}$ may use between $c$ and $tc$ distinct symbols. A uniform sunflower with parameters $(t,c)$ and core size $x$ uses $tc - (t-1)x$ symbols; consequently, our results carry over to the fixed-alphabet variant (such as $q = 20$ amino acids in protein identification) only when $tc - (t-1)x \le q$ for an optimal core size $x \in X_{\mathrm{sun}}(t,c)$.
@@ -49,7 +51,7 @@ Conjecture~VII.14 of~\cite{bariffi2026capacity} holds for $t=4$ and every intege
 \end{theorem}
 
 \begin{theorem}[Finite Frontier Advances for $t=5,6$]\label{thm:frontiers}
-Conjecture~VII.14 holds with strict uniqueness (zero counterexamples, zero ties) for all open frontier instances $(t,c) \in \{(5,5), (5,6), (5,7), (6,3)\}$, in addition to $(4,c)$ for $11 \le c \le 20$. In particular, $(6,3)$ is the first resolved open case with $t=6$ ($X_{\mathrm{sun}}(6,3)=\{1\}$, $L = 7.153$).
+Conjecture~VII.14 holds with strict uniqueness (zero counterexamples, zero ties) for all open frontier instances $(t,c) \in \{(5,5), (5,6), (5,7), (6,3)\}$, in addition to $(4,c)$ for $11 \le c \le 20$. In particular, $(6,3)$ is the first resolved open case with $t=6$ ($X_{\mathrm{sun}}(6,3)=\{1\}$, $z_0 = 1000/7153$, $1/z_0 = 7.153$).
 \end{theorem}
 
 \section{Normalized Formulation and Four-Pillar Architecture}
@@ -88,12 +90,12 @@ By Shearer's theorem~\cite{shearer1985problem,scott2005repulsive}, $P_{\mathbf{I
 
 \subsection{Pillar 3: Local Cone $B_\varepsilon$ Transverse Derivative Positivity}
 
-Let $s_\perp = \sum_{2 \le |J| \le 3} \alpha_J$ and define the local cone $B_\varepsilon = \{\alpha \in \Delta_4 : s_\perp \le 0.02,\; \alpha_{1234} \in [0.26, 0.34]\}$. For $\zeta \in [0.527529, 0.528]$ and $\alpha \in B_\varepsilon$, each factor $p_j = 1 - q_j\zeta$ lies in $[0.609280, 0.662382]$ (\texttt{B\_eps\_q\_mem}). Evaluating the $10$ transverse partial derivatives in scaled-integer interval arithmetic certifies
+Let $s_\perp = \sum_{2 \le |J| \le 3} \alpha_J$ and define the local cone $B_\varepsilon = \{\alpha \in \Delta_4 : s_\perp \le 0.02,\; \alpha_{1234} \in [0.26, 0.34]\}$. For $\zeta \in [0.527529, 0.528]$ and $\alpha \in B_\varepsilon$, each factor $p_j = 1 - q_j\zeta$ lies in $[0.609280, 0.662382]$ (\texttt{B\_eps\_q\_mem}). Since $\zeta_4(c) \ge \zeta^*_4 > 0.527529$ (\texttt{zeta4\_star\_gt\_527529}), evaluating the $10$ transverse partial derivatives in scaled-integer interval arithmetic with $p_{\mathrm{lo}} = 0.609280$ and $s_{\max} = 0.02$ certifies
 \[
-  \frac{\partial N}{\partial \alpha_{ij}} \ge \frac{1}{40}, \qquad
-  \frac{\partial N}{\partial \alpha_{ijk}} \ge \frac{1}{40}
+  \frac{\partial N}{\partial \alpha_{ij}} \ge \zeta p_{\mathrm{lo}}^2(2p_{\mathrm{lo}}-1) - s_{\max}\zeta^2 \ge \frac{1}{40}, \qquad
+  \frac{\partial N}{\partial \alpha_{ijk}} \ge \zeta p_{\mathrm{lo}}(3p_{\mathrm{lo}}^2-1) - 2s_{\max}\zeta^2 \ge \frac{1}{40}
 \]
-uniformly on $B_\varepsilon \times [0.527529, 0.528]$ (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}, zero axioms). Consequently, for every integer $c \ge 21$ and every non-sunflower profile $\alpha \in B_\varepsilon$ (which has $s_\perp \ge 1/c > 0$), $N(\alpha, \zeta_4(c)) \ge N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) + \frac{1}{40} s_\perp > 0$.
+uniformly on $B_\varepsilon \times [0.527529, 0.528]$ (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}, zero axioms). Because every valid integer profile has $\alpha_{1234} = w_{1234}/c$ with $w_{1234} \in \{0,\dots,c\}$, the definition of $\zeta_4(c)$ ensures $N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) \ge 0$ (even though $N_{\mathrm{sun}}(a, 66/125) < 0$ inside $B_\varepsilon$). Consequently, for every integer $c \ge 21$ and every non-sunflower profile $\alpha \in B_\varepsilon$ (which has $s_\perp \ge 1/c > 0$), $N(\alpha, \zeta_4(c)) \ge N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) + \frac{1}{40} s_\perp > 0$.
 
 \subsection{Pillar 4: Global Exclusion on $\Delta_4 \setminus B_\varepsilon$ via Walsh--Hadamard Matching Bounds}
 
@@ -133,10 +135,10 @@ Let $d_1 \ge d_2 \ge d_3 \ge d_4$, $t_1,t_2,t_3,t_4 \ge 0$, $s_3 = \sum_{j=1}^4 
 Multiplying by $48$, the difference between left- and right-hand sides equals $24\sum_{j=2}^4 (d_1 - d_j)t_j + 24\sum_{1 \le i < j \le 4} t_i t_j \ge 0$ (\texttt{triple\_degree\_sq\_cancel}).
 \end{proof}
 
-Combining~\eqref{eq:lagrange} with Lemmas~\ref{lem:walsh}--\ref{lem:cancel}, for any dual $\lambda$ satisfying all $6$ pair constraints $\lambda_i + \lambda_j \ge \zeta p_k p_\ell$ and minimum triple surplus $\mu = \min_m(\sum_{j\neq m}\lambda_j - \zeta p_m)$, the $(s_3, M)$-contribution is bounded below by the piecewise-linear convex function $\mu s_3 + \zeta^2 \max(0, M_0 - \frac{d_1}{2} s_3)$, whose exact minimum over $s_3 \ge 0$ when $\mu \ge 0, M_0 > 0$ is $\min(\zeta^2 M_0, 2\mu M_0 / d_1)$. Evaluating two closed-form $3$-cycle duals with centered-form Taylor-1 enclosures in exact \texttt{i128} arithmetic closes $100\%$ of Region~4B in $332{,}777$ closed leaves ($666{,}209$ visited, $0$ uncertified, $170\,\mathrm{ms}$ total for all four gates).
+Combining~\eqref{eq:lagrange} with Lemmas~\ref{lem:walsh}--\ref{lem:cancel}, for any dual $\lambda$ satisfying all $6$ pair constraints $\lambda_i + \lambda_j \ge \zeta p_k p_\ell$ and minimum triple surplus $\mu = \min_m(\sum_{j\neq m}\lambda_j - \zeta p_m)$, the $(s_3, M)$-contribution is bounded below by the piecewise-linear convex function $\mu s_3 + \zeta^2 \max(0, M_0 - \frac{d_1}{2} s_3)$, whose exact minimum over $s_3 \ge 0$ when $\mu \ge 0, M_0 > 0$ is $\min(\zeta^2 M_0, 2\mu M_0 / d_1)$. Evaluating two closed-form $3$-cycle duals with centered-form Taylor-1 enclosures in exact \texttt{i128} arithmetic closes $100\%$ of Region~4B in $332{,}777$ closed leaves ($666{,}209$ visited, $0$ uncertified, $\approx 165\,\mathrm{ms}$ total for all four gates).
 
 \begin{remark}[Boundary Margin Audit]\label{rem:margin}
-At $\zeta = 66/125$, the true minimum of $N(\alpha,\zeta)$ on $\Delta_4 \setminus B_\varepsilon$ occurs on the pure-sunflower boundary of $B_\varepsilon$: $N = +0.000525861$ at $(\alpha_{1234}, s_\perp) = (0.260, 0)$ and $N = +0.000661836$ at $(0.340, 0)$, whereas inside $B_\varepsilon$ at $(0.298543, 0)$ we have $N = -0.000470134$ (handled by Pillar~3). Random $11$D sampling ($+0.007929$) and symmetric faces ($+0.017238$) miss this narrow corner, while Region~4B has sampled minima $\ge +0.012089$.
+At $\zeta = 66/125$, the true minimum of $N(\alpha,\zeta)$ on $\Delta_4 \setminus B_\varepsilon$ occurs on the pure-sunflower boundary of $B_\varepsilon$: $N = +0.000525861$ at $(\alpha_{1234}, s_\perp) = (0.260, 0)$ and $N = +0.000661836$ at $(0.340, 0)$, whereas inside $B_\varepsilon$ at $(0.298543, 0)$ we have $N = -0.000470135$ (handled by Pillar~3). Random $11$D sampling ($+0.007929$) and symmetric faces ($+0.017238$) miss this narrow corner, while Region~4B has sampled minima $\ge +0.012089$.
 \end{remark}
 
 \section{Finite Frontier Certifications and Formal Verification Scope}
@@ -147,20 +149,21 @@ Table~\ref{tab:frontiers} summarizes our exhaustive zero-float certifications ($
 \centering
 \caption{Zero-float exact certifications (\texttt{rustc 1.100.1 -O --edition 2024 -D warnings}, \texttt{\#![forbid(unsafe\_code)]}).}
 \label{tab:frontiers}
+\small
 \begin{tabular}{@{}lll@{}}
 \toprule
 Domain / Regime & Exact Certificate Metrics & Outcome \\
 \midrule
-$t=4, c=11\dots 20$ & $40{,}562{,}267$ leaves at $c=20$ ($35.4\,\mathrm{s}$ total) & $0$ CE / $0$ ties \\
-$t=5, c=4\dots 7$ & $3{,}919{,}931$ leaves at $c=7$ ($3.23\,\mathrm{s}$ total) & $0$ CE / $0$ ties \\
-$t=6, c=2, 3$ & $6{,}705$ leaves at $c=3$ ($11\,\mathrm{ms}$, $T=7153/1000$) & $0$ CE / $0$ ties \\
-Pillar 4 ($\Delta_4 \setminus B_\varepsilon$) & $238$ (2D) + $332{,}777$ (5D) + $3{,}887$ ($|U|=3$) boxes ($170\,\mathrm{ms}$) & $0$ uncertified \\
+$t=4, c=11\dots 20$ & $39{,}362{,}901$ leaves at $c=20$ ($99{,}906{,}906$ total, $\approx 2.5\,\mathrm{s}$) & $0$ CE / $0$ ties \\
+$t=5, c=4\dots 7$ & $19{,}303{,}522$ leaves at $c=7$ ($21{,}932{,}759$ total, $\approx 13.8\,\mathrm{s}$) & $0$ CE / $0$ ties \\
+$t=6, c=2, 3$ & $17{,}032$ leaves at $c=3$ ($\approx 22\,\mathrm{ms}$, $z_0=1000/7153$) & $0$ CE / $0$ ties \\
+Pillar 4 ($\Delta_4 \setminus B_\varepsilon$) & $238$ (2D) + $332{,}777$ (5D) + $3{,}887$ ($|U|=3$) boxes ($\approx 165\,\mathrm{ms}$) & $0$ uncertified \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Honest Formal Scope and Reproducibility.}
-All $20$ core theorems in \texttt{lean/SunflowerT4.lean}---Pillar~1 (\texttt{pillar1\_uniform\_zeta4\_lt\_66\_125}), Pillar~2 (\texttt{nested\_chain\_induction}), Pillar~3 (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}), Pillar~4 algebraic identities (\texttt{walsh\_hadamard\_matching\_lb}, \texttt{triple\_degree\_sq\_cancel}), and the M\"obius--Descartes kernel (\texttt{mobius\_descartes\_cert}, \texttt{mobius\_t6\_c3\_x1\_pos})---are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; \texttt{\#print axioms} uses only standard Lean axioms). The $332{,}777$-box Pillar~4 branch-and-bound table and finite enumerations are certified by independently replayable zero-float Rust verifiers (\texttt{rust/pillar4\_verifier.rs}, \texttt{probes/probe\_summary.rs}) with negative tamper tests. All code and proofs are archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}.
+All $21$ audited core theorems ($34$ public / $39$ total declarations) in \texttt{lean/SunflowerT4.lean}---Pillar~1 (\texttt{pillar1\_uniform\_zeta4\_lt\_66\_125}), Pillar~2 (\texttt{nested\_chain\_induction}), Pillar~3 (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}), Pillar~4 algebraic identities (\texttt{walsh\_hadamard\_matching\_lb}, \texttt{triple\_degree\_sq\_cancel}), and the M\"obius--Descartes kernel (\texttt{mobius\_descartes\_cert}, \texttt{mobius\_t6\_c3\_x1\_pos})---are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; \texttt{\#print axioms} uses only standard Lean axioms). The $332{,}777$-box Pillar~4 branch-and-bound table and finite enumerations are certified by independently replayable zero-float Rust verifiers (\texttt{rust/pillar4\_verifier.rs}, \texttt{rust/finite\_frontier\_verifier.rs}, \texttt{probes/probe\_summary.rs}) with negative tamper tests. All code and proofs are archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}.
 
 \begin{thebibliography}{9}
 

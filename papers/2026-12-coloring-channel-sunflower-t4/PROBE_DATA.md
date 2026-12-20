@@ -1,39 +1,37 @@
-# Wave 1 Zero-Float Rust Probe Data (`#![forbid(unsafe_code)]`, `rustc 1.100.1 -O --edition 2024 -D warnings`)
+# Zero-Float Reproducible Verification Log (`PROBE_DATA.md`)
 
-All probes were compiled with zero floating-point types (`f32`/`f64` forbidden), `#![forbid(unsafe_code)]`, and `-D warnings`.
+All metrics below are captured verbatim from fresh, zero-float, `#![forbid(unsafe_code)]` Rust (`rustc 1.100.1 -O --edition 2024 -D warnings`) and pure-kernel Lean `4.37.1` (`Init` only) runs on `night/2026-12-21-coloring-channel-sunflower-t4`.
 
-## 1. Exhaustive Finite Open Frontier Certifications
+## 1. Finite Frontier Verifier (`rust/finite_frontier_verifier.rs`)
 
-### $t=4$ ($c=9 \dots 20$, Full 15-Subset Positivity; `FULL` vs `PRUNED` 0 discrepancy on $c=9,10,11$)
+- **Command**: `rustc -O --edition 2024 -D warnings rust/finite_frontier_verifier.rs -o /tmp/finite_frontier_verifier && /tmp/finite_frontier_verifier`
+- **Method**: Exact `i128` Möbius–Descartes positivity (matching Lean 4 `SunflowerT4.mobius_descartes_pos`), $S_t$ orbit-complete canonical enumeration, 0 fallbacks, 0 counterexamples, 0 ties.
+- **Canonical Output**:
+  - `t=4, c=11..=20`: `99,906,906` total leaves (`c=20`: `39,362,901` leaves, `x*=6`, `zeta0 = 5285/10000`, `935 ms`), `0` failed, `~2.49 s` total.
+  - `t=5, c=4..=7`: `21,932,759` total leaves (`c=7`: `19,303,522` leaves, `x*=2`, `zeta0 = 4651/10000`, `12.16 s`), `0` failed, `~13.85 s` total.
+  - `t=6, c=2..=3`: `17,337` total leaves (`c=3`: `17,032` leaves, `x*=1`, `z0 = 1000/7153`, `22 ms`), `0` failed, `~22 ms` total.
+  - **Gate 4 Self-Check & Tamper**: brute-force / fast-$S_4$ / general-$S_t$ agreed (`0` failed on `(4, 3)` at `zeta0 = 532/1000`); negative tamper rejections = `(70, 4102, sun > 0)`.
 
-| $c$ | $X_{\mathrm{sun}}(4,c)$ & Threshold $T$ | Pruned Leaves / Gap / Time |
-| :--- | :--- | :--- |
-| 11 (open) | $X_{\mathrm{sun}}=[3]$, $T = 20833877/10^6$ | 226,652 leaves; gap $\ge 0.562645$; `0.093s`; 0 CE / 0 ties |
-| 12–19 (open) | Exhaustively certified | 0 failed / 0 CE / 0 ties across all $c=12\dots 19$ |
-| 20 (open) | $X_{\mathrm{sun}}=[6]$, $T = 37912463/10^6$ | 39,118,813 leaves; gap $\ge 1.123541$; `14.791s`; 0 CE / 0 ties |
+## 2. Pillar 4 Global Exclusion Verifier (`rust/pillar4_verifier.rs`)
 
-Cumulative single-threaded time for open frontier $t=4, c=11\dots 20$: **`37.38s`**.
+- **Command**: `rustc -O --edition 2024 -D warnings rust/pillar4_verifier.rs -o /tmp/pillar4_verifier && /tmp/pillar4_verifier`
+- **Canonical Output**:
+  - **Gate 1 (2D Shell)**: `visited=502, closed=238, uncertified=0`
+  - **Gate 2 (5D Residual)**: `visited=666209, closed=332777, pruned=328, uncertified=0, min_lb=9567141407200`
+  - **Gate 3 (Induced Subsets $|U|=1,2,3$)**: `visited=10289, closed=3887, uncertified=0, min_u3_lb=6006548000`
+  - **Gate 4 (Tamper & Boundary Audit)**: $\zeta = 67/125$ gives $N < 0$; interior $B_\varepsilon$ `(0.298543, 0)` gives $N = -0.000470135 < 0$; boundaries `(0.260, 0)` (`+0.000525861`) and `(0.340, 0)` (`+0.000661836`) strictly $> 0$.
+  - **Total runtime**: `~160–170 ms` (`0` uncertified, `0` counterexamples).
 
-### $t=5$ and $t=6$ (100% Möbius–Descartes Unconditional Integer Positivity, `fallback=0`)
+## 3. Pillar 1 & Constants Cross-Check (`probes/probe_summary.rs`)
 
-| $(t, c)$ | Exact Rational Threshold $L$ & $X_{\mathrm{sun}}$ | Certificates / Time / Outcome |
-| :--- | :--- | :--- |
-| $(5, 4)$ (val) | $L = 429/50$, $X_{\mathrm{sun}}=\{1\}$ | 865 Möbius–Descartes; `0.003s`; 0 CE / 0 ties |
-| $(5, 5)$ (open) | $L = 531/50$, $X_{\mathrm{sun}}=\{1\}$ | 9,422 Möbius–Descartes; `0.023s`; 0 CE / 0 ties |
-| $(5, 6)$ (open) | $L = 643/50$, $X_{\mathrm{sun}}=\{2\}$ | 432,086 leaves, 52,593 certs; `0.139s`; 0 CE / 0 ties |
-| $(5, 7)$ (open) | $L = 301/20$, $X_{\mathrm{sun}}=\{2\}$ | 2,966,631 leaves, 285,918 certs; `0.838s`; 0 CE / 0 ties |
-| $(6, 2)$ (val) | $L = 9/2$, $X_{\mathrm{sun}}=\{1\}$ | 34 Möbius–Descartes; `0.001s`; 0 CE / 0 ties |
-| $(6, 3)$ (open) | $L = 143/20 = 7.15$, $X_{\mathrm{sun}}=\{1\}$ | 6,007 leaves, **1,074 certs**; `0.014s`; 0 CE / 0 ties |
+- **Command**: `rustc -O --edition 2024 -D warnings probes/probe_summary.rs -o /tmp/probe_summary && /tmp/probe_summary`
+- **Canonical Output**:
+  - `u = 4^(1/3) in [1587401051968, 1587401051969] * 10^-12; zeta*_4 < 66/125`
+  - `zeta_4(c) < 66/125` strictly certified for all `180` values `c = 21..=200`
+  - Tamper test: impossible bound `zeta < 527/1000` properly rejected at `c = 21`.
 
-## 2. $t=4, \forall c \ge 2$ Infinite-Family Pillar Verification Summary
+## 4. Pure-Kernel Lean 4 Audit (`lean/SunflowerT4.lean`)
 
-| Pillar | Exact Verified Bounds | Status |
-| :--- | :--- | :--- |
-| Pillar 1 (`BigRat`) | $u = 4^{1/3} \in [1.587401051968, 1.587401051969]$, $\zeta^*_4 \in [0.527529606289, 0.527529606290]$; $K_1^{\mathrm{hi}} < 17/100 < 18/100 < \frac{1}{5} M_{\mathrm{lb}}$; $\zeta_4(c) < 66/125 = 0.528$ for all $c \ge 21$ | **PROVED** |
-| Pillar 2 (Algebraic) | $P_{H'}(z)/P_H(z)$ positive & non-decreasing on $[0,\rho(H))$; boundary faces have $\zeta^*_3 \approx 0.61510 > 0.528$ | **PROVED** |
-| Pillar 3 (`i128` Interval) | On $B_\epsilon = \{s_\perp \le 0.02, \alpha_{1234} \in [0.26, 0.34]\}$: $\partial_{\alpha_{ij}}N \ge 0.023487$, $\partial_{\alpha_{ijk}}N \ge 0.012938 = m_\perp$; $K \le 0.203331$, $c_0 = \lceil K/m_\perp \rceil = 16 \le 20$; $\min N_U \ge 0.215618$ ($|U|=3$) | **PROVED** |
-| Pillar 4 (6D B&B) | Retaining 3 matching terms flips size-2 min from `-0.055054` to `+0.023792`; tightest non-sunflower face `+0.017238` (200k sample min `+0.007929`); 5M-box B&B closed `2,499,993` leaves in `20.75s` with `0` atomic failures, `0` CE (`Min N_lo = +1.863e-9`, `15` stack boxes left at 5M cap) | **WAVE 2 TARGET** |
-
-## 3. Reproducible Wave 1 Anchor Probe (`probes/probe_summary.rs`)
-
-`probes/probe_summary.rs` is committed alongside this log and verified with `rustc -O --edition 2024 -D warnings` (exit 0), reproducing Pillar 1 exact integer bounds (for $c=21 \dots 200$ and asymptotic constants) plus a negative tamper test.
+- **Command**: `lean lean/SunflowerT4.lean`
+- **Result**: Exit `0`, `0` warnings, `0` `sorry`, `0` `admit`, `0` `native_decide`, `0` imports (`Init` only).
+- **Audited Core Theorems**: `21` `#print axioms` theorems (`34` public / `39` total declarations), using only standard Lean axioms (`[propext, Classical.choice, Quot.sound]`) or zero axioms (`u4_enclosure`, `zeta4_star_lt_66_125`, `zeta4_star_gt_527529`, `pillar3_pair_deriv_pos_cert`, `pillar3_triple_deriv_pos_cert`).

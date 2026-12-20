@@ -66,6 +66,12 @@ theorem zeta4_star_lt_66_125 :
     236 * (1587401051969 : Int) < 375 * (10 : Int) ^ 12 := by
   decide
 
+/-- Lower bound `zeta*_4 = 1 - 3/(4u) > 527529/10^6`, derived from `u4_lower_bound`
+    (`u > 1587401051968 / 10^12`): `4 * 472471 * u > 3 * 10^6`. -/
+theorem zeta4_star_gt_527529 :
+    3 * (10 : Int) ^ 18 < 1889884 * (1587401051968 : Int) := by
+  decide
+
 def xStar (c : Int) : Int := (3 * c + 5) / 10
 
 def C4 (c x p q : Int) : Int :=
@@ -352,6 +358,7 @@ def z_hi : Int := 528000
 def a_lo : Int := 260000
 def a_hi : Int := 340000
 def s_max : Int := 20000
+/-- Scaled bounds on the single-coordinate factor `p_j = 1 - q_j * zeta` on `B_eps`. -/
 def q_lo : Int := 609280
 def q_hi : Int := 662382
 def m_perp : Int := 25000
@@ -558,6 +565,7 @@ theorem mobius_t6_c3_x1_pos (u v : Int) (hu : 0 ≤ u) (hv : 0 < v) :
 
 #print axioms u4_enclosure
 #print axioms zeta4_star_lt_66_125
+#print axioms zeta4_star_gt_527529
 #print axioms pillar1_xStar_valid
 #print axioms pillar1_uniform_zeta4_lt_66_125
 #print axioms lemma75_positivity_step
