@@ -1,3 +1,7 @@
+import Mathlib.Data.Real.Basic
+import Statements
+import Proofs
+
 /-!
 # RealBridge.lean — Targeted Tier-C `ℝ` Instantiation for `NlinPsSos`
 
@@ -5,9 +9,6 @@ Imports ONLY the single leaf module `Mathlib.Data.Real.Basic` (zero umbrella `im
 to instantiate `NlinPsSos.OrderedCommRing ℝ`, rigorously specializing all 18 pure-kernel
 lower-bound theorems from `lean/Proofs.lean` directly to the real numbers `ℝ`.
 -/
-import Mathlib.Data.Real.Basic
-import Statements
-import Proofs
 
 namespace NlinPsSos
 
@@ -36,8 +37,8 @@ noncomputable instance : OrderedCommRing ℝ where
   one_mul := one_mul
   left_distrib := mul_add
   le_refl := le_refl
-  le_trans := @le_trans ℝ _
-  add_le_add_left := fun _ _ c h => add_le_add_left h c
+  le_trans := fun _ _ _ hab hbc => le_trans hab hbc
+  add_le_add_left := fun _ _ c h => add_le_add (le_refl c) h
   sq_nonneg := fun a => mul_self_nonneg a
   mul_nonneg := fun _ _ ha hb => mul_nonneg ha hb
   zero_le_one := zero_le_one
