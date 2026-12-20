@@ -158,7 +158,7 @@ theorem lifting_overtakes_at_257 :
     Khandaker's `6997.17`-bit core still leaves `1023.07` bits > `7.99 × 128`
     (scaled by 100 in exact integers). -/
 theorem post_appendix_e_floor_256 :
-    699717 - (466903 + 130507) = 102307 ∧ 7 * 12800 < 102307 := by
+    699717 - (466903 + 130507) = 102307 ∧ 799 * 12800 < 100 * 102307 := by
   constructor <;> decide
 
 /-! ## Part III: Additive ρ-Scaling Threshold & Kiltz Seesaw Bound -/
