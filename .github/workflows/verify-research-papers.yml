@@ -19,11 +19,11 @@ jobs:
           persist-credentials: false
       - name: Run Sans-I/O policy & audit unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Hard-ban umbrella `import Mathlib` & forbidden Lean constructs across papers/
+      - name: Hard-ban umbrella root imports & forbidden Lean constructs across papers/
         run: python3 scripts/audit_lean_imports_and_axioms.py papers
 
   lean4-pure-kernel:
-    name: Pure-Kernel Lean 4 Verification (Tier A Init)
+    name: Pure-Kernel Lean 4 Verification (Tier A Init/Std)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -34,7 +34,7 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Verify every Tier-A (Init-only) Lean 4 project/file under papers/*/lean/
+      - name: Verify every Tier-A (zero-dependency Init/Std) Lean 4 project/file under papers/*/lean/
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -45,8 +45,9 @@ jobs:
           fi
           for d in "${lean_dirs[@]}"; do
             if [ -f "$d/lakefile.toml" ] || [ -f "$d/lakefile.lean" ]; then
-              if grep -qi 'mathlib' "$d"/lakefile.*; then
-                echo "Skipping Mathlib project $d (handled by Tier-B lean4-mathlib-targeted)."
+              HAS_EXT=$(python3 -c 'import pathlib, sys; sys.path.insert(0, "scripts"); import audit_lean_imports_and_axioms as a; d = pathlib.Path(sys.argv[1]); print("1" if any(a.lakefile_has_external_deps(p) for p in [d/"lakefile.toml", d/"lakefile.lean"] if p.exists()) else "0")' "$d")
+              if [ "$HAS_EXT" = "1" ]; then
+                echo "Skipping external-dependency Lake project $d (handled by Tier-B/C lean4-lake-targeted)."
                 continue
               fi
               echo "=== Pure-kernel Lake build: $d ==="
@@ -64,8 +65,8 @@ jobs:
             fi
           done
 
-  lean4-mathlib-targeted:
-    name: Targeted Mathlib Lean 4 Verification (Tier B Diff-Scoped)
+  lean4-lake-targeted:
+    name: Targeted Community & Mathlib Lean 4 Verification (Tier B/C Diff-Scoped)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -73,12 +74,14 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Detect changed Tier-B Mathlib Lake projects
+      - name: Detect changed Tier-B/C external-dependency Lake projects
         id: detect
         run: |
           set -euo pipefail
           python3 - << 'PY' >> "$GITHUB_OUTPUT"
-          import pathlib, subprocess, os
+          import os, pathlib, subprocess, sys
+          sys.path.insert(0, "scripts")
+          import audit_lean_imports_and_axioms as audit
 
           event = os.environ.get("GITHUB_EVENT_NAME", "")
           base_ref = os.environ.get("GITHUB_BASE_REF", "main")
@@ -87,33 +90,40 @@ jobs:
               out = subprocess.check_output(["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True)
               changed = set(out.splitlines())
 
-          mathlib_dirs = []
+          ext_dirs = []
+          seen = set()
           for lf in sorted(list(pathlib.Path("papers").glob("*/lakefile.*")) + list(pathlib.Path("papers").glob("*/lean/lakefile.*"))):
-              if "mathlib" in lf.read_text(encoding="utf-8", errors="ignore").lower():
-                  d = lf.parent.as_posix()
+              d = lf.parent.as_posix()
+              if d in seen:
+                  continue
+              if audit.lakefile_has_external_deps(lf):
+                  seen.add(d)
                   if event != "pull_request" or any(c.startswith(d + "/") or c == d for c in changed):
-                      mathlib_dirs.append(d)
+                      ext_dirs.append(d)
 
-          print("dirs=" + " ".join(mathlib_dirs))
+          print("dirs=" + " ".join(ext_dirs))
           PY
-      - name: Install elan (only when Tier-B Mathlib projects changed)
+      - name: Install elan (only when Tier-B/C Lake projects changed)
         if: steps.detect.outputs.dirs != ''
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Build changed Tier-B Mathlib projects with targeted cache fetch
+      - name: Build changed Tier-B/C Lake projects with targeted cache fetch
         if: steps.detect.outputs.dirs != ''
         run: |
           set -euo pipefail
           for d in ${{ steps.detect.outputs.dirs }}; do
-            echo "=== Tier-B Targeted Mathlib build: $d ==="
+            echo "=== Tier-B/C Targeted Lake build: $d ==="
             python3 scripts/audit_lean_imports_and_axioms.py "$d"
             MODS=$(python3 scripts/audit_lean_imports_and_axioms.py --print-mathlib-imports "$d")
-            echo "Targeted Mathlib imports: $MODS"
             (
               cd "$d"
               if [ -n "$MODS" ]; then
+                echo "Targeted Mathlib imports: $MODS"
                 lake exe cache get $MODS || lake exe cache get
+              elif grep -qi 'physlib' lakefile.* 2>/dev/null; then
+                echo "Fetching Physlib cache..."
+                lake exe get_cache || true
               fi
               lake build
             )

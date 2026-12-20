@@ -4,8 +4,12 @@
 Enforces:
 1. Zero forbidden constructs in non-comment Lean code:
    sorry, admit, native_decide, unsafe, implemented_by, extern.
-2. Hard ban on umbrella `import Mathlib` (only targeted `import Mathlib.<Submodule>` allowed).
-3. Helper to extract targeted `Mathlib.*` modules for fast `lake exe cache get`.
+2. Hard ban on umbrella root imports for large multi-module libraries
+   (Mathlib, Batteries, Physlib, SciLean, CSLib) — only targeted submodule
+   imports like `import Mathlib.<Submodule>` or `import Batteries.<Submodule>`
+   are allowed.
+3. Helpers to extract targeted `Mathlib.*` modules for fast `lake exe cache get`
+   and to detect Lake projects with external dependencies (Tier B / Tier C).
 """
 from __future__ import annotations
 
@@ -15,8 +19,13 @@ import re
 import sys
 
 FORBIDDEN_RE = re.compile(r"\b(sorry|admit|native_decide|unsafe|implemented_by|extern)\b")
-UMBRELLA_MATHLIB_RE = re.compile(r"^\s*import\s+Mathlib\s*(?:$|--)", re.MULTILINE)
-TARGETED_MATHLIB_RE = re.compile(r"^\s*import\s+(Mathlib\.[A-Za-z0-9_.]+)", re.MULTILINE)
+BANNED_UMBRELLA_ROOTS = ("Mathlib", "Batteries", "Physlib", "SciLean", "CSLib")
+UMBRELLA_IMPORT_RE = re.compile(
+    r"^\s*(?:public\s+)?import\s+(" + "|".join(BANNED_UMBRELLA_ROOTS) + r")\s*(?:$|--)",
+    re.MULTILINE,
+)
+TARGETED_MATHLIB_RE = re.compile(r"^\s*(?:public\s+)?import\s+(Mathlib\.[A-Za-z0-9_.]+)", re.MULTILINE)
+LAKE_REQUIRE_RE = re.compile(r"(?:^\s*require\s+|\[\[require\]\])", re.MULTILINE)
 
 
 def strip_lean_comments(src: str) -> str:
@@ -76,8 +85,12 @@ def audit_lean_file(path: pathlib.Path) -> list[str]:
     code = strip_lean_comments(text)
     violations: list[str] = []
     for lineno, line in enumerate(code.splitlines(), 1):
-        if UMBRELLA_MATHLIB_RE.match(line):
-            violations.append(f"{path}:{lineno}: Umbrella `import Mathlib` is banned; use targeted `import Mathlib.<Submodule>`")
+        um = UMBRELLA_IMPORT_RE.match(line)
+        if um:
+            pkg = um.group(1)
+            violations.append(
+                f"{path}:{lineno}: Umbrella `import {pkg}` is banned; use targeted `import {pkg}.<Submodule>`"
+            )
         m = FORBIDDEN_RE.search(line)
         if m:
             violations.append(f"{path}:{lineno}: Forbidden construct `{m.group(1)}`")
@@ -96,10 +109,23 @@ def collect_mathlib_imports(root: pathlib.Path) -> list[str]:
     return sorted(mods)
 
 
+def lakefile_has_external_deps(lakefile_path: pathlib.Path) -> bool:
+    """Return True if a lakefile.lean or lakefile.toml declares any external `require` dependency."""
+    raw = lakefile_path.read_text(encoding="utf-8", errors="replace")
+    text = strip_lean_comments(raw) if lakefile_path.suffix == ".lean" else raw
+    return bool(LAKE_REQUIRE_RE.search(text))
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Audit Lean 4 files for forbidden constructs and umbrella Mathlib imports.")
+    parser = argparse.ArgumentParser(
+        description="Audit Lean 4 files for forbidden constructs and umbrella root imports."
+    )
     parser.add_argument("paths", nargs="+", help="Directories or .lean files to audit")
-    parser.add_argument("--print-mathlib-imports", action="store_true", help="Print targeted Mathlib.* imports (space-separated) and exit")
+    parser.add_argument(
+        "--print-mathlib-imports",
+        action="store_true",
+        help="Print targeted Mathlib.* imports (space-separated) and exit",
+    )
     args = parser.parse_args(argv)
 
     if args.print_mathlib_imports:
@@ -124,7 +150,7 @@ def main(argv: list[str] | None = None) -> int:
         for v in violations:
             print(f"::error::{v}", file=sys.stderr)
         return 1
-    print(f"[PASS] Audited {checked} Lean 4 files: 0 umbrella Mathlib imports, 0 forbidden constructs.")
+    print(f"[PASS] Audited {checked} Lean 4 files: 0 umbrella root imports, 0 forbidden constructs.")
     return 0
 
 
