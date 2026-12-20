@@ -1,0 +1,85 @@
+name: Verify All Research Papers (Lean 4 + Zero-Float Rust + Policy)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policy-unit-tests:
+    name: Governance Policy Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run Sans-I/O auto-merge policy unit tests
+        run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+
+  lean4-pure-kernel:
+    name: Pure-Kernel Lean 4 Verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Lean 4.37.1 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify every Lean 4 file under papers/*/lean/
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(papers/*/lean/*.lean)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No Lean files found under papers/*/lean/."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "=== Pure-kernel Lean 4 check: $f ==="
+            OUT=$(lean "$f")
+            echo "$OUT"
+            if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+              echo "::error file=$f::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected!"
+              exit 1
+            fi
+          done
+
+  rust-zero-float:
+    name: Zero-Float Rust Verifiers & Tamper Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Audit, compile, and run every Rust verifier under papers/*/rust/
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(papers/*/rust/*.rs)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No Rust verifiers found under papers/*/rust/."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "=== Zero-float Rust check: $f ==="
+            if ! grep -q '#!\[forbid(unsafe_code)\]' "$f"; then
+              echo "::error file=$f::Missing #![forbid(unsafe_code)]!"
+              exit 1
+            fi
+            # Check non-comment lines for forbidden floating-point types
+            if grep -vE '^\s*(//|/\*|\*)' "$f" | grep -Eq '\b(f32|f64)\b'; then
+              echo "::error file=$f::Forbidden floating-point type (f32/f64) detected in verifier!"
+              exit 1
+            fi
+            BIN="/tmp/verify_$(basename "$f" .rs)"
+            rustc -O --edition 2024 -D warnings "$f" -o "$BIN"
+            "$BIN"
+          done
