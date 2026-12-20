@@ -1,0 +1,206 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Sharp Structural Obstructions in December 2026 Subexponential ECDLP Algorithms:\\
+Shannon Degree Barriers, Quadratic-Norm Lifting Depth, and the $\rho$-Scaling Smoothing Threshold}
+\author{MingKai Su}
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The December 2026 wave of classical subexponential algorithms for the elliptic curve discrete logarithm problem (ECDLP) splits into two distinct paradigms: Boolean tensor network (BTN) index calculus (Akshima et al., ePrint~2026/3187; Liu, Zhang, and Ren, ePrint~2026/3020; Saroha, ePrint~2026/3145) and smoothness-free theta-sum / elliptic-net counting (Zhang, \texttt{hexagon:2612.02490v1}; Kiltz, \texttt{hexagon:2612.03048v1}). While recent concrete audits (Khandaker, \texttt{hexagon:2612.03686v1}; Bulgaru, \texttt{hexagon:2612.02875v1}) establish that deployed 256-bit curves remain far beyond the practical crossover of these public constructions, it remains open whether straightforward local refinements---such as low-degree BTN lookup gadgets, shallower short-box lifting, or super-dyadic smoothing---could close the gap.
+
+We prove three sharp, unconditional structural obstructions across both paradigms:
+(1)~\emph{Shannon-Entropy Degree Barrier for Deterministic BTN Label-Lookup}: any bipartite BTN family over $B_{P_0,\ell} = (\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ with at most $S$ edges and maximum degree $\Delta$ that injectively distinguishes arbitrary $1$-bit label tables $y : \{0,1\}^k \to \{0,1\}$ satisfies $\Delta \ge k - \lceil \log_2(4 S P_0 \ell) \rceil$ whenever $4S\lceil\log_2(2S)\rceil < 2^k$. Consequently, no local low-degree gadget at $S = O(mb)$ can satisfy the black-box degree cap $\Delta \le \lceil S^{9/10}\rceil$ in ePrint~2026/3020 for any $m = o(\sqrt{\log b})$.
+(2)~\emph{Sharp $3/5$ Lifting Floor and Direct-Box Dominance Threshold}: within Kiltz's Appendix~E quadratic-norm short-box lifting, the contraction exponent $\gamma(\beta) = \max(3\beta, 1-2\beta)$ attains its unique global minimum $\gamma^* = 3/5$ at $\beta^* = 1/5$, forcing lifting depth $k = \Omega(\log_{5/3}\log_2(2B_0))$. Moreover, for the Coset-Dijkstra per-variable rank cost $\kappa = 6 + 2\log_2 6$, direct box enumeration strictly dominates Appendix~E lifting for every bit-width $w \le 256$, with exact crossover threshold $w^*(\kappa) = 257$ (saving $4{,}544$--$5{,}851$ exponent bits at $256$-bit ECDLP, while still leaving a $1{,}023.07$-bit post-Appendix-E floor, nearly $8\times$ above Pollard's $\rho$).
+(3)~\emph{Additive $\rho$-Scaling Threshold for Dyadic Box Smoothing}: generalizing Kiltz's dyadic halving ($\rho = 2$) to super-dyadic scaling $\rho = 2^{n^\beta}$ ($0 \le \beta < 1/2$) yields combined row exponent $\gamma(\beta) = \tfrac{1}{2} + (C_0' - 1)\beta$, breaking $\gamma = 1/2$ (and $c = 2$) if and only if the short-box evaluator achieves per-axis exponent $C_0' < 1$. Under Zhang's Lemma~9.2 / Kiltz's Appendix~E recurrence, $C_0' \ge \frac{m}{d}\frac{\log_2 3}{\log_2(5/3)} > 2.15\,(m/d) > 1$, proving $\rho = 2$ is strictly optimal within that framework.
+
+All $17$ core algebraic, counting, and integer-bracket lemmas are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and cross-verified by a standalone zero-float, zero-\texttt{unsafe} Rust checker with $5/5$ adversarial tamper tests rejected.
+\end{abstract}
+
+\section{Introduction}
+
+For prime-order elliptic curve groups $G = E(\mathbb{F}_p)$ of bit-length $b = \lceil \log_2 p \rceil$, generic group algorithms require $\Omega(2^{b/2})$ operations~\cite{Pollard1978,Shoup1997}. In late 2026, two non-generic classical paradigms broke the $2^{\Omega(b)}$ barrier asymptotically:
+\begin{enumerate}
+  \item \textbf{Boolean Tensor Network (BTN) index calculus}: Akshima et al.~\cite{Akshima2026} encode $m$-way index-calculus relation finding into a bipartite BTN of size $S = O(mb)$ and invoke a subexponential contraction oracle $2^{O(S/\sqrt{\log S})}$ (requiring maximum degree $\Delta \le \lceil S^{9/10}\rceil$), obtaining expected runtime $2^{O(b/(\log b)^{1/4})}$. Liu, Zhang, and Ren~\cite{LiuZhangRen2026} derandomize this framework into a deterministic algorithm, but $4m$ label-lookup tensors of arity $k = \Theta(b/m)$ violate $\Delta \le \lceil S^{9/10}\rceil$, degrading the deterministic bound to $2^{O(b/\sqrt{\log\log b})}$; Saroha~\cite{Saroha2026} showed the original parameter choice is slower than exhaustive search below $2^{2^{2^{524279}}}$ and provided a parameter fix.
+  \item \textbf{Smoothness-free theta-sum and elliptic-net counting}: Zhang~\cite{Zhang2026} introduced a deterministic $L_q[1/2, \sqrt{12}]$ algorithm combining Stange's elliptic nets, sphere isolation, and Tate nodal degeneration; Kiltz~\cite{Kiltz2026} encoded $Q = [x]P$ into a maximal isotropic plane $V_x \subset \mathbb{F}_\ell^4$ and nested fourfold theta sums to reach $L_\ell[1/2, 2]$. Subsequent audits by Khandaker~\cite{Khandaker2026} and Bulgaru~\cite{Bulgaru2026} showed that concrete $256$-bit costs remain astronomical (a single core call in~\cite{Kiltz2026} costs $\approx 2^{6997.17}$, of which $4{,}669.03$ bits---$66.7\%$---come from Appendix~E short-box lifting).
+\end{enumerate}
+
+These concrete audits leave open three sharp structural questions that govern whether modest engineering or algebraic refinements of the December 2026 algorithms can threaten deployed $256$-bit curves:
+\begin{itemize}
+  \item \emph{Q1 (BTN degree barrier)}: Can a low-degree local gadget (e.g., digit-sliced binary tree) replace the $k$-bit label-lookup tensors in~\cite{LiuZhangRen2026} at $S = O(mb)$ to restore $2^{O(b/(\log b)^{1/4})}$ deterministically?
+  \item \emph{Q2 (Kiltz Appendix~E lifting)}: Can the lifting depth $k = 9$ in~\cite{Kiltz2026} (responsible for $66.7\%$ of the $256$-bit exponent) be collapsed to $O(1)$, or beaten by direct enumeration?
+  \item \emph{Q3 (Breaking $\gamma = 1/2$ and $c = 2$)}: Can super-dyadic smoothing $\rho = 2^{n^\beta}$ or joint $\ell_2$-ball truncation reduce Kiltz's row complexity $N_G \le D_* n^{d/2}$ below $\gamma = 1/2$?
+\end{itemize}
+
+We resolve Q1, Q2, and Q3 rigorously in Sections~\ref{sec:btn}--\ref{sec:rho}, and document our pure-kernel Lean~4.37.1 and zero-float Rust verification artifacts in Section~\ref{sec:verification}.
+
+\section{Shannon-Entropy Degree Barrier for Deterministic BTN Label-Lookup}\label{sec:btn}
+
+In Stage~II of~\cite{LiuZhangRen2026}, the deterministic HNF coset solver produces an arbitrary candidate discrete-log table $y \in (\mathbb{Z}/M_{\mathrm{lab}}\mathbb{Z})^{N_0}$ addressed by $k = \Theta(b/m)$ bits, evaluated inside $4m$ label-lookup tensors over $B_{P_0,\ell} = (\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ with $S = \Theta(mb)$, $P_0 = \Theta(mb)$, and $\ell = 8m+3$.
+
+\begin{theorem}[Shannon-Entropy Degree Barrier]\label{thm:shannon}
+Let $k, S, P_0, \ell \in \mathbb{N}_{\ge 1}$. Suppose a family of bipartite Boolean tensor networks over $B_{P_0,\ell}$, each having at most $S$ edges, at most $|V| \le 2S$ non-isolated vertices, and maximum vertex degree at most $\Delta$, maps arbitrary $1$-bit label tables $y : \{0,1\}^k \to \{0,1\}$ injectively to distinct semantic BTN specifications (even allowing the graph topology to depend on $y$). Letting $L = \lceil \log_2(2S)\rceil$, we have
+\begin{equation}\label{eq:shannon-count}
+  2^k \;\le\; 2SL + 2 S P_0 \ell \cdot 2^\Delta.
+\end{equation}
+Whenever $4SL < 2^k$, it follows unconditionally that
+\begin{equation}\label{eq:shannon-delta}
+  \Delta \;\ge\; k - \lceil \log_2(4 S P_0 \ell) \rceil.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+There are at most $(|V|^2)^S \le (2S)^{2S} \le 2^{2SL}$ labeled bipartite multigraphs on $|V| \le 2S$ vertices with $S$ edges. For any fixed graph, each vertex $v$ holds a local tensor of at most $2^{\deg(v)} \le 2^\Delta$ entries in $B_{P_0,\ell}$, where $|B_{P_0,\ell}| = 2^{P_0\ell}$, giving at most $2^{|V| 2^\Delta P_0 \ell} \le 2^{2 S P_0 \ell \cdot 2^\Delta}$ local tensor assignments. Since there are $2^{2^k}$ distinct $1$-bit tables $y : \{0,1\}^k \to \{0,1\}$, injectivity forces $2^{2^k} \le 2^{2SL + 2 S P_0 \ell \cdot 2^\Delta}$, yielding~\eqref{eq:shannon-count}. When $4SL < 2^k$, subtracting $2SL < 2^{k-1}$ gives $2^k \le (4 S P_0 \ell) \cdot 2^\Delta \le 2^{\Delta + r}$ for $r = \lceil \log_2(4 S P_0 \ell)\rceil$, whence $k \le \Delta + r$.
+\end{proof}
+
+\begin{corollary}[Impossibility of Local Low-Degree Gadget Fixes and Edge-Blowup Ceiling]\label{cor:btn-ceiling}
+In the parameter regime of~\cite{LiuZhangRen2026} ($S = \Theta(mb)$, $P_0 = \Theta(mb)$, $\ell = 8m+3$, $k = \Theta(b/m)$), every general-table BTN implementation satisfies $\Delta \ge k - O(\log(mb)) = \Theta(b/m)$, which asymptotically violates $\Delta \le \lceil S^{9/10}\rceil$ for every $m = o(\sqrt{\log b})$. Furthermore, any edge-padding modification with $S = \Theta(m b f(b))$ achieves $2^{o(b)}$ contraction time under $2^{O(S/\sqrt{\log S})}$ only if $m f(b) = o(\sqrt{\log b})$, ruling out any $f(b) = \Omega(\log b)$ gadget.
+\end{corollary}
+
+Table~\ref{tab:btn-shannon} reports exact zero-float values of $\Delta_{\min} = k - \lceil\log_2(4 S_{\mathrm{full}} P_0 \ell)\rceil$ across representative bit-lengths $b$, together with the asymptotic violation witness at $b = 2^{64}, m = 3$ where $S^9 = 3^9 \cdot 2^{576} < 2^{620} = k^{10}$ (reduced in Lean~4 to $3^9 = 19{,}683 < 2^{44}$).
+
+\begin{table}[ht]
+\centering
+\caption{Exact zero-float Shannon degree lower bounds $\Delta_{\min}$ for bipartite BTNs over $B_{P_0,\ell}$ ($P_0 = S_{\mathrm{full}}$, $\ell = 8m+3$).}
+\label{tab:btn-shannon}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$b$ & $m$ & $k$ & $S_{\mathrm{full}}$ & $r = \lceil\log_2(4 S_{\mathrm{full}} P_0 \ell)\rceil$ & $\Delta_{\min} = k - r$ \\
+\midrule
+64    & 2 & 35     & 73,528      & 39 & 0 \\
+128   & 2 & 67     & 212,888     & 42 & 25 \\
+256   & 2 & 131    & 423,912     & 44 & 87 \\
+512   & 2 & 259    & 584,056     & 45 & 214 \\
+1024  & 2 & 515    & 1,165,528   & 47 & 468 \\
+4096  & 2 & 2,051  & 6,753,736   & 52 & 1,999 \\
+65536 & 3 & 21,848 & 161,419,632 & 62 & 21,786 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Sharp $3/5$ Lifting Floor and Direct-Box Dominance in Kiltz Appendix~E}\label{sec:lifting}
+
+In Kiltz~\cite{Kiltz2026} (Appendix~E, Lemma~E.1), eliminating $m = 2d$ short-box constraints $\|y\|_2^2 \le m W^2$ via a modulus-$T$ quadratic-norm common-weights identity $1 = \sum_{R \le H_T} c_R$ ($r = y - Tw - Av$, $R = \|r\|^2 + \|v\|^2$) with $T = A^2 + 1 \sim W^{2\beta}$ and support $H_T = \Theta(m T^2)$ yields residual radius $\sqrt{T H_T} = \Theta(\sqrt{m}\,W^{3\beta})$ and quotient radius $W/T = \Theta(W^{1-2\beta})$. Each lifting round adds $2m$ unrestricted lattice variables, so $k$ rounds add $m + 2mk = 2d + 4dk$ extra rank.
+
+\begin{theorem}[Sharp $3/5$ Contraction Floor and $\Omega(\log\log B_0)$ Depth]\label{thm:lifting-floor}
+For every $\beta \in (0, 1/2)$, the per-step bit-width contraction factor $\gamma(\beta) = \max(3\beta, 1-2\beta)$ satisfies $\gamma(\beta) \ge 3/5$, with unique global minimizer $\beta^* = 1/5$. In particular, for any quadratic-norm modular-weights family with $H_T \ge c_0 m T^2$ ($c_0 > 0$), reducing $W_0 = 2B_0$ to $O(1)$ requires at least $k \ge \lceil (\ln\ln(2B_0) - C)/\ln(5/3) \rceil$ rounds, ruling out $k = O(1)$.
+\end{theorem}
+
+\begin{proof}
+For rational $\beta = n/d$ ($d > 0$), clearing denominators gives $5 \max(3n, d - 2n) \ge 3d$: if $5n \ge d$ then $5(3n) \ge 3d$, while if $5n < d$ then $5(d - 2n) = 5d - 10n > 3d$. Equality holds if and only if $5n = d$, i.e., $\beta^* = 1/5$ and $\gamma^* = 3/5$. Iterating $\log W_{j+1} \ge \frac{3}{5}\log W_j - O(1)$ gives the $\Omega(\log_{5/3}\log W_0)$ lower bound.
+\end{proof}
+
+Define the exact integer lifting depth $k_{3/5}(w) := \min\{k \in \mathbb{N} : 3^k w \le 5^k\}$. At $256$-bit ECDLP, Khandaker~\cite{Khandaker2026} audits $w_0 = \lceil\log_2(2B_0)\rceil = 65$, giving $k_{3/5}(65) = 9$, extra rank $22 + 396 = 418$, and extra-rank cost $418 \kappa = 4{,}669.03$ bits under $\kappa = 6 + 2\log_2 6 \approx 11.1699$ (plus $1{,}305.07$ bits in $N_p, D_5^*$, totaling $5{,}974.10$ of $6{,}997.17$ core bits).
+
+\begin{theorem}[Exact Dominance Threshold of Direct Box Enumeration]\label{thm:dominance}
+For per-variable lattice-rank cost $\kappa = 6 + 2\log_2 6$, Appendix~E lifting (extra-rank cost $m(1 + 2k_{3/5}(w))\kappa$, even ignoring $N_p, D_5^*$) strictly beats direct box enumeration over $[-B_0, B_0]^m$ (cost $m w$ bits, zero extra rank) if and only if
+\[
+  w \;\ge\; w^*(\kappa) \;=\; 257 \text{ bits.}
+\]
+Consequently, direct box enumeration strictly dominates Appendix~E lifting for every $1 \le w \le 256$ (covering all $n_0$ from $256$ beyond $10^6$). Nevertheless, at $n_0 = 256$, deleting $100\%$ of Appendix~E ($5{,}974.10$ bits) still leaves a hard floor of $1{,}023.07$ bits ($> 7.99\times$ Pollard's $\rho$ at $128$ bits).
+\end{theorem}
+
+\begin{proof}
+Direct integer evaluation gives $3^{10}\cdot 256 > 5^{10}$ and $3^{11}\cdot 257 \le 5^{11}$, so both $w = 256$ and $w = 257$ lie on the $k = 11$ plateau ($1 + 2k = 23$). The exact integer inequalities $2^{18} < 6^7$ and $6^{46} < 2^{119}$ certify $\frac{18}{7} < \log_2 6 < \frac{119}{46}$, hence $\frac{78}{7} < \kappa < \frac{514}{46}$. Multiplying by $23$ gives $23\kappa > \frac{1794}{7} > 256$ and $23\kappa < 257$. Checking all $1 \le w \le 256$ confirms $(1 + 2k_{3/5}(w))\frac{78}{7} > w$.
+\end{proof}
+
+\section{Additive $\rho$-Scaling Threshold for Dyadic Box Smoothing}\label{sec:rho}
+
+In~\cite{Zhang2026} (Theorem~9.1) and~\cite{Kiltz2026} (\S1.3, Appendix~C), Kiltz's $L_\ell[1/2, 2]$ constant arises from balancing column cost $2n/d$ against row cost $\log_2 N_G = (\gamma + o(1))\,d\log_2 n$, where minimizing $2n/d + \gamma d \log_2 n$ gives $c(\gamma) = 2\sqrt{2\gamma}$ ($c(1/2) = 2$). Crucially, $\gamma = 1/2$ does \emph{not} come from enumerating Gaussian Fourier frequencies (which are absorbed into lattice variables), but from the $d$-fold dyadic telescoping product $N_G = \prod_{i=1}^d (1 + 2J_i)$ with $J_i = \lceil \log_2(2 A_0 Y) \rceil \asymp \sqrt{n\log_2 n}$.
+
+\begin{theorem}[Additive $\rho$-Scaling Smoothing Threshold]\label{thm:rho-scaling}
+Let $Y = 2^{n/d}$ with $d = \Theta(\sqrt{n/\log_2 n})$, and replace dyadic halving ($\rho = 2$) in Kiltz Appendix~C / Zhang \S9.2 by super-dyadic scaling $\rho = 2^{n^\beta}$ ($0 \le \beta < 1/2$). Suppose the resulting short-box evaluator at endpoint scale $B_0 = 2^{O(n^\beta)}$ incurs multiplicative path/rank overhead $n^{C_0' \beta d + o(d)}$. Then the combined row exponent is
+\begin{equation}\label{eq:gamma-beta}
+  \gamma(\beta) \;=\; \frac{1}{2} + (C_0' - 1)\beta.
+\end{equation}
+Thus super-dyadic scaling breaks $\gamma = 1/2$ (and $c = 2$) \emph{if and only if} $C_0' < 1$. Under Zhang's Lemma~9.2 / Kiltz's Appendix~E recurrence $W' = \lceil 40 W^{3/5}\rceil$ on $m$ boxed variables ($m = 2d$ in~\cite{Kiltz2026}), the path count $N_p = (2\cdot 3^\ell C)^m$ with $\ell = (\beta / \log_2(5/3))\log_2 n + O(1)$ forces
+\[
+  C_0' \;\ge\; \frac{m}{d}\cdot\frac{\log_2 3}{\log_2(5/3)} \;>\; 2.15\,\frac{m}{d} \;>\; 1,
+\]
+proving $\beta = 0$ ($\rho = 2$) is strictly optimal within that framework.
+\end{theorem}
+
+\begin{proof}
+With $\rho = 2^{n^\beta}$, $J_i = \lceil \log_\rho(2A_0 Y)\rceil = O(n^{1/2-\beta}\sqrt{\log n})$, reducing $\log_2 N_G$ to $(\frac{1}{2}-\beta + o(1))d\log_2 n$. However, $f_i(x) = F(x) - F(x/\rho)$ is holomorphic in the damping parameter $\epsilon$ only for $\operatorname{Re}\epsilon > -1/(2\rho^2)$, forcing $l_0 = \Theta(\Lambda_0 \rho^2) = 2^{2n^\beta + O(\log n)}$ and $B_0 = 2^{O(n^\beta)}$. In Lemma~9.2, $\ell = \lceil \log_{5/3}\log_2(2B_0)\rceil = (\beta/\log_2(5/3))\log_2 n + O(1)$, so $\log_2 N_p \ge m \ell \log_2 3 = (\frac{m}{d}\frac{\log_2 3}{\log_2(5/3)}\beta + o(1))d\log_2 n$. Adding exponents yields~\eqref{eq:gamma-beta}. Finally, the exact integer inequality $5^{43} < 3^{63}$ certifies $(5/3)^{43} < 3^{20} \iff \frac{\log_2 3}{\log_2(5/3)} > \frac{43}{20} = 2.15$ (and $5^8 < 3^{12}$ certifies $> 2$).
+\end{proof}
+
+\begin{remark}[Isotropic $\ell_2$-Ball vs.\ Cube Fourier-Tail Separation]
+By contrast, for an isotropic $d$-dimensional Gaussian Fourier sum $K_d(x) = \sum_{k\in\mathbb{Z}^d} e^{-\pi \|k\|_2^2} e(k\cdot x)$ at precision $2^{-n}$ on the Kiltz schedule $d = \lceil\sqrt{4n/\log_2 n}\rceil$, replacing the cube $[-R,R]^d$ by the $\ell_2$-ball $B_d(R)\cap\mathbb{Z}^d$ reduces the support exponent from $\gamma_{\mathrm{cube}} = 1/2$ to $\gamma_{\mathrm{ball}} = 1/4$ via Stirling's volume factor $(\pi e/(2d))^{d/2}$ (already $3.816\times$ at $d=4, R=12$: $102{,}353$ vs.\ $390{,}625$ points). This explains precisely why spherical truncation helps direct Fourier sums yet cannot directly shrink Kiltz's dyadic-scale product $N_G$.
+\end{remark}
+
+\section{Formal Verification and Zero-Float Reproducibility}\label{sec:verification}
+
+All core inequalities of Theorems~\ref{thm:shannon}--\ref{thm:rho-scaling} are formally proved in pure-kernel Lean~4.37.1 (\texttt{lean/EcdlpStructuralObstructions.lean}, \texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, $17/17$ theorems passing with zero custom axioms; $11/17$ depend on zero axioms and $6/17$ depend only on standard core axioms). A standalone zero-float, \texttt{\#![forbid(unsafe\_code)]} Rust checker (\texttt{rust/verify\_ecdlp\_obstructions.rs}, compiled with \texttt{rustc -O -D warnings}) reproduces Table~\ref{tab:btn-shannon}, verifies all integer-power brackets and the exhaustive $1 \le w \le 256$ direct-box dominance sweep, computes exact DP ball counts for $d \in \{1,2,3,4\}$ at $R = 12$, and rejects $5/5$ adversarial tamper tests.
+
+Taken together, Theorems~\ref{thm:shannon}--\ref{thm:rho-scaling} delineate the exact mathematical barriers separating the public December 2026 subexponential ECDLP constructions from any practical threat to $256$-bit elliptic curves: bypassing these obstructions requires either algebraic compression of candidate label spaces (breaking Shannon lookup entropy), or a non-lifting short-box evaluator with $C_0' < 1$ combined with elimination of the $1{,}023$-bit post-Appendix-E core floor.
+
+\begin{thebibliography}{9}
+
+\bibitem{Akshima2026}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, M.~Nishaburi, M.~Nooripoor, N.~Tittelbach, and E.~Wiedijk,
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm},
+Cryptology ePrint Archive, Paper 2026/3187, Version~1.0, December 2026,
+\url{https://eprint.iacr.org/2026/3187}.
+
+\bibitem{LiuZhangRen2026}
+Liu, Zhang, and Ren,
+\emph{A Deterministic Subexponential-Time Algorithm for the Discrete Logarithm Problem},
+Cryptology ePrint Archive, Paper 2026/3020, November 2026,
+\url{https://eprint.iacr.org/2026/3020}.
+
+\bibitem{Saroha2026}
+A.~Saroha,
+\emph{The deterministic discrete-logarithm algorithm of Liu, Zhang and Ren is slower than exhaustive search below $2^{2^{2^{524279}}}$: a parameter fix, and an extension to every elliptic curve},
+Cryptology ePrint Archive, Paper 2026/3145, December 2026,
+\url{https://eprint.iacr.org/2026/3145}.
+
+\bibitem{Zhang2026}
+K.~Zhang,
+\emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time},
+Hexagon Preprint \texttt{hexagon:2612.02490v1}, December 2026,
+\url{https://hexagonmath.org/2612.02490v1}.
+
+\bibitem{Kiltz2026}
+E.~Kiltz,
+\emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time},
+Hexagon Preprint \texttt{hexagon:2612.03048v1}, December 2026,
+\url{https://hexagonmath.org/2612.03048v1}.
+
+\bibitem{Khandaker2026}
+M.~A.-A.~Khandaker,
+\emph{Formal verification and cost estimates for two proposed $L[1/2]$ ECDLP algorithms},
+Hexagon Preprint \texttt{hexagon:2612.03686v1}, December 2026,
+\url{https://hexagonmath.org/2612.03686v1}.
+
+\bibitem{Bulgaru2026}
+C.~Bulgaru,
+\emph{Information-Theoretic Obstructions, Concrete Crossover Brackets, and Subfield Space--Time Tradeoffs for Half-Scale Elliptic Curve Discrete Logarithms},
+Hexagon Preprint \texttt{hexagon:2612.02875v1}, December 2026,
+\url{https://hexagonmath.org/2612.02875v1}.
+
+\bibitem{Pollard1978}
+J.~M.~Pollard,
+\emph{Monte Carlo methods for index computation $\pmod p$},
+Mathematics of Computation \textbf{32} (1978), no.~143, 918--924.
+
+\bibitem{Shoup1997}
+V.~Shoup,
+\emph{Lower bounds for discrete logarithms and related problems},
+Advances in Cryptology -- EUROCRYPT~'97, Lecture Notes in Computer Science, vol.~1233, Springer, 1997, pp.~256--266.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[english]{babel}
+\babelprovide[import,main]{chinese-simplified}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\title{2026 年 12 月亚指数级 ECDLP 算法的精确结构性障碍：\\
+香农度数壁垒、二次范数升维深度与 $\rho$-缩放平滑阈值}
+\author{苏铭楷 (MingKai Su)}
+\date{2026 年 12 月 20 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+2026 年 12 月涌现的经典亚指数级椭圆曲线离散对数（ECDLP）算法主要分为两条路线：布尔张量网络（BTN）指数微积分路线（Akshima 等，ePrint~2026/3187；Liu、Zhang 与 Ren，ePrint~2026/3020；Saroha，ePrint~2026/3145）以及无光滑数假设的 Theta 求和 / 椭圆网计数路线（张凯羿，\texttt{hexagon:2612.02490v1}；Kiltz，\texttt{hexagon:2612.03048v1}）。尽管近期的具体开销审计（Khandaker，\texttt{hexagon:2612.03686v1}；Bulgaru，\texttt{hexagon:2612.02875v1}）表明现网 256-bit 曲线仍远低于公开构造的实际交叉点，但学界尚不清楚局部工程或代数改进——例如低度数 BTN 查表器件、更浅的短盒升维或超二进缩放平滑——能否缩小这一差距。
+
+本文在两条路线上同时证明了三条严格、无条件的结构性障碍：
+（1）\emph{确定性 BTN 标签查表的香农熵度数壁垒}：任意定义在环 $B_{P_0,\ell}=(\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ 上、边数不超过 $S$、最大度不超过 $\Delta$ 且能单射区分任意 $1$-bit 标签表 $y:\{0,1\}^k\to\{0,1\}$ 的二部 BTN 族，只要 $4S\lceil\log_2(2S)\rceil < 2^k$，就必然满足 $\Delta \ge k - \lceil\log_2(4SP_0\ell)\rceil$。因此，在 $S=O(mb)$ 规模下，不存在任何局部低度数器件能让 ePrint~2026/3020 在 $m=o(\sqrt{\log b})$ 时满足黑盒度数上限 $\Delta \le \lceil S^{9/10}\rceil$。
+（2）\emph{精确 $3/5$ 升维收缩下界与直接盒枚举占优阈值}：在 Kiltz 附录~E 的二次范数短盒升维框架中，单步位宽收缩指数 $\gamma(\beta)=\max(3\beta,1-2\beta)$ 在 $\beta^*=1/5$ 处取得唯一全局最小值 $\gamma^*=3/5$，迫使升维深度满足 $k=\Omega(\log_{5/3}\log_2(2B_0))$。进一步地，在 Coset-Dijkstra 单变量秩代价 $\kappa=6+2\log_2 6$ 下，直接盒枚举在全部 $w\le 256$ 区间严格优于附录~E 升维，精确交叉阈值为 $w^*(\kappa)=257$（在 256-bit ECDLP 上可节省 $4{,}544$--$5{,}851$ bit，但即便删除 $100\%$ 附录~E 开销，核心调用仍残留 $1{,}023.07$ bit 下界，接近 Pollard's $\rho$ 的 $8$ 倍）。
+（3）\emph{二进盒平滑的加性 $\rho$-缩放阈值}：将 Kiltz 附录~C 的二进减半（$\rho=2$）推广为超二进缩放 $\rho=2^{n^\beta}$（$0\le\beta<1/2$）后，综合行指数满足 $\gamma(\beta)=\tfrac{1}{2}+(C_0'-1)\beta$，其突破 $\gamma=1/2$（及 $c=2$）\emph{当且仅当}短盒求值器的单轴指数满足 $C_0'<1$。在张凯羿引理~9.2 / Kiltz 附录~E 递推下，$C_0'\ge \frac{m}{d}\frac{\log_2 3}{\log_2(5/3)} > 2.15\,(m/d) > 1$，证明 $\rho=2$ 在该框架内严格最优。
+
+全部 $17$ 条核心代数、计数与整数区间引理均在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成机器校验，并由独立零浮点、零 \texttt{unsafe} Rust 验证器交叉复现且拒绝 $5/5$ 项对抗篡改测试。
+\end{abstract}
+
+\section{引言}
+
+对 $b=\lceil\log_2 p\rceil$ 比特素数阶椭圆曲线群 $G=E(\mathbb{F}_p)$，通用群算法需要 $\Omega(2^{b/2})$ 次群运算~\cite{Pollard1978,Shoup1997}。2026 年底出现的两条非通用经典亚指数路线分别为：
+\begin{enumerate}
+  \item \textbf{布尔张量网络（BTN）指数微积分}：Akshima 等~\cite{Akshima2026} 将 $m$ 路关系搜集编码为边数 $S=O(mb)$ 的二部 BTN 并调用 $2^{O(S/\sqrt{\log S})}$ 收缩预言机（要求最大度 $\Delta\le\lceil S^{9/10}\rceil$），得到期望复杂度 $2^{O(b/(\log b)^{1/4})}$。Liu、Zhang 与 Ren~\cite{LiuZhangRen2026} 给出了确定性版本，但 $4m$ 个 $k=\Theta(b/m)$ 位标签查表张量突破了 $\Delta\le\lceil S^{9/10}\rceil$，导致界退化至 $2^{O(b/\sqrt{\log\log b})}$；Saroha~\cite{Saroha2026} 指出其原始参数在低于 $2^{2^{2^{524279}}}$ 时慢于穷举并给出了参数修正。
+  \item \textbf{无光滑数 Theta 求和与椭圆网计数}：张凯羿~\cite{Zhang2026} 结合椭圆网、球面隔离与 Tate 节点退化给出确定性 $L_q[1/2,\sqrt{12}]$ 算法；Kiltz~\cite{Kiltz2026} 将 $Q=[x]P$ 编码至 $\mathbb{F}_\ell^4$ 中的极大全迷向平面 $V_x$ 并嵌套四重 Theta 求和，将常数压至 $L_\ell[1/2,2]$。Khandaker~\cite{Khandaker2026} 与 Bulgaru~\cite{Bulgaru2026} 的具体审计表明 256-bit 曲线开销仍极高（\cite{Kiltz2026} 单次核心调用约 $2^{6997.17}$，其中 $4{,}669.03$ bit 即 $66.7\%$ 来自附录~E 升维）。
+\end{enumerate}
+
+本文针对三条关键结构问题给出严格解答：局部低度数器件能否修复~\cite{LiuZhangRen2026} 的度数上限（第~\ref{sec:btn}~节）；Kiltz 附录~E 的 $66.7\%$ 升维开销能否压至 $O(1)$ 或被直接枚举替代（第~\ref{sec:lifting}~节）；超二进缩放能否突破 $\gamma=1/2$ 与 $c=2$（第~\ref{sec:rho}~节）；最后在第~\ref{sec:verification}~节给出 Lean~4.37.1 与零浮点 Rust 复现结果。
+
+\section{确定性 BTN 标签查表的香农熵度数壁垒}\label{sec:btn}
+
+在~\cite{LiuZhangRen2026} 第二阶段中，HNF 陪集求解器输出的候选离散对数表 $y\in(\mathbb{Z}/M_{\mathrm{lab}}\mathbb{Z})^{N_0}$ 由 $k=\Theta(b/m)$ 位地址索引，并在环 $B_{P_0,\ell}=(\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$（$S=\Theta(mb)$，$P_0=\Theta(mb)$，$\ell=8m+3$）上以 $4m$ 个查表张量求值。
+
+\begin{theorem}[香农熵度数壁垒]\label{thm:shannon}
+设 $k,S,P_0,\ell\in\mathbb{N}_{\ge 1}$。若一族定义在 $B_{P_0,\ell}$ 上、边数至多为 $S$、非孤立顶点数 $|V|\le 2S$、最大度至多为 $\Delta$ 的二部 BTN 能将任意 $1$-bit 标签表 $y:\{0,1\}^k\to\{0,1\}$ 单射地映射到互异的语义 BTN 规范（即使允许图拓扑随 $y$ 变化），记 $L=\lceil\log_2(2S)\rceil$，则必有
+\begin{equation}\label{eq:shannon-count}
+  2^k \;\le\; 2SL + 2 S P_0 \ell \cdot 2^\Delta.
+\end{equation}
+当 $4SL < 2^k$ 时，无条件成立
+\begin{equation}\label{eq:shannon-delta}
+  \Delta \;\ge\; k - \lceil\log_2(4 S P_0 \ell)\rceil.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+$|V|\le 2S$ 个顶点、$S$ 条边的带标号二部多重图至多有 $(|V|^2)^S \le 2^{2SL}$ 种；固定拓扑后，每个顶点局部张量至多含 $2^\Delta$ 个 $B_{P_0,\ell}$ 元素（每个元素占 $P_0\ell$ bit），故局部张量赋值至多 $2^{2SP_0\ell\cdot 2^\Delta}$ 种。由 $2^{2^k}$ 张不同 $1$-bit 表的单射鸽笼原理即得~\eqref{eq:shannon-count}。当 $4SL<2^k$ 时，移项得 $2^k\le (4SP_0\ell)2^\Delta \le 2^{\Delta+r}$（$r=\lceil\log_2(4SP_0\ell)\rceil$），从而 $k\le \Delta+r$。
+\end{proof}
+
+\begin{corollary}[局部低度数器件的不可能性与边膨胀上限]\label{cor:btn-ceiling}
+在~\cite{LiuZhangRen2026} 参数下，任何通用查表 BTN 必满足 $\Delta \ge k - O(\log(mb)) = \Theta(b/m)$，在任意 $m=o(\sqrt{\log b})$ 下渐近违反 $\Delta\le\lceil S^{9/10}\rceil$。此外，任何令边数膨胀至 $S=\Theta(mbf(b))$ 的改动仅在 $mf(b)=o(\sqrt{\log b})$ 时才保持 $2^{o(b)}$ 复杂度，排除了所有 $f(b)=\Omega(\log b)$ 器件。
+\end{corollary}
+
+表~\ref{tab:btn-shannon} 列出了零浮点 Rust 验证器在典型位宽下算出的精确 $\Delta_{\min}$，同时 Lean~4 核验了 $b=2^{64}, m=3$ 处的渐近违约见证 $3^9=19{,}683 < 2^{44}$。
+
+\begin{table}[ht]
+\centering
+\caption{二部 BTN 在 $B_{P_0,\ell}$（$P_0=S_{\mathrm{full}},\ell=8m+3$）下的精确零浮点香农度数下界 $\Delta_{\min}$。}
+\label{tab:btn-shannon}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$b$ & $m$ & $k$ & $S_{\mathrm{full}}$ & $r = \lceil\log_2(4 S_{\mathrm{full}} P_0 \ell)\rceil$ & $\Delta_{\min} = k - r$ \\
+\midrule
+64    & 2 & 35     & 73,528      & 39 & 0 \\
+128   & 2 & 67     & 212,888     & 42 & 25 \\
+256   & 2 & 131    & 423,912     & 44 & 87 \\
+512   & 2 & 259    & 584,056     & 45 & 214 \\
+1024  & 2 & 515    & 1,165,528   & 47 & 468 \\
+4096  & 2 & 2,051  & 6,753,736   & 52 & 1,999 \\
+65536 & 3 & 21,848 & 161,419,632 & 62 & 21,786 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Kiltz 附录~E 的精确 $3/5$ 升维下界与直接盒枚举占优阈值}\label{sec:lifting}
+
+在 Kiltz~\cite{Kiltz2026}（附录~E，引理~E.1）中，每轮模 $T=A^2+1\sim W^{2\beta}$ 二次范数共同权重升维（支持 $H_T=\Theta(mT^2)$）同时产生余项半径 $\Theta(\sqrt{m}\,W^{3\beta})$ 与商半径 $\Theta(W^{1-2\beta})$，并新增 $2m$ 个无约束格变量。
+
+\begin{theorem}[精确 $3/5$ 收缩下界与 $\Omega(\log\log B_0)$ 深度]\label{thm:lifting-floor}
+对任意 $\beta\in(0,1/2)$，单步位宽收缩指数 $\gamma(\beta)=\max(3\beta,1-2\beta)\ge 3/5$，且在 $\beta^*=1/5$ 处取得唯一全局最小值。因此在任意满足 $H_T\ge c_0 mT^2$ 的二次范数模权重族中，将 $W_0=2B_0$ 降至 $O(1)$ 至少需要 $k\ge \lceil(\ln\ln(2B_0)-C)/\ln(5/3)\rceil$ 轮，排除了 $k=O(1)$ 的可能。
+\end{theorem}
+
+\begin{proof}
+对有理数 $\beta=n/d$（$d>0$），去分母即得 $5\max(3n,d-2n)\ge 3d$，等号成立当且仅当 $5n=d$（$\beta^*=1/5,\gamma^*=3/5$）。逐轮递推即得双对数深度下界。
+\end{proof}
+
+记精确整数升维深度 $k_{3/5}(w):=\min\{k\in\mathbb{N}: 3^k w\le 5^k\}$。在 256-bit ECDLP 上，Khandaker~\cite{Khandaker2026} 审计 $w_0=65$，对应 $k_{3/5}(65)=9$、额外秩 $418$ 以及在 $\kappa=6+2\log_2 6\approx 11.1699$ 下的 $4{,}669.03$ bit 额外秩开销（连同 $N_p,D_5^*$ 的 $1{,}305.07$ bit 共计 $5{,}974.10$ bit）。
+
+\begin{theorem}[直接盒枚举的精确占优阈值]\label{thm:dominance}
+在单变量秩代价 $\kappa=6+2\log_2 6$ 下，附录~E 升维（仅计额外秩 $m(1+2k_{3/5}(w))\kappa$，尚不计 $N_p,D_5^*$）严格优于直接盒枚举（$mw$ bit，零额外秩）当且仅当 $w\ge w^*(\kappa)=257$ bit。因此直接盒枚举在全部 $1\le w\le 256$（覆盖 $n_0=256$ 直至 $n_0>10^6$）上严格占优。即便在 $n_0=256$ 上删除 $100\%$ 附录~E 开销，核心调用仍残留 $1{,}023.07$ bit 下界（大于 $128$ bit Pollard's $\rho$ 的 $7.99$ 倍）。
+\end{theorem}
+
+\begin{proof}
+直接整数校验给出 $k_{3/5}(256)=k_{3/5}(257)=11$（因子 $1+2k=23$）。精确整数幂不等式 $2^{18}<6^7$ 与 $6^{46}<2^{119}$ 认证 $\frac{18}{7}<\log_2 6<\frac{119}{46}$，从而 $23\kappa > \frac{1794}{7} > 256$ 且 $23\kappa < 257$；逐点校验 $1\le w\le 256$ 确认直接枚举全面占优。
+\end{proof}
+
+\section{二进盒平滑的加性 $\rho$-缩放阈值}\label{sec:rho}
+
+在~\cite{Zhang2026}（定理~9.1）与~\cite{Kiltz2026}（§1.3 与附录~C）中，Kiltz 常数 $c=2$ 来自平衡列代价 $2n/d$ 与行代价 $\log_2 N_G=(\gamma+o(1))d\log_2 n$（$c(\gamma)=2\sqrt{2\gamma}$），而 $\gamma=1/2$ 源于 $d$ 轴二进伸缩乘积 $N_G=\prod_{i=1}^d(1+2J_i)$，而非傅里叶频率枚举。
+
+\begin{theorem}[加性 $\rho$-缩放平滑阈值]\label{thm:rho-scaling}
+设 $Y=2^{n/d}$ 且 $d=\Theta(\sqrt{n/\log_2 n})$，将二进减半（$\rho=2$）替换为超二进缩放 $\rho=2^{n^\beta}$（$0\le\beta<1/2$）。若端点尺度 $B_0=2^{O(n^\beta)}$ 下的短盒求值器引入乘性路径/秩开销 $n^{C_0'\beta d+o(d)}$，则综合行指数满足
+\begin{equation}\label{eq:gamma-beta}
+  \gamma(\beta) \;=\; \frac{1}{2} + (C_0' - 1)\beta.
+\end{equation}
+因此超二进缩放能突破 $\gamma=1/2$（及 $c=2$）\emph{当且仅当} $C_0'<1$。在张凯羿引理~9.2 / Kiltz 附录~E 的 $W'=\lceil 40 W^{3/5}\rceil$ 递推下（$m$ 个盒变量，$m=2d$），路径数 $N_p=(2\cdot 3^\ell C)^m$ 迫使
+\[
+  C_0' \;\ge\; \frac{m}{d}\cdot\frac{\log_2 3}{\log_2(5/3)} \;>\; 2.15\,\frac{m}{d} \;>\; 1,
+\]
+证明 $\beta=0$（$\rho=2$）在该框架内严格最优。
+\end{theorem}
+
+\begin{proof}
+缩放比 $\rho=2^{n^\beta}$ 使 $\log_2 N_G$ 降至 $(\frac{1}{2}-\beta+o(1))d\log_2 n$，但阻尼参数全纯带收缩至 $\operatorname{Re}\epsilon>-1/(2\rho^2)$，迫使 $B_0=2^{O(n^\beta)}$、深度 $\ell=(\beta/\log_2(5/3))\log_2 n+O(1)$，从而 $\log_2 N_p\ge (\frac{m}{d}\frac{\log_2 3}{\log_2(5/3)}\beta+o(1))d\log_2 n$，两项指数相加即得~\eqref{eq:gamma-beta}。整数不等式 $5^{43}<3^{63}$ 与 $5^8<3^{12}$ 严格认证 $\frac{\log_2 3}{\log_2(5/3)}>2.15>2$。
+\end{proof}
+
+\begin{remark}[各向同性 $\ell_2$-球与立方体傅里叶截断分离]
+相比之下，对于 Kiltz 参数日程 $d=\lceil\sqrt{4n/\log_2 n}\rceil$ 上的各向同性高斯傅里叶和，以 $\ell_2$-球 $B_d(R)\cap\mathbb{Z}^d$ 替代立方体 $[-R,R]^d$ 可将频率支持指数从 $\gamma_{\mathrm{cube}}=1/2$ 降至 $\gamma_{\mathrm{ball}}=1/4$（在 $d=4,R=12$ 时已省 $3.816\times$：$102{,}353$ 对比 $390{,}625$ 个格点），精确说明了为何球形截断虽能压缩傅里叶和，却无法直接压缩 Kiltz 的二进尺度乘积 $N_G$。
+\end{remark}
+
+\section{形式化验证与零浮点复现}\label{sec:verification}
+
+定理~\ref{thm:shannon}--\ref{thm:rho-scaling} 的全部 $17$ 条核心引理均已在纯内核 Lean~4.37.1（\texttt{lean/EcdlpStructuralObstructions.lean}，仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理，其中 $11$ 条零公理）中通过验证；独立零浮点 Rust 验证器（\texttt{rust/verify\_ecdlp\_obstructions.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{-D warnings}）复现了表~\ref{tab:btn-shannon}、$1\le w\le 256$ 全量占优扫描与精确格球计数，并拒绝了 $5/5$ 项对抗篡改测试。
+
+综合三条定理，任何真正能威胁 256-bit 椭圆曲线的未公开经典突破，都绝非公开 BTN 或 Kiltz 附录~E 机制的局部调参，而必须突破这三堵结构墙之一：要么对候选标签空间做代数压缩以绕开香农查表熵，要么构造 $C_0'<1$ 的非升维短盒求值器并同时消除 $1{,}023$ bit 的后附录~E 核心下界。
+
+\begin{thebibliography}{9}
+
+\bibitem{Akshima2026}
+Akshima, R.~Bacho, Y.-H.~Huang, E.~Kiltz, M.~Nishaburi, M.~Nooripoor, N.~Tittelbach, and E.~Wiedijk,
+\emph{A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm},
+Cryptology ePrint Archive, Paper 2026/3187, Version~1.0, December 2026,
+\url{https://eprint.iacr.org/2026/3187}.
+
+\bibitem{LiuZhangRen2026}
+Liu, Zhang, and Ren,
+\emph{A Deterministic Subexponential-Time Algorithm for the Discrete Logarithm Problem},
+Cryptology ePrint Archive, Paper 2026/3020, November 2026,
+\url{https://eprint.iacr.org/2026/3020}.
+
+\bibitem{Saroha2026}
+A.~Saroha,
+\emph{The deterministic discrete-logarithm algorithm of Liu, Zhang and Ren is slower than exhaustive search below $2^{2^{2^{524279}}}$: a parameter fix, and an extension to every elliptic curve},
+Cryptology ePrint Archive, Paper 2026/3145, December 2026,
+\url{https://eprint.iacr.org/2026/3145}.
+
+\bibitem{Zhang2026}
+K.~Zhang,
+\emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time},
+Hexagon Preprint \texttt{hexagon:2612.02490v1}, December 2026,
+\url{https://hexagonmath.org/2612.02490v1}.
+
+\bibitem{Kiltz2026}
+E.~Kiltz,
+\emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time},
+Hexagon Preprint \texttt{hexagon:2612.03048v1}, December 2026,
+\url{https://hexagonmath.org/2612.03048v1}.
+
+\bibitem{Khandaker2026}
+M.~A.-A.~Khandaker,
+\emph{Formal verification and cost estimates for two proposed $L[1/2]$ ECDLP algorithms},
+Hexagon Preprint \texttt{hexagon:2612.03686v1}, December 2026,
+\url{https://hexagonmath.org/2612.03686v1}.
+
+\bibitem{Bulgaru2026}
+C.~Bulgaru,
+\emph{Information-Theoretic Obstructions, Concrete Crossover Brackets, and Subfield Space--Time Tradeoffs for Half-Scale Elliptic Curve Discrete Logarithms},
+Hexagon Preprint \texttt{hexagon:2612.02875v1}, December 2026,
+\url{https://hexagonmath.org/2612.02875v1}.
+
+\bibitem{Pollard1978}
+J.~M.~Pollard,
+\emph{Monte Carlo methods for index computation $\pmod p$},
+Mathematics of Computation \textbf{32} (1978), no.~143, 918--924.
+
+\bibitem{Shoup1997}
+V.~Shoup,
+\emph{Lower bounds for discrete logarithms and related problems},
+Advances in Cryptology -- EUROCRYPT~'97, Lecture Notes in Computer Science, vol.~1233, Springer, 1997, pp.~256--266.
+
+\end{thebibliography}
+
+\end{document}
