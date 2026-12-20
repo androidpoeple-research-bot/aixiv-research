@@ -37,7 +37,7 @@ Specifically, we prove that whenever $p_1, \dots, p_r \ge 13$ (and, in the squar
   \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
 \]
 attained by \emph{exactly two} complementary divisor sets: the odd-multiplicity set $\Dodd(n)$ and the punctured even-multiplicity set $\Deven(n) \setminus \{n\}$, where $d_a(p) = (2a+1)p^a + 4\sum_{j=0}^{a-1}(-1)^{a-j}(j+1)p^j$ and $g_a(p) = (p^a(p-1) + 2(-1)^a)/(p+1)$.
-Our proof replaces two-block path-product casework with a dimension-independent, purely algebraic sum-of-squares (SOS) bipartite cut induction: we prove that every sign-conjugated prime-power Ramanujan transform $B_a(p)$ is bipartite positive semidefinite ($\Delta_a(p) - B_a(p) \succeq 0$ and $\Delta_a(p) + B_a(p) \succ 0$) via a 4-line 3-chord quadratic transfer, derive exact 3-term and weighted $2/4/4$ four-point bipartite cut inequalities valid in arbitrary tensor dimension, and propagate a uniform $4/5$ non-constant cut ratio across arbitrary $r$-fold Kronecker products.
+Our proof replaces two-block path-product casework with a dimension-independent, purely algebraic sum-of-squares (SOS) bipartite cut induction: we prove that for every prime $p \ge 7$ and integer $a \ge 1$, the sign-conjugated prime-power Ramanujan transform $B_a(p)$ is bipartite positive semidefinite ($\Delta_a(p) - B_a(p) \succeq 0$ and $\Delta_a(p) + B_a(p) \succ 0$) via a 4-line 3-chord quadratic transfer, derive exact 3-term and weighted $2/4/4$ four-point bipartite cut inequalities valid in arbitrary tensor dimension, and propagate a uniform $4/5$ non-constant cut ratio across arbitrary $r$-fold Kronecker products.
 The main theorem rests on the written proof; its core algebraic SOS four-point cut inequalities, Kronecker cut-slice identity, 3-chord transfers, prime-power arithmetic bounds, and closing inductive scalar inequalities are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), and finite prime-power checks plus exact exhaustive enumerations across $r \in \{2, 3, 4\}$ are performed by a standalone zero-float Rust verifier (\texttt{\#![forbid(unsafe\_code)]}); both artifacts are publicly archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}.
 \end{abstract}
 
@@ -54,7 +54,7 @@ The extremal problem of determining $\Emax(n) = \max_{\emptyset \ne D \subseteq 
 \begin{itemize}
   \item For prime-power order $n = p^a$ ($r = 1$), Sander and Sander \cite{SanderSander2011,SanderSander2013} derived an explicit energy formula and determined $\Emax(p^a)$ and all maximizing divisor sets; see also \cite{IlicBasic2011} for closed-form expressions and minimal energy of even orders, and \cite{LeSander2012} for multiplicative extremal bounds.
   \item For $n = p^2 q^3$, Rold\'an \cite{Roldan2026} established Kronecker spectral factorization for the checkerboard set and conjectured its global optimality across all distinct odd primes.
-  \item For odd total exponent $\Omega(n)$, Jiang and Yang \cite{JiangYang2026opp,JiangYang2026odd} (versions~1 and~2 of \texttt{arXiv:2608.29523}) proved via weighted prime-power Ramanujan transforms and semidefinite bounds that the even-multiplicity checkerboard set $\Deven(n)$ is the unique maximizer---first for $n = p^{2u} q^{2s+1}$ ($q \ge 5$) and in version~2 for arbitrary $r \ge 2$ distinct odd primes with odd $\Omega(n)$.
+  \item For odd total exponent $\Omega(n)$, Jiang and Yang \cite{JiangYang2026opp,JiangYang2026odd} (versions~1 and~2 of \texttt{arXiv:2608.29523}) proved via weighted prime-power Ramanujan transforms and semidefinite bounds that the even-multiplicity checkerboard set $\Deven(n)$ is the unique maximizer---first for $n = p^{2u} q^{2s+1}$ ($q \ge 5$) and in version~2 (\texttt{arXiv:2608.29523v2}) for arbitrary $r \ge 2$ distinct odd primes with odd $\Omega(n)$, requiring every prime with an odd exponent to be at least $5$.
   \item For $n = p^a q^b$ ($r = 2$, same-parity exponents, i.e., $a + b$ even, $p, q \ge 5$), the cancellation at the top coordinate $d = n$ prevents the direct semidefinite bound from being tight. Jiang and Yang \cite{JiangYang2026same} converted the objective into a terminal-separating weighted cut problem and proved $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2 g_a(p)g_b(q)]$ with exactly two maximizers ($\Dodd(n)$ and $\Deven(n) \setminus \{n\}$) via a 22-page two-block path-product analysis.
 \end{itemize}
 
@@ -181,10 +181,11 @@ Let $M \in \mathbb{Z}^{N \times N}$ be any bipartite PSD matrix of arbitrary dim
   \cut_M(\alpha_1, \beta_1) &\le 3\bigl(\cut_M(\alpha_1, \beta_0) + \cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_0, \beta_1)\bigr), \label{eq:3term} \\
   \cut_M(\alpha_1, \beta_1) &\le 2\,\cut_M(\alpha_0, \beta_1) + 4\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr). \label{eq:weighted}
 \end{align}
-Furthermore, if $\alpha_0 = \beta_1 = \pm \mathbf{1}$ (so $\cut_M(\alpha_0, \beta_1) = 0$), then
+Furthermore, setting $X_1 = (\alpha_0, \beta_1)$, $X_2 = (-\alpha_0, -\beta_0)$, and $X_3 = (\alpha_1, \beta_0)$ in $\mathbb{Z}^{2N}$ (so $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$), whenever any one of $X_1, X_2, X_3$ lies in $\ker(L_M)$ (i.e., $L_M(X_i) = 0$, e.g., when its pair of sign vectors equals $\pm(\mathbf{1}, \mathbf{1})$), the corresponding cut vanishes and the target cut is bounded by twice the sum of the other two cuts; in particular, if $X_1 \in \ker(L_M)$ (for instance, $\alpha_0 = \beta_1 = \pm \mathbf{1}$), then
 \begin{equation}\label{eq:2term}
-  \cut_M(\alpha_1, \beta_1) \le 2\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr).
+  \cut_M(\alpha_1, \beta_1) \le 2\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr),
 \end{equation}
+and the analogous two-term bound holds when $X_2 \in \ker(L_M)$ or $X_3 \in \ker(L_M)$ (as used in Case~3 with $j = 1$ and on inactive outer chords in Cases~4a and~4b).
 \end{theorem}
 
 \begin{proof}
@@ -196,7 +197,7 @@ Since $L_M$ is a quadratic form, expanding entrywise yields the exact polynomial
   2 L_M(X_1) + 4 L_M(X_2) + 4 L_M(X_3) - L_M(X_1+X_2+X_3)
     &= L_M(X_1 - X_2 - X_3) + 2 L_M(X_2 - X_3) \ge 0.
 \end{align*}
-When $\alpha_0 = \beta_1 = \pm \mathbf{1}$, $X_1 = \pm(\mathbf{1}, \mathbf{1})$ lies in $\ker(L_M)$, so $L_M(X_1 + X_2 + X_3) = L_M(X_2 + X_3)$ and the parallelogram identity $2 L_M(X_2) + 2 L_M(X_3) - L_M(X_2 + X_3) = L_M(X_2 - X_3) \ge 0$ gives \eqref{eq:2term}. Dividing by $4$ completes the proof.
+Whenever any one of $X_1, X_2, X_3$ lies in $\ker(L_M)$ (so adding it leaves $L_M$ unchanged by the Cauchy--Schwarz inequality for the positive semidefinite form $L_M$), denoting the remaining two vectors by $Y, Z$ gives $L_M(X_1 + X_2 + X_3) = L_M(Y + Z)$, and the parallelogram identity $2 L_M(Y) + 2 L_M(Z) - L_M(Y + Z) = L_M(Y - Z) \ge 0$ yields the corresponding two-term bound (in particular \eqref{eq:2term} when $X_1 \in \ker(L_M)$). The same parallelogram argument covers Case~3 with $j = 1$ and inactive outer chords in Cases~4a and~4b. Dividing by $4$ completes the proof.
 \end{proof}
 
 \begin{lemma}[Kronecker Cut-Slice Identity and Terminal-Slice Bound]\label{lem:kron-slice}
@@ -307,7 +308,7 @@ Built purely on Lean~4.37.1 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, ze
   \item \texttt{kron\_cut\_slice\_id}: for arbitrary finite integer matrices $A, M$ and block vectors $(\zeta, \xi)$, the exact identity $L_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v} L_M(\zeta^{(u)}, \xi^{(v)})$ (Lemma~\ref{lem:kron-slice});
   \item \texttt{three\_chord\_sos\_minus}, \texttt{three\_chord\_sos\_plus}: for all $a,b,c,d \in \mathbb{Z}$, $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$;
   \item \texttt{gSeq\_closed}, \texttt{base\_ratio\_four\_fifths}, \texttt{outermost\_block\_dominates\_ga}: for all $p \ge 13, a \ge 2$, the closed form $(p+1)g_a(p) = p^a(p-1)+2(-1)^a$, the 1D ratio $5 p^{a-2}(p-1)(p-3) \ge 4 g_a(p)$, and the outermost-block bound $4 p^{a-2}(p-1)(2p-10) > 5 g_a(p)$;
-  \item \texttt{sqfree\_step\_strict}, \texttt{general\_step\_case1\_strict}, \texttt{general\_step\_case4a\_strict}, \texttt{general\_step\_case4b\_strict}, \texttt{general\_step\_both\_ends\_strict}, \texttt{energy\_dual\_opt}: the closing scalar inequalities $(2c-6)g > (c-1)g$ ($c \ge 6$), $3(c-7)g > (c-1)g$ ($c \ge 12$), $4(2c-10)g > 5(c-1)g$ ($c \ge 12$), $8(c-2)g > 5(c-1)g$ ($c \ge 12$), and the energy-to-cut duality $2E = n + \tau - 2\gamma$.
+  \item \texttt{sqfree\_step\_strict}, \texttt{general\_step\_case1\_strict}, \texttt{general\_step\_case4a\_strict}, \texttt{general\_step\_case4b\_strict}, \texttt{general\_step\_both\_ends\_strict}, \texttt{energy\_dual\_opt}: the closing scalar inequalities $(2c-6)g > (c-1)g$ ($c \ge 6$), $3(c-7)g > (c-1)g$ ($c \ge 12$), $4(2c-10)g > 5(c-1)g$ ($c \ge 12$), $8(c-2)g > 5(c-1)g$ ($c \ge 12$), and the monotonicity lemma $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$ (not the full energy-to-cut duality \eqref{eq:energy-cut}).
 \end{itemize}
 For transparency, the following steps of Theorem~\ref{thm:main} are proved in Sections~2--5 above and are \emph{not} formalized in Lean: the general-$a$ telescopic decomposition \eqref{eq:decomp}, the matrix-level bipartite PSD/PD proof of $B_a(p)$ from the 3-chord transfers, the exhaustiveness of Cases~1--4b with their residual-weight accounting, and the lifting step to $B_a(p) \otimes M$.
 
@@ -349,7 +350,7 @@ arXiv:2608.29523 (August 2026).
 \bibitem{JiangYang2026odd}
 J.-W.~Jiang and C.-H.~Yang,
 \emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants},
-Semantic Scholar Corpus ID 291543112 (August 2026).
+arXiv:2608.29523v2 (August 2026).
 
 \bibitem{JiangYang2026same}
 J.~Jiang and C.~Yang,
