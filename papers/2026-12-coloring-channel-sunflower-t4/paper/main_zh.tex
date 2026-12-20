@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\title{基于 Walsh--Hadamard 匹配下界与零浮点精确证书彻底证明着色信道 $t=4$ 均匀向日葵猜想}
+\author{苏铭楷（MingKai Su）}
+\date{2026年12月21日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Bariffi、Cohen、Wachter-Zeh 与 Yaakobi（\texttt{arXiv:2612.27023v1}）将着色信道的零误差容量与 Cartier--Foata 迹幺半群及 Shearer 的 Lov\'asz 局部引理阈值相联系，并提出猜想~VII.14：对任意整数 $t \ge 2$ 与 $c \ge 2$，最优着色轮廓恰为核大小属于 $X_{\mathrm{sun}}(t,c)$ 的均匀向日葵。除解析证明 $t \le 3$（定理~VII.10）与 $c=2$（定理~VII.13）外，原作者通过计算机穷举认证了 $t=4, c \le 10$ 及 $t=5, c \le 4$，留待解决的开放前沿为 $t=4, c \ge 11$、$t=5, c \ge 5$ 与 $t \ge 6, c \ge 3$。
+
+本文彻底解决 $t=4$ 对\emph{一切}整数 $c \ge 2$ 的猜想~VII.14——这是允许两两不交共享颜色签名的首个结构非平凡情形——并将有限开放前沿推进至 $t=5, c \in \{5,6,7\}$ 及首个 $t=6$ 开放例 $t=6, c=3$。无穷族 $t=4, \forall c \ge 2$ 的证明由四大支柱构成：（1）取显式核大小 $x^*(c)=\lfloor(3c+5)/10\rfloor$，一致证明对所有 $c \ge 21$ 均有根上界 $\zeta_4(c) < 66/125 = 0.528$；（2）针对全部 $15$ 个诱导子集多项式的嵌套链正性归纳；（3）在最优向日葵邻域锥 $B_\varepsilon$ 上证明全部 $10$ 个横向偏导严格 $\ge 1/40$；（4）在 $\Delta_4 \setminus B_\varepsilon$ 上将精确 2D 四次近向日葵壳层（$238$ 闭合盒）与基于新发现的 Walsh--Hadamard 匹配下界 $12M \ge 4s_2^2 - 3\sum g_j^2$ 及精确 $s_3^2$ 抵消恒等式的 5D $S_4$-对称拉格朗日对偶结合，在零浮点 Rust 中以 $170\,\mathrm{ms}$ 闭合 $332{,}777$ 盒（$0$ 未认证盒、$0$ 反例）。全部 $20$ 条核心代数、区间与 M\"obius--Descartes 定理已在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 \texttt{sorry}、零 \texttt{native\_decide}）中机器验证，并配套独立可复现的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器与负向篡改测试。
+\end{abstract}
+
+\section{引言与主要定理}
+
+在分子数据存储与蛋白质识别中，着色信道仅通过 $t$ 组大小为 $c$ 的着色观测符号序列，其零误差容量增长率 $\Theta(\mathbf{I}) = 1/\rho(\mathbf{I})$ 由 Cartier--Foata 迹幺半群的独立多项式最小正实根 $\rho(\mathbf{I})$ 决定~\cite{cartier1969problemes,yu2026capacity,bariffi2026capacity}。由 Shearer 对 Lov\'asz 局部引理的刻画~\cite{shearer1985problem,scott2005repulsive}及~\cite{bariffi2026capacity} 引理~V.3：
+\begin{equation}\label{eq:indep-poly-zh}
+  P_{\mathbf{I}}(z) = \sum_{\mathcal{J}} \prod_{J \in \mathcal{J}} (-w_J z),
+\end{equation}
+其中求和遍历 $[t]$ 的所有两两不交非空子集族 $\mathcal{J}$，非负整数权重 $w_J$ 满足 $\sum_{J \ni j} w_J = c$。
+
+\begin{remark}[字母表大小适用边界]\label{rem:alphabet-zh}
+遵循~\cite{bariffi2026capacity} 第~II 节（问题~II.13），本文讨论的轮廓族 $\mathcal{P}_c^{(t)}$ 不固定字母表大小 $q$（可使用 $c$ 至 $tc$ 个不同符号）。参数 $(t,c)$、核大小为 $x$ 的均匀向日葵使用 $tc - (t-1)x$ 个符号；因此，本文结论仅当存在最优核大小 $x \in X_{\mathrm{sun}}(t,c)$ 满足 $tc - (t-1)x \le q$ 时，才直接适用于固定字母表变体（例如蛋白质识别中的 $q=20$ 种氨基酸）。
+\end{remark}
+
+\begin{theorem}[$t=4$ 无穷族完全解决]\label{thm:main-t4-zh}
+对 $t=4$ 与一切整数 $c \ge 2$，文献~\cite{bariffi2026capacity} 猜想~VII.14 成立：$\Theta(4,c) = \Theta_{\mathrm{sun}}(4,c)$，且最优轮廓集合 $\mathcal{O}(4,c)$ 严格仅由核大小属于 $X_{\mathrm{sun}}(4,c)$ 的均匀向日葵构成。
+\end{theorem}
+
+\begin{theorem}[$t=5,6$ 有限前沿推进]\label{thm:frontiers-zh}
+对全部开放前沿实例 $(t,c) \in \{(5,5), (5,6), (5,7), (6,3)\}$ 以及 $(4,c)$（$11 \le c \le 20$），猜想~VII.14 均严格唯一成立（零反例、零平局）。其中 $(6,3)$ 为首个获解的 $t=6$ 开放情形（$X_{\mathrm{sun}}(6,3)=\{1\}$，阈值 $L = 7.153$）。
+\end{theorem}
+
+\section{归一化多项式与四大证明支柱}
+
+对 $t=4$ 令 $w_J = c\alpha_J$（$|J| \ge 2$）、$q_j = 1 - \sum_{J \ni j}\alpha_J \ge 0$、$\zeta = cz$，在 $11$ 维多胞体 $\Delta_4$ 上得到归一化多项式：
+\begin{equation}\label{eq:N-poly-zh}
+  N(\alpha,\zeta)
+  = \prod_{j=1}^4 (1 - q_j \zeta)
+  - \sum_{|J| \ge 2} \alpha_J \zeta \prod_{j \notin J} (1 - q_j \zeta)
+  + \zeta^2 (\alpha_{12}\alpha_{34} + \alpha_{13}\alpha_{24} + \alpha_{14}\alpha_{23}).
+\end{equation}
+连续最优均匀向日葵位于 $u = 4^{1/3} \in [1.587401051968, 1.587401051969]$、$x^*_4 = (4u-3)^{-1} \approx 0.298543$、$\zeta^*_4 = 1 - 3/(4u) \approx 0.527530 < \frac{66}{125} = 0.528$。
+
+\subsection{支柱 1：面向一切 $c \ge 21$ 的一致有理根上界}
+
+\begin{proposition}[一致根上界]\label{prop:pillar1-zh}
+对一切整数 $c \ge 21$，显式核大小 $x^*(c) = \lfloor(3c+5)/10\rfloor$ 满足 $0 \le x^*(c) < c$ 及
+\[
+  C_4(c, x^*(c), 66, 125)
+  := \bigl(125c - 66(c - x^*(c))\bigr)^4 - 66 \cdot 125^3 \cdot x^*(c)\,c^3 < 0,
+\]
+从而对所有 $c \ge 21$ 一致有 $\zeta_4(c) < 66/125 = 0.528$。
+\end{proposition}
+按 $c \bmod 10 \in \{0,\dots,9\}$ 写为 $c = c_0 + 10k, x^*(c) = x_0 + 3k$（$k \ge 0$），$-C_4$ 展开为关于 $k$ 的四次多项式，全部 $10$ 个余数类的 $5$ 项整数系数均严格为正，已在 Lean~4（\texttt{pillar1\_uniform\_zeta4\_lt\_66\_125}）中内核验证。
+
+\subsection{支柱 2：嵌套链正性归纳与全部真子集多项式}
+
+由 Shearer 定理~\cite{shearer1985problem,scott2005repulsive}，只要全部 $15$ 个非空诱导子集多项式在 $\zeta = 66/125$ 处严格为正，即推出 $P_{\mathbf{I}}(z) > 0$ 在 $[0, z_0]$ 上恒成立（Lean~4 定理 \texttt{lemma75\_positivity\_step} 与 \texttt{nested\_chain\_induction}）。对真子集 $|U|=1$ 有 $N_{\{i\}} = 59/125 = 0.472$；对 $|U|=2$ 有 $N_{\{i,j\}} \ge 3/4 - \zeta = 111/500 = 0.222$；对 $|U|=3$，零浮点 4D 验证器在 $3{,}887$ 盒（$<1\,\mathrm{ms}$、$0$ 未认证盒）内全局认证 $N_U > 0$。
+
+\subsection{支柱 3：局部锥 $B_\varepsilon$ 横向偏导严格正性}
+
+令 $s_\perp = \sum_{2 \le |J| \le 3}\alpha_J$，定义局部锥 $B_\varepsilon = \{s_\perp \le 0.02,\; \alpha_{1234} \in [0.26, 0.34]\}$。在 $B_\varepsilon \times [0.527529, 0.528]$ 上，缩放整数区间引擎在 Lean~4 中无公理验证全部 $10$ 个横向偏导满足 $\partial_{\alpha_{ij}} N \ge 1/40$ 且 $\partial_{\alpha_{ijk}} N \ge 1/40$（\texttt{pillar3\_pair\_deriv\_pos\_cert}、\texttt{pillar3\_triple\_deriv\_pos\_cert}），故对所有 $c \ge 21$ 及 $B_\varepsilon$ 内非向日葵轮廓（$s_\perp \ge 1/c > 0$）均有 $N(\alpha, \zeta_4(c)) > 0$。
+
+\subsection{支柱 4：基于 Walsh--Hadamard 匹配下界的 $\Delta_4 \setminus B_\varepsilon$ 全局排除}
+
+将 $\Delta_4 \setminus B_\varepsilon$ 完整划分为两个子区域并在 $\zeta = 66/125$ 处实现零未认证盒闭合：
+\begin{enumerate}
+  \item \textbf{近向日葵 2D 壳层（$s_\perp \le 0.25$ 或 $\alpha_{1234} \ge 0.34$，扣除 $B_\varepsilon$）}：围绕 $p = 1 - (1-\alpha_{1234})\zeta$ 按横向权重做齐次四次展开（四次项 $d_1 d_2 d_3 d_4 \ge 0$），在 Rust 中程序化穷举全部有序元组的最坏系数，通过 2D 中心型区间分支定界在 $238$ 闭合盒（$502$ 访问盒、$0$ 未认证盒）内完全闭合。
+  \item \textbf{高 $s_\perp$ 5D 残余区（$\alpha_{1234} \in [0, 0.34]$ 且 $s_\perp \ge 0.25$）}：利用 $S_4$ 对称性设 $d_1 \ge d_2 \ge d_3 \ge d_4 \ge 0$，引入拉格朗日乘子 $\lambda_1,\dots,\lambda_4$，并结合以下两条已在 Lean~4 中证明的精确代数恒等式回收二次匹配项 $+\zeta^2 M$：
+\end{enumerate}
+
+\begin{lemma}[Walsh--Hadamard 匹配下界]\label{lem:walsh-zh}
+设三组不交对权重为 $(e_1,f_1),(e_2,f_2),(e_3,f_3)$，顶点度 $g_1=e_1+e_2+e_3, g_2=e_1+f_2+f_3, g_3=f_1+e_2+f_3, g_4=f_1+f_2+e_3$，$s_2 = \sum (e_k+f_k)$，$M = \sum e_k f_k$，则
+\[
+  12 M - \Bigl(4 s_2^2 - 3\sum_{j=1}^4 g_j^2\Bigr) = (x_1 - x_2)^2 + (x_2 - x_3)^2 + (x_3 - x_1)^2 \ge 0,
+\]
+其中 $x_k = e_k + f_k$，即 $M \ge \frac{1}{3} s_2^2 - \frac{1}{4}\sum g_j^2$（Lean~4 定理 \texttt{walsh\_hadamard\_matching\_lb}）。
+\end{lemma}
+
+\begin{lemma}[精确 $s_3^2$ 与 $D_\perp s_3$ 抵消]\label{lem:cancel-zh}
+设 $d_1 \ge d_2 \ge d_3 \ge d_4$，$t_j \ge 0$，$s_3 = \sum t_j$，$D_\perp = \sum d_j$，$g_j = d_j - s_3 + t_j$（从而 $2s_2 = D_\perp - 3s_3$），则
+\[
+  \frac{s_2^2}{3} - \frac{1}{4}\sum_{j=1}^4 g_j^2 \ge \frac{D_\perp^2}{12} - \frac{1}{4}\sum_{j=1}^4 d_j^2 - \frac{d_1}{2} s_3
+\]
+（Lean~4 定理 \texttt{triple\_degree\_sq\_cancel}）。
+\end{lemma}
+
+由此 $(s_3, M)$ 贡献转化为关于 $s_3 \ge 0$ 的分段线性凸函数，可解析取到精确最小值；配合两组闭式三元环对偶与中心型泰勒包络，零浮点 \texttt{i128} 验证器在 $170\,\mathrm{ms}$ 内以 $332{,}777$ 闭合盒（$0$ 未认证盒、$0$ 反例）彻底闭合高 $s_\perp$ 残余区。
+
+\begin{remark}[边界余量核查]\label{rem:margin-zh}
+在 $\zeta = 66/125$ 下，$\Delta_4 \setminus B_\varepsilon$ 的真实极小值位于 $B_\varepsilon$ 的纯向日葵边界：$(\alpha_{1234}, s_\perp)=(0.260, 0)$ 处 $N = +0.000525861$，$(0.340, 0)$ 处 $N = +0.000661836$；而 $B_\varepsilon$ 内部 $(0.298543, 0)$ 处 $N = -0.000470134$（由支柱~3 覆盖）。高维随机采样（$+0.007929$）与对称面（$+0.017238$）未触及该狭窄边界，高 $s_\perp$ 残余区采样最小值则 $\ge +0.012089$。
+\end{remark}
+
+\section{有限前沿认证与形式化范围说明}
+
+\begin{table}[h]
+\centering
+\caption{零浮点精确认证汇总（\texttt{rustc 1.100.1 -O --edition 2024 -D warnings}，\texttt{\#![forbid(unsafe\_code)]}）。}
+\label{tab:frontiers-zh}
+\begin{tabular}{@{}lll@{}}
+\toprule
+验证区间 & 精确证书规模与耗时 & 结论 \\
+\midrule
+$t=4, c=11\dots 20$ & $c=20$ 计 $40{,}562{,}267$ 叶子（总计 $35.4\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
+$t=5, c=4\dots 7$ & $c=7$ 计 $3{,}919{,}931$ 叶子（总计 $3.23\,\mathrm{s}$） & $0$ 反例 / $0$ 平局 \\
+$t=6, c=2, 3$ & $c=3$ 计 $6{,}705$ 叶子（$11\,\mathrm{ms}$，$T=7153/1000$） & $0$ 反例 / $0$ 平局 \\
+支柱 4（$\Delta_4 \setminus B_\varepsilon$） & $238$（2D）+$332{,}777$（5D）+$3{,}887$（$|U|=3$）盒（$170\,\mathrm{ms}$） & $0$ 未认证盒 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{形式化诚实边界与可复现仓库。}
+\texttt{lean/SunflowerT4.lean} 中的全部 $20$ 条核心定理（支柱~1--3、支柱~4 的 Walsh--Hadamard 与 $s_3^2$ 抵消恒等式，以及 M\"obius--Descartes 正性内核）均在纯内核 Lean~4.37.1（仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}，\texttt{\#print axioms} 仅含标准公理）中机器证明；$332{,}777$ 盒支柱~4 分支定界与有限前沿穷举由独立可复现的零浮点 Rust 验证器及负向篡改测试完成认证。全部代码与证明归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}。
+
+\begin{thebibliography}{9}
+
+\bibitem{bariffi2026capacity}
+J.~Bariffi, T.~Cohen, A.~Wachter-Zeh, and E.~Yaakobi,
+\emph{Capacity and Reconstructibility of Coloring Channels},
+arXiv:2612.27023v1 [cs.IT], Dec.\ 16, 2026 (presented in part at 2025 IEEE ISIT).
+
+\bibitem{yu2026capacity}
+W.~Yu and M.~Schwartz,
+\emph{On the Capacity of Sequences of Coloring Channels},
+arXiv:2604.08234v1 [cs.IT], Apr.\ 9, 2026.
+
+\bibitem{shearer1985problem}
+J.~B.~Shearer,
+\emph{On a problem of Spencer},
+Combinatorica \textbf{5} (1985), no.~3, 241--245.
+
+\bibitem{cartier1969problemes}
+P.~Cartier and D.~Foata,
+\emph{Probl\`emes combinatoires de commutation et r\'earrangements},
+Lecture Notes in Mathematics, vol.~85, Springer-Verlag, Berlin, 1969.
+
+\bibitem{scott2005repulsive}
+A.~D.~Scott and A.~D.~Sokal,
+\emph{The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma},
+Journal of Statistical Physics \textbf{118} (2005), 1151--1261.
+
+\end{thebibliography}
+
+\end{document}
