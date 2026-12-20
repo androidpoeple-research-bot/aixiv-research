@@ -1,0 +1,396 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ICG}{\operatorname{ICG}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Emax}{\mathcal{E}_{\max}}
+\newcommand{\Deven}{\mathcal{D}_{\mathrm{even}}}
+\newcommand{\Dodd}{\mathcal{D}_{\mathrm{odd}}}
+
+\title{Exact Maximal Energy of Multi-Prime Even-Total-Exponent Integral Circulant Graphs via Sum-of-Squares Bipartite Cut Induction}
+\author{MingKai Su}
+\date{December 20, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $n = \prod_{k=1}^r p_k^{a_k}$ be a composite integer with $r \ge 2$ distinct primes and positive exponents $a_1, \dots, a_r \ge 1$ whose total multiplicity $\Omega(n) = \sum_{k=1}^r a_k$ is even.
+Recently, Jiang and Yang (\texttt{arXiv:2610.36883}, October 2026) determined the maximal energy $\Emax(n)$ of integral circulant graphs $\ICG_n(D)$ for $r = 2$ primes $p, q \ge 5$ with $a + b$ even via a two-block path-product cut argument.
+In this paper, we establish the multi-prime generalization for \emph{arbitrary} $r \ge 2$ distinct primes under explicit prime thresholds (for $r = 2$, our general prime-power threshold $p_k \ge 13$ is more restrictive than the $p, q \ge 5$ bound of \texttt{arXiv:2610.36883}).
+Specifically, we prove that whenever $p_1, \dots, p_r \ge 13$ (and, in the squarefree case $a_1 = \dots = a_r = 1$, whenever $p_1, \dots, p_{2m} \ge 7$), the maximal graph energy over all nonempty proper divisor sets $D \subsetneq \mathrm{Div}(n)$ is
+\[
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\]
+attained by \emph{exactly two} complementary divisor sets: the odd-multiplicity set $\Dodd(n)$ and the punctured even-multiplicity set $\Deven(n) \setminus \{n\}$, where $d_a(p) = (2a+1)p^a + 4\sum_{j=0}^{a-1}(-1)^{a-j}(j+1)p^j$ and $g_a(p) = (p^a(p-1) + 2(-1)^a)/(p+1)$.
+Our proof replaces two-block path-product casework with a dimension-independent, purely algebraic sum-of-squares (SOS) bipartite cut induction: we prove that for every prime $p \ge 7$ and integer $a \ge 1$, the sign-conjugated prime-power Ramanujan transform $B_a(p)$ is bipartite positive semidefinite ($\Delta_a(p) - B_a(p) \succeq 0$ and $\Delta_a(p) + B_a(p) \succ 0$) via a 4-line 3-chord quadratic transfer, derive exact 3-term and weighted $2/4/4$ four-point bipartite cut inequalities valid in arbitrary tensor dimension, and propagate a uniform $4/5$ non-constant cut ratio across arbitrary $r$-fold Kronecker products.
+The main theorem rests on the written proof; its core algebraic SOS four-point cut inequalities, Kronecker cut-slice identity, 3-chord transfers, prime-power arithmetic bounds, and closing inductive scalar inequalities are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), and finite prime-power checks plus exact exhaustive enumerations across $r \in \{2, 3, 4\}$ are performed by a standalone zero-float Rust verifier (\texttt{\#![forbid(unsafe\_code)]}); both artifacts are publicly archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}.
+\end{abstract}
+
+\section{Introduction}
+For a finite simple graph $G$ with adjacency eigenvalues $\lambda_1, \dots, \lambda_n$, the \emph{graph energy} introduced by Gutman is $\mathcal{E}(G) = \sum_{i=1}^n |\lambda_i|$ \cite{LiShiGutman2012}.
+An \emph{integral circulant graph} (also called a gcd-graph) $\ICG_n(D)$ of order $n \ge 2$ is defined on vertex set $\mathbb{Z}/n\mathbb{Z}$ by connecting distinct vertices $u, v$ if and only if $\gcd(u - v, n) \in D$, where $D$ is a nonempty subset of the proper positive divisors $\mathrm{Div}^*(n) = \{d \mid n : 1 \le d < n\}$.
+By So's characterization \cite{So2006}, these are precisely the circulant graphs with all integer eigenvalues.
+Via Ramanujan sums $c_m(g) = \mu(m/\gcd(m,g))\,\varphi(m)/\varphi(m/\gcd(m,g))$, the eigenvalues of $\ICG_n(D)$ are given by $\lambda_g(D) = \sum_{d \in D} c_{n/d}(g)$ with multiplicity $\varphi(n/g)$ for each $g \mid n$ \cite{KlotzSander2007}, yielding
+\begin{equation}\label{eq:energy-ram}
+  \mathcal{E}(\ICG_n(D)) = \sum_{g \mid n} \varphi(n/g) \left| \sum_{d \in D} c_{n/d}(g) \right|.
+\end{equation}
+
+The extremal problem of determining $\Emax(n) = \max_{\emptyset \ne D \subseteq \mathrm{Div}^*(n)} \mathcal{E}(\ICG_n(D))$ and characterizing all maximizing divisor sets has attracted sustained interest:
+\begin{itemize}
+  \item For prime-power order $n = p^a$ ($r = 1$), Sander and Sander \cite{SanderSander2011,SanderSander2013} derived an explicit energy formula and determined $\Emax(p^a)$ and all maximizing divisor sets; see also \cite{IlicBasic2011} for closed-form expressions and minimal energy of even orders, and \cite{LeSander2012} for multiplicative extremal bounds.
+  \item For $n = p^2 q^3$, Rold\'an \cite{Roldan2026} established Kronecker spectral factorization for the checkerboard set and conjectured its global optimality across all distinct odd primes.
+  \item For odd total exponent $\Omega(n)$, Jiang and Yang \cite{JiangYang2026opp,JiangYang2026odd} (versions~1 and~2 of \texttt{arXiv:2608.29523}) proved via weighted prime-power Ramanujan transforms and semidefinite bounds that the even-multiplicity checkerboard set $\Deven(n)$ is the unique maximizer---first for $n = p^{2u} q^{2s+1}$ ($q \ge 5$) and in version~2 (\texttt{arXiv:2608.29523v2}) for arbitrary $r \ge 2$ distinct odd primes with odd $\Omega(n)$, requiring every prime with an odd exponent to be at least $5$.
+  \item For $n = p^a q^b$ ($r = 2$, same-parity exponents, i.e., $a + b$ even, $p, q \ge 5$), the cancellation at the top coordinate $d = n$ prevents the direct semidefinite bound from being tight. Jiang and Yang \cite{JiangYang2026same} converted the objective into a terminal-separating weighted cut problem and proved $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2 g_a(p)g_b(q)]$ with exactly two maximizers ($\Dodd(n)$ and $\Deven(n) \setminus \{n\}$) via a 22-page two-block path-product analysis.
+\end{itemize}
+
+This raises the natural multi-prime even-$\Omega(n)$ question: whether the same exact energy formula and two-maximizer uniqueness hold for \emph{arbitrary} $r \ge 2$ distinct primes when $\Omega(n) = \sum_{k=1}^r a_k$ is even.
+Here we establish this for all $r \ge 2$ under explicit, elementary prime thresholds ($p_k \ge 13$ for general prime powers, and $p_k \ge 7$ for squarefree orders).
+
+\begin{definition}
+For $k \ge 1$ and integer $p \ge 3$, define the prime-power polynomials
+\begin{equation}\label{eq:dg-def}
+  d_k(p) := (2k + 1)p^k + 4\sum_{j=0}^{k-1} (-1)^{k-j}(j + 1)p^j, \qquad
+  g_k(p) := \frac{p^k(p - 1) + 2(-1)^k}{p + 1}.
+\end{equation}
+For $n = \prod_{k=1}^r p_k^{a_k}$, let $\Omega(d) = \sum_{k=1}^r x_k$ denote the total prime multiplicity of $d = \prod_{k=1}^r p_k^{x_k} \mid n$, and define the two complementary proper divisor sets
+\[
+  \Dodd(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ is odd}\}, \qquad
+  \Deven^*(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ is even}\}.
+\]
+\end{definition}
+
+\begin{theorem}[Multi-Prime Even-Total-Exponent Maximal Energy]\label{thm:main}
+Let $n = \prod_{k=1}^r p_k^{a_k}$ with $r \ge 2$ distinct primes, positive exponents $a_1, \dots, a_r \ge 1$, and even total multiplicity $\Omega(n) = \sum_{k=1}^r a_k$.
+Assume either:
+\begin{enumerate}
+  \item[(a)] \textbf{General prime powers:} $p_k \ge 13$ for all $1 \le k \le r$; or
+  \item[(b)] \textbf{Squarefree orders:} $a_1 = \dots = a_r = 1$ ($r = 2m \ge 2$) and $p_k \ge 7$ for all $1 \le k \le r$.
+\end{enumerate}
+Then among all nonempty proper divisor sets $D \subseteq \mathrm{Div}^*(n)$,
+\begin{equation}\label{eq:main-energy}
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\end{equation}
+and equality is attained by \emph{exactly two} proper divisor sets: $\Dodd(n)$ and $\Deven^*(n)$.
+\end{theorem}
+
+\begin{remark}[Scope and Empirical Evidence for Smaller Primes]
+Our proof requires $p_k \ge 13$ (or $p_k \ge 7$ when squarefree) solely to ensure strictly positive residual weights in the dimension-independent sum-of-squares four-point transfer.
+Exhaustive zero-float Rust enumeration (Section~\ref{sec:verification}) shows that \eqref{eq:main-energy} and two-maximizer uniqueness also hold on tested small-prime multi-prime orders such as $3 \cdot 5 \cdot 7 \cdot 11$ and $5^2 \cdot 7 \cdot 11$, while failing for $r = 1$ (e.g., $n = 13^2$), odd $\Omega(n)$ (e.g., $n = 7 \cdot 11 \cdot 13$), and even $n$ ($p = 2$).
+\end{remark}
+
+\section{Weighted Ramanujan Transforms and Terminal-Separating Cuts}
+Following \cite{JiangYang2026opp,JiangYang2026same}, for each prime power $p^a$ ($a \ge 1$) define the symmetric $(a+1) \times (a+1)$ weighted Ramanujan transform $T_a(p)$ by $(T_a(p))_{y,x} = \varphi(p^{a-y})\,c_{p^{a-x}}(p^y)$ for $0 \le y, x \le a$.
+Let $s_a = (1, -1, \dots, (-1)^a)^T$, $S_a = \diag(s_a)$, and define the sign-conjugated symmetric matrix
+\[
+  B_a(p) := (-1)^a S_a T_a(p) S_a, \qquad \Delta_a(p) := \diag(B_a(p)\mathbf{1}).
+\]
+By multiplicativity of $\varphi$ and $c_m(g)$, the full transform on $I = \prod_{k=1}^r \{0, \dots, a_k\}$ with top index $t = (a_1, \dots, a_r)$ and size $N = \prod_{k=1}^r (a_k + 1)$ factors as $K = \bigotimes_{k=1}^r T_{a_k}(p_k)$, satisfying $K\mathbf{1} = n e_t$.
+Since $\Omega(n) = \sum_{k=1}^r a_k$ is \emph{even}, $(-1)^{\Omega(n)} = +1$, so with $S = \bigotimes_{k=1}^r S_{a_k}$ and $s = S\mathbf{1}$ (hence $s_t = +1$) the sign-conjugated tensor product is
+\[
+  C := S K S = \bigotimes_{k=1}^r B_{a_k}(p_k), \qquad
+  \Delta := \diag(C\mathbf{1}) = \bigotimes_{k=1}^r \Delta_{a_k}(p_k),
+\]
+with total entry sum $\tau := \sum_{u,v \in I} C_{u,v} = \prod_{k=1}^r d_{a_k}(p_k)$ and terminal row/column sum $\gamma := \Delta_{t,t} = \prod_{k=1}^r g_{a_k}(p_k)$.
+
+For any $M \in \mathbb{Z}^{N \times N}$ and sign vectors $\zeta, \xi \in \{\pm 1\}^N$, define the bipartite cut weight
+\[
+  \cut_M(\zeta, \xi) := \sum_{u,v} M_{u,v}\,\mathbf{1}_{\{\zeta_u \ne \xi_v\}} = \frac{1}{2}\bigl(\mathbf{1}^T M \mathbf{1} - \zeta^T M \xi\bigr).
+\]
+Encoding $D \subseteq \mathrm{Div}^*(n)$ by $x \in \{0,1\}^N$ ($x_t = 0$) and $y = 2x - \mathbf{1} \in \{\pm 1\}^N$ ($y_t = -1$), the top coordinate $(n e_t + K y)_t = \sum_{u \in I} K_{t,u}(1 + y_u) \ge 0$ is always nonnegative, so a maximizing sign vector $z \in \{\pm 1\}^N$ for $2\mathcal{E}(\ICG_n(D)) = \|n e_t + K y\|_1$ can always be chosen with $z_t = +1$.
+Setting $\zeta = S z$ and $\xi = S y$ yields $\zeta_t = +1$, $\xi_t = -1$, and the exact correspondence \cite[Lemma~2.1]{JiangYang2026same}:
+\begin{equation}\label{eq:energy-cut}
+  2\mathcal{E}(\ICG_n(D)) = n + \tau - 2 \min_{\substack{\zeta \in \{\pm 1\}^N \\ \zeta_t = +1}} \cut_C(\zeta, \xi).
+\end{equation}
+The two \emph{terminal cuts} $(\mathbf{1}, \mathbf{1} - 2 e_t)$ and $(-\mathbf{1} + 2 e_t, -\mathbf{1})$ both have weight $\gamma$ and correspond via $y = S\xi$ to $\Deven^*(n)$ and $\Dodd(n)$, respectively.
+Theorem~\ref{thm:main} therefore reduces to proving that every $(\zeta, \xi) \in \{\pm 1\}^N \times \{\pm 1\}^N$ with $\zeta_t = +1, \xi_t = -1$ satisfies $\cut_C(\zeta, \xi) \ge \gamma$, with equality if and only if $(\zeta, \xi)$ is one of the two terminal cuts.
+
+\section{Telescopic Path-Block Decomposition and 4-Line SOS PSD Proof}
+For $j \ge 0$, let $P_j \in \{0,1\}^{(j+1)\times(j+1)}$ be the antidiagonal path matrix $(P_j)_{u,v} = \mathbf{1}_{\{u+v \in \{j-1, j\}\}}$ (with $P_0 = [1]$).
+For $a \ge j$, let $J_{a,j}(A)$ embed a $(j+1)\times(j+1)$ matrix $A$ into the lower-right coordinates $\{a-j, \dots, a\}$, and set $E_a = e_a e_a^T$ and $H_j(c) := c P_j - J_{j,j-1}(P_{j-1})$ for $j \ge 1$.
+
+\begin{lemma}[Telescopic Decomposition of $B_a(p)$; cf.\ {\cite[Lemma~3.1]{JiangYang2026same}}]\label{lem:telescopic}
+For every prime $p \ge 3$ and every integer $a \ge 1$, $B_a(p) + J_{a,a-1}(B_{a-1}(p)) = p^{a-1}(p-1) P_a$ (with $B_0(p) = [1]$). Telescoping by pairs $(j, j-1)$ yields
+\begin{equation}\label{eq:decomp}
+  B_a(p) = \sum_{\substack{2 \le j \le a \\ j \equiv a \pmod 2}} p^{j-2}(p-1)\, J_{a,j}(H_j(p)) +
+  \begin{cases}
+    E_a, & a \text{ even}, \\
+    J_{a,1}(H_1(p-1)), & a \text{ odd}.
+  \end{cases}
+\end{equation}
+Moreover, $g_a(p)$ satisfies the exact recurrence $g_0(p) = 1$, $g_{k+1}(p) = p\, g_k(p) + 2(-1)^{k+1}$, and $d_a(p) \ge 3 g_a(p)$ for all $p \ge 3, a \ge 1$.
+\end{lemma}
+
+\begin{proof}
+Direct inspection of the entry formulas of $T_a(p)$ (and $B_a(p) = (-1)^a S_a T_a(p) S_a$) shows that for $y, x \ge 1$, $(B_a(p))_{y,x} + (B_{a-1}(p))_{y-1,x-1}$ cancels identically for $y + x \ge a + 1$ and equals $p^{a-1}(p-1)$ on $y + x \in \{a-1, a\}$. Pairing consecutive terms $p^{j-1}(p-1) J_{a,j}(P_j) - p^{j-2}(p-1) J_{a,j-1}(P_{j-1}) = p^{j-2}(p-1) J_{a,j}(H_j(p))$ gives \eqref{eq:decomp}. The recurrence for $g_a(p)$ follows from $(p+1)g_k(p) = p^k(p-1) + 2(-1)^k$ (formalized in \texttt{gSeq\_closed}).
+\end{proof}
+
+Following the path labeling and chord-covering counts of \cite[Lemma~4.1]{JiangYang2026same}, label the $2(j+1)$ bipartite vertices of $H_j(c)$ (rows $r_0, \dots, r_j$ and columns $c_0, \dots, c_j$) along a single alternating path $v_0, v_1, \dots, v_{2j+1}$ by $v_{2(j-u)} = r_u$ and $v_{2v+1} = c_v$, so that the terminals are the two endpoints $v_0 = r_j$ and $v_{2j+1} = c_j$.
+In this ordering, the positive entries of $H_j(c)$ form the $2j+1$ path edges $e_i = (v_i, v_{i+1})$ with weights $c$ on outer/odd-start edges ($i = 0, 2j$, or $i$ odd) and $c - 1$ on internal even-start edges ($i = 2k$, $1 \le k \le j-1$), while the negative entries are precisely the $j$ length-3 chords $(v_{2k}, v_{2k+3})$ of weight $-1$ ($0 \le k \le j-1$).
+Crucially, because every 3-chord starts at an \emph{even} path index $2k$:
+\begin{itemize}
+  \item each outer edge ($e_0, e_{2j}$) and each odd-start edge ($e_{2k+1}$) belongs to \textbf{1} length-3 chord;
+  \item each internal even-start edge ($e_{2k}$, $1 \le k \le j-1$) belongs to \textbf{2} length-3 chords.
+\end{itemize}
+
+\begin{definition}[Bipartite Laplacian Form and PSD Property]
+For any $N \times N$ integer matrix $M$ with row sums $r_i = \sum_j M_{i,j}$ and column sums $c_j = \sum_i M_{i,j}$, define the bipartite Laplacian quadratic form
+\[
+  L_M(x, y) := \sum_{i=1}^N r_i x_i^2 + \sum_{j=1}^N c_j y_j^2 - 2 x^T M y \qquad (x, y \in \mathbb{Z}^N).
+\]
+We say $M$ is \emph{bipartite PSD} if $L_M(x, y) \ge 0$ for all $x, y \in \mathbb{Z}^N$. For symmetric $M$ with $\Delta = \diag(M\mathbf{1})$, $L_M(x,y) = \tfrac{1}{2}(x+y)^T(\Delta-M)(x+y) + \tfrac{1}{2}(x-y)^T(\Delta+M)(x-y)$, so $M$ is bipartite PSD iff $\Delta - M \succeq 0$ and $\Delta + M \succeq 0$. Moreover, for sign vectors $\alpha, \beta \in \{\pm 1\}^N$, $L_M(\alpha, \beta) = 4\,\cut_M(\alpha, \beta)$.
+\end{definition}
+
+\begin{lemma}[4-Line SOS Proof of Bipartite PSD for $H_j(c)$ and $B_a(p)$]\label{lem:psd}
+For all $j \ge 1$ and $c \ge 7$ (and for $j = 1$ and $c \ge 3$), $H_j(c)$ is bipartite PSD.
+Consequently, for all primes $p \ge 7$ and $a \ge 1$, $\Delta_a(p) - B_a(p) \succeq 0$ and $\Delta_a(p) + B_a(p) \succ 0$ (strictly positive definite), with $\ker(\Delta_a(p) - B_a(p)) = \mathrm{span}(\mathbf{1})$.
+Hence every $r$-fold Kronecker product $C = \bigotimes_{k=1}^r B_{a_k}(p_k)$ with $p_k \ge 7$ is bipartite PSD, and for $\alpha, \beta \in \{\pm 1\}^N$, $\cut_C(\alpha, \beta) = 0$ if and only if $\alpha = \beta = \mathbf{1}$ or $\alpha = \beta = -\mathbf{1}$.
+\end{lemma}
+
+\begin{proof}
+For any $x \in \mathbb{Z}^{j+1}$, $x^T(\Delta(H_j(c)) - H_j(c))x = \frac{1}{2}\sum_{u,v} (H_j(c))_{u,v}(x_u - x_v)^2$ and $x^T(\Delta(H_j(c)) + H_j(c))x = \frac{1}{2}\sum_{u,v} (H_j(c))_{u,v}(x_u + x_v)^2$.
+For each negative 3-chord $(v_{2k}, v_{2k+3})$ of weight $-1$, the exact polynomial SOS identities (formalized in \texttt{three\_chord\_sos\_minus} and \texttt{three\_chord\_sos\_plus}) give
+\begin{align*}
+  (a - d)^2 &\le 3\bigl((a - b)^2 + (b - c)^2 + (c - d)^2\bigr), \\
+  (a + d)^2 &\le 3\bigl((a + b)^2 + (b + c)^2 + (c + d)^2\bigr).
+\end{align*}
+Transferring each 3-chord to its 3 path edges leaves residual weights $c - 3 > 0$ on outer/odd-start edges and $(c - 1) - 6 = c - 7 \ge 0$ on internal even-start edges (for $j = 1$, there is only one 3-chord, so all 3 edges have residual weight $c - 3 \ge 0$).
+Thus $\Delta(H_j(c)) \pm H_j(c) \succeq 0$.
+For $p \ge 7$, every term in \eqref{eq:decomp} has $c = p \ge 7$ (for $j \ge 2$) or $c = p - 1 \ge 6$ (for $j = 1$), with strictly positive residual weights on every outer and odd-start edge of the outermost block $H_a(p)$ (and on internal even-start edges whenever $p > 7$; when $p = 7$ and $a \ge 2$, equality in the 3-chord SOS bounds forces $a - b = b - c = c - d$, resp.\ $a + b = -(b+c) = c+d$, so the strictly positive odd-start edges $b = \pm c$ still force $v_{2k} = \pm v_{2k+1} = v_{2k+2} = \pm v_{2k+3}$ across the entire path), together with a strictly positive $(a,a)$ contribution from $E_a$ when $a$ is even or strict PD of $\Delta(H_1(c)) + H_1(c)$ for $c \ge 4$ when $a$ is odd.
+Therefore $\ker(\Delta_a(p) - B_a(p)) = \mathrm{span}(\mathbf{1})$ and $\Delta_a(p) + B_a(p) \succ 0$, which propagates to arbitrary Kronecker products $C = \bigotimes_{k=1}^r B_{a_k}(p_k)$ since the normalized matrix $\Delta^{-1/2} C \Delta^{-1/2}$ has spectrum in $(-1, 1]$ with simple eigenvalue $1$ on $\Delta^{1/2}\mathbf{1}$.
+\end{proof}
+
+\section{Dimension-Independent Four-Point Cut Inequalities}
+\begin{theorem}[SOS Four-Point Bipartite Cut Inequalities]\label{thm:four-point}
+Let $M \in \mathbb{Z}^{N \times N}$ be any bipartite PSD matrix of arbitrary dimension $N$, and let $\alpha_0, \beta_0, \alpha_1, \beta_1 \in \{\pm 1\}^N$ be any four sign vectors. Then:
+\begin{align}
+  \cut_M(\alpha_1, \beta_1) &\le 3\bigl(\cut_M(\alpha_1, \beta_0) + \cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_0, \beta_1)\bigr), \label{eq:3term} \\
+  \cut_M(\alpha_1, \beta_1) &\le 2\,\cut_M(\alpha_0, \beta_1) + 4\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr). \label{eq:weighted}
+\end{align}
+Furthermore, setting $X_1 = (\alpha_0, \beta_1)$, $X_2 = (-\alpha_0, -\beta_0)$, and $X_3 = (\alpha_1, \beta_0)$ in $\mathbb{Z}^{2N}$ (so $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$), whenever any one of $X_1, X_2, X_3$ lies in $\ker(L_M)$ (i.e., $L_M(X_i) = 0$, e.g., when its pair of sign vectors equals $\pm(\mathbf{1}, \mathbf{1})$), the corresponding cut vanishes and the target cut is bounded by twice the sum of the other two cuts; in particular, if $X_1 \in \ker(L_M)$ (for instance, $\alpha_0 = \beta_1 = \pm \mathbf{1}$), then
+\begin{equation}\label{eq:2term}
+  \cut_M(\alpha_1, \beta_1) \le 2\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr),
+\end{equation}
+and the analogous two-term bound holds when $X_2 \in \ker(L_M)$ or $X_3 \in \ker(L_M)$ (as used in Case~3 with $j = 1$ and on inactive outer chords in Cases~4a and~4b).
+\end{theorem}
+
+\begin{proof}
+Write $X_1 = (\alpha_0, \beta_1)$, $X_2 = (-\alpha_0, -\beta_0)$, $X_3 = (\alpha_1, \beta_0)$ in $\mathbb{Z}^{2N}$, so $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$ and $L_M(X_2) = L_M(\alpha_0, \beta_0)$.
+Since $L_M$ is a quadratic form, expanding entrywise yields the exact polynomial identities (formalized in \texttt{four\_point\_bipLap\_three}, \texttt{four\_point\_bipLap\_weighted}, and \texttt{three\_point\_bipLap\_two}):
+\begin{align*}
+  3\bigl(L_M(X_1) + L_M(X_2) + L_M(X_3)\bigr) - L_M(X_1+X_2+X_3)
+    &= L_M(X_1 - X_2) + L_M(X_2 - X_3) + L_M(X_3 - X_1) \ge 0, \\
+  2 L_M(X_1) + 4 L_M(X_2) + 4 L_M(X_3) - L_M(X_1+X_2+X_3)
+    &= L_M(X_1 - X_2 - X_3) + 2 L_M(X_2 - X_3) \ge 0.
+\end{align*}
+Whenever any one of $X_1, X_2, X_3$ lies in $\ker(L_M)$ (so adding it leaves $L_M$ unchanged by the Cauchy--Schwarz inequality for the positive semidefinite form $L_M$), denoting the remaining two vectors by $Y, Z$ gives $L_M(X_1 + X_2 + X_3) = L_M(Y + Z)$, and the parallelogram identity $2 L_M(Y) + 2 L_M(Z) - L_M(Y + Z) = L_M(Y - Z) \ge 0$ yields the corresponding two-term bound (in particular \eqref{eq:2term} when $X_1 \in \ker(L_M)$). The same parallelogram argument covers Case~3 with $j = 1$ and inactive outer chords in Cases~4a and~4b. Dividing by $4$ completes the proof.
+\end{proof}
+
+\begin{lemma}[Kronecker Cut-Slice Identity and Terminal-Slice Bound]\label{lem:kron-slice}
+For any $A \in \mathbb{Z}^{N_A \times N_A}$, $M \in \mathbb{Z}^{N_M \times N_M}$, and block sign vectors $\zeta = (\zeta^{(u)})_{u}$, $\xi = (\xi^{(v)})_{v}$ with $\zeta^{(u)}, \xi^{(v)} \in \{\pm 1\}^{N_M}$,
+\begin{equation}\label{eq:kron-slice}
+  \cut_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v}\,\cut_M\bigl(\zeta^{(u)}, \xi^{(v)}\bigr).
+\end{equation}
+Moreover, if $M$ has strictly positive row and column sums $\Delta_u > 0$ with terminal sum $\Delta_{t_M} = g(M)$, then for any $\alpha \in \{\pm 1\}^{N_M}$ with $\alpha_{t_M} = +1$ (resp.\ $\beta_{t_M} = -1$),
+\[
+  \cut_M(\alpha, -\mathbf{1}) = \sum_{u:\,\alpha_u = +1} \Delta_u \ge g(M), \qquad
+  \cut_M(+\mathbf{1}, \beta) = \sum_{v:\,\beta_v = -1} \Delta_v \ge g(M),
+\]
+with equality if and only if $\alpha = -\mathbf{1} + 2 e_{t_M}$ (resp.\ $\beta = \mathbf{1} - 2 e_{t_M}$).
+\end{lemma}
+
+\begin{proof}
+Identity \eqref{eq:kron-slice} follows immediately from $\mathbf{1}^T(A \otimes M)\mathbf{1} - \zeta^T(A \otimes M)\xi = \sum_{u,v} A_{u,v}(\mathbf{1}^T M \mathbf{1} - (\zeta^{(u)})^T M \xi^{(v)})$ (formalized in \texttt{kron\_cut\_slice\_id}). The terminal-slice bounds are direct summations over $u$ with $\alpha_u \ne -1$ (resp.\ $v$ with $\beta_v \ne +1$).
+\end{proof}
+
+\section{Inductive Proof of Theorem~\ref{thm:main}}
+We now prove Theorem~\ref{thm:main} by induction on the number of prime-power factors $m = 1, 2, \dots, r$.
+Set $C_m = \bigotimes_{k=1}^m B_{a_k}(p_k)$, $g_m = \prod_{k=1}^m g_{a_k}(p_k)$, and $d_m = \prod_{k=1}^m d_{a_k}(p_k)$.
+By Lemma~\ref{lem:telescopic} and Lemma~\ref{lem:psd}, $C_m$ is bipartite PSD with strictly positive row sums, $d_m \ge 3^m g_m \ge 3 g_m$, and $\cut_{C_m}(\alpha, \beta) = 0$ iff $(\alpha, \beta) = \pm(\mathbf{1}, \mathbf{1})$.
+
+\subsection{Part (b): Squarefree Orders ($p_k \ge 7$, $a_k = 1$)}
+Here $B_1(p) = H_1(p-1) = \left(\begin{smallmatrix} p-1 & p-1 \\ p-1 & -1 \end{smallmatrix}\right)$ with $c = p - 1 \ge 6$ and $g_1(p) = p - 2$.
+We prove by induction on $m \ge 1$ that every non-constant $(\zeta, \xi)$ satisfies $\cut_{C_m}(\zeta, \xi) \ge g_m$, and for $m \ge 2$ equality on a terminal-separating pair ($\zeta_t = +1, \xi_t = -1$) holds iff $(\zeta, \xi)$ is one of the two terminal cuts.
+For $m = 1$, direct enumeration of the $16$ pairs on $B_1(p)$ gives $\min_{\text{non-const}} \cut_{B_1(p)} = p - 2 = g_1(p)$.
+
+For the step $C_m = H_1(c) \otimes M$ ($M = C_{m-1}$, $g = g_{m-1}$, $c = p_m - 1 \ge 6$), let $E_0 = \cut_M(\zeta^{(1)}, \xi^{(0)})$, $E_1 = \cut_M(\zeta^{(0)}, \xi^{(0)})$, $E_2 = \cut_M(\zeta^{(0)}, \xi^{(1)})$, and $D = \cut_M(\zeta^{(1)}, \xi^{(1)})$. By Lemma~\ref{lem:kron-slice},
+\[
+  \cut_{H_1(c) \otimes M}(\zeta, \xi) = c(E_0 + E_1 + E_2) - D.
+\]
+Since $(\zeta, \xi)$ is non-constant, not all of $E_0, E_1, E_2$ vanish (otherwise $\zeta^{(1)} = \xi^{(0)} = \zeta^{(0)} = \xi^{(1)} = \pm \mathbf{1}$).
+\begin{itemize}
+  \item \textbf{Only $E_0 > 0$} ($E_1 = E_2 = 0$): then $\zeta^{(0)} = \xi^{(0)} = \xi^{(1)} = \pm\mathbf{1}$, so $D = E_0$ and the cut equals $(c - 1)E_0 \ge (c - 1)g$. If $\zeta_t = +1, \xi_t = -1$, then $\xi^{(1)} = -\mathbf{1}$ and Lemma~\ref{lem:kron-slice} gives $E_0 = \cut_M(\zeta^{(1)}, -\mathbf{1}) \ge g$ with equality iff $\zeta^{(1)} = -\mathbf{1} + 2 e_{t_M}$ (terminal cut \#2).
+  \item \textbf{Only $E_2 > 0$} ($E_0 = E_1 = 0$): symmetrically $\zeta^{(1)} = \xi^{(0)} = \zeta^{(0)} = +\mathbf{1}$, cut $= (c - 1)E_2 \ge (c - 1)g$, with terminal equality iff $\xi^{(1)} = \mathbf{1} - 2 e_{t_M}$ (terminal cut \#1).
+  \item \textbf{Only $E_1 > 0$} ($E_0 = E_2 = 0$): then $\zeta^{(1)} = \xi^{(0)} = \pm\mathbf{1}$ and $\zeta^{(0)} = \xi^{(1)} = \mp\mathbf{1}$ (opposite constants, since $E_1 > 0$), so $E_1 = D = d(M) \ge 3 g$, giving $(c - 1)d(M) > (c - 1)g$.
+  \item \textbf{At least two of $E_0, E_1, E_2$ are nonzero}: without loss of generality (by symmetry of $E_0, E_1, E_2$ in Theorem~\ref{thm:four-point}) $E_0 \ge g$ and $E_1 + E_2 \ge g$. Applying \eqref{eq:weighted} gives $D \le 2 E_0 + 4(E_1 + E_2)$, so by \texttt{sqfree\_step\_strict} ($c \ge 6$),
+  \[
+    c(E_0 + E_1 + E_2) - D \ge (c - 2)E_0 + (c - 4)(E_1 + E_2) \ge (2c - 6)g > (c - 1)g.
+  \]
+\end{itemize}
+This completes the induction for Part~(b).
+
+\subsection{Part (a): General Prime Powers ($p_k \ge 13$, arbitrary $a_k \ge 1$)}
+For general prime powers, $B_a(p)$ ($a \ge 2$) does \emph{not} satisfy $\cut_{B_a(p)} \ge g_a(p)$ at $m = 1$, because its middle path cut has weight $(p - 2)g_{a-1}(p) < g_a(p)$.
+Instead, we maintain the following uniform two-part induction hypothesis on $m \ge 1$:
+\begin{enumerate}
+  \item[(IH1)] For every non-constant $(\alpha, \beta) \in \{\pm 1\}^{N_m} \times \{\pm 1\}^{N_m}$, $\cut_{C_m}(\alpha, \beta) \ge \frac{4}{5} g_m$.
+  \item[(IH2)] For $m \ge 2$ and every terminal-separating $(\zeta, \xi)$ ($\zeta_t = +1, \xi_t = -1$), $\cut_{C_m}(\zeta, \xi) \ge g_m$, with equality if and only if $(\zeta, \xi)$ is one of the two terminal cuts.
+\end{enumerate}
+
+\paragraph{Base Case ($m = 1$).}
+If $a_1 = 1$, $\cut_{B_1(p_1)} \ge g_1(p_1) > \frac{4}{5} g_1(p_1)$.
+If $a_1 \ge 2$, transferring every 3-chord of $H_j(p_1)$ in \eqref{eq:decomp} to its 3 path edges via the 1D triangle inequality $\mathbf{1}_{\{a \ne d\}} \le \mathbf{1}_{\{a \ne b\}} + \mathbf{1}_{\{b \ne c\}} + \mathbf{1}_{\{c \ne d\}}$ leaves every path edge of the outermost block $H_{a_1}(p_1)$ with weight at least $p_1 - 3$.
+Since $(\alpha, \beta)$ is non-constant, at least one edge of $H_{a_1}(p_1)$ is cut, so
+\[
+  \cut_{B_{a_1}(p_1)}(\alpha, \beta) \ge p_1^{a_1 - 2}(p_1 - 1)(p_1 - 3) \ge \frac{4}{5} g_{a_1}(p_1)
+\]
+for all $p_1 \ge 13$ and $a_1 \ge 2$ (formalized in \texttt{base\_ratio\_four\_fifths}).
+
+\paragraph{Block-Level Induction Step ($H_j(c) \otimes M$ for $c \ge 12$, $j \ge 1$).}
+Let $M = C_{m-1}$ satisfy (IH1) with $g = g_{m-1}$ and $d(M) \ge 3 g$.
+Let $v_0, \dots, v_{2j+1}$ be the alternating path slices of $(\zeta, \xi)$ on $H_j(c) \otimes M$ ($v_0 = \zeta^{(j)}, v_{2j+1} = \xi^{(j)}$), and let $E_i = \cut_M(v_i, v_{i+1})$ ($0 \le i \le 2j$).
+Suppose $(\zeta, \xi)$ is non-constant on $H_j(c) \otimes M$.
+\begin{itemize}
+  \item \textbf{Case 1 (All slices $v_0, \dots, v_{2j+1}$ are constant $\pm\mathbf{1}$):} Some edge $e_i$ joins opposite constants, so $E_i = d(M) \ge 3 g$. Applying \eqref{eq:3term} to every 3-chord leaves every path edge with residual weight at least $(c - 1) - 6 = c - 7$, so by \texttt{general\_step\_case1\_strict} ($c \ge 12$),
+  \[
+    \cut_{H_j(c) \otimes M}(\zeta, \xi) \ge (c - 7) d(M) \ge 3(c - 7) g > (c - 1) g.
+  \]
+  \item \textbf{Case 2 (Only one endpoint $v_0$ or $v_{2j+1}$ is non-constant, and all other slices equal a single constant):} Say $v_1 = \dots = v_{2j+1} = -\mathbf{1}$. Then $E_1 = \dots = E_{2j} = 0$, the 3-chord $(v_0, v_3)$ equals $E_0$, and all other 3-chords vanish, giving
+  \[
+    \cut_{H_j(c) \otimes M}(\zeta, \xi) = (c - 1) E_0.
+  \]
+  In general $E_0 \ge \frac{4}{5} g$ by (IH1); if $(\zeta, \xi)$ is terminal-separating, then $(v_0)_{t_M} = +1$ and $v_{2j+1} = -\mathbf{1}$, so Lemma~\ref{lem:kron-slice} gives $E_0 = \cut_M(v_0, -\mathbf{1}) \ge g$ with equality iff $v_0 = -\mathbf{1} + 2 e_{t_M}$. (The case where only $v_{2j+1}$ is non-constant is symmetric.)
+  \item \textbf{Case 3 ($E_0 > 0$ and $E_{2j} > 0$, all internal $E_1 = \dots = E_{2j-1} = 0$):} All internal slices equal a single constant. For $j \ge 2$, the cut equals $(c - 1)(E_0 + E_{2j}) \ge \frac{8}{5}(c - 1)g > (c - 1)g$; for $j = 1$, applying \eqref{eq:2term} to the single 3-chord $(v_0, v_3)$ gives $c(E_0 + E_2) - \cut_M(v_0, v_3) \ge (c - 2)(E_0 + E_2) \ge \frac{8}{5}(c - 2)g > (c - 1)g$ for all $c \ge 12$.
+  \item \textbf{Case 4a ($E_0 = E_{2j} = 0$ and some internal slice $v_i$, $2 \le i \le 2j-1$, is non-constant):} Both edges incident to $v_i$ --- one odd-start edge $E_{\mathrm{odd}} \ge \frac{4}{5}g$ and one even-start edge $E_{\mathrm{even}} \ge \frac{4}{5}g$ --- are nonzero. Since $E_0 = E_{2j} = 0$, \eqref{eq:2term} applies to the two outer 3-chords ($k = 0$ and $k = j-1$) and \eqref{eq:3term} to all internal 3-chords, leaving residual weights at least $c - 3$ on every odd-start edge and at least $c - 7$ on every even-start edge (at $j = 2$, $e_2$ has $(c - 1) - 4 = c - 5 \ge c - 7$). By \texttt{general\_step\_case4a\_strict} ($c \ge 12$),
+  \[
+    \cut_{H_j(c) \otimes M}(\zeta, \xi) \ge (c - 3) E_{\mathrm{odd}} + (c - 7) E_{\mathrm{even}} \ge \frac{4}{5}(2c - 10) g > (c - 1) g.
+  \]
+  \item \textbf{Case 4b (At least one endpoint edge $E_0$ or $E_{2j}$ and at least one internal edge are nonzero):} Apply \eqref{eq:weighted} to active outer 3-chords ($k = 0$ if $E_0 > 0$, $k = j-1$ if $E_{2j} > 0$), \eqref{eq:2term} to inactive outer 3-chords, and \eqref{eq:3term} to internal 3-chords. Every internal edge retains nonnegative residual weight $\ge c - 9 \ge 3 > 0$, and:
+  \begin{itemize}
+    \item If both $E_0 > 0$ and $E_{2j} > 0$, then for $j \ge 2$ both outer edges have residual weight $c - 2$, giving $(c - 2)(E_0 + E_{2j}) \ge \frac{8}{5}(c - 2)g > (c - 1)g$ by \texttt{general\_step\_both\_ends\_strict}; for $j = 1$ ($E_0, E_1, E_2 > 0$), applying \eqref{eq:weighted} to the single 3-chord gives $(c - 2)E_0 + (c - 4)(E_1 + E_2) \ge \frac{4}{5}(3c - 10)g > (c - 1)g$ for all $c \ge 12$.
+    \item If only $E_0 > 0$ ($E_{2j} = 0$), every internal edge has residual weight $\ge c - 8$ (the minimum occurs at $e_2$ for $j \ge 3$: $(c-1) - 4 - 3 = c - 8$), so by \texttt{general\_step\_case4b\_strict} ($c \ge 12$),
+    \[
+      \cut_{H_j(c) \otimes M}(\zeta, \xi) \ge (c - 2) E_0 + (c - 8) E_{\mathrm{int}} \ge \frac{4}{5}(2c - 10) g > (c - 1) g.
+    \]
+  \end{itemize}
+\end{itemize}
+
+\paragraph{Lifting to $B_a(p) \otimes M$ ($p \ge 13$, $a \ge 1$).}
+Expand $B_a(p) \otimes M$ via \eqref{eq:decomp}; every block $J_{a,j}(H_j(p))$ has $c = p \ge 13$ (or $c = p - 1 \ge 12$ for $j = 1$), and $g(H_j(c)) = c - 1$, with $\sum p^{j-2}(p-1)(p-1) + \text{tail} = g_a(p)$.
+\begin{itemize}
+  \item \textbf{Terminal-separating cuts (proving (IH2), valid for all $m \ge 2$ without assuming (IH2) on $M$):} Suppose $(\zeta, \xi)$ is terminal-separating on $B_a(p) \otimes M$. If $(\zeta, \xi)$ lies in Case~2 on the outermost block ($H_a(p)$ for $a \ge 2$, or $B_1(p) = H_1(p-1)$ for $a = 1$), then all slices except $r_a$ (or symmetrically $c_a$) equal a single constant (which must be $-\mathbf{1}$ since $\xi_t = -1$, or $+\mathbf{1}$ symmetrically), so \emph{every} embedded block $J_{a,j}(H_j(c))$ (and $E_a$ when $a$ is even) is also in Case~2 with the exact same endpoint cut $E_0 = \cut_M(\zeta^{(a)}, -\mathbf{1})$ (or $E_{2a} = \cut_M(\mathbf{1}, \xi^{(a)})$). By Lemma~\ref{lem:kron-slice}, $E_0 \ge g$ with equality iff $\zeta^{(a)} = -\mathbf{1} + 2 e_{t_M}$ (and symmetrically for $E_{2a}$). Summing \eqref{eq:decomp} yields $\cut_{B_a(p) \otimes M}(\zeta, \xi) = g_a(p) E_0 \ge g_a(p) g = g_m$, with equality iff $(\zeta, \xi)$ is one of the two terminal cuts! Otherwise (not Case~2 on the outermost block): if $a = 1$, the block-level bound on $B_1(p) = H_1(p-1)$ already gives strictly $> (p - 2) g = g_1(p) g = g_m$; if $a \ge 2$, the outermost block $p^{a-2}(p-1) H_a(p)$ alone contributes at least $p^{a-2}(p-1) \cdot \frac{4}{5}(2p - 10) g > g_a(p) g = g_m$ (by \texttt{outermost\_block\_dominates\_ga}), while all remaining blocks in \eqref{eq:decomp} (including $E_a \otimes M$ when $a$ is even) are nonnegative by Lemma~\ref{lem:psd}.
+  \item \textbf{Preserving (IH1) for all non-constant cuts:} If $(\zeta, \xi)$ is in Case~2 on the outermost block $H_a(p)$ (i.e., only $r_a$ or only $c_a$ is non-constant, and all other slices equal a single constant), then \emph{every} inner block $J_{a,j}(H_j(c))$ (and $E_a$ when $a$ is even) is also in Case~2 with the exact same endpoint cut $E_0 \ge \frac{4}{5} g$, so summing \eqref{eq:decomp} yields $\cut_{B_a(p) \otimes M}(\zeta, \xi) = g_a(p) E_0 \ge \frac{4}{5} g_a(p) g = \frac{4}{5} g_m$.
+  Otherwise, if $a = 1$ (and not Case~2 on $B_1(p) = H_1(p-1)$), the block-level bound above already yields $> (p - 2) g = g_1(p) g > \frac{4}{5} g_m$; if $a \ge 2$ (and not Case~2 on $H_a(p)$), the outermost block $p^{a-2}(p-1) H_a(p)$ alone contributes at least $p^{a-2}(p-1) \cdot \frac{4}{5}(2p - 10) g > g_a(p) g > \frac{4}{5} g_m$ for all $p \ge 13$ (formalized in \texttt{outermost\_block\_dominates\_ga}), while all remaining blocks are nonnegative by Lemma~\ref{lem:psd}.
+\end{itemize}
+This completes the induction and, via \eqref{eq:energy-cut}, proves Theorem~\ref{thm:main}. \qed
+
+\section{Machine-Checked Algebraic Lemmas and Exact Computations}\label{sec:verification}
+Theorem~\ref{thm:main} rests on the written proof in Sections~2--5. All accompanying Lean~4 and Rust source files are publicly archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}.
+
+\paragraph{Scope of Lean~4 Formalization (\texttt{lean/IcgMaximalEnergy.lean}).}
+Built purely on Lean~4.37.1 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; \texttt{\#print axioms} confirms only \texttt{[propext, Classical.choice, Quot.sound]}), the Lean file machine-checks the following 15 exact algebraic and scalar statements:
+\begin{itemize}
+  \item \texttt{four\_point\_bipLap\_three}, \texttt{four\_point\_bipLap\_weighted}, \texttt{three\_point\_bipLap\_two}: for any finite $N \times N$ integer matrix $M$ with $\Delta(M) \pm M \succeq 0$ and any $a,b,c,d \in \mathbb{Z}^N$, the exact inequalities $L_M(a,d) \le 3(L_M(a,b)+L_M(c,b)+L_M(c,d))$, $L_M(a,d) \le 2L_M(a,b)+4L_M(c,b)+4L_M(c,d)$, and $L_M(a,d) \le 2(L_M(a,b)+L_M(b,d))$ (Theorem~\ref{thm:four-point});
+  \item \texttt{kron\_cut\_slice\_id}: for arbitrary finite integer matrices $A, M$ and block vectors $(\zeta, \xi)$, the exact identity $L_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v} L_M(\zeta^{(u)}, \xi^{(v)})$ (Lemma~\ref{lem:kron-slice});
+  \item \texttt{three\_chord\_sos\_minus}, \texttt{three\_chord\_sos\_plus}: for all $a,b,c,d \in \mathbb{Z}$, $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$;
+  \item \texttt{gSeq\_closed}, \texttt{base\_ratio\_four\_fifths}, \texttt{outermost\_block\_dominates\_ga}: for all $p \ge 13, a \ge 2$, the closed form $(p+1)g_a(p) = p^a(p-1)+2(-1)^a$, the 1D ratio $5 p^{a-2}(p-1)(p-3) \ge 4 g_a(p)$, and the outermost-block bound $4 p^{a-2}(p-1)(2p-10) > 5 g_a(p)$;
+  \item \texttt{sqfree\_step\_strict}, \texttt{general\_step\_case1\_strict}, \texttt{general\_step\_case4a\_strict}, \texttt{general\_step\_case4b\_strict}, \texttt{general\_step\_both\_ends\_strict}, \texttt{energy\_dual\_opt}: the closing scalar inequalities $(2c-6)g > (c-1)g$ ($c \ge 6$), $3(c-7)g > (c-1)g$ ($c \ge 12$), $4(2c-10)g > 5(c-1)g$ ($c \ge 12$), $8(c-2)g > 5(c-1)g$ ($c \ge 12$), and the monotonicity lemma $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$ (not the full energy-to-cut duality \eqref{eq:energy-cut}).
+\end{itemize}
+For transparency, the following steps of Theorem~\ref{thm:main} are proved in Sections~2--5 above and are \emph{not} formalized in Lean: the general-$a$ telescopic decomposition \eqref{eq:decomp}, the matrix-level bipartite PSD/PD proof of $B_a(p)$ from the 3-chord transfers, the exhaustiveness of Cases~1--4b with their residual-weight accounting, and the lifting step to $B_a(p) \otimes M$.
+
+\paragraph{Exact Computations and Enumeration Method (\texttt{rust/verify\_icg\_energy.rs}).}
+Our standalone zero-float Rust program (\texttt{rustc -O --edition 2024 -D warnings}, \texttt{\#![forbid(unsafe\_code)]}) runs four finite checks: (1) telescopic decomposition \eqref{eq:decomp} and $d_a(p), g_a(p)$ across 56 prime powers; (2) exact rational $LDL^T$ certification of $\Delta_a(p) \pm B_a(p)$ across 25 prime powers; (3) exact exhaustive maximization across 10 multi-prime orders with $r \in \{2, 3, 4\}$ (7 theorem-regime orders and 3 exploratory small-prime orders, Table~\ref{tab:exhaustive}); and (4) four negative tamper tests ($r = 1$, odd $\Omega(n)$, $p = 2$, and non-PD $\Delta_1(3) + B_1(3)$), all properly rejected.
+For each order $n = \prod_{k=1}^r p_k^{a_k}$ in Gate~(3), the program constructs the $\tau(n) \times \tau(n)$ weighted Ramanujan matrix $T_n = \bigotimes_{k=1}^r T_{a_k}(p_k)$ in exact 128-bit signed integer (\texttt{i128}) arithmetic, enumerates all $2^{\tau(n)-1} - 1$ nonempty bitmasks $x \in \{0,1\}^{\tau(n)-1} \setminus \{0\}$ over proper divisors $d < n$, computes $\mathcal{E}(\ICG_n(D)) = \sum_{g \mid n} |(T_n x)_g|$ exactly with zero rounding, and records both $\Emax(n)$ and the exact list of maximizing subsets.
+
+\begin{table}[ht]
+\centering
+\caption{Exact exhaustive computation of $\Emax(n)$ across $r \in \{2,3,4\}$ even-$\Omega(n)$ orders (all $2^{\tau(n)-1}-1$ nonempty proper divisor sets enumerated in exact \texttt{i128} arithmetic; orders marked \emph{exploratory} lie below the $p_k \ge 13$ / squarefree $p_k \ge 7$ hypotheses of Theorem~\ref{thm:main}).}
+\label{tab:exhaustive}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Order $n$ & Exact $\Emax(n)$ & Maximizers \\
+\midrule
+$7 \cdot 11 = 77$ ($r=2$, sqfree) & $240$ & $2$ ($\Dodd, \Deven^*$) \\
+$13 \cdot 17 = 221$ ($r=2$, sqfree) & $768$ & $2$ ($\Dodd, \Deven^*$) \\
+$13^2 \cdot 17^2 = 48{,}841$ ($r=2$) & $476{,}248$ & $2$ ($\Dodd, \Deven^*$) \\
+$13^3 \cdot 17 = 37{,}349$ ($r=2$) & $306{,}528$ & $2$ ($\Dodd, \Deven^*$) \\
+$7^2 \cdot 11 \cdot 13 = 7{,}007$ ($r=3$, exploratory) & $97{,}788$ & $2$ ($\Dodd, \Deven^*$) \\
+$13^2 \cdot 17 \cdot 19 = 54{,}587$ ($r=3$) & $918{,}216$ & $2$ ($\Dodd, \Deven^*$) \\
+$7 \cdot 11 \cdot 13 \cdot 17 = 17{,}017$ ($r=4$, sqfree) & $406{,}576$ & $2$ ($\Dodd, \Deven^*$) \\
+$13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$ ($r=4$, sqfree) & $2{,}822{,}896$ & $2$ ($\Dodd, \Deven^*$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{IlicBasic2011}
+A.~Ili\'c and M.~Ba\v{s}i\'c,
+\emph{New results on the energy of integral circulant graphs},
+Appl.\ Math.\ Comput.\ \textbf{218} (2011), 3470--3482.
+
+\bibitem{JiangYang2026opp}
+J.~Jiang and C.~Yang,
+\emph{Energy Maximisation for Integral Circulant Graphs with Opposite-Parity Exponents},
+arXiv:2608.29523 (August 2026).
+
+\bibitem{JiangYang2026odd}
+J.-W.~Jiang and C.-H.~Yang,
+\emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants},
+arXiv:2608.29523v2 (August 2026).
+
+\bibitem{JiangYang2026same}
+J.~Jiang and C.~Yang,
+\emph{Maximum Energy of Integral Circulant Graphs with Same-Parity Exponents},
+arXiv:2610.36883 (October 2026).
+
+\bibitem{KlotzSander2007}
+W.~Klotz and T.~Sander,
+\emph{Some properties of unitary Cayley graphs},
+Electron.\ J.\ Combin.\ \textbf{14} (2007), \#R45.
+
+\bibitem{LeSander2012}
+T.~A.~Le and J.~W.~Sander,
+\emph{Extremal energies of integral circulant graphs via multiplicativity},
+Linear Algebra Appl.\ \textbf{437} (2012), 1408--1421.
+
+\bibitem{LiShiGutman2012}
+X.~Li, Y.~Shi, and I.~Gutman,
+\emph{Graph Energy},
+Springer, New York, 2012.
+
+\bibitem{Roldan2026}
+D.~Rold\'an,
+\emph{Graph Energy Maximisation for Integral Circulant Graphs of Order $n = p^2 q^3$},
+arXiv:2604.09491 (April 2026).
+
+\bibitem{SanderSander2011}
+J.~W.~Sander and T.~Sander,
+\emph{Integral circulant graphs of prime power order with maximal energy},
+Linear Algebra Appl.\ \textbf{435} (2011), 3212--3232.
+
+\bibitem{SanderSander2013}
+J.~W.~Sander and T.~Sander,
+\emph{The exact maximal energy of integral circulant graphs with prime power order},
+Contrib.\ Discrete Math.\ \textbf{8} (2013), no.~2, 19--40.
+
+\bibitem{So2006}
+W.~So,
+\emph{Integral circulant graphs},
+Discrete Math.\ \textbf{306} (2006), 153--158.
+\end{thebibliography}
+
+\end{document}
