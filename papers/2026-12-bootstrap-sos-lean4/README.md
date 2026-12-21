@@ -6,5 +6,6 @@ Author: MingKai Su
 
 ## Verification
 
+- **Paper PDFs**: `main.pdf` (English), `main_zh.pdf` (Chinese edition)
 - **Rust zero-float verifier**: `cd rust_verifier && cargo test --release`
 - **Lean 4.36.0 pure-kernel proofs**: `cd lean && lake build`
