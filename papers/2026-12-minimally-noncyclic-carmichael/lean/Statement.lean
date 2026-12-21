@@ -281,7 +281,7 @@ def K7CollapseD1Eq5ForcesM73 : Prop :=
       oddProd [5, d2, d3, d4, d5, d6, d7] - 1 →
     m = 73
 
-/-- `k = 7` collapse for `d_1 = 1`: forces `m ∈ {73, 85, 97, 109}`. -/
+/-- `k = 7` collapse for `d_1 = 1`: forces `m ∈ {97, 109}` (via `m > 96` from strict prefix gap). -/
 def K7CollapseD1Eq1ForcesMIn : Prop :=
   ∀ (d2 d3 d4 d5 d6 d7 m : Nat),
     1 < d2 → d2 < d3 → d3 < d4 → d4 < d5 → d5 < d6 → d6 < d7 →
@@ -289,7 +289,7 @@ def K7CollapseD1Eq1ForcesMIn : Prop :=
     (∀ d ∈ [d2, d3, d4, d5, d6, d7], d % 3 = 2) →
     2 * m * [1, d2, d3, d4, d5, d6, d7].prod =
       oddProd [1, d2, d3, d4, d5, d6, d7] - 1 →
-    m = 73 ∨ m = 85 ∨ m = 97 ∨ m = 109
+    m = 97 ∨ m = 109
 
 /-- Open Conjecture: for all `k ≥ 3`, `561` and `6601` are the only
     minimally non-cyclic Carmichael numbers. (Pure `Prop` definition; unproved.) -/

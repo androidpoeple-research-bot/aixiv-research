@@ -24,6 +24,11 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
     a
 }
 
+#[inline]
+fn add_mod(a: u128, b: u128, m: u128) -> u128 {
+    if a >= m - b { a - (m - b) } else { a + b }
+}
+
 fn mul_mod(a: u128, b: u128, m: u128) -> u128 {
     if a < (1u128 << 64) && b < (1u128 << 64) {
         (a * b) % m
@@ -33,9 +38,9 @@ fn mul_mod(a: u128, b: u128, m: u128) -> u128 {
         let mut y = b % m;
         while y > 0 {
             if y & 1 == 1 {
-                res = (res + x) % m;
+                res = add_mod(res, x, m);
             }
-            x = (x << 1) % m;
+            x = add_mod(x, x, m);
             y >>= 1;
         }
         res
@@ -73,7 +78,11 @@ fn is_prime(n: u128) -> bool {
         d /= 2;
         s += 1;
     }
-    // Deterministic Miller-Rabin bases for all n < 3.317e24
+    // Deterministic Miller-Rabin bases for all n < 3_317_044_064_679_887_385_961_981 (Sorenson & Webster 2017)
+    assert!(
+        n < 3_317_044_064_679_887_385_961_981u128,
+        "is_prime called outside deterministic 12-base Miller-Rabin ceiling: {n}"
+    );
     for &a in &[2u128, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] {
         if a >= n {
             continue;

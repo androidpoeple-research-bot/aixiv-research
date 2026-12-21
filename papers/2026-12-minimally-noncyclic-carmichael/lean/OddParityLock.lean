@@ -4,6 +4,8 @@
   Pure Lean 4 Init-only: zero external dependencies, zero sorry, zero native_decide.
 -/
 
+import PolynomialNoGo
+
 namespace MinimallyNonCyclicOddParityLock
 
 /-- Standard primality over `Nat`. -/
@@ -709,8 +711,8 @@ theorem k7_collapse_d1_eq_5_forces_m_73
   omega
 
 /-- **`k = 7` Collapse (`d₁ = 1`)**:
-    Forces `m < 121`; combined with `m ≡ 1 (mod 12)` and `m ≥ 73`, forces
-    `m ∈ {73, 85, 97, 109}`. -/
+    Forces `m > 96` via `strict_prefix_gap` (`r = 1, d₁ = 1, p₁ = 3`) and `m < 121`;
+    combined with `m ≡ 1 (mod 12)`, forces `m ∈ {97, 109}`. -/
 theorem k7_collapse_d1_eq_1_forces_m_in
     (d2 d3 d4 d5 d6 d7 m : Nat)
     (h12 : 1 < d2) (h23 : d2 < d3) (h34 : d3 < d4)
@@ -719,12 +721,17 @@ theorem k7_collapse_d1_eq_1_forces_m_in
     (hmod3 : ∀ d ∈ [d2, d3, d4, d5, d6, d7], d % 3 = 2)
     (heq : 2 * m * [1, d2, d3, d4, d5, d6, d7].prod =
            oddProd [1, d2, d3, d4, d5, d6, d7] - 1) :
-    m = 73 ∨ m = 85 ∨ m = 97 ∨ m = 109 := by
+    m = 97 ∨ m = 109 := by
   have hm12 := odd_k_mod12_lock_d1_eq_1 [d2, d3, d4, d5, d6, d7] m (by simp)
     hall_odd hmod3 heq
-  have hpos : ∀ d ∈ [1, d2, d3, d4, d5, d6, d7], 1 ≤ d := by
-    intro d hd; simp at hd; rcases hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-  have hm73 := k7_m_ge_73_of_mod12 [1, d2, d3, d4, d5, d6, d7] m rfl hpos hm12 heq
+  have hgap := MinimallyNonCyclicPolynomialNoGo.strict_prefix_gap
+    [1] [d2, d3, d4, d5, d6, d7] m
+    (by simp) (by simp)
+    (by intro d hd; simp at hd; omega)
+    (by intro d hd; simp at hd; rcases hd with rfl | rfl | rfl | rfl | rfl | rfl <;> omega)
+    heq
+  have hm96 : 96 < m := by
+    simpa [MinimallyNonCyclicPolynomialNoGo.oddProd] using hgap
   have h2_odd := hall_odd d2 (by simp); have h2_3 := hmod3 d2 (by simp)
   have h3_odd := hall_odd d3 (by simp); have h3_3 := hmod3 d3 (by simp)
   have h4_odd := hall_odd d4 (by simp); have h4_3 := hmod3 d4 (by simp)

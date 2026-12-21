@@ -103,6 +103,11 @@ fn gcd(mut a: u128, mut b: u128) -> u128 {
     a
 }
 
+#[inline]
+fn add_mod(a: u128, b: u128, m: u128) -> u128 {
+    if a >= m - b { a - (m - b) } else { a + b }
+}
+
 fn mul_mod(a: u128, b: u128, m: u128) -> u128 {
     if a < (1u128 << 64) && b < (1u128 << 64) {
         (a * b) % m
@@ -112,9 +117,9 @@ fn mul_mod(a: u128, b: u128, m: u128) -> u128 {
         let mut y = b % m;
         while y > 0 {
             if y & 1 == 1 {
-                res = (res + x) % m;
+                res = add_mod(res, x, m);
             }
-            x = (x << 1) % m;
+            x = add_mod(x, x, m);
             y >>= 1;
         }
         res
@@ -152,7 +157,11 @@ fn is_prime(n: u128) -> bool {
         d /= 2;
         s += 1;
     }
-    // Deterministic Miller-Rabin bases for all n < 3.317e24
+    // Deterministic Miller-Rabin bases for all n < 3_317_044_064_679_887_385_961_981 (Sorenson & Webster 2017)
+    assert!(
+        n < 3_317_044_064_679_887_385_961_981u128,
+        "is_prime called outside deterministic 12-base Miller-Rabin ceiling: {n}"
+    );
     for &a in &[2u128, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] {
         if a >= n {
             continue;
@@ -392,9 +401,14 @@ fn search(
     if d < d_lb {
         d = align_mod6_eq5(d_lb);
     }
-    while let Some(ok) = try_upper_bound_ok_raw(m, p_cur, d_cur, d, rem) {
-        if !ok {
-            break;
+    loop {
+        match try_upper_bound_ok_raw(m, p_cur, d_cur, d, rem) {
+            Some(true) => {}
+            Some(false) => break,
+            None => {
+                stats.overflowed = true;
+                return;
+            }
         }
         if gcd(d_cur, d) == 1 && is_prime(2 * d + 1) {
             let (next_p, next_d) = match (p_cur.checked_mul(2 * d + 1), d_cur.checked_mul(d)) {
@@ -482,9 +496,14 @@ fn search_raw(
     if d < d_lb {
         d = align_mod6_eq5(d_lb);
     }
-    while let Some(ok) = try_upper_bound_ok_raw(m, p_cur, d_cur, d, rem) {
-        if !ok {
-            break;
+    loop {
+        match try_upper_bound_ok_raw(m, p_cur, d_cur, d, rem) {
+            Some(true) => {}
+            Some(false) => break,
+            None => {
+                stats.overflowed = true;
+                return;
+            }
         }
         if gcd(d_cur, d) == 1 && is_prime(2 * d + 1) {
             let (next_p, next_d) = match (p_cur.checked_mul(2 * d + 1), d_cur.checked_mul(d)) {
@@ -594,6 +613,7 @@ fn main() {
     let mut total_leaves = 0u64;
     let mut total_sols = Vec::new();
     let mut any_aborted = false;
+    let mut any_overflowed = false;
 
     for &(d1, m, start_idx, node_limit) in &forced_points {
         let t0 = Instant::now();
@@ -620,7 +640,7 @@ fn main() {
         );
         let elapsed_ms = t0.elapsed().as_millis();
         let status = if stats.overflowed {
-            any_aborted = true;
+            any_overflowed = true;
             "OPEN (u128/U256 overflow)"
         } else if stats.aborted {
             any_aborted = true;
@@ -651,7 +671,7 @@ fn main() {
         total_leaves,
         total_sols.len(),
         t_total.elapsed().as_millis(),
-        if any_aborted { "PARTIAL" } else { "EXHAUSTIVE" }
+        if any_aborted || any_overflowed { "PARTIAL" } else { "EXHAUSTIVE" }
     );
     println!();
 
@@ -659,8 +679,13 @@ fn main() {
     for (m, ps) in &total_sols {
         println!("  [SOLUTION] m={m}, ps={ps:?}");
     }
-    if any_aborted {
-        println!("NOTE: (d_1=1, m=97) hit the 5,000,000-node safety cap (near-boundary margin m*d_1 - 32*p_1 = 1); run with --all for unbounded search.");
+    if any_overflowed || any_aborted {
+        if any_overflowed {
+            println!("NOTE: Open branch(es) exceeded u128/U256 exact product range (e.g., (d_1=1, m=97) with margin m*d_1 - 32*p_1 = 1) and require BigInt + hyperbola bounding.");
+        }
+        if any_aborted {
+            println!("NOTE: Open branch(es) hit the node safety cap; run with --all for unbounded search.");
+        }
     } else {
         println!(
             "PASS: k = 7 all-odd, 3 ∤ D exhaustively certified ({} solutions across all 5 forced points).",
