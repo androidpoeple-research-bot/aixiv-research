@@ -2,16 +2,20 @@
 
 //! Zero-float exact verifier for:
 //! "Exact Maximal Energy of Multi-Prime Even-Total-Exponent Integral Circulant Graphs
-//!  via Sum-of-Squares Bipartite Cut Induction"
+//!  via Sum-of-Squares Bipartite Cut Induction" (v5: p_k >= 7 general prime powers,
+//!  p_k >= 5 squarefree, and mixed 5^1 * prod_{k>=2} p_k^{a_k} with p_k >= 11)
 //!
 //! Checks:
-//! 1. Exact telescopic decomposition of B_a(p) into H_j(p) + (E_a or H_1(p-1)).
-//! 2. Exact rational LDL^T PSD/PD certification of Delta(H_j(c)) +/- H_j(c) and Delta_a(p) +/- B_a(p).
-//! 3. Exact closed-form identities for d_a(p), g_a(p), d_a(p) >= 3 g_a(p), and 1D 4/5 cut ratio.
-//! 4. Exact exhaustive energy maximization across all 2^(tau(n)-1)-1 nonempty proper divisor sets
-//!    for r = 2, 3, 4 multi-prime even-Omega(n) orders (including p >= 13, squarefree p >= 7,
-//!    and exploratory p = 3, 5 cases).
-//! 5. Negative tamper tests (p=2, odd Omega(n), r=1 single prime power, off-by-1 energy, tampered SOS bound).
+//! 1. Exact telescopic decomposition of B_a(p) into H_j(p) + (E_a or H_1(p-1)),
+//!    exact 2-step identity g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2, 1D 2/3 ratio for p >= 7,
+//!    and outermost block dominance for p >= 11.
+//! 2. Exact rational LDL^T PSD/PD certification of Delta_a(p) +/- B_a(p) across p in {5,7,11,13,17}.
+//! 3. Exact exhaustive energy maximization across all 2^(tau(n)-1)-1 nonempty proper divisor sets
+//!    for 14 multi-prime even-Omega(n) orders with r in {2, 3, 4} (12 theorem-regime orders
+//!    spanning squarefree p >= 5, general prime powers p >= 7, and mixed 5^1 * p_k >= 11,
+//!    plus 2 exploratory small-prime orders).
+//! 4. Five negative tamper tests (r=1, odd Omega(n), p=2, non-PD Delta_1(3)+B_1(3),
+//!    and non-PSD Delta(H_3(5))+H_3(5)).
 
 fn phi_pp(p: i128, k: u32) -> i128 {
     if k == 0 { 1 } else { (p - 1) * p.pow(k - 1) }
@@ -174,16 +178,31 @@ fn verify_telescopic_and_closed_forms() {
             assert_eq!(total, dc, "d_a(p) mismatch at p={p}, a={a}");
             assert_eq!(last_row, gc, "g_a(p) mismatch at p={p}, a={a}");
             assert!(dc >= 3 * gc, "d_a(p) >= 3 g_a(p) failed at p={p}, a={a}");
-            if p >= 13 && a >= 2 {
-                assert!(
-                    5 * p.pow(a - 2) * (p - 1) * (p - 3) >= 4 * gc,
-                    "1D 4/5 ratio failed at p={p}, a={a}"
+            if a >= 2 {
+                let gprev = g_closed(p, a - 2);
+                assert_eq!(
+                    gc - gprev,
+                    p.pow(a - 2) * (p - 1) * (p - 1),
+                    "g_a - g_{{a-2}} identity failed at p={p}, a={a}"
                 );
+                if p >= 7 {
+                    assert!(
+                        3 * p.pow(a - 2) * (p - 1) * (p - 3) + 2 * gprev >= 2 * gc,
+                        "1D 2/3 step inequality failed at p={p}, a={a}"
+                    );
+                }
+                if p >= 11 {
+                    let floor = (12 * p - 68).min(8 * p - 20);
+                    assert!(
+                        6 * gc < p.pow(a - 2) * (p - 1) * floor,
+                        "Outermost block dominance failed at p={p}, a={a}"
+                    );
+                }
             }
             checked += 1;
         }
     }
-    println!("[PASS] Gate 1: Telescopic decomposition, d_a(p), g_a(p), d>=3g, 4/5 ratio ({checked} pairs).");
+    println!("[PASS] Gate 1: Telescopic decomposition, d_a(p), g_a(p), g_a-g_{{a-2}}, 2/3 ratio (p>=7), outer dominance (p>=11) ({checked} pairs).");
 }
 
 fn verify_psd_certificates() {
@@ -295,15 +314,22 @@ fn exhaustive_check(factors: &[(i128, u32)]) -> (i128, i128, usize, bool) {
 
 fn verify_exhaustive_suite() {
     let cases: Vec<(&str, Vec<(i128, u32)>)> = vec![
-        ("7*11 (r=2 sqfree)", vec![(7, 1), (11, 1)]),
-        ("13*17 (r=2 sqfree)", vec![(13, 1), (17, 1)]),
-        ("13^2*17^2 (r=2)", vec![(13, 2), (17, 2)]),
-        ("13^3*17 (r=2)", vec![(13, 3), (17, 1)]),
-        ("7^2*11*13 (r=3)", vec![(7, 2), (11, 1), (13, 1)]),
-        ("13^2*17*19 (r=3)", vec![(13, 2), (17, 1), (19, 1)]),
-        ("7*11*13*17 (r=4 sqfree)", vec![(7, 1), (11, 1), (13, 1), (17, 1)]),
-        ("13*17*19*23 (r=4 sqfree)", vec![(13, 1), (17, 1), (19, 1), (23, 1)]),
-        // Exploratory small-prime cases (p=3,5) beyond our theorem's p>=13 / p>=7 bounds:
+        // Newly proved squarefree p_k >= 5 regime:
+        ("5*7 (r=2 sqfree, p>=5)", vec![(5, 1), (7, 1)]),
+        ("7*11 (r=2 sqfree, p>=5)", vec![(7, 1), (11, 1)]),
+        ("5*7*11*13 (r=4 sqfree, p>=5)", vec![(5, 1), (7, 1), (11, 1), (13, 1)]),
+        ("7*11*13*17 (r=4 sqfree, p>=5)", vec![(7, 1), (11, 1), (13, 1), (17, 1)]),
+        // Newly proved general prime-power p_k >= 7 regime:
+        ("7^2*11^2 (r=2, p>=7)", vec![(7, 2), (11, 2)]),
+        ("7^3*11 (r=2, p>=7)", vec![(7, 3), (11, 1)]),
+        ("7^2*11*13 (r=3, p>=7)", vec![(7, 2), (11, 1), (13, 1)]),
+        ("13^2*17^2 (r=2, p>=7)", vec![(13, 2), (17, 2)]),
+        ("13^3*17 (r=2, p>=7)", vec![(13, 3), (17, 1)]),
+        ("13^2*17*19 (r=3, p>=7)", vec![(13, 2), (17, 1), (19, 1)]),
+        ("13*17*19*23 (r=4 sqfree, p>=5)", vec![(13, 1), (17, 1), (19, 1), (23, 1)]),
+        // Newly proved mixed 5^1 * prod_{k>=2} p_k^{a_k} (p_k >= 11) regime:
+        ("5*11^2*13 (r=3 mixed 5^1)", vec![(5, 1), (11, 2), (13, 1)]),
+        // Exploratory small-prime orders below Theorem 1.2 (p=3 or 5^2):
         ("3*5*7*11 (r=4 exploratory)", vec![(3, 1), (5, 1), (7, 1), (11, 1)]),
         ("5^2*7*11 (r=3 exploratory)", vec![(5, 2), (7, 1), (11, 1)]),
     ];
@@ -317,11 +343,11 @@ fn verify_exhaustive_suite() {
 }
 
 fn verify_negative_tamper_tests() {
-    // 1. Single prime power r=1 (even exponent): checkerboard formula MUST FAIL (not optimal)
+    // 1. Single prime power r=1 (even exponent): checkerboard formula MUST FAIL
     let (best_r1, form_r1, _, ok_r1) = exhaustive_check(&[(13, 2)]);
     assert!(best_r1 > form_r1 && !ok_r1, "Tamper 1 failed: r=1 should beat checkerboard formula");
 
-    // 2. Odd Omega(n): even-Omega formula MUST FAIL (underestimates by prod_g)
+    // 2. Odd Omega(n): even-Omega formula MUST FAIL
     let (best_odd, form_odd, cnt_odd, ok_odd) = exhaustive_check(&[(7, 1), (11, 1), (13, 1)]);
     assert!(best_odd > form_odd && cnt_odd == 1 && !ok_odd, "Tamper 2 failed: odd Omega must not match even formula");
 
@@ -329,12 +355,27 @@ fn verify_negative_tamper_tests() {
     let (best_p2, form_p2, _, ok_p2) = exhaustive_check(&[(2, 1), (7, 1), (11, 1), (13, 1)]);
     assert!(best_p2 != form_p2 || !ok_p2, "Tamper 3 failed: p=2 must fail odd-prime theorem");
 
-    // 4. Tampered PSD check on p=3, a=1: Delta + B_1(3) is NOT PSD
-    let dm_3_1 = vec![vec![4i128 + 2, 2], vec![2, 1 - 1]]; // Delta + B for p=3, a=1: D=diag(4,1), B=[[2,2],[2,-1]]
+    // 4. Tampered PSD check on p=3, a=1: Delta + B_1(3) is NOT PD
+    let dm_3_1 = vec![vec![4i128 + 2, 2], vec![2, 1 - 1]];
     let (_, pd_3_1) = check_psd(&dm_3_1);
     assert!(!pd_3_1, "Tamper 4 failed: Delta + B_1(3) must fail PD");
 
-    println!("[PASS] Gate 4: All 4 negative tamper tests properly caught and rejected.");
+    // 5. Block-level boundary check: H_3(5) is NOT bipartite PSD (Delta + H_3(5) fails PSD)
+    let mut dp_h3_5 = vec![vec![0i128; 4]; 4];
+    for y in 0..4usize {
+        let mut rs = 0i128;
+        for x in 0..4usize {
+            rs += h_embedded(3, 3, 5, y as u32, x as u32);
+        }
+        for x in 0..4usize {
+            let h = h_embedded(3, 3, 5, y as u32, x as u32);
+            dp_h3_5[y][x] = if y == x { rs + h } else { h };
+        }
+    }
+    let (psd_h3_5, _) = check_psd(&dp_h3_5);
+    assert!(!psd_h3_5, "Tamper 5 failed: Delta(H_3(5)) + H_3(5) must fail PSD");
+
+    println!("[PASS] Gate 4: All 5 negative tamper tests properly caught and rejected.");
 }
 
 fn main() {
