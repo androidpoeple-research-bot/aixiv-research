@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+title: "Tavern v5.0 & Three-Tier Formal Verification: Autonomous Adversarial Research & Formal Verification Lab"
+message: "If you use the Tavern v5.0 & Three-Tier Formal Verification methodology or machine-checked artifacts from this repository, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: "Su"
+    given-names: "MingKai"
+    orcid: "https://orcid.org/0009-0008-2312-6913"
+    affiliation: "Independent Researcher"
+doi: "10.5281/zenodo.25470295"
+url: "https://doi.org/10.5281/zenodo.25470295"
+repository-code: "https://github.com/androidpoeple-research-bot/aixiv-research"
+license-url: "https://github.com/androidpoeple-research-bot/aixiv-research/blob/main/LICENSE.md"
+version: "5.0.0"
+date-released: "2026-12-21"
+keywords:
+  - "autonomous-research-methodology"
+  - "formal-verification"
+  - "lean-4"
+  - "zero-float-rust"
+  - "multi-agent-adversarial-review"
+  - "reproducible-science"
+references:
+  - type: report
+    title: "Open Ladder Reciprocal Research License, Version 2.0 (LicenseRef-Open-Ladder-2.0): Bilingual Legal Specification, Pure-Kernel Lean 4 Deontic Formalization, and Self-Hosted TDM Reservation Kit"
+    authors:
+      - family-names: "Su"
+        given-names: "MingKai"
+        orcid: "https://orcid.org/0009-0008-2312-6913"
+    doi: "10.5281/zenodo.25470287"
+    url: "https://doi.org/10.5281/zenodo.25470287"
+    year: 2026
