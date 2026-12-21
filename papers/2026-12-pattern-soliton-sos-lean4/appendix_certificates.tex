@@ -1,7 +1,7 @@
 % Auto-generated verbatim exact rational SOS certificates from certificates/certificates.json
 \appendix
 \section{Complete Exact Rational SOS Certificates}\label{app:certificates}
-This appendix prints every exact rational certificate verified by our zero-float Rust checker and pure-kernel Lean~4 formalization. For every symmetric Gram matrix $Q = Q^T$, we list all nonzero upper-triangular entries $Q_{ij} = Q_{ji}$ ($1 \le i \le j \le m$) verbatim in lowest terms (for the $3 \times 3$ matrices of Model~1B we display the full matrix directly). In all 15 cases, the polynomial identity $P_{\mathrm{cert}}(x,y,z) = v(x,y,z)^T Q v(x,y,z)$ holds identically in $\mathbb{Q}[x,y,z]$ and $Q \succ 0$ on the stated reduced basis $v$.
+This appendix prints every exact rational certificate verified by our zero-float Rust checker and pure-kernel Lean~4 formalization. For every symmetric Gram matrix $Q = Q^T$, we list all nonzero upper-triangular entries $Q_{ij} = Q_{ji}$ ($1 \le i \le j \le m$) verbatim in lowest terms (for the $3 \times 3$ matrices of Model~1B we display the full matrix directly). In all 18 cases (15 original periodic/kink certificates plus 3 site-centered odd $\phi^4$ kink certificates), the polynomial identities hold identically in $\mathbb{Q}[x,y,z]$ (or $\mathbb{Q}[x,y]$ and $\mathbb{Q}[x]$), with strictly positive definite rational Gram matrices $Q \succ 0$ on the stated reduced bases in 17 cases and a rank-2 positive semidefinite matrix $Q_{3\times 3} \succeq 0$ on $[1, u, u^2]^T$ (strictly positive definite on $[u, u^2]^T$) for the exact zero-gap uniform bound at $r = -1/4$ in Model~1B.
 \subsection{Model 1A: 1D Discrete Swift--Hohenberg (\texorpdfstring{$c=3, \gamma=1$}{c=3, gamma=1})}\label{app:sh1d}
 Here $x=u_{j-1}$, $y=u_j$, $z=u_{j+1}$, and the certified local identity is $e_{\mathrm{1D}}(x,y,z) - E_{\mathrm{LB}} - (T(x,y) - T(y,z)) = v(x,y,z)^T Q v(x,y,z)$.
 \paragraph{1D SH, $r = -1/5$, $E_{\mathrm{LB}} = 0$ (9$\times$9 Gram matrix, mode \texttt{facial\_zero}).}
@@ -220,3 +220,95 @@ $Q_{7,8} = -121/5670$ & $Q_{8,8} = 473/22680$ &  &  \\
 \hline
 \end{tabular}
 \end{center}
+
+\subsection{Model 2B: Site-Centered Odd Discrete \texorpdfstring{$\phi^4$}{phi4} Kink (\texorpdfstring{$u_0=0, u_L=1$}{u0=0, uL=1})}\label{app:site_kink}
+Here $x = u_j$, $y = u_{j+1}$ on the positive half-line $j = 0, \dots, L$ with $u_0 = 0$ and $u_L = 1$ (and odd reflection $u_{-j} = -u_j$). Each certificate uses the 4-dimensional bulk basis $v_{\mathrm{bulk}}(x,y) = (y-x,\; x^2-1,\; xy-1,\; y^2-1)^T$, the 3-dimensional origin basis $v_{\mathrm{orig}}(x) = (1,\; x,\; x^2)^T$, a broken-odd degree-4 superpotential $W(u) = w_1 u + w_2 u^2 + w_3 u^3 + w_4 u^4$, and scalar shift $c_0 \in \mathbb{Q}$ satisfying $E_{\mathrm{site,LB}} = 2(c_0 + W(1))$, $\ell_{\mathrm{bulk}}(x,y) - (W(y) - W(x)) = v_{\mathrm{bulk}}^T Q_{\mathrm{bulk}} v_{\mathrm{bulk}}$, and $\ell_{\mathrm{orig}}(x) - W(x) - c_0 = v_{\mathrm{orig}}^T Q_{\mathrm{orig}} v_{\mathrm{orig}}$ with $Q_{\mathrm{bulk}} \succ 0$ (rank~4) and $Q_{\mathrm{orig}} \succ 0$ (rank~3).
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1/4$, $E_{\mathrm{site,LB}} = 2361/5000$, $c_0 = 245041/21350000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{917739}{5337500}\,u + \frac{234839}{1067500}\,u^2 - \frac{305913}{5337500}\,u^3 - \frac{234839}{2135000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 913/9000$ & $Q^{\mathrm{bulk}}_{1,2} = 305913/10675000$ & $Q^{\mathrm{bulk}}_{1,3} = 305913/10675000$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 305913/10675000$ & $Q^{\mathrm{bulk}}_{2,2} = 8009/533750$ & $Q^{\mathrm{bulk}}_{2,4} = -53/4500$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 53/2250$ & $Q^{\mathrm{bulk}}_{4,4} = 250857/1067500$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 5092459/21350000$ & $Q^{\mathrm{orig}}_{1,2} = -917739/10675000$ & $Q^{\mathrm{orig}}_{1,3} = -4451387/21350000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 384311/5337500$ & $Q^{\mathrm{orig}}_{2,3} = 305913/10675000$ & $Q^{\mathrm{orig}}_{3,3} = 250857/1067500$ \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1/2$, $E_{\mathrm{site,LB}} = 6507/10000$, $c_0 = 50113/3050000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{242427}{762500}\,u + \frac{118293}{610000}\,u^2 - \frac{80809}{762500}\,u^3 - \frac{118293}{1220000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 53/250$ & $Q^{\mathrm{bulk}}_{1,2} = 80809/1525000$ & $Q^{\mathrm{bulk}}_{1,3} = 80809/1525000$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 80809/1525000$ & $Q^{\mathrm{bulk}}_{2,2} = 34207/1220000$ & $Q^{\mathrm{bulk}}_{2,4} = -19/1000$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 19/500$ & $Q^{\mathrm{bulk}}_{4,4} = 270793/1220000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 712387/3050000$ & $Q^{\mathrm{orig}}_{1,2} = -242427/1525000$ & $Q^{\mathrm{orig}}_{1,3} = -541891/3050000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 492317/3050000$ & $Q^{\mathrm{orig}}_{2,3} = 80809/1525000$ & $Q^{\mathrm{orig}}_{3,3} = 270793/1220000$ \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1$, $E_{\mathrm{site,LB}} = 1853/2000$, $c_0 = 70971/4270000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{148311}{266875}\,u + \frac{130049}{854000}\,u^2 - \frac{49437}{266875}\,u^3 - \frac{130049}{1708000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 1001/2250$ & $Q^{\mathrm{bulk}}_{1,2} = 49437/533750$ & $Q^{\mathrm{bulk}}_{1,3} = 49437/533750$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 49437/533750$ & $Q^{\mathrm{bulk}}_{2,2} = 83451/1708000$ & $Q^{\mathrm{bulk}}_{2,4} = -31/1125$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 62/1125$ & $Q^{\mathrm{bulk}}_{4,4} = 343549/1708000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 996529/4270000$ & $Q^{\mathrm{orig}}_{1,2} = -148311/533750$ & $Q^{\mathrm{orig}}_{1,3} = -299141/2135000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 1613819/4270000$ & $Q^{\mathrm{orig}}_{2,3} = 49437/533750$ & $Q^{\mathrm{orig}}_{3,3} = 343549/1708000$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Exact Rational Bond-Centered \texorpdfstring{$\phi^4$}{phi4} Kink Profiles}\label{app:bond_profiles}
+To make all five sub-continuum upper bounds $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ and all three Peierls--Nabarro barrier lower bounds $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}} > 0$ completely self-contained, Table~\ref{tab:bond_profiles} lists the exact rational bond-centered profiles $u_j = n_j / D$ ($D = 10{,}000$, $L = 32$, 34 sites $j = 0, \dots, 33$) used in both the Rust verifier and the pure-kernel Lean~4 proofs. Every profile is antisymmetric ($n_{33-j} = -n_j$), with $n_j = +10{,}000$ for all positive-half sites beyond the listed non-vacuum entries.
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Non-vacuum positive-half numerators $n_{17}, n_{18}, \dots$ (denominator $D = 10{,}000$, trailing entries equal $+10{,}000$, antisymmetric $n_{33-j} = -n_j$) and exact rational energies $E_{\mathrm{bond,UB}}$.}
+\label{tab:bond_profiles}
+\begin{tabular}{@{}lp{7.0cm}l@{}}
+\toprule
+$\kappa$ & Non-vacuum positive-half numerators $n_{17}, n_{18}, \dots$ & Exact $E_{\mathrm{bond,UB}}$ \\
+\midrule
+$1/4$ & \texttt{7564, 9746, 9974, 9997} & $7818153857188529/20000000000000000$ \\
+$1/2$ & \texttt{5624, 9182, 9858, 9975, 9996, 9999} & $1256787666365453/2000000000000000$ \\
+$1$ & \texttt{3749, 8026, 9446, 9850, 9960, 9989, 9997, 9999} & $4624350458333689/5000000000000000$ \\
+$2$ & \texttt{2561, 6486, 8533, 9420, 9775, 9914, 9967, 9987, 9995, 9998, 9999} & $26436131346200743/20000000000000000$ \\
+$4$ & \texttt{1787, 4930, 7139, 8474, 9211, 9598, 9797, 9898, 9949, 9974, 9987, 9994, 9997, 9998, 9999} & $4694066774686433/2500000000000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}
