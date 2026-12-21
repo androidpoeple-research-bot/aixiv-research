@@ -1,0 +1,7 @@
+[package]
+name = "hep_th_bootstrap_verifier"
+version = "0.1.0"
+edition = "2024"
+description = "Zero-float exact rational Hankel-SOS & Bareiss verifier for QM and 0D matrix model bootstrap certificates"
+
+[dependencies]

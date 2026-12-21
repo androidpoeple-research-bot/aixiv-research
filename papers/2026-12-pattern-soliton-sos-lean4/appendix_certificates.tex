@@ -1,0 +1,314 @@
+% Auto-generated verbatim exact rational SOS certificates from certificates/certificates.json
+\appendix
+\section{Complete Exact Rational SOS Certificates}\label{app:certificates}
+This appendix prints every exact rational certificate verified by our zero-float Rust checker and pure-kernel Lean~4 formalization. For every symmetric Gram matrix $Q = Q^T$, we list all nonzero upper-triangular entries $Q_{ij} = Q_{ji}$ ($1 \le i \le j \le m$) verbatim in lowest terms (for the $3 \times 3$ matrices of Model~1B we display the full matrix directly). In all 18 cases (15 original periodic/kink certificates plus 3 site-centered odd $\phi^4$ kink certificates), the polynomial identities hold identically in $\mathbb{Q}[x,y,z]$ (or $\mathbb{Q}[x,y]$ and $\mathbb{Q}[x]$), with strictly positive definite rational Gram matrices $Q \succ 0$ on the stated reduced bases in 17 cases and a rank-2 positive semidefinite matrix $Q_{3\times 3} \succeq 0$ on $[1, u, u^2]^T$ (strictly positive definite on $[u, u^2]^T$) for the exact zero-gap uniform bound at $r = -1/4$ in Model~1B.
+\subsection{Model 1A: 1D Discrete Swift--Hohenberg (\texorpdfstring{$c=3, \gamma=1$}{c=3, gamma=1})}\label{app:sh1d}
+Here $x=u_{j-1}$, $y=u_j$, $z=u_{j+1}$, and the certified local identity is $e_{\mathrm{1D}}(x,y,z) - E_{\mathrm{LB}} - (T(x,y) - T(y,z)) = v(x,y,z)^T Q v(x,y,z)$.
+\paragraph{1D SH, $r = -1/5$, $E_{\mathrm{LB}} = 0$ (9$\times$9 Gram matrix, mode \texttt{facial\_zero}).}
+\noindent Basis $v(x,y,z) = (z,\; \allowbreak y,\; \allowbreak x,\; \allowbreak z^2,\; \allowbreak yz,\; \allowbreak y^2,\; \allowbreak xz,\; \allowbreak xy,\; \allowbreak x^2)^T$.
+\begin{align*}
+T(a,b) &= \frac{17}{480}\,b^2 - \frac{17}{480}\,a^2 - \frac{5}{42}\,b^3 + \frac{5}{42}\,a^3 \\ &\quad + \frac{1}{12}\,b^4 - \frac{1}{12}\,a^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 257/480$ & $Q_{1,2} = 1/2$ & $Q_{1,3} = 1/2$ & $Q_{1,4} = -5/84$ \\
+$Q_{2,2} = 127/240$ & $Q_{2,3} = 1/2$ & $Q_{2,6} = -1/21$ & $Q_{3,3} = 257/480$ \\
+$Q_{3,9} = -5/84$ & $Q_{4,4} = 1/12$ & $Q_{4,6} = -1/40$ & $Q_{4,9} = -1/40$ \\
+$Q_{5,5} = 1/20$ & $Q_{6,6} = 1/12$ & $Q_{6,9} = -1/40$ & $Q_{7,7} = 1/20$ \\
+$Q_{8,8} = 1/20$ & $Q_{9,9} = 1/12$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{1D SH, $r = 0$, $E_{\mathrm{LB}} = -1/125$ (10$\times$10 Gram matrix, mode \texttt{full}).}
+\noindent Basis $v(x,y,z) = (1,\; \allowbreak z,\; \allowbreak y,\; \allowbreak x,\; \allowbreak z^2,\; \allowbreak yz,\; \allowbreak y^2,\; \allowbreak xz,\; \allowbreak xy,\; \allowbreak x^2)^T$.
+\begin{align*}
+T(a,b) &= -\frac{583}{5250}\,b^3 + \frac{583}{5250}\,a^3 + \frac{333}{4000}\,b^4 - \frac{333}{4000}\,a^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 1/125$ & $Q_{1,5} = -4/625$ & $Q_{1,6} = 1/125$ & $Q_{1,7} = -4/625$ \\
+$Q_{1,8} = 1/125$ & $Q_{1,9} = 1/125$ & $Q_{1,10} = -4/625$ & $Q_{2,2} = 641/1250$ \\
+$Q_{2,3} = 123/250$ & $Q_{2,4} = 123/250$ & $Q_{2,5} = -583/10500$ & $Q_{2,6} = 3/200$ \\
+$Q_{2,7} = -3/200$ & $Q_{2,8} = 3/200$ & $Q_{2,10} = -3/200$ & $Q_{3,3} = 641/1250$ \\
+$Q_{3,4} = 123/250$ & $Q_{3,5} = -3/200$ & $Q_{3,6} = 3/200$ & $Q_{3,7} = -146/2625$ \\
+$Q_{3,9} = 3/200$ & $Q_{3,10} = -3/200$ & $Q_{4,4} = 641/1250$ & $Q_{4,5} = -3/200$ \\
+$Q_{4,7} = -3/200$ & $Q_{4,8} = 3/200$ & $Q_{4,9} = 3/200$ & $Q_{4,10} = -583/10500$ \\
+$Q_{5,5} = 333/4000$ & $Q_{5,7} = -27/1000$ & $Q_{5,9} = -1/250$ & $Q_{5,10} = -27/1000$ \\
+$Q_{6,6} = 27/500$ & $Q_{6,8} = 1/250$ & $Q_{6,9} = 1/250$ & $Q_{6,10} = -1/250$ \\
+$Q_{7,7} = 167/2000$ & $Q_{7,8} = -1/250$ & $Q_{7,10} = -27/1000$ & $Q_{8,8} = 27/500$ \\
+$Q_{8,9} = 1/250$ & $Q_{9,9} = 27/500$ & $Q_{10,10} = 333/4000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{1D SH, $r = 1/2$, $E_{\mathrm{LB}} = -27/200$ (10$\times$10 Gram matrix, mode \texttt{full}).}
+\noindent Basis $v(x,y,z) = (1,\; \allowbreak z,\; \allowbreak y,\; \allowbreak x,\; \allowbreak z^2,\; \allowbreak yz,\; \allowbreak y^2,\; \allowbreak xz,\; \allowbreak xy,\; \allowbreak x^2)^T$.
+\begin{align*}
+T(a,b) &= -\frac{133}{1600}\,b^2 + \frac{133}{1600}\,a^2 - \frac{583}{5250}\,b^3 + \frac{583}{5250}\,a^3 \\ &\quad + \frac{333}{4000}\,b^4 - \frac{333}{4000}\,a^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 27/200$ & $Q_{1,5} = -609/20000$ & $Q_{1,6} = 3/50$ & $Q_{1,7} = -307/10000$ \\
+$Q_{1,8} = 3/50$ & $Q_{1,9} = 3/50$ & $Q_{1,10} = -609/20000$ & $Q_{2,2} = 19111/40000$ \\
+$Q_{2,3} = 11/25$ & $Q_{2,4} = 11/25$ & $Q_{2,5} = -583/10500$ & $Q_{2,6} = -1/500$ \\
+$Q_{2,7} = 1/500$ & $Q_{2,8} = -1/500$ & $Q_{2,10} = 1/500$ & $Q_{3,3} = 9553/20000$ \\
+$Q_{3,4} = 11/25$ & $Q_{3,5} = 1/500$ & $Q_{3,6} = -1/500$ & $Q_{3,7} = -146/2625$ \\
+$Q_{3,9} = -1/500$ & $Q_{3,10} = 1/500$ & $Q_{4,4} = 19111/40000$ & $Q_{4,5} = 1/500$ \\
+$Q_{4,7} = 1/500$ & $Q_{4,8} = -1/500$ & $Q_{4,9} = -1/500$ & $Q_{4,10} = -583/10500$ \\
+$Q_{5,5} = 333/4000$ & $Q_{5,7} = -27/1000$ & $Q_{5,9} = -27/1000$ & $Q_{5,10} = -27/1000$ \\
+$Q_{6,6} = 27/500$ & $Q_{6,8} = 27/1000$ & $Q_{6,9} = 27/1000$ & $Q_{6,10} = -27/1000$ \\
+$Q_{7,7} = 167/2000$ & $Q_{7,8} = -27/1000$ & $Q_{7,10} = -27/1000$ & $Q_{8,8} = 27/500$ \\
+$Q_{8,9} = 27/1000$ & $Q_{9,9} = 27/500$ & $Q_{10,10} = 333/4000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{1D SH, $r = 1$, $E_{\mathrm{LB}} = -3/8$ (10$\times$10 Gram matrix, mode \texttt{full}).}
+\noindent Basis $v(x,y,z) = (1,\; \allowbreak z,\; \allowbreak y,\; \allowbreak x,\; \allowbreak z^2,\; \allowbreak yz,\; \allowbreak y^2,\; \allowbreak xz,\; \allowbreak xy,\; \allowbreak x^2)^T$.
+\begin{align*}
+T(a,b) &= -\frac{1333}{8000}\,b^2 + \frac{1333}{8000}\,a^2 - \frac{1459}{13125}\,b^3 + \frac{1459}{13125}\,a^3 \\ &\quad + \frac{1667}{20000}\,b^4 - \frac{1667}{20000}\,a^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 3/8$ & $Q_{1,5} = -5221/100000$ & $Q_{1,6} = 541/5000$ & $Q_{1,7} = -2613/50000$ \\
+$Q_{1,8} = 541/5000$ & $Q_{1,9} = 541/5000$ & $Q_{1,10} = -5221/100000$ & $Q_{2,2} = 87559/200000$ \\
+$Q_{2,3} = 1959/5000$ & $Q_{2,4} = 1959/5000$ & $Q_{2,5} = -1459/26250$ & $Q_{2,6} = -51/5000$ \\
+$Q_{2,7} = 51/5000$ & $Q_{2,8} = -51/5000$ & $Q_{2,10} = 51/5000$ & $Q_{3,3} = 43777/100000$ \\
+$Q_{3,4} = 1959/5000$ & $Q_{3,5} = 51/5000$ & $Q_{3,6} = -51/5000$ & $Q_{3,7} = -1457/26250$ \\
+$Q_{3,9} = -51/5000$ & $Q_{3,10} = 51/5000$ & $Q_{4,4} = 87559/200000$ & $Q_{4,5} = 51/5000$ \\
+$Q_{4,7} = 51/5000$ & $Q_{4,8} = -51/5000$ & $Q_{4,9} = -51/5000$ & $Q_{4,10} = -1459/26250$ \\
+$Q_{5,5} = 1667/20000$ & $Q_{5,7} = -339/12500$ & $Q_{5,9} = -81/2500$ & $Q_{5,10} = -339/12500$ \\
+$Q_{6,6} = 339/6250$ & $Q_{6,8} = 81/2500$ & $Q_{6,9} = 81/2500$ & $Q_{6,10} = -81/2500$ \\
+$Q_{7,7} = 833/10000$ & $Q_{7,8} = -81/2500$ & $Q_{7,10} = -339/12500$ & $Q_{8,8} = 339/6250$ \\
+$Q_{8,9} = 81/2500$ & $Q_{9,9} = 339/6250$ & $Q_{10,10} = 1667/20000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{1D SH, $r = 2$, $E_{\mathrm{LB}} = -7/6$ (7$\times$7 Gram matrix, mode \texttt{facial\_r2}).}
+\noindent Basis $v(x,y,z) = (z + y + x,\; \allowbreak -2 - x + x^2,\; \allowbreak -2 - y + y^2,\; \allowbreak -2 - z + z^2,\; \allowbreak 1 + y + x + xy,\; \allowbreak 1 + z + y + yz,\; \allowbreak 1 + z + x + xz)^T$.
+\begin{align*}
+T(a,b) &= \frac{24837677}{631533213}\,b - \frac{7820225}{631533213}\,a - \frac{300232769}{842044284}\,b^2 - \frac{12752}{441323}\,ab \\ &\quad + \frac{283196237}{842044284}\,a^2 - \frac{194795543}{1263066426}\,b^3 + \frac{10134}{441323}\,ab^2 + \frac{10134}{441323}\,a^2b \\ &\quad + \frac{129135539}{1263066426}\,a^3 + \frac{64998302}{631533213}\,b^4 - \frac{828782}{210511071}\,ab^3 - \frac{5553}{441323}\,a^2b^2 \\ &\quad + \frac{2701802}{210511071}\,a^3b - \frac{45773771}{631533213}\,a^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 7/12$ & $Q_{1,2} = 1/36$ & $Q_{1,3} = 1/36$ & $Q_{1,4} = 1/36$ \\
+$Q_{1,5} = -26851945/254202048$ & $Q_{1,6} = -25224169/254202048$ & $Q_{1,7} = -59/576$ & $Q_{2,2} = 45773771/631533213$ \\
+$Q_{2,3} = -13673657/762606144$ & $Q_{2,4} = -43/1728$ & $Q_{2,5} = -1350901/210511071$ & $Q_{2,6} = -59/1728$ \\
+$Q_{3,3} = 427/5724$ & $Q_{3,4} = -24280121/762606144$ & $Q_{3,5} = 414391/210511071$ & $Q_{3,6} = 1350901/210511071$ \\
+$Q_{3,7} = -59/1728$ & $Q_{4,4} = 64998302/631533213$ & $Q_{4,5} = -59/1728$ & $Q_{4,6} = -414391/210511071$ \\
+$Q_{5,5} = 18471449/381303072$ & $Q_{5,6} = 59/1728$ & $Q_{5,7} = 59/1728$ & $Q_{6,6} = 19482329/381303072$ \\
+$Q_{6,7} = 59/1728$ & $Q_{7,7} = 43/864$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\subsection{Model 1B: 2D Discrete Swift--Hohenberg on the Square Lattice (\texorpdfstring{$c=4, \gamma=1$}{c=4, gamma=1})}\label{app:sh2d}
+Here $s = u_e+u_w+u_n+u_s$ and $u = u_c$. The exact decoupled Legendre-shift identity is $e_{\mathrm{2D}}(u,s) + \lambda(s - 4u) - E_{\mathrm{LB}} = \tfrac{1}{2}(s+\lambda)^2 + [1, u, u^2] Q_{3\times 3} [1, u, u^2]^T$.
+\paragraph{2D SH, $r = -1/4$, $\lambda = 0$, $E_{\mathrm{LB}} = 0$.}
+\[ Q_{3\times 3} = \begin{pmatrix} 0 & 0 & 0 \\ 0 & \frac{1}{8} & -\frac{1}{6} \\ 0 & -\frac{1}{6} & \frac{1}{4} \end{pmatrix}. \]
+\paragraph{2D SH, $r = 0$, $\lambda = -1/50$, $E_{\mathrm{LB}} = -3/200$.}
+\[ Q_{3\times 3} = \begin{pmatrix} \frac{37}{2500} & \frac{1}{25} & -\frac{117}{2000} \\ \frac{1}{25} & \frac{117}{1000} & -\frac{1}{6} \\ -\frac{117}{2000} & -\frac{1}{6} & \frac{1}{4} \end{pmatrix}. \]
+\paragraph{2D SH, $r = 1/2$, $\lambda = -3/50$, $E_{\mathrm{LB}} = -67/500$.}
+\[ Q_{3\times 3} = \begin{pmatrix} \frac{661}{5000} & \frac{3}{25} & -\frac{181}{1000} \\ \frac{3}{25} & \frac{14}{125} & -\frac{1}{6} \\ -\frac{181}{1000} & -\frac{1}{6} & \frac{1}{4} \end{pmatrix}. \]
+\paragraph{2D SH, $r = 2$, $\lambda = -37/200$, $E_{\mathrm{LB}} = -251/200$.}
+\[ Q_{3\times 3} = \begin{pmatrix} \frac{99031}{80000} & \frac{37}{100} & -\frac{139}{250} \\ \frac{37}{100} & \frac{14}{125} & -\frac{1}{6} \\ -\frac{139}{250} & -\frac{1}{6} & \frac{1}{4} \end{pmatrix}. \]
+\paragraph{2D SH, $r = 4$, $\lambda = -7/20$, $E_{\mathrm{LB}} = -227/50$.}
+\[ Q_{3\times 3} = \begin{pmatrix} \frac{3583}{800} & \frac{7}{10} & -\frac{2113}{2000} \\ \frac{7}{10} & \frac{113}{1000} & -\frac{1}{6} \\ -\frac{2113}{2000} & -\frac{1}{6} & \frac{1}{4} \end{pmatrix}. \]
+\subsection{Model 2: Discrete \texorpdfstring{$\phi^4$}{phi4} Kink / Polynomial Frenkel--Kontorova Lattice}\label{app:kink}
+Here $x=u_j$, $y=u_{j+1}$, $z=u_{j+2}$, and the 3-site discrete Bogomol'nyi SOS identity is $\frac{\kappa}{4}(y-x)^2 + \frac{\kappa}{4}(z-y)^2 + \frac{1}{12}((x^2-1)^2+(y^2-1)^2+(z^2-1)^2) - (W(y,z)-W(x,y)) = v(x,y,z)^T Q v(x,y,z)$, with odd cubic superpotential $W$ satisfying $2W(1,1) = E_{\mathrm{LB}}$.
+\noindent Shared facial-reduced basis vanishing on $\{\pm(1,1,1)\}$:
+\[ v(x,y,z) = (y - x,\; z - y,\; -1 + x^2,\; -1 + y^2,\; -1 + z^2,\; -1 + xy,\; -1 + yz,\; -1 + xz)^T. \]
+\paragraph{Discrete $\phi^4$ kink, $\kappa = 1/4$, $E_{\mathrm{LB}} = 73/200$ (8$\times$8 Gram matrix).}
+\begin{align*}
+W(a,b) &= \frac{219}{1600}\,b + \frac{219}{1600}\,a - \frac{30013}{528000}\,b^3 + \frac{5923}{528000}\,ab^2 \\ &\quad + \frac{5923}{528000}\,a^2b - \frac{30013}{528000}\,a^3.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 13817/378000$ & $Q_{1,2} = 2087/126000$ & $Q_{1,3} = 30013/1056000$ & $Q_{1,4} = 71/14080$ \\
+$Q_{1,5} = 4877/1056000$ & $Q_{1,6} = 19213/1056000$ & $Q_{1,7} = 531/70400$ & $Q_{1,8} = 4877/1056000$ \\
+$Q_{2,2} = 13817/378000$ & $Q_{2,3} = 4877/1056000$ & $Q_{2,4} = 71/14080$ & $Q_{2,5} = 30013/1056000$ \\
+$Q_{2,6} = 531/70400$ & $Q_{2,7} = 19213/1056000$ & $Q_{2,8} = 4877/1056000$ & $Q_{3,3} = 1/12$ \\
+$Q_{3,4} = -5489/378000$ & $Q_{3,5} = -4297/378000$ & $Q_{3,7} = 2441/189000$ & $Q_{4,4} = 1/12$ \\
+$Q_{4,5} = -5489/378000$ & $Q_{4,8} = -1697/126000$ & $Q_{5,5} = 1/12$ & $Q_{5,6} = 2441/189000$ \\
+$Q_{6,6} = 5489/189000$ & $Q_{6,7} = 1697/126000$ & $Q_{6,8} = -2441/189000$ & $Q_{7,7} = 5489/189000$ \\
+$Q_{7,8} = -2441/189000$ & $Q_{8,8} = 4297/189000$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Discrete $\phi^4$ kink, $\kappa = 1/2$, $E_{\mathrm{LB}} = 589/1000$ (8$\times$8 Gram matrix).}
+\begin{align*}
+W(a,b) &= \frac{1767}{8000}\,b + \frac{1767}{8000}\,a - \frac{54301}{528000}\,b^3 + \frac{15427}{528000}\,ab^2 \\ &\quad + \frac{15427}{528000}\,a^2b - \frac{54301}{528000}\,a^3.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 5293/63000$ & $Q_{1,2} = 1111/42000$ & $Q_{1,3} = 54301/1056000$ & $Q_{1,4} = 1247/352000$ \\
+$Q_{1,5} = 1/8448$ & $Q_{1,6} = 38749/1056000$ & $Q_{1,7} = 6527/352000$ & $Q_{1,8} = 1/8448$ \\
+$Q_{2,2} = 5293/63000$ & $Q_{2,3} = 1/8448$ & $Q_{2,4} = 1247/352000$ & $Q_{2,5} = 54301/1056000$ \\
+$Q_{2,6} = 6527/352000$ & $Q_{2,7} = 38749/1056000$ & $Q_{2,8} = 1/8448$ & $Q_{3,3} = 1/12$ \\
+$Q_{3,4} = -397/15750$ & $Q_{3,5} = -1121/63000$ & $Q_{3,7} = 709/31500$ & $Q_{4,4} = 1/12$ \\
+$Q_{4,5} = -397/15750$ & $Q_{4,8} = -143/8400$ & $Q_{5,5} = 1/12$ & $Q_{5,6} = 709/31500$ \\
+$Q_{6,6} = 397/7875$ & $Q_{6,7} = 143/8400$ & $Q_{6,8} = -709/31500$ & $Q_{7,7} = 397/7875$ \\
+$Q_{7,8} = -709/31500$ & $Q_{8,8} = 1121/31500$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Discrete $\phi^4$ kink, $\kappa = 1$, $E_{\mathrm{LB}} = 891/1000$ (8$\times$8 Gram matrix).}
+\begin{align*}
+W(a,b) &= \frac{2673}{8000}\,b + \frac{2673}{8000}\,a - \frac{90203}{528000}\,b^3 + \frac{31397}{528000}\,ab^2 \\ &\quad + \frac{31397}{528000}\,a^2b - \frac{90203}{528000}\,a^3.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 1111/5670$ & $Q_{1,2} = 253/7560$ & $Q_{1,3} = 90203/1056000$ & $Q_{1,4} = -1399/352000$ \\
+$Q_{1,5} = -16997/1056000$ & $Q_{1,6} = 75803/1056000$ & $Q_{1,7} = 16201/352000$ & $Q_{1,8} = -16997/1056000$ \\
+$Q_{2,2} = 1111/5670$ & $Q_{2,3} = -16997/1056000$ & $Q_{2,4} = -1399/352000$ & $Q_{2,5} = 90203/1056000$ \\
+$Q_{2,6} = 16201/352000$ & $Q_{2,7} = 75803/1056000$ & $Q_{2,8} = -16997/1056000$ & $Q_{3,3} = 1/12$ \\
+$Q_{3,4} = -757/22680$ & $Q_{3,5} = -649/45360$ & $Q_{3,7} = 937/45360$ & $Q_{4,4} = 1/12$ \\
+$Q_{4,5} = -757/22680$ & $Q_{4,8} = -157/7560$ & $Q_{5,5} = 1/12$ & $Q_{5,6} = 937/45360$ \\
+$Q_{6,6} = 757/11340$ & $Q_{6,7} = 157/7560$ & $Q_{6,8} = -937/45360$ & $Q_{7,7} = 757/11340$ \\
+$Q_{7,8} = -937/45360$ & $Q_{8,8} = 649/22680$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Discrete $\phi^4$ kink, $\kappa = 2$, $E_{\mathrm{LB}} = 13/10$ (8$\times$8 Gram matrix).}
+\begin{align*}
+W(a,b) &= \frac{39}{80}\,b + \frac{39}{80}\,a - \frac{7033}{26400}\,b^3 + \frac{2743}{26400}\,ab^2 \\ &\quad + \frac{2743}{26400}\,a^2b - \frac{7033}{26400}\,a^3.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 111/250$ & $Q_{1,2} = 9/250$ & $Q_{1,3} = 7033/52800$ & $Q_{1,4} = -721/88000$ \\
+$Q_{1,5} = -8531/264000$ & $Q_{1,6} = 29981/264000$ & $Q_{1,7} = 6143/88000$ & $Q_{1,8} = -8531/264000$ \\
+$Q_{2,2} = 111/250$ & $Q_{2,3} = -8531/264000$ & $Q_{2,4} = -721/88000$ & $Q_{2,5} = 7033/52800$ \\
+$Q_{2,6} = 6143/88000$ & $Q_{2,7} = 29981/264000$ & $Q_{2,8} = -8531/264000$ & $Q_{3,3} = 1/12$ \\
+$Q_{3,4} = -19/500$ & $Q_{3,5} = -1/100$ & $Q_{3,7} = 1/50$ & $Q_{4,4} = 1/12$ \\
+$Q_{4,5} = -19/500$ & $Q_{4,8} = -2/125$ & $Q_{5,5} = 1/12$ & $Q_{5,6} = 1/50$ \\
+$Q_{6,6} = 19/250$ & $Q_{6,7} = 2/125$ & $Q_{6,8} = -1/50$ & $Q_{7,7} = 19/250$ \\
+$Q_{7,8} = -1/50$ & $Q_{8,8} = 1/50$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Discrete $\phi^4$ kink, $\kappa = 4$, $E_{\mathrm{LB}} = 1863/1000$ (8$\times$8 Gram matrix).}
+\begin{align*}
+W(a,b) &= \frac{5589}{8000}\,b + \frac{5589}{8000}\,a - \frac{625637}{1584000}\,b^3 + \frac{256763}{1584000}\,ab^2 \\ &\quad + \frac{256763}{1584000}\,a^2b - \frac{625637}{1584000}\,a^3.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l l}
+\hline
+$Q_{1,1} = 4255/4536$ & $Q_{1,2} = 299/7560$ & $Q_{1,3} = 625637/3168000$ & $Q_{1,4} = -9107/352000$ \\
+$Q_{1,5} = -172763/3168000$ & $Q_{1,6} = 541637/3168000$ & $Q_{1,7} = 122279/1056000$ & $Q_{1,8} = -172763/3168000$ \\
+$Q_{2,2} = 4255/4536$ & $Q_{2,3} = -172763/3168000$ & $Q_{2,4} = -9107/352000$ & $Q_{2,5} = 625637/3168000$ \\
+$Q_{2,6} = 122279/1056000$ & $Q_{2,7} = 541637/3168000$ & $Q_{2,8} = -172763/3168000$ & $Q_{3,3} = 1/12$ \\
+$Q_{3,4} = -95/2268$ & $Q_{3,5} = -473/45360$ & $Q_{3,7} = 121/5670$ & $Q_{4,4} = 1/12$ \\
+$Q_{4,5} = -95/2268$ & $Q_{4,8} = -67/3780$ & $Q_{5,5} = 1/12$ & $Q_{5,6} = 121/5670$ \\
+$Q_{6,6} = 95/1134$ & $Q_{6,7} = 67/3780$ & $Q_{6,8} = -121/5670$ & $Q_{7,7} = 95/1134$ \\
+$Q_{7,8} = -121/5670$ & $Q_{8,8} = 473/22680$ &  &  \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Model 2B: Site-Centered Odd Discrete \texorpdfstring{$\phi^4$}{phi4} Kink (\texorpdfstring{$u_0=0, u_L=1$}{u0=0, uL=1})}\label{app:site_kink}
+Here $x = u_j$, $y = u_{j+1}$ on the positive half-line $j = 0, \dots, L$ with $u_0 = 0$ and $u_L = 1$ (and odd reflection $u_{-j} = -u_j$). Each certificate uses the 4-dimensional bulk basis $v_{\mathrm{bulk}}(x,y) = (y-x,\; x^2-1,\; xy-1,\; y^2-1)^T$, the 3-dimensional origin basis $v_{\mathrm{orig}}(x) = (1,\; x,\; x^2)^T$, a broken-odd degree-4 superpotential $W(u) = w_1 u + w_2 u^2 + w_3 u^3 + w_4 u^4$, and scalar shift $c_0 \in \mathbb{Q}$ satisfying $E_{\mathrm{site,LB}} = 2(c_0 + W(1))$, $\ell_{\mathrm{bulk}}(x,y) - (W(y) - W(x)) = v_{\mathrm{bulk}}^T Q_{\mathrm{bulk}} v_{\mathrm{bulk}}$, and $\ell_{\mathrm{orig}}(x) - W(x) - c_0 = v_{\mathrm{orig}}^T Q_{\mathrm{orig}} v_{\mathrm{orig}}$ with $Q_{\mathrm{bulk}} \succ 0$ (rank~4) and $Q_{\mathrm{orig}} \succ 0$ (rank~3).
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1/4$, $E_{\mathrm{site,LB}} = 2361/5000$, $c_0 = 245041/21350000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{917739}{5337500}\,u + \frac{234839}{1067500}\,u^2 - \frac{305913}{5337500}\,u^3 - \frac{234839}{2135000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 913/9000$ & $Q^{\mathrm{bulk}}_{1,2} = 305913/10675000$ & $Q^{\mathrm{bulk}}_{1,3} = 305913/10675000$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 305913/10675000$ & $Q^{\mathrm{bulk}}_{2,2} = 8009/533750$ & $Q^{\mathrm{bulk}}_{2,4} = -53/4500$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 53/2250$ & $Q^{\mathrm{bulk}}_{4,4} = 250857/1067500$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 5092459/21350000$ & $Q^{\mathrm{orig}}_{1,2} = -917739/10675000$ & $Q^{\mathrm{orig}}_{1,3} = -4451387/21350000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 384311/5337500$ & $Q^{\mathrm{orig}}_{2,3} = 305913/10675000$ & $Q^{\mathrm{orig}}_{3,3} = 250857/1067500$ \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1/2$, $E_{\mathrm{site,LB}} = 6507/10000$, $c_0 = 50113/3050000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{242427}{762500}\,u + \frac{118293}{610000}\,u^2 - \frac{80809}{762500}\,u^3 - \frac{118293}{1220000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 53/250$ & $Q^{\mathrm{bulk}}_{1,2} = 80809/1525000$ & $Q^{\mathrm{bulk}}_{1,3} = 80809/1525000$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 80809/1525000$ & $Q^{\mathrm{bulk}}_{2,2} = 34207/1220000$ & $Q^{\mathrm{bulk}}_{2,4} = -19/1000$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 19/500$ & $Q^{\mathrm{bulk}}_{4,4} = 270793/1220000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 712387/3050000$ & $Q^{\mathrm{orig}}_{1,2} = -242427/1525000$ & $Q^{\mathrm{orig}}_{1,3} = -541891/3050000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 492317/3050000$ & $Q^{\mathrm{orig}}_{2,3} = 80809/1525000$ & $Q^{\mathrm{orig}}_{3,3} = 270793/1220000$ \\
+\hline
+\end{tabular}
+\end{center}
+\paragraph{Site-centered odd $\phi^4$ kink, $\kappa = 1$, $E_{\mathrm{site,LB}} = 1853/2000$, $c_0 = 70971/4270000$ ($4\times 4$ bulk + $3\times 3$ origin).}
+\begin{align*}
+W(u) &= \frac{148311}{266875}\,u + \frac{130049}{854000}\,u^2 - \frac{49437}{266875}\,u^3 - \frac{130049}{1708000}\,u^4.
+\end{align*}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{bulk}}_{1,1} = 1001/2250$ & $Q^{\mathrm{bulk}}_{1,2} = 49437/533750$ & $Q^{\mathrm{bulk}}_{1,3} = 49437/533750$ \\
+$Q^{\mathrm{bulk}}_{1,4} = 49437/533750$ & $Q^{\mathrm{bulk}}_{2,2} = 83451/1708000$ & $Q^{\mathrm{bulk}}_{2,4} = -31/1125$ \\
+$Q^{\mathrm{bulk}}_{3,3} = 62/1125$ & $Q^{\mathrm{bulk}}_{4,4} = 343549/1708000$ &  \\
+\hline
+\end{tabular}
+\end{center}
+\begin{center}
+\scriptsize
+\begin{tabular}{l l l}
+\hline
+$Q^{\mathrm{orig}}_{1,1} = 996529/4270000$ & $Q^{\mathrm{orig}}_{1,2} = -148311/533750$ & $Q^{\mathrm{orig}}_{1,3} = -299141/2135000$ \\
+$Q^{\mathrm{orig}}_{2,2} = 1613819/4270000$ & $Q^{\mathrm{orig}}_{2,3} = 49437/533750$ & $Q^{\mathrm{orig}}_{3,3} = 343549/1708000$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\subsection{Exact Rational Bond-Centered \texorpdfstring{$\phi^4$}{phi4} Kink Profiles}\label{app:bond_profiles}
+To make all five sub-continuum upper bounds $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ and all three Peierls--Nabarro barrier lower bounds $\Delta E_{\mathrm{PN}} = E_{\mathrm{site}} - E_{\mathrm{bond}} > 0$ completely self-contained, Table~\ref{tab:bond_profiles} lists the exact rational bond-centered profiles $u_j = n_j / D$ ($D = 10{,}000$, $L = 32$, 34 sites $j = 0, \dots, 33$) used in both the Rust verifier and the pure-kernel Lean~4 proofs. Every profile is antisymmetric ($n_{33-j} = -n_j$), with $n_j = +10{,}000$ for all positive-half sites beyond the listed non-vacuum entries.
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Non-vacuum positive-half numerators $n_{17}, n_{18}, \dots$ (denominator $D = 10{,}000$, trailing entries equal $+10{,}000$, antisymmetric $n_{33-j} = -n_j$) and exact rational energies $E_{\mathrm{bond,UB}}$.}
+\label{tab:bond_profiles}
+\begin{tabular}{@{}lp{7.0cm}l@{}}
+\toprule
+$\kappa$ & Non-vacuum positive-half numerators $n_{17}, n_{18}, \dots$ & Exact $E_{\mathrm{bond,UB}}$ \\
+\midrule
+$1/4$ & \texttt{7564, 9746, 9974, 9997} & $7818153857188529/20000000000000000$ \\
+$1/2$ & \texttt{5624, 9182, 9858, 9975, 9996, 9999} & $1256787666365453/2000000000000000$ \\
+$1$ & \texttt{3749, 8026, 9446, 9850, 9960, 9989, 9997, 9999} & $4624350458333689/5000000000000000$ \\
+$2$ & \texttt{2561, 6486, 8533, 9420, 9775, 9914, 9967, 9987, 9995, 9998, 9999} & $26436131346200743/20000000000000000$ \\
+$4$ & \texttt{1787, 4930, 7139, 8474, 9211, 9598, 9797, 9898, 9949, 9974, 9987, 9994, 9997, 9998, 9999} & $4694066774686433/2500000000000000$ \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,5 +1,5 @@
 <!-- AIXIV-BADGES:START -->
-[![aiXiv:2612.07486](https://img.shields.io/badge/aiXiv-2612.07486-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07486) [![aiXiv:2612.07499](https://img.shields.io/badge/aiXiv-2612.07499-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07499)
+[![aiXiv:2612.07486](https://img.shields.io/badge/aiXiv-2612.07486-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07486) [![aiXiv:2612.07499](https://img.shields.io/badge/aiXiv-2612.07499-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07499) [![aiXiv:2612.03230](https://img.shields.io/badge/aiXiv-2612.03230-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03230) [![aiXiv:2612.03861](https://img.shields.io/badge/aiXiv-2612.03861-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03861) [![aiXiv:2612.03227](https://img.shields.io/badge/aiXiv-2612.03227-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03227) [![aiXiv:2612.03473](https://img.shields.io/badge/aiXiv-2612.03473-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03473) [![aiXiv:2612.03474](https://img.shields.io/badge/aiXiv-2612.03474-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03474)
 <!-- AIXIV-BADGES:END -->
 
 # aiXiv Autonomous Research & Formal Verification Lab
@@ -12,6 +12,13 @@ Machine-checked theoretical physics and mathematics research artifacts with full
 | :--- | :--- | :--- |
 | [2026-12: Exact Four-Regime Bounds for 2D Triangular $J_1$–$J_2$ Heisenberg AF](papers/2026-12-triangular-j1j2-hex7/) ([aiXiv:2612.07486](https://aixiv.online/abs/2612.07486)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (43/43) | [Discussion #3](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3) |
 | [2026-12: Exact Telescoping Eigenvalue Bounds for PI-QECCs](papers/2026-12-pi-qecc-bounds/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | [Discussion #1](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/1) |
+| [2026-12: Zero-Float Hankel-SOS Bootstrap Certificates](papers/2026-12-bootstrap-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/bootstrap-sos-lean4@ae04dc1261` |
+| [2026-12: Formal SOS Certificates for Chaotic Flows](papers/2026-12-chaotic-flows-sos-lean4/) ([aiXiv:2612.03474](https://aixiv.online/abs/2612.03474)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25` |
+| [2026-12: Exact Rational SOS Certificates for Frustrated Magnets](papers/2026-12-frustrated-magnets-sos-lean4/) ([aiXiv:2612.03473](https://aixiv.online/abs/2612.03473)) | Lean 4 + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/frustrated-magnets-sos-lean4@c36808833e` |
+| [2026-12: Exact Rational Certificates for Integrable Chains](papers/2026-12-integrable-chains-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/integrable-chains-sos-lean4@bfa214def2` |
+| [2026-12: Sparse-Pair Dilation Spillover in Lonely Runner Conjecture](papers/2026-12-lrc-chowla-lean4/) ([aiXiv:2612.03227](https://aixiv.online/abs/2612.03227)) | Lean 4 (Mathlib + `Init`) | Migrated from `androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44` |
+| [2026-12: Exact Rational SOS Certificates for Pattern & Soliton Lattices](papers/2026-12-pattern-soliton-sos-lean4/) ([aiXiv:2612.03861](https://aixiv.online/abs/2612.03861)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/pattern-soliton-sos-lean4@c60ef98f3e` |
+| [2026-12: Ten New Pure Qutrit EAQECCs](papers/2026-12-qutrit-eaqecc-lean4/) ([aiXiv:2612.03230](https://aixiv.online/abs/2612.03230)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/qutrit-eaqecc-lean4@75d0f8f830` |
 
 ## Verification Standards
 

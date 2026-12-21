@@ -1,0 +1,372 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={Zero-Float Exact Rational Hankel-SOS Bootstrap Certificates with Pure-Kernel Lean 4 Proofs for Non-Perturbative Quantum Mechanics and Matrix Models},
+  pdfauthor={Independent Theoretical Physics Preprint}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Zero-Float Exact Rational Hankel-SOS Bootstrap Certificates with Pure-Kernel Lean 4 Proofs for Non-Perturbative Quantum Mechanics and Matrix Models}}
+\author{MingKai Su}
+\date{December 11, 2026}
+
+\allowdisplaybreaks
+\emergencystretch=1.5em
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+The numerical matrix-and-quantum-mechanics bootstrap introduced by Han, Hartnoll, and Kruthoff and developed by Lin, Berenstein, Hulsey, Kazakov, and Zheng derives non-perturbative bounds on energy spectra and planar correlators from positivity of Hankel moment matrices combined with exact Schwinger--Dyson or commutator recursion relations. While strikingly tight in practice, standard implementations rely on floating-point semidefinite programming (SDP) solvers and discrete grid scans, leaving a formal gap between numerical exclusion plots and rigorous mathematical theorems. In this paper we close that gap completely by introducing a zero-float, exact rational Hankel sum-of-squares (SOS) and Bernstein-polynomial certification pipeline, backed by both an independent zero-float, zero-unsafe Rust verifier using Bareiss fraction-free arithmetic and a pure-kernel Lean 4 formalization built strictly on Lean 4 Init with zero Mathlib, zero sorry, zero native\_decide, and zero custom axioms. We apply this framework to two canonical non-perturbative models in high-energy theoretical physics: (1) one-dimensional quantum mechanics with quartic anharmonic oscillator ($H = p^2 + x^2 + g x^4$) and symmetric double-well ($H = p^2 - m^2 x^2 + g x^4$) potentials, certifying strict exact rational ground-state energy lower bounds including $E_0 > 227/200$ ($g=1/4$), $E_0 > 277/200$ ($g=1$, 99.47\% of the exact ground-state energy, surpassing the degree-(1,2) Weyl-algebra operator SOS ceiling of $383/324 \approx 1.1821$), $E_0 > 231/100$ ($g=10$), $E_0 > 11/100 > 0$ ($\mu=-2, g=1$, rigorously proving barrier lifting above the classical maximum $V(0)=0$), and $E_0 > -23/5$ ($\mu=-5, g=1$); and (2) the zero-dimensional Hermitian one-matrix model $V(X) = \frac{1}{2} X^2 + \frac{g}{4} X^4$ in the large-$N$ planar limit across $g \in \{1/4, 1, 10\}$ and truncation levels $K \in \{3, 4, 5\}$, certifying two-sided exact rational intervals bracketing the exact Brezin--Itzykson--Parisi--Zuber planar correlator $t_2$ down to width $4.0 \times 10^{-6}$ (for $g=1/4$, $370369/500000 < t_2 < 370371/500000$ around $20/27$) together with implied bounds on $t_4 = (1-t_2)/g$. All 17 main Lean 4 theorems pass independent kernel checking via leanchecker with only the standard axioms propext, Classical.choice, and Quot.sound, and complete explicit rational certificates are printed verbatim in the text and appendices.
+\end{abstract}
+
+\noindent\textbf{Categories:} \texttt{hep-th} (primary); \texttt{math-ph}, \texttt{quant-ph} (cross-listed).
+
+\section{Introduction}
+\label{sec:intro}
+
+Non-perturbative bootstrap methods based on operator and moment-matrix positivity have opened a new avenue for solving strongly coupled quantum-mechanical systems and large-$N$ matrix models. Following the foundational work of Lin~\cite{Lin2020} on random matrix models and Han, Hartnoll, and Kruthoff~\cite{HanHartnollKruthoff2020} on matrix quantum mechanics, Berenstein and Hulsey~\cite{BerensteinHulsey2021} and Kazakov and Zheng~\cite{KazakovZheng2022} demonstrated that imposing positivity of the truncated Hankel moment matrix $M_{ij} = \langle x^{i+j} \rangle \succeq 0$ alongside exact Schwinger--Dyson or commutator recursion relations rapidly carves out exponentially shrinking islands around exact non-perturbative observables.
+
+Despite their remarkable numerical precision, conventional bootstrap workflows suffer from two structural limitations that prevent their outputs from standing as rigorous mathematical theorems:
+\begin{enumerate}
+  \item \textbf{Floating-point SDP uncertainty:} Interior-point SDP solvers operate in IEEE-754 floating-point arithmetic. Near the boundary of the feasible region, Hankel matrices become notoriously ill-conditioned, so a reported ``infeasible'' status can arise from numerical rounding or dual-feasibility tolerances rather than genuine algebraic inconsistency.
+  \item \textbf{Pointwise grid discretization:} Standard quantum-mechanical and matrix-model bootstrap scans test feasibility at finitely many sample values of the energy $E$ or the first unknown moment $t_2$. Proving that $E_0 > E_{\mathrm{LB}}$ or $L < t_2 < U$ requires ruling out an entire \emph{continuum} of real parameter values, not merely a discrete mesh.
+\end{enumerate}
+
+In this paper, we resolve both limitations simultaneously by turning the non-perturbative Hankel bootstrap into a \emph{zero-float, computer-verified algebraic theorem prover} built on a three-pillar verification triad:
+\begin{enumerate}
+  \item \textbf{Candidate generation and exact rationalization:} A floating-point solver is used solely as an untrusted oracle to search for candidate dual witness vectors on adaptively refined parameter subintervals $[a_\ell, b_\ell]$. Every candidate dual vector, weight, and subinterval endpoint is rationalized to exact fractions $p/q \in \mathbb{Q}$ and serialized in a self-contained JSON artifact (\texttt{certificates.json}).
+  \item \textbf{Independent zero-float Rust verifier:} A standalone Rust executable (\texttt{\#![forbid(unsafe\_code)]}, \texttt{\#![deny(warnings)]}, zero external dependencies, zero floating-point types) verifies all 14 certificates using exact arbitrary-precision integer/rational arithmetic, Bareiss fraction-free integer determinant PSD checks~\cite{Bareiss1968}, exact rational Bernstein-basis positivity checks on every subinterval, and 6 negative tamper tests confirming that perturbed invalid certificates are deterministically rejected.
+  \item \textbf{Pure-kernel Lean 4 formalization:} A self-contained Lean 4 library built strictly on Lean 4 \texttt{Init} (zero Mathlib, 16\,MB total build footprint) separates human-auditable physics definitions (\texttt{Statements.lean}), exact rational verification and soundness proofs over any linearly ordered field $F$ (\texttt{Engine.lean}), certificate data (\texttt{Certificates.lean}), and pure-kernel theorem instantiations (\texttt{Proofs.lean}). All 17 main theorems are proved using pure-kernel \texttt{by decide} with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms, and are independently validated by \texttt{leanchecker}.
+\end{enumerate}
+
+The mathematical heart of our approach is a simple, completely general observation. On any closed parameter interval $[a, b] \subset \mathbb{R}$, a finite positive rational combination of even and odd Hankel quadratic forms produces a univariate polynomial $P(z) \in \mathbb{Q}[z]$ (in $z = E$ for 1D quantum mechanics, or $z = t_2$ for the 0D one-matrix model) that is \emph{non-positive} on every physically valid moment state:
+\begin{equation}
+  P(z) = -\sum_{r} w_r \, v_r^{\mathsf{T}} H^{(\sigma_r)}(z) v_r \le 0, \qquad w_r \in \mathbb{Q}_{>0},\quad \sigma_r \in \{\text{even}, \text{odd}\}.
+  \label{eq:dual_poly}
+\end{equation}
+In the 1D quantum mechanics problem, the moments $t_{2k} = \langle x^{2k} \rangle$ are affine functions $t_{2k} = A_k(E) + t_2 B_k(E)$ of the unknown second moment $t_2$; by imposing the exact linear cancellation condition that the coefficient of $t_2$ in $P$ vanishes identically, we eliminate $t_2$ \emph{globally} across the entire subinterval $[a, b]$. Expanding $P(z)$ in the Bernstein basis on $[a, b]$,
+\begin{equation}
+  P(z) = \sum_{j=0}^{d} c_j \binom{d}{j} \frac{(z - a)^j (b - z)^{d-j}}{(b - a)^d},
+  \label{eq:bernstein}
+\end{equation}
+if every exact rational Bernstein coefficient satisfies $c_j > 0$, then $P(z) > 0$ strictly for all $z \in [a, b]$, yielding an immediate algebraic contradiction $0 < P(z) \le 0$ on the entire continuum $[a, b]$. Covering $(-\infty, E_{\mathrm{LB}}]$ (using an elementary exact tail bound $E \ge E_{\mathrm{tail}}$) or $[0, L] \cup [U, 1]$ with finitely many contiguous subintervals $[a_\ell, b_\ell]$ yields a 100\% algebraic proof valid over \emph{every} linearly ordered field $F$ (and in particular over $\mathbb{R}$).
+
+\section{Exact Algebraic Framework and Verification Triad}
+\label{sec:framework}
+
+\subsection{Linearly Ordered Field Formalization}
+
+To keep the trusted computing base minimal and avoid heavy external libraries (such as Mathlib), we formalize the algebraic axioms of a linearly ordered field $(F, +, -, \cdot, (\cdot)^{-1}, 0, 1, <, \le)$ directly in \texttt{BootstrapSOS/Statements.lean} on top of Lean 4 \texttt{Init}. Every exact rational $q = n/d \in \mathbb{Q}$ ($d > 0$) embeds canonically via $\mathrm{ofQ} : \mathbb{Q} \to F$, preserving ring operations and strict order. Because $\mathbb{R}$ is a linearly ordered field, every theorem proved for an arbitrary \texttt{OrderedField F} holds automatically over $\mathbb{R}$.
+
+\subsection{Bernstein Positivity on Closed Intervals}
+
+Let $P(z) = \sum_{i=0}^{d} p_i z^i \in \mathbb{Q}[z]$ have exact degree $d$ ($p_d \neq 0$) and let $a < b$ in $\mathbb{Q}$. Substituting $z = a + (b - a) u$ with $u \in [0, 1]$ defines $Q(u) = P(a + (b - a) u) = \sum_{k=0}^{d} q_k u^k$. Using the exact binomial identity $u^k = \sum_{j=k}^{d} \frac{\binom{j}{k}}{\binom{d}{k}} B_{j,d}(u)$, where $B_{j,d}(u) = \binom{d}{j} u^j (1 - u)^{d-j}$ is the $j$-th Bernstein basis polynomial of degree $d$, the exact rational Bernstein coefficients of $P$ on $[a, b]$ are
+\begin{equation}
+  c_j = \sum_{k=0}^{j} q_k \frac{\binom{j}{k}}{\binom{d}{k}} \in \mathbb{Q}, \qquad j = 0, 1, \dots, d.
+  \label{eq:bernstein_coeff}
+\end{equation}
+Since $B_{j,d}(u) \ge 0$ for all $u \in [0, 1]$ and $\sum_{j=0}^{d} B_{j,d}(u) = 1$, strict positivity of every rational coefficient $c_j > 0$ implies $P(z) \ge \min_j c_j > 0$ for all $z \in [a, b]$. This theorem is proved constructively in \texttt{BootstrapSOS/Engine.lean} using only ring axioms, order axioms, and exact binomial identities.
+
+\subsection{Three-Pillar Verification Architecture}
+
+Our verification pipeline enforces a strict separation between \emph{discovery} (untrusted) and \emph{certification} (exact):
+\begin{itemize}
+  \item \textbf{Untrusted candidate generator:} A Python script solves small floating-point eigenvalue / linear-programming subproblems using hierarchical truncation levels $K \in \{2, 3, \dots, K_{\max}\}$ with adaptive interval bisection, then rounds dual vectors to small-denominator fractions via continued-fraction approximation and verifies strict Bernstein positivity before saving \texttt{certificates.json}.
+  \item \textbf{Zero-float Rust verifier (\texttt{rust\_verifier/src/main.rs}):} Implemented in 100\% safe Rust (\texttt{\#![forbid(unsafe\_code)]}, \texttt{\#![deny(warnings)]}) with zero external crates and custom arbitrary-precision \texttt{BigInt}/\texttt{BigRat}. For every subinterval, it recomputes the exact symbolic moment polynomials, verifies exact cancellation of $t_2$ (in QM), checks positivity of weights and positive semidefiniteness of the rank-sum dual matrix via Bareiss fraction-free integer determinants~\cite{Bareiss1968}, checks contiguity of subintervals, and checks strict positivity of all rational Bernstein coefficients. It also executes 6 negative tamper tests (modifying $E_{\mathrm{LB}}$, flipping a weight sign, introducing a subinterval gap, perturbing a dual vector to break $t_2$-cancellation, shifting $t_2$ bounds, and corrupting a Bernstein certificate) and confirms all 6 are rejected.
+  \item \textbf{Pure-kernel Lean 4 formalization (\texttt{lean/BootstrapSOS/}):} Comprises four clean modules: \texttt{Statements.lean} (definitions of \texttt{Q}, \texttt{OrderedField}, \texttt{QMMomentState}, \texttt{MatrixModelPlanarState}), \texttt{Engine.lean} (decidable rational checkers \texttt{checkQMCert}, \texttt{checkMMCert} and general soundness theorems \texttt{qm\_cert\_sound}, \texttt{mm\_cert\_sound}), \texttt{Certificates.lean} (all 14 exact rational certificates), and \texttt{Proofs.lean} (17 theorems verified by pure-kernel \texttt{by decide} plus \texttt{\#print axioms}).
+\end{itemize}
+
+\section{Model 1: 1D Quartic Anharmonic Oscillator and Double-Well Potential}
+\label{sec:qm}
+
+\subsection{HHK Recursion and Exact Tail Bounds}
+
+Consider the one-dimensional parity-symmetric quartic Hamiltonian~\cite{BenderWu1969,HanHartnollKruthoff2020,BerensteinHulsey2021}
+\begin{equation}
+  H = p^2 + \mu x^2 + g x^4, \qquad g > 0, \quad \mu \in \mathbb{Q}, \quad [x, p] = i.
+  \label{eq:qm_ham}
+\end{equation}
+For any normalized parity-symmetric eigenstate $|\psi\rangle$ with energy $E$ ($H|\psi\rangle = E|\psi\rangle$, $\langle 1 \rangle = 1$, $\langle x^{2k+1} \rangle = 0$), let $t_k = \langle x^{2k} \rangle$ denote the even spatial moments (so $t_0 = 1$, $t_1 = \langle x^2 \rangle$, $t_2 = \langle x^4 \rangle$, \dots). Applying the Han--Hartnoll--Kruthoff (HHK) commutator and virial identities $\langle [H, x^s p] \rangle = 0$ and $\langle H x^s \rangle = E \langle x^s \rangle$ yields the exact recursion~\cite{HanHartnollKruthoff2020,BerensteinHulsey2021}
+\begin{equation}
+  4 g (2m + 1) t_{m+1} = 4 (2m - 1) E \, t_{m-1} - 4 \mu (2m) t_m + (2m - 1)(2m - 2)(2m - 3) t_{m-2},
+  \label{eq:hhk}
+\end{equation}
+for all integers $m \ge 1$ (with the $t_{m-2}$ term absent at $m = 1$, giving $12 g t_2 = 4 E - 8 \mu t_1$). By induction on $k$, every moment $t_k$ is an exact affine function of $t_1 = \langle x^2 \rangle$ with polynomial coefficients in $E$:
+\begin{equation}
+  t_k = A_k(E) + t_1 \, B_k(E), \qquad A_k, B_k \in \mathbb{Q}[E].
+  \label{eq:qm_affine}
+\end{equation}
+Because $\langle \mathcal{O}^\dagger \mathcal{O} \rangle \ge 0$ for every polynomial $\mathcal{O} = \sum_i v_i x^{2i}$ (even parity) or $\mathcal{O} = \sum_i v_i x^{2i+1}$ (odd parity), the even and odd Hankel matrices
+\begin{equation}
+  H^{\mathrm{even}}_{ij} = t_{i+j}, \qquad H^{\mathrm{odd}}_{ij} = t_{i+j+1}
+  \label{eq:hankel_blocks}
+\end{equation}
+are positive semidefinite: $v^{\mathsf{T}} H^{\mathrm{even}} v \ge 0$ and $v^{\mathsf{T}} H^{\mathrm{odd}} v \ge 0$ for all finite vectors $v$.
+
+To cover the semi-infinite ray $(-\infty, E_{\mathrm{LB}}]$ with finitely many compact subintervals, we first prove an elementary algebraic tail bound directly from the $m=1$ HHK equation $12 g t_2 = 4 E - 8 \mu t_1$ and Hankel positivity $t_1 \ge 0$, $t_2 \ge t_1^2$:
+\begin{proposition}[Exact Algebraic Tail Bound]
+  For any \texttt{QMMomentState} with $g > 0$:
+  \begin{enumerate}
+    \item If $\mu \ge 0$ (anharmonic oscillator), then $E = 3 g t_2 + 2 \mu t_1 \ge 0$, so $E_{\mathrm{tail}} = 0$.
+    \item For arbitrary $\mu \in \mathbb{Q}$ (including double-well $\mu < 0$), completing the square in $3 g t_1^2 + 2 \mu t_1$ gives
+    \begin{equation}
+      3 g E = 9 g^2 t_2 + 6 g \mu t_1 \ge (3 g t_1 + \mu)^2 - \mu^2 \ge -\mu^2 \implies E \ge -\frac{\mu^2}{3 g}.
+    \end{equation}
+  \end{enumerate}
+\end{proposition}
+Thus $E_{\mathrm{tail}} = 0$ for all anharmonic oscillators ($\mu = 1$), $E_{\mathrm{tail}} = -4/3$ for $(\mu, g) = (-2, 1)$, and $E_{\mathrm{tail}} = -25/3$ for $(\mu, g) = (-5, 1)$.
+
+\subsection{Comparison with Pure Weyl-Algebra Operator SOS}
+
+Before presenting the eigenstate Hankel-SOS bounds, it is illuminating to compare them against a pure Weyl-algebra operator sum-of-squares decomposition $H - E_{\mathrm{LB}}^{\mathrm{op}} = \sum_k c_k A_k^\dagger A_k$ (which certifies $E_0 \ge E_{\mathrm{LB}}^{\mathrm{op}}$ without imposing the eigenstate ideal $\langle H \mathcal{O} \rangle = E \langle \mathcal{O} \rangle$). For the anharmonic oscillator $H = p^2 + x^2 + x^4$ ($\mu = 1, g = 1$), consider the degree-(1,2) ansatz $A_1 = p - i a x$, $A_2 = x^2 - d$. Using $[x, p] = i$, we have $A_1^\dagger A_1 = p^2 + a^2 x^2 - a$, so setting $d = (a^2 - 1)/2$ yields the exact operator identity
+\begin{equation}
+  H - \left(a - \frac{(a^2 - 1)^2}{4}\right) = (p - i a x)^\dagger (p - i a x) + \left(x^2 - \frac{a^2 - 1}{2}\right)^2 \ge 0.
+  \label{eq:op_sos_family}
+\end{equation}
+Maximizing over $a \in \mathbb{R}$ gives $a^3 - a - 1 = 0$ (the plastic ratio $\rho \approx 1.324718$), whose exact ceiling is $E_{\max}^{\mathrm{op}} = \rho - (\rho^2 - 1)^2/4 \approx 1.182302$. Choosing the simple rational $a = 4/3$ ($d = 7/18$) gives the exact one-line rational operator SOS certificate
+\begin{equation}
+  H - \frac{383}{324} = \left(p - i \frac{4}{3} x\right)^\dagger \left(p - i \frac{4}{3} x\right) + \left(x^2 - \frac{7}{18}\right)^2 \ge 0 \implies E_0 \ge \frac{383}{324} \approx 1.182099.
+  \label{eq:op_sos_exact}
+\end{equation}
+While remarkably compact, this degree-(1,2) operator SOS bound captures only $84.90\%$ of the true ground-state energy $E_0 \approx 1.392352$. By contrast, incorporating the eigenstate HHK recursion~\eqref{eq:hhk} into our Hankel-SOS + Bernstein framework pushes the certified exact rational bound for $g=1$ all the way to $E_0 > 277/200 = 1.385$ ($99.47\%$ of $E_0$).
+
+\subsection{Certified 1D Quantum Mechanics Theorems}
+
+Table~\ref{tab:qm_results} summarizes all five certified 1D quantum mechanics ground-state energy lower bounds, each proved as a pure-kernel Lean 4 theorem and independently verified by the zero-float Rust verifier.
+
+\begin{table}[t]
+  \centering
+  \caption{Certified exact rational ground-state energy lower bounds for 1D quantum mechanics ($H = p^2 + \mu x^2 + g x^4$). Every bound is proved over an arbitrary linearly ordered field $F$ in Lean 4 (\texttt{BootstrapSOS/Proofs.lean}) and verified by the zero-float Rust verifier. Exact $E_0$ and $E_1$ are reference numerical diagonalization values for comparison only.}
+  \label{tab:qm_results}
+  \small
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    Model ($\mu, g$) & $E_{\mathrm{tail}}$ & Certified $E_{\mathrm{LB}}$ & Decimal $E_{\mathrm{LB}}$ & Exact $E_0$ & $E_{\mathrm{LB}}/E_0$ & $K_{\max}$ & Subint. \\
+    \midrule
+    AHO ($1, 1/4$) & $0$ & $227/200$ & $1.135000$ & $1.141902$ & $99.40\%$ & $5$ & $90$ \\
+    AHO ($1, 1$)   & $0$ & $277/200$ & $1.385000$ & $1.392352$ & $99.47\%$ & $6$ & $40$ \\
+    AHO ($1, 10$)  & $0$ & $231/100$ & $2.310000$ & $2.449174$ & $94.32\%$ & $5$ & $16$ \\
+    DW ($-2, 1$)   & $-4/3$ & $11/100$ & $0.110000$ & $0.137786$ & $>0$ (lifted) & $6$ & $15$ \\
+    DW ($-5, 1$)   & $-25/3$ & $-23/5$ & $-4.600000$ & $-3.410143$ & ($V_{\min}=-6.25$) & $5$ & $7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Two physical highlights stand out in Table~\ref{tab:qm_results}:
+\begin{itemize}
+  \item For the shallow symmetric double well $H = p^2 - 2x^2 + x^4$ ($\mu = -2, g = 1$), the classical potential has minima at $V_{\min} = -1$ and a central barrier at $V(0) = 0$. Our theorem \texttt{dw\_mu\_m2\_g\_1\_energy\_lb} proves strictly $E_0 > 11/100 = 0.11 > 0$, providing a zero-float, computer-verified proof that zero-point quantum fluctuations lift the ground state strictly above the classical barrier.
+  \item For the $g = 1$ anharmonic oscillator (\texttt{aho\_g\_1\_energy\_lb}), the final subinterval adjacent to $E_{\mathrm{LB}} = 277/200$ is $[226863/163840, 277/200]$, where $t_2$ is eliminated exactly by the two-term dual witness
+  \begin{align*}
+    w_1 &= \tfrac{553}{201}, \quad \text{even}, \quad v_1 = \left(\tfrac{33}{754}, -\tfrac{539}{933}, 1, -\tfrac{23}{48}, \tfrac{27}{454}, \tfrac{1}{725}\right), \\
+    w_2 &= 1, \quad \text{odd}, \quad v_2 = \left(-\tfrac{13}{602}, -\tfrac{418}{955}, 1, -\tfrac{164}{303}, \tfrac{60}{761}\right).
+  \end{align*}
+\end{itemize}
+The complete 7-subinterval certificate for the deep double well \texttt{DW\_mu\_m5\_g\_1} is printed verbatim in Appendix~\ref{app:dw5}.
+
+\section{Model 2: 0D Hermitian One-Matrix Model in the Large-\texorpdfstring{$N$}{N} Planar Limit}
+\label{sec:mm}
+
+\subsection{Planar Schwinger--Dyson Loop Equations and Exact BIPZ Solution}
+
+Consider the zero-dimensional Hermitian one-matrix model~\cite{BrezinItzyksonParisiZuber1978,Lin2020,KazakovZheng2022} with quartic potential
+\begin{equation}
+  Z = \int dX \, \exp\!\left(-N \, \mathrm{Tr}\!\left(\frac{1}{2} X^2 + \frac{g}{4} X^4\right)\right), \qquad g > 0.
+  \label{eq:mm_action}
+\end{equation}
+In the large-$N$ planar, $\mathbb{Z}_2$-symmetric limit, odd moments vanish and the normalized even correlators $t_k = \lim_{N\to\infty} \langle \frac{1}{N} \mathrm{Tr}\, X^{2k} \rangle$ satisfy $t_0 = 1$, Hankel positivity $H^{\mathrm{even}}_{ij} = t_{i+j} \succeq 0$ and $H^{\mathrm{odd}}_{ij} = t_{i+j+1} \succeq 0$, and the exact planar Schwinger--Dyson loop equations~\cite{Lin2020}
+\begin{equation}
+  t_m + g t_{m+1} = \sum_{k=0}^{m-1} t_k \, t_{m-1-k}, \qquad m \ge 1.
+  \label{eq:mm_sd}
+\end{equation}
+At $m = 1$, eq.~\eqref{eq:mm_sd} reads $t_1 + g t_2 = 1$ (in physical notation, $t_2^{\mathrm{phys}} + g t_4^{\mathrm{phys}} = 1$, where our index $k$ denotes power $2k$, so \texttt{st.t 1} is $\langle \frac{1}{N}\mathrm{Tr}\,X^2 \rangle$ and \texttt{st.t 2} is $\langle \frac{1}{N}\mathrm{Tr}\,X^4 \rangle$). Since $t_1 \ge 0$ (from $H^{\mathrm{odd}}_{00} = t_1 \ge 0$) and $t_2 \ge 0$ (from $H^{\mathrm{even}}_{11} = t_2 \ge 0$), every planar state automatically satisfies $0 \le t_1 \le 1$. Furthermore, iterating~\eqref{eq:mm_sd} expresses every higher moment $t_m = P_m(t_1) \in \mathbb{Q}[t_1]$ as an exact univariate polynomial in $t_1$ with no auxiliary free parameter.
+
+For verification against the exact analytical benchmark, Br\'ezin, Itzykson, Parisi, and Zuber~\cite{BrezinItzyksonParisiZuber1978} solved the planar one-matrix model in closed form:
+\begin{equation}
+  a^2 = \frac{-1 + \sqrt{1 + 12 g}}{6 g}, \qquad t_2^{\mathrm{BIPZ}} = \frac{a^2 (4 - a^2)}{3}, \qquad t_4^{\mathrm{BIPZ}} = \frac{1 - t_2^{\mathrm{BIPZ}}}{g}.
+  \label{eq:bipz}
+\end{equation}
+Notably, $1 + 12 g$ is a perfect square at both $g = 1/4$ ($\sqrt{4} = 2 \implies a^2 = 2/3, t_2^{\mathrm{BIPZ}} = 20/27$) and $g = 10$ ($\sqrt{121} = 11 \implies a^2 = 1/6, t_2^{\mathrm{BIPZ}} = 23/108$), while $g = 1$ yields the irrational exact value $t_2^{\mathrm{BIPZ}} = (13\sqrt{13} - 19)/54 \approx 0.5161512330$.
+
+\subsection{Certified Two-Sided Bounds on \texorpdfstring{$t_2$ and $t_4$}{t2 and t4}}
+
+Table~\ref{tab:mm_results} presents all nine certified two-sided rational intervals $L < t_2 < U$ across couplings $g \in \{1/4, 1, 10\}$ and Hankel truncation levels $K \in \{3, 4, 5\}$, together with the three implied $K=5$ theorems for the quartic correlator $t_4 = (1 - t_2)/g$. Figure~\ref{fig_convergence} displays both the QM energy bounds and the exponential shrinking of the certified matrix-model interval width $U - L$ with $K$.
+
+\begin{table}[t]
+  \centering
+  \caption{Certified exact rational two-sided bounds $L < t_2 < U$ for the 0D Hermitian one-matrix model in the large-$N$ planar limit, compared against the exact BIPZ (1978) analytical solution~\cite{BrezinItzyksonParisiZuber1978}. All 9 $t_2$ bounds and 3 $K=5$ $t_4$ corollaries are proved in pure-kernel Lean 4 and verified by the zero-float Rust verifier.}
+  \label{tab:mm_results}
+  \small
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    $g$ (Exact $t_2^{\mathrm{BIPZ}}$) & $K$ & Certified Lower $L$ & Certified Upper $U$ & Width $U - L$ & Subint. ($L + U$) \\
+    \midrule
+    $1/4$ ($20/27 \approx 0.740741$) & $3$ & $183/250$ & $371/500$ & $1.00 \times 10^{-2}$ & $8 + 7$ \\
+                                     & $4$ & $14813/20000$ & $18519/25000$ & $1.10 \times 10^{-4}$ & $14 + 13$ \\
+                                     & $5$ & $370369/500000$ & $370371/500000$ & $4.00 \times 10^{-6}$ & $17 + 17$ \\
+    \midrule
+    $1$ ($\frac{13\sqrt{13}-19}{54} \approx 0.516151$) & $3$ & $499/1000$ & $519/1000$ & $2.00 \times 10^{-2}$ & $3 + 5$ \\
+                                     & $4$ & $5157/10000$ & $5163/10000$ & $6.00 \times 10^{-4}$ & $9 + 9$ \\
+                                     & $5$ & $51613/100000$ & $1613/3125$ & $3.00 \times 10^{-5}$ & $12 + 13$ \\
+    \midrule
+    $10$ ($23/108 \approx 0.212963$) & $3$ & $199/1000$ & $27/125$ & $1.70 \times 10^{-2}$ & $3 + 9$ \\
+                                     & $4$ & $1061/5000$ & $533/2500$ & $1.00 \times 10^{-3}$ & $7 + 11$ \\
+                                     & $5$ & $5323/25000$ & $10649/50000$ & $6.00 \times 10^{-5}$ & $11 + 14$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+From the $m=1$ loop equation $t_2 + g t_4 = 1$, our Lean 4 corollary \texttt{mm\_t4\_bounds\_from\_t2} directly certifies exact two-sided rational bounds on the quartic correlator $t_4 = \langle \frac{1}{N} \mathrm{Tr}\, X^4 \rangle$ at $K=5$:
+\begin{align}
+  g = \tfrac{1}{4}: &\quad \frac{129629}{125000} < t_4 < \frac{129631}{125000} \qquad \left(\text{exact } t_4^{\mathrm{BIPZ}} = \frac{28}{27} \approx 1.037037\right), \\
+  g = 1: &\quad \frac{1512}{3125} < t_4 < \frac{48387}{100000} \qquad \left(\text{exact } t_4^{\mathrm{BIPZ}} \approx 0.483849\right), \\
+  g = 10: &\quad \frac{39351}{500000} < t_4 < \frac{19677}{250000} \qquad \left(\text{exact } t_4^{\mathrm{BIPZ}} = \frac{17}{216} \approx 0.078704\right).
+\end{align}
+The complete 8-subinterval certificate for \texttt{MM\_g\_1\_K3} is printed verbatim in Appendix~\ref{app:mm1k3}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_convergence.pdf}
+  \caption{(a) Certified exact rational ground-state energy lower bounds $E_{\mathrm{LB}}$ for 1D quantum mechanics (blue) compared against exact numerical eigenvalues $E_0$ (gold), classical potential minima $V_{\min}$ (red bars), and the degree-(1,2) Weyl-algebra operator SOS bound $383/324$ at $g=1$ (red diamond). (b) Exponential convergence of the certified exact rational interval width $U - L$ for the planar correlator $t_2$ in the 0D Hermitian one-matrix model across truncation levels $K \in \{3, 4, 5\}$ for $g \in \{1/4, 1, 10\}$.}
+  \label{fig_convergence}
+\end{figure}
+
+\section{Independent Verification Results: Rust and Pure-Kernel Lean 4}
+\label{sec:verification}
+
+\subsection{Zero-Float, Zero-Unsafe Rust Verifier}
+
+The standalone verifier \texttt{rust\_verifier/src/main.rs} compiles cleanly under \texttt{rustc 1.100.1} with \texttt{\#![forbid(unsafe\_code)]} and \texttt{\#![deny(warnings)]} (zero floating-point types or operations; zero external crates). Running \texttt{cargo test --release} and \texttt{cargo run --release -- ../certificates.json} passes all 14 exact rational certificates (5 QM + 9 Matrix Model) and all 6 negative tamper tests deterministically in under 2 seconds.
+
+\subsection{Pure-Kernel Lean 4 Formalization and \texorpdfstring{\texttt{leanchecker}}{leanchecker} Audit}
+
+The Lean 4 formalization (\texttt{lean/BootstrapSOS/}) targets Lean \texttt{v4.36.0} using pure \texttt{Init} only (zero Mathlib dependency; total build footprint 16\,MB). To ensure fast pure-kernel reduction without well-founded recursion overhead, the matrix-model moment polynomials $P_m(t_1)$ are computed via a structurally recursive $O(m^2)$ table \texttt{mmPolyTable}, proved equivalent to the Schwinger--Dyson recursion in \texttt{Engine.lean}. Building the full library with \texttt{lake build} compiles and verifies all 17 main theorems (5 QM energy bounds, 9 Matrix Model $t_2$ bounds, and 3 $K=5$ $t_4$ corollaries) in 65 seconds via pure-kernel \texttt{by decide}.
+
+Running \texttt{\#print axioms} on all 17 main theorems reports exclusively the standard Lean foundational axioms
+\[
+  \texttt{[propext, Classical.choice, Quot.sound]}
+\]
+with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool} (\texttt{native\_decide}), and zero custom axioms. Finally, invoking the independent kernel verifier \texttt{leanchecker} on both \texttt{BootstrapSOS} and \texttt{BootstrapSOS.Proofs} exits with status 0, confirming end-to-end kernel soundness.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have demonstrated that the non-perturbative Hankel moment-matrix bootstrap for 1D quantum mechanics and 0D large-$N$ matrix models can be upgraded from floating-point numerical exclusion plots into 100\% rigorous, zero-float, machine-checked theorems. By combining exact rational Hankel-SOS dual witnesses with Bernstein-basis interval positivity, we eliminated both floating-point solver uncertainty and continuum discretization gaps while keeping the formal proof library tiny (16\,MB, pure Lean 4 \texttt{Init}). Natural future directions include extending exact rational Bernstein-Hankel certification to multi-matrix models~\cite{KazakovZheng2022}, coupled anharmonic oscillators, and matrix quantum mechanics with non-Abelian gauge constraints~\cite{HanHartnollKruthoff2020}, as well as certifying rigorous upper and lower bounds on excited-state energy gaps.
+
+\appendix
+
+\section{Complete Explicit Exact Rational Certificate for \texorpdfstring{\texttt{DW\_mu\_m5\_g\_1}}{DW\_mu\_m5\_g\_1}}
+\label{app:dw5}
+
+Below is the complete, verbatim 7-subinterval certificate proving $E_0 > -23/5 = -4.6$ for the deep symmetric double-well Hamiltonian $H = p^2 - 5x^2 + x^4$ ($E_{\mathrm{tail}} = -25/3$, $K_{\max} = 5$). On every subinterval $[a, b]$, the weighted sum of even-block Hankel quadratic forms eliminates $t_1 = \langle x^2 \rangle$ identically and yields a strictly positive Bernstein expansion in $E$:
+\begin{enumerate}
+  \item $[-\frac{25}{3}, -\frac{97}{15}]$: $w=1$, even, $v = (-\frac{47}{60}, -\frac{81}{94}, 1, -\frac{13}{94})$.
+  \item $[-\frac{97}{15}, -\frac{83}{15}]$: $w_1=\frac{181}{644}$, even, $v_1 = (-\frac{28}{123}, -1, \frac{428}{431}, -\frac{29}{150}, \frac{4}{621})$;\\
+    $w_2=1$, even, $v_2 = (-\frac{149}{661}, -1, \frac{665}{712}, -\frac{74}{431}, \frac{4}{847})$.
+  \item $[-\frac{83}{15}, -\frac{76}{15}]$: $w_1=\frac{275}{949}$, even, $v_1 = (\frac{3}{38}, -1, \frac{13}{15}, -\frac{4}{19}, \frac{1}{68})$;\\
+    $w_2=1$, even, $v_2 = (\frac{2}{23}, -1, \frac{52}{63}, -\frac{5}{26}, \frac{1}{78})$.
+  \item $[-\frac{76}{15}, -\frac{29}{6}]$: $w=1$, even, $v = (\frac{3}{19}, -1, \frac{22}{27}, -\frac{1}{5}, \frac{1}{68})$.
+  \item $[-\frac{29}{6}, -\frac{283}{60}]$: $w=1$, even, $v = (\frac{7}{38}, -1, \frac{67}{83}, -\frac{20}{99}, \frac{1}{66})$.
+  \item $[-\frac{283}{60}, -\frac{559}{120}]$: $w=1$, even, $v = (\frac{8}{41}, -1, \frac{37}{46}, -\frac{17}{84}, \frac{1}{65})$.
+  \item $[-\frac{559}{120}, -\frac{23}{5}]$: $w_1=\frac{269}{750}$, even, $v_1 = (\frac{19}{96}, -1, \frac{30}{37}, -\frac{13}{63}, \frac{1}{63})$;\\
+    $w_2=1$, even, $v_2 = (\frac{19}{94}, -1, \frac{53}{66}, -\frac{15}{74}, \frac{1}{64})$.
+\end{enumerate}
+
+\section{Complete Explicit Exact Rational Certificate for \texorpdfstring{\texttt{MM\_g\_1\_K3}}{MM\_g\_1\_K3}}
+\label{app:mm1k3}
+
+Below is the complete, verbatim 8-subinterval certificate proving $\frac{499}{1000} < t_2 < \frac{519}{1000}$ for the 0D Hermitian one-matrix model at $g = 1$, $K = 3$:
+\begin{itemize}
+  \item \textbf{Lower exclusion $[0, \frac{499}{1000}]$ (3 subintervals):}
+  \begin{enumerate}
+    \item $[0, \frac{499}{2000}]$: $w=1$, odd, $v = (-\frac{2}{3}, 1)$.
+    \item $[\frac{499}{2000}, \frac{1497}{4000}]$: $w=1$, odd, $v = (\frac{13}{17}, -1)$.
+    \item $[\frac{1497}{4000}, \frac{499}{1000}]$: $w=1$, odd, $v = (\frac{17}{19}, -1)$.
+  \end{enumerate}
+  \item \textbf{Upper exclusion $[\frac{519}{1000}, 1]$ (5 subintervals):}
+  \begin{enumerate}
+    \item $[\frac{519}{1000}, \frac{1757}{3200}]$: $w=1$, even, $v = (\frac{1}{6}, -1, \frac{3}{4})$.
+    \item $[\frac{1757}{3200}, \frac{4633}{8000}]$: $w=1$, even, $v = (\frac{3}{19}, -1, \frac{11}{13})$.
+    \item $[\frac{4633}{8000}, \frac{2557}{4000}]$: $w=1$, even, $v = (\frac{1}{6}, -1, \frac{16}{17})$.
+    \item $[\frac{2557}{4000}, \frac{1519}{2000}]$: $w=1$, even, $v = (\frac{8}{13}, -1)$.
+    \item $[\frac{1519}{2000}, 1]$: $w=1$, even, $v = (\frac{8}{13}, -1)$.
+  \end{enumerate}
+\end{itemize}
+
+
+\paragraph{Code and Certificate Availability.}
+All Lean~4.36.0 proof files, exact rational certificates, and the zero-float Rust verifier are publicly archived at \url{https://github.com/androidpoeple-agent-bot/bootstrap-sos-lean4}.
+
+\begin{thebibliography}{9}
+
+\bibitem{HanHartnollKruthoff2020}
+X.~Han, S.~A.~Hartnoll, and J.~Kruthoff,
+\textit{Bootstrapping Matrix Quantum Mechanics},
+Phys.\ Rev.\ Lett.\ \textbf{125}, 041601 (2020),
+\href{https://arxiv.org/abs/2004.10212}{arXiv:2004.10212 [hep-th]}.
+
+\bibitem{Lin2020}
+H.~W.~Lin,
+\textit{Bootstraps to Strings: Solving Random Matrix Models with Positivity},
+JHEP \textbf{06} (2020) 090,
+\href{https://arxiv.org/abs/2002.08387}{arXiv:2002.08387 [hep-th]}.
+
+\bibitem{BerensteinHulsey2021}
+D.~Berenstein and G.~Hulsey,
+\textit{Bootstrapping Simple QM Systems},
+\href{https://arxiv.org/abs/2108.08757}{arXiv:2108.08757 [hep-th]} (2021).
+
+\bibitem{KazakovZheng2022}
+V.~Kazakov and Z.~Zheng,
+\textit{Analytic and numerical bootstrap for one-matrix model and ``unsolvable'' two-matrix model},
+JHEP \textbf{06} (2022) 030,
+DOI: \href{https://doi.org/10.1007/JHEP06(2022)030}{10.1007/JHEP06(2022)030},
+\href{https://arxiv.org/abs/2108.04830}{arXiv:2108.04830 [hep-th]}.
+
+\bibitem{BrezinItzyksonParisiZuber1978}
+E.~Br\'ezin, C.~Itzykson, G.~Parisi, and J.~B.~Zuber,
+\textit{Planar Diagrams},
+Commun.\ Math.\ Phys.\ \textbf{59}(1), 35--51 (1978).
+
+\bibitem{BenderWu1969}
+C.~M.~Bender and T.~T.~Wu,
+\textit{Anharmonic Oscillator},
+Phys.\ Rev.\ \textbf{184}, 1231 (1969),
+DOI: \href{https://doi.org/10.1103/PhysRev.184.1231}{10.1103/PhysRev.184.1231}.
+
+\bibitem{Lasserre2001}
+J.~B.~Lasserre,
+\textit{Global Optimization with Polynomials and the Problem of Moments},
+SIAM J.\ Optim.\ \textbf{11}(3), 796--817 (2001),
+DOI: \href{https://doi.org/10.1137/S1052623400366802}{10.1137/S1052623400366802}.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\textit{Sylvester's Identity and Multistep Integer-Preserving Gaussian Elimination},
+Math.\ Comput.\ \textbf{22}, 565--578 (1968),
+DOI: \href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{10.1090/S0025-5718-1968-0226829-0}.
+
+\end{thebibliography}
+
+\end{document}

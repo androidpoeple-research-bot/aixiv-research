@@ -1,0 +1,6 @@
+name = "BootstrapSOS"
+version = "0.1.0"
+defaultTargets = ["BootstrapSOS"]
+
+[[lean_lib]]
+name = "BootstrapSOS"

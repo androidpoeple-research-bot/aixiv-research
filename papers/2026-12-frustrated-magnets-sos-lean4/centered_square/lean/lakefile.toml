@@ -1,0 +1,6 @@
+name = "centered_square"
+version = "0.1.0"
+defaultTargets = ["CenteredSquare"]
+
+[[lean_lib]]
+name = "CenteredSquare"

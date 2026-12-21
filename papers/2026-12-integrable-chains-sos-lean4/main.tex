@@ -1,0 +1,597 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Pure-Kernel Lean 4 and Zero-Float Exact Rational Certificates for Classical and Quantum Integrable Chains and Their Non-Integrable Deformations}}
+
+\author{MingKai Su}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct and machine-verify a unified family of exact algebraic integrability certificates and rigorous sum-of-squares (SOS) energy bounds for classical and quantum one-dimensional integrable lattices alongside their non-integrable deformations. Every theorem is certified simultaneously by an independent zero-float, zero-unsafe Rust verifier over exact arbitrary-precision rationals and by a pure-kernel Lean 4 formalization built exclusively on the standard kernel library (\texttt{Init}) without Mathlib, without \texttt{sorry}, without \texttt{native\_decide}, and without custom axioms, independently checked by \texttt{leanchecker}. On the classical side, we certify the Flaschka Lax-pair representation, complete Liouville involution of the conserved charges $(I_1, I_2, I_3)$ and Casimir $C = a_1 a_2 a_3$, and exact spectral curve of the 3-particle periodic Toda lattice; we then prove that any nonzero quartic-bond deformation $H_\varepsilon = I_2 + \varepsilon \sum_j a_j^4$ breaks involution with $I_3$, and derive a sharp if-and-only-if rational SOS stability threshold $\beta \ge \frac{2}{27}\alpha^2$ for the 3-particle Toda--Fermi--Pasta--Ulam--Tsingou (Toda--FPUT) potential on the zero-sum hyperplane. On the quantum side, we certify exact polynomial Yang--Baxter equations in $\mathbb{Q}[u,v]^{27\times 27}$ for both the Lai--Sutherland $SU(3)$ $R$-matrix and the fused spin-1 Takhtajan--Babujian $R$-matrix, the spin-1 Temperley--Lieb algebra, and $L=3$ periodic transfer-matrix commutativity $[T(u), T(v)] = 0$. Finally, we construct explicit exact rational $LDL^\top$ SOS certificates yielding rigorous thermodynamic ground-state energy density lower bounds across the entire spin-1 bilinear--biquadratic phase diagram, covering integrable points (Takhtajan--Babujian $e_0 \ge -22/5$, Lai--Sutherland $e_0 \ge 0$ at $L=3$ and $e_0 \ge 39/200$ at $L=4$, Temperley--Lieb $e_0 \ge -3$) and non-integrable points (Haldane $e_0 \ge -3/2$, AKLT $e_0 \ge -2/3$), together with an exact $SU(3)$ antisymmetric singlet kernel witness explaining why 3-site clusters cannot beat zero at the Lai--Sutherland point while 4-site clusters break the singlet barrier.
+\end{abstract}
+
+\section{Introduction}
+
+Exact integrability in classical and quantum many-body physics rests on rigid algebraic identities---Lax equations, Poisson involution of conserved charges, spectral-parameter Yang--Baxter equations (YBE), and Temperley--Lieb or Hecke relations---whereas quantitative control of ground-state energies and stability thresholds across both integrable points and non-integrable deformations relies on positivity certificates such as sum-of-squares (SOS) decompositions and Anderson-type cluster bounds \cite{Anderson1951}. In contemporary computational mathematical physics, however, both algebraic checks and semidefinite programming (SDP) energy relaxations are routinely performed in IEEE-754 floating-point arithmetic, leaving open rounding-error gaps whenever matrices are near-singular, polynomial degrees are high, or bounds saturate sharp physical barriers.
+
+In this work we eliminate floating-point approximation entirely by pairing exact symbolic algebraic verification with exact rational $LDL^\top$ sum-of-squares certificates across two canonical one-dimensional families and their non-integrable deformations:
+\begin{enumerate}
+  \item \textbf{Classical 3-particle periodic Toda lattice and Toda--FPUT deformations}: starting from Toda's exponential lattice \cite{Toda1967} in Flaschka coordinates \cite{Flaschka1974} and its periodic spectral curve \cite{vanMoerbeke1976}, we certify the full Lax hierarchy and involution, prove exact involution breaking under quartic-bond perturbations, and establish a sharp \emph{if-and-only-if} rational SOS positivity criterion for the 3-particle Fermi--Pasta--Ulam--Tsingou (FPUT) \cite{FPUT1955} truncation of the Toda potential.
+  \item \textbf{Quantum spin-1 bilinear--biquadratic (BLBQ) chain}: unifying the integrable Lai--Sutherland $SU(3)$ point \cite{Sutherland1975}, the fused spin-1 Takhtajan--Babujian point \cite{Kulish1981,Takhtajan1982,Babujian1982}, the spin-1 Temperley--Lieb (pure biquadratic) point \cite{BarberBatchelor1989}, and the non-integrable Haldane \cite{Haldane1983} and Affleck--Kennedy--Lieb--Tasaki (AKLT) \cite{AKLT1987} points within a single Hamiltonian
+  \begin{equation}
+    H_L(J_1, J_2) = \sum_{j=1}^L \Bigl( J_1\,\mathbf{S}_j \cdot \mathbf{S}_{j+1} + J_2\,(\mathbf{S}_j \cdot \mathbf{S}_{j+1})^2 \Bigr),
+    \label{eq:blbq}
+  \end{equation}
+  we certify the exact spectral-parameter Yang--Baxter equations, Temperley--Lieb relations, and periodic transfer-matrix commutativity, and construct explicit exact rational $LDL^\top$ SOS certificates yielding rigorous thermodynamic ground-state energy density lower bounds $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$.
+\end{enumerate}
+
+A central structural finding of the quantum SOS analysis is the \emph{$SU(3)$ singlet barrier} at the integrable Lai--Sutherland point $(J_1, J_2) = (1, 1)$: any 3-site open cluster Hamiltonian is annihilated by the unique totally antisymmetric $SU(3)$ singlet $|\Psi_{\mathrm{sing}}\rangle \in (\mathbb{C}^3)^{\otimes 3}$, forcing the sharpest possible 3-site Anderson lower bound to vanish ($e_{\mathrm{LB}} = 0$). Passing to a 4-site ($81 \times 81$) cluster breaks this singlet obstruction because no totally antisymmetric state exists in $(\mathbb{C}^3)^{\otimes 4}$, allowing exact rational $LDL^\top$ certificates at $e_{\mathrm{LB}} = 1/6$ and $e_{\mathrm{LB}} = 39/200 = 0.195$ (approaching the 4-site exact open-cluster eigenvalue $(2-\sqrt{2})/3 \approx 0.195262$).
+
+Every claim in this paper is backed by a two-pillar verification triad:
+\begin{itemize}
+  \item A standalone \textbf{zero-float, zero-unsafe Rust verifier} (\texttt{\#![forbid(unsafe\_code)]}, zero external dependencies, arbitrary-precision rational arithmetic) that checks all four main theorems, all seven $LDL^\top$ certificates (five $27\times 27$ and two $81\times 81$), and six negative tamper tests confirming that invalid bounds or sign flips are rejected.
+  \item A \textbf{pure-kernel Lean 4 formalization} built solely on Lean 4 \texttt{Init} (zero Mathlib, $4.9\;\text{MB}$ total build size), cleanly separated into \texttt{Statements.lean}, \texttt{Certificates.lean}, \texttt{Proofs.lean}, and \texttt{CheckAxioms.lean}. All 19 main theorems pass \texttt{\#print axioms} with only standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound})---zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}---and all four compiled \texttt{.olean} modules pass the standalone kernel verifier \texttt{leanchecker} with exit code $0$.
+\end{itemize}
+
+\section{Classical Integrability of the Periodic 3-Particle Toda Lattice}
+
+Consider the 3-particle periodic Toda lattice \cite{Toda1967} in Flaschka variables \cite{Flaschka1974} $(a_1, a_2, a_3, b_1, b_2, b_3)$ over $\mathbb{Q}$ (with cyclic indices $j \bmod 3$), equipped with the canonical Flaschka--Toda Poisson bracket
+\begin{equation}
+  \{F, G\} = \frac{1}{2} \sum_{j=1}^{3} a_j \left(
+    \frac{\partial F}{\partial a_j}\frac{\partial G}{\partial b_j}
+    - \frac{\partial F}{\partial b_j}\frac{\partial G}{\partial a_j}
+    - \frac{\partial F}{\partial a_j}\frac{\partial G}{\partial b_{j+1}}
+    + \frac{\partial F}{\partial b_{j+1}}\frac{\partial G}{\partial a_j}
+  \right),
+  \label{eq:flaschka-pb}
+\end{equation}
+so that $\{a_j, b_k\} = \frac{1}{2}a_j(\delta_{jk} - \delta_{j+1,k})$. The spectral-parameter Lax pair \cite{vanMoerbeke1976} is given explicitly by
+\begin{equation}
+  L(\lambda) = \begin{pmatrix}
+    b_1 & a_1 & a_3 \lambda^{-1} \\
+    a_1 & b_2 & a_2 \\
+    a_3 \lambda & a_2 & b_3
+  \end{pmatrix},
+  \qquad
+  B(\lambda) = \frac{1}{2} \begin{pmatrix}
+    0 & a_1 & -a_3 \lambda^{-1} \\
+    -a_1 & 0 & a_2 \\
+    a_3 \lambda & -a_2 & 0
+  \end{pmatrix}.
+  \label{eq:toda-lax}
+\end{equation}
+The four polynomial invariants are the Casimir $C$ and the three Toda integrals $I_1, I_2, I_3$:
+\begin{align}
+  C &= a_1 a_2 a_3, \qquad I_1 = b_1 + b_2 + b_3, \label{eq:toda-c-i1} \\
+  I_2 &= \frac{1}{2}(b_1^2 + b_2^2 + b_3^2) + a_1^2 + a_2^2 + a_3^2, \label{eq:toda-i2} \\
+  I_3 &= \frac{1}{3}(b_1^3 + b_2^3 + b_3^3) + a_1^2(b_1 + b_2) + a_2^2(b_2 + b_3) + a_3^2(b_3 + b_1). \label{eq:toda-i3}
+\end{align}
+
+\begin{theorem}[Certified Classical Integrability of the 3-Particle Periodic Toda Lattice]
+\label{thm:toda}
+For all $(a_1, a_2, a_3, b_1, b_2, b_3) \in \mathbb{Q}^6$ and spectral parameters $\mu, \lambda, \lambda^{-1} \in \mathbb{Q}$ with $\lambda \lambda^{-1} = 1$:
+\begin{enumerate}
+  \item \textbf{Lax equation}: Under the Hamiltonian flow $\dot{f} = \{f, I_2\}$, namely $\dot{a}_j = \frac{1}{2} a_j (b_{j+1} - b_j)$ and $\dot{b}_j = a_j^2 - a_{j-1}^2$, the Lax pair \eqref{eq:toda-lax} satisfies $\dot{L}(\lambda) = [L(\lambda), B(\lambda)]$ entrywise for all $9$ matrix entries.
+  \item \textbf{Liouville involution and Casimir invariance}: $\{I_1, I_2\} = \{I_1, I_3\} = \{I_2, I_3\} = 0$ and $\{C, I_1\} = \{C, I_2\} = \{C, I_3\} = 0$ identically.
+  \item \textbf{Exact spectral curve}: The characteristic polynomial of $L(\lambda)$ is identically determined by the invariants:
+  \begin{equation}
+    \det(\mu I - L(\lambda)) = \mu^3 - I_1 \mu^2 + \Bigl(\frac{1}{2}I_1^2 - I_2\Bigr)\mu - \Bigl(I_3 - I_1 I_2 + \frac{1}{6}I_1^3\Bigr) - C(\lambda + \lambda^{-1}).
+    \label{eq:spectral-curve}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+In Lean 4, Theorem~\ref{thm:toda} is mechanized as six universal polynomial theorems (\texttt{toda\_lax\_equation}, \texttt{toda\_involution\_I1\_I2}, \texttt{toda\_involution\_I1\_I3}, \texttt{toda\_involution\_I2\_I3}, \texttt{toda\_casimir\_invariance}, and \texttt{toda\_spectral\_curve}) quantified over arbitrary rationals $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$, proved purely in the kernel without floating-point evaluation.
+
+\section{Non-Integrable Deformation and Sharp Toda--FPUT SOS Stability Threshold}
+
+We next quantify how leaving the Toda integrable manifold destroys involution and introduces sharp algebraic stability thresholds.
+
+\begin{theorem}[Involution Breaking and Sharp Toda--FPUT Rational SOS Threshold]
+\label{thm:deformation}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{Quartic-bond involution breaking}: Consider the deformed Hamiltonian
+  \begin{equation}
+    H_\varepsilon = I_2 + \varepsilon (a_1^4 + a_2^4 + a_3^4).
+  \end{equation}
+  Its Poisson bracket with the cubic Toda integral is
+  \begin{equation}
+    \{H_\varepsilon, I_3\} = -2\varepsilon \sum_{\mathrm{cyc}} \Bigl( a_1^4(a_2^2 - a_3^2) + a_1^4(b_2^2 - b_1^2) \Bigr),
+  \end{equation}
+  which is non-vanishing for every $\varepsilon \neq 0$ (witnessed at $(a_1, a_2, a_3, b_1, b_2, b_3) = (1, 0, 0, 1, 0, 0)$, where $\{H_\varepsilon, I_3\} = 2\varepsilon \neq 0$).
+  \item \textbf{Exact 3-term rational SOS decomposition of the 3-particle Toda--FPUT potential}: Let
+  \begin{equation}
+    V_{\alpha,\beta}(r_1, r_2, r_3) = \sum_{j=1}^3 \Bigl( \frac{1}{2}r_j^2 + \frac{\alpha}{3}r_j^3 + \frac{\beta}{4}r_j^4 \Bigr)
+  \end{equation}
+  restricted to the periodic zero-sum hyperplane $r_1 + r_2 + r_3 = 0$, parametrized rationally by $(r_1, r_2, r_3) = (2u, v - u, -u - v)$ with inverse $u = \frac{1}{2}r_1$, $v = \frac{1}{2}(r_2 - r_3)$. Then for all $\alpha, \beta, u, v \in \mathbb{Q}$,
+  \begin{equation}
+    V_{\alpha,\beta}(2u, v - u, -u - v)
+    = 3\Bigl(u + \frac{\alpha}{3}u^2 - \frac{\alpha}{9}v^2\Bigr)^2
+    + \Bigl(v - \frac{2\alpha}{3}uv\Bigr)^2
+    + \frac{1}{2}\Bigl(\beta - \frac{2}{27}\alpha^2\Bigr)(3u^2 + v^2)^2.
+    \label{eq:toda-fput-sos}
+  \end{equation}
+  \item \textbf{Sharp if-and-only-if positivity criterion}: For every $\alpha \in \mathbb{Q} \setminus \{0\}$ and $\beta \in \mathbb{Q}$,
+  \begin{equation}
+    \Bigl(\forall\, r_1, r_2, r_3 \in \mathbb{Q},\; r_1 + r_2 + r_3 = 0 \implies V_{\alpha,\beta}(r_1, r_2, r_3) \ge 0\Bigr)
+    \iff \beta \ge \frac{2}{27}\alpha^2.
+    \label{eq:toda-fput-iff}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (mechanized in Lean 4)]
+Sufficiency in \eqref{eq:toda-fput-iff} follows immediately from \eqref{eq:toda-fput-sos}, since each term is a nonnegative rational multiple of a square when $\beta \ge \frac{2}{27}\alpha^2$. For necessity when $\alpha \neq 0$, set $u = -3/\alpha$ and $v = 0$, corresponding to the zero-sum configuration $(r_1, r_2, r_3) = (-6/\alpha, 3/\alpha, 3/\alpha)$. Both quadratic-cubic square terms vanish identically ($u + \frac{\alpha}{3}u^2 = 0$, $v = 0$), leaving
+\begin{equation}
+  V_{\alpha,\beta}\Bigl(-\frac{6}{\alpha}, \frac{3}{\alpha}, \frac{3}{\alpha}\Bigr) = \frac{729}{2\alpha^4}\Bigl(\beta - \frac{2}{27}\alpha^2\Bigr),
+\end{equation}
+which is nonnegative if and only if $\beta \ge \frac{2}{27}\alpha^2$.
+\end{proof}
+
+\begin{remark}[Comparison with the Integrable Toda Expansion]
+Expanding the Toda bond potential $e^{-r} + r - 1 = \frac{1}{2}r^2 - \frac{1}{6}r^3 + \frac{1}{24}r^4 + \mathcal{O}(r^5)$ matches the FPUT form at $(\alpha, \beta) = (-\frac{1}{2}, \frac{1}{6})$. At this Toda-matching point, the certified SOS stability margin is strictly positive:
+\begin{equation}
+  \beta - \frac{2}{27}\alpha^2 = \frac{1}{6} - \frac{2}{27}\cdot\frac{1}{4} = \frac{4}{27} > 0,
+\end{equation}
+quantifying the exact quartic-coupling buffer separating the integrable Toda Taylor truncation from the FPUT instability boundary $\beta = \frac{2}{27}\alpha^2$.
+\end{remark}
+
+\section{Quantum Integrability on the Spin-1 Bilinear--Biquadratic Chain}
+
+On a single spin-1 Hilbert space $\mathbb{C}^3$ with standard basis $\{|+1\rangle, |0\rangle, |-1\rangle\}$, let $S^x, S^y, S^z$ be the spin-1 generators satisfying $[S^a, S^b] = i\epsilon_{abc}S^c$. The two-site Heisenberg exchange operator $X = \mathbf{S}_1 \cdot \mathbf{S}_2$ on $\mathbb{C}^3 \otimes \mathbb{C}^3 \cong \mathbb{C}^9$ has purely integer matrix entries in the product basis and eigenvalues $+1$ (multiplicity $5$, total spin $S=2$), $-1$ (multiplicity $3$, $S=1$), and $-2$ (multiplicity $1$, $S=0$). Its orthogonal spectral projectors are exact rational polynomials in $X$:
+\begin{align}
+  P^{(2)} &= \frac{1}{6}(X + I)(X + 2I), \qquad
+  P^{(1)} = -\frac{1}{2}(X - I)(X + 2I), \qquad
+  P^{(0)} = \frac{1}{3}(X^2 - I).
+  \label{eq:spin1-projectors}
+\end{align}
+The permutation (swap) operator $P(|a\rangle \otimes |b\rangle) = |b\rangle \otimes |a\rangle$ and the Temperley--Lieb generator $e$ are likewise exact integer polynomials in $X$:
+\begin{equation}
+  P = P^{(2)} - P^{(1)} + P^{(0)} = X^2 + X - I, \qquad
+  e = 3 P^{(0)} = X^2 - I.
+  \label{eq:swap-tl}
+\end{equation}
+
+We define the two canonical rational spectral-parameter $R$-matrices on $\mathbb{C}^3 \otimes \mathbb{C}^3$:
+\begin{align}
+  R_{\mathrm{LS}}(u) &= u I + P \qquad \text{(Lai--Sutherland $SU(3)$ \cite{Sutherland1975})}, \label{eq:r-ls} \\
+  R_{\mathrm{TB}}(u) &= (u+1)(u+2)P^{(2)} + (u+1)(u-2)P^{(1)} + (u-1)(u-2)P^{(0)} \nonumber \\
+  &= u^2 I + u(X + I) + (X^2 - X - 2I) \qquad \text{(fused Takhtajan--Babujian \cite{Kulish1981,Takhtajan1982,Babujian1982})}.
+  \label{eq:r-tb}
+\end{align}
+
+\begin{theorem}[Certified Quantum Integrability of the Spin-1 BLBQ Chain]
+\label{thm:quantum-int}
+Let $R_{12}, R_{13}, R_{23}$ denote the embeddings of $R(u)$ into $\mathrm{End}((\mathbb{C}^3)^{\otimes 3}) \cong \mathbb{Q}^{27\times 27}$, and let $e_1 = e \otimes I$, $e_2 = I \otimes e$.
+\begin{enumerate}
+  \item \textbf{Lai--Sutherland Yang--Baxter equation}: As bivariate matrix polynomials in $\mathbb{Q}[u,v]^{27\times 27}$ (total degree $3$),
+  \begin{equation}
+    R_{\mathrm{LS},12}(u-v)\, R_{\mathrm{LS},13}(u)\, R_{\mathrm{LS},23}(v)
+    = R_{\mathrm{LS},23}(v)\, R_{\mathrm{LS},13}(u)\, R_{\mathrm{LS},12}(u-v)
+    \label{eq:ybe-ls}
+  \end{equation}
+  holds identically for all $729$ matrix entries.
+  \item \textbf{Takhtajan--Babujian Yang--Baxter equation and logarithmic derivative}: As bivariate matrix polynomials in $\mathbb{Q}[u,v]^{27\times 27}$ (total degree $6$),
+  \begin{equation}
+    R_{\mathrm{TB},12}(u-v)\, R_{\mathrm{TB},13}(u)\, R_{\mathrm{TB},23}(v)
+    = R_{\mathrm{TB},23}(v)\, R_{\mathrm{TB},13}(u)\, R_{\mathrm{TB},12}(u-v)
+    \label{eq:ybe-tb}
+  \end{equation}
+  holds identically for all $729$ matrix entries, and the logarithmic derivative at $u=0$ recovers the Takhtajan--Babujian bond Hamiltonian:
+  \begin{equation}
+    P R'_{\mathrm{TB}}(0) = 3 I + X - X^2.
+  \end{equation}
+  \item \textbf{Spin-1 Temperley--Lieb algebra}: The $27\times 27$ matrices $e_1, e_2$ satisfy the exact Temperley--Lieb relations at loop parameter $\delta = 3$:
+  \begin{equation}
+    e_1^2 = 3 e_1, \qquad e_2^2 = 3 e_2, \qquad e_1 e_2 e_1 = e_1, \qquad e_2 e_1 e_2 = e_2.
+  \end{equation}
+  \item \textbf{Periodic $L=3$ transfer-matrix commutativity}: For both $R \in \{R_{\mathrm{LS}}, R_{\mathrm{TB}}\}$, the periodic transfer matrix $T(u) = \mathrm{Tr}_0 \bigl(R_{03}(u) R_{02}(u) R_{01}(u)\bigr) \in \mathbb{Q}[u]^{27\times 27}$ satisfies $[T(u), T(v)] = 0$ identically in $\mathbb{Q}[u,v]^{27\times 27}$.
+\end{enumerate}
+\end{theorem}
+
+Parts (1)--(3) of Theorem~\ref{thm:quantum-int} are proved directly in the pure Lean 4 kernel via sparse bivariate polynomial reduction (\texttt{by decide} without \texttt{native\_decide}: \texttt{ybe\_lai\_sutherland\_poly\_exact}, \texttt{ybe\_takhtajan\_babujian\_poly\_exact}, \texttt{temperley\_lieb\_relations\_exact}), and all four parts---including full $L=3$ transfer-matrix commutativity $[T(u), T(v)] = 0$---are verified deterministically in the zero-float Rust verifier.
+
+\section{Exact Rational \texorpdfstring{$LDL^\top$}{LDL\^{}T} SOS Thermodynamic Lower Bounds}
+
+To rigorously bound the thermodynamic ground-state energy density
+\begin{equation}
+  e_0(J_1, J_2) = \lim_{L \to \infty} \frac{\lambda_{\min}\bigl(H_L(J_1, J_2)\bigr)}{L}
+\end{equation}
+of the translation-invariant periodic spin-1 BLBQ chain \eqref{eq:blbq} across both integrable and non-integrable parameter points, we apply the Anderson cluster-decomposition principle \cite{Anderson1951}. Let $h_{\mathrm{bond}}(J_1, J_2) = J_1 X + J_2 X^2$ on $\mathbb{C}^3 \otimes \mathbb{C}^3$, and for an open $n$-site cluster ($n \ge 2$, having $B = n-1$ bonds) define the $3^n \times 3^n$ cluster Hamiltonian
+\begin{equation}
+  H_n^{\mathrm{open}}(J_1, J_2) = \sum_{j=1}^{n-1} h_{j, j+1}(J_1, J_2).
+\end{equation}
+Because every bond of the periodic $L$-site ring ($L \ge n$) appears in exactly $n-1$ distinct contiguous $n$-site subclusters, we have the exact operator identity
+\begin{equation}
+  H_L(J_1, J_2) = \frac{1}{n-1} \sum_{j=1}^{L} \tau^j\!\bigl(H_n^{\mathrm{open}}(J_1, J_2)\bigr),
+\end{equation}
+where $\tau$ is the one-site periodic shift. Consequently, if the shifted cluster matrix
+\begin{equation}
+  M = H_n^{\mathrm{open}}(J_1, J_2) - (n-1)\, e_{\mathrm{LB}}\, I_{3^n}
+  \label{eq:shifted-cluster}
+\end{equation}
+is positive semidefinite ($M \succeq 0$), then $\lambda_{\min}(H_L)/L \ge e_{\mathrm{LB}}$ for every $L \ge n$, and hence $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$ in the thermodynamic limit.
+
+\begin{lemma}[Exact Rational $LDL^\top$ Sum-of-Squares Positivity]
+\label{lem:ldlt}
+Let $M \in \mathbb{Q}^{d\times d}$ be a symmetric matrix. Suppose there exist a unit lower-triangular matrix $L \in \mathbb{Q}^{d\times d}$ ($L_{ii}=1$, $L_{ij}=0$ for $j>i$) and a diagonal vector $D \in \mathbb{Q}_{\ge 0}^d$ such that $M = L\,\mathrm{diag}(D)\,L^\top$ entrywise. Then for every vector $v \in \mathbb{Q}^d$ (and by density every $v \in \mathbb{R}^d$ or $\mathbb{C}^d$ with $v^\dagger M v$),
+\begin{equation}
+  v^\top M v = \sum_{k=1}^{d} D_k \Bigl(\sum_{i=k}^{d} L_{ik} v_i\Bigr)^2 \ge 0.
+\end{equation}
+\end{lemma}
+
+Lemma~\ref{lem:ldlt} is mechanized in pure Lean 4 as \texttt{ldlt\_implies\_psd}. Applying it to explicit sparse rational $LDL^\top$ factorizations yields our fourth main theorem.
+
+\begin{theorem}[Certified Thermodynamic Energy Bounds Across the Spin-1 BLBQ Phase Diagram]
+\label{thm:blbq-bounds}
+For the periodic spin-1 bilinear--biquadratic chain \eqref{eq:blbq}, exact rational $LDL^\top$ factorizations certify the thermodynamic ground-state energy density lower bounds summarized in Table~\ref{tab:blbq-bounds}. In particular:
+\begin{enumerate}
+  \item \textbf{Takhtajan--Babujian} $(1, -1)$ (integrable): $e_0(1,-1) \ge -\frac{22}{5} = -4.40$ (3-site exact open-cluster limit $-\frac{11+\sqrt{41}}{4} \approx -4.350781$; Bethe-ansatz thermodynamic value $e_0 = -4$).
+  \item \textbf{Haldane Heisenberg} $(1, 0)$ (non-integrable): $e_0(1,0) \ge -\frac{3}{2} = -1.50$ (exact 3-site cluster saturation; thermodynamic value $e_0 \approx -1.401484$).
+  \item \textbf{AKLT} $(1, \frac{1}{3})$ (frustration-free, non-integrable): $e_0(1,\frac{1}{3}) \ge -\frac{2}{3}$ (exact thermodynamic saturation \cite{AKLT1987}, with 4-dimensional valence-bond-solid kernel on $3$ sites).
+  \item \textbf{Lai--Sutherland $SU(3)$} $(1, 1)$ (integrable):
+  \begin{itemize}
+    \item At $n=3$ ($27\times 27$), $e_0(1,1) \ge 0$ is sharp for 3-site clusters because the unique totally antisymmetric $SU(3)$ singlet
+    \begin{equation}
+      |\Psi_{\mathrm{sing}}\rangle = \sum_{\pi \in S_3} \mathrm{sgn}(\pi)\,|\pi(0),\pi(1),\pi(2)\rangle \in (\mathbb{C}^3)^{\otimes 3}
+      \label{eq:su3-singlet}
+    \end{equation}
+    satisfies $H_3^{\mathrm{open}}(1,1)\,|\Psi_{\mathrm{sing}}\rangle = 0$ identically (certified in both Lean 4 as \texttt{ls3\_singlet\_in\_kernel} and Rust).
+    \item At $n=4$ ($81\times 81$), no totally antisymmetric $SU(3)$ state exists in $(\mathbb{C}^3)^{\otimes 4}$; exact full-rank rational $LDL^\top$ certificates break the 3-site singlet barrier, certifying $e_0(1,1) \ge \frac{1}{6} \approx 0.166667$ and $e_0(1,1) \ge \frac{39}{200} = 0.195$ (approaching the exact 4-site open-cluster limit $\frac{2-\sqrt{2}}{3} \approx 0.195262$; Bethe-ansatz thermodynamic value $e_0 = 2 - \frac{\pi}{\sqrt{3}} - \ln 3 + 1 \approx 0.2967$).
+  \end{itemize}
+  \item \textbf{Temperley--Lieb} $(0, -1)$ (integrable): $e_0(0,-1) \ge -3$ (exact 3-site saturation; Bethe-ansatz thermodynamic value \cite{BarberBatchelor1989} $e_0 \approx -2.7969$).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Certified exact rational $LDL^\top$ SOS thermodynamic ground-state energy density lower bounds $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$ across integrable and non-integrable points of the spin-1 BLBQ chain. All 3-site certificates are verified in both pure-kernel Lean 4 and zero-float Rust; 4-site certificates are verified in zero-float Rust.}
+\label{tab:blbq-bounds}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Point & $(J_1, J_2)$ & Status & Cluster & Certified $e_{\mathrm{LB}}$ & Rank & $|L_{\mathrm{nz}}|$ \\
+\midrule
+Takhtajan--Babujian & $(1, -1)$ & Integrable & 3-site ($27\times 27$) & $-22/5 = -4.40$ & $27/27$ & $36$ \\
+Haldane Heisenberg & $(1, 0)$ & Non-integrable & 3-site ($27\times 27$) & $-3/2 = -1.50$ & $24/27$ & $28$ \\
+AKLT & $(1, 1/3)$ & Non-int. (FF) & 3-site ($27\times 27$) & $-2/3 \approx -0.667$ & $23/27$ & $32$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & Integrable & 3-site ($27\times 27$) & $0$ (singlet barrier) & $26/27$ & $21$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & Integrable & 4-site ($81\times 81$) & $1/6 \approx 0.167$ & $81/81$ & $129$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & Integrable & 4-site ($81\times 81$) & $39/200 = 0.195$ & $81/81$ & $129$ \\
+Temperley--Lieb & $(0, -1)$ & Integrable & 3-site ($27\times 27$) & $-3$ & $24/27$ & $19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification Architecture and Independent Audit}
+
+To ensure complete independence between certificate generation and certificate checking, the verification suite is organized into two independent codebases:
+
+\paragraph{1. Zero-float, zero-unsafe Rust verifier (\texttt{rust\_verifier/}).}
+Compiled with \texttt{\#![forbid(unsafe\_code)]} and \texttt{RUSTFLAGS="-D warnings"} under \texttt{rustc 1.100.1} with zero external crates and zero \texttt{f32}/\texttt{f64} types anywhere in the source tree. Arbitrary-precision exact integers (\texttt{BigInt}) and reduced rationals (\texttt{Rat}) verify Theorems~\ref{thm:toda}--\ref{thm:blbq-bounds} in $0.13\;\text{s}$ (\texttt{cargo test --release}). In addition to the positive verification suite, six negative tamper tests confirm that: (i) raising the AKLT bound above $-2/3$ fails, (ii) raising the Haldane bound above $-3/2$ fails, (iii) raising the Takhtajan--Babujian bound above $-\frac{11+\sqrt{41}}{4}$ fails, (iv) perturbing a single entry of $L$ fails the exact $LDL^\top$ check, (v) flipping a sign in $R_{\mathrm{TB}}(u)$ fails the polynomial YBE check, and (vi) any nonzero Toda quartic deformation $\varepsilon$ produces a nonzero Poisson bracket $\{H_\varepsilon, I_3\}$.
+
+\paragraph{2. Pure-kernel Lean 4 formalization (\texttt{lean/}).}
+Built under Lean 4.36.0 using exclusively the core library \texttt{Init} (zero Mathlib, $4.9\;\text{MB}$ total build artifacts) in four cleanly separated modules: \texttt{Statements.lean} (definitions of exact rational arithmetic, Toda Lax/Poisson structures, spin-1 operators, and $LDL^\top$ PSD property), \texttt{Certificates.lean} (all five exact $27\times 27$ rational $LDL^\top$ certificates), \texttt{Proofs.lean} (19 main theorems), and \texttt{CheckAxioms.lean} (automated \texttt{\#print axioms} audit). Every matrix identity, YBE polynomial check, Temperley--Lieb relation, and $LDL^\top$ SOS certificate is verified purely inside the Lean 4 kernel (\texttt{by decide} and \texttt{grind}/\texttt{omega}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms). All 19 theorems depend solely on standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; \texttt{ls3\_singlet\_in\_kernel} uses only \texttt{propext}, \texttt{Quot.sound}). Finally, the standalone Lean 4 kernel verifier \texttt{lake env leanchecker} was executed on all four compiled modules (\texttt{Statements}, \texttt{Certificates}, \texttt{Proofs}, \texttt{CheckAxioms}), returning exit code $0$ on every module.
+
+\section{Conclusion}
+
+We have established a fully machine-checked, zero-float verification pipeline bridging classical and quantum integrable systems with exact rational SOS bounds across integrable-to-non-integrable deformations. By printing every explicit rational certificate verbatim and verifying every theorem in both an independent zero-float Rust verifier and the pure Lean 4 kernel without Mathlib or \texttt{native\_decide}, the results provide an auditable foundation for extending exact rational cluster-SOS and algebraic integrability certifications to higher-spin chains, anisotropic $XXZ$ deformations, and larger cluster hierarchies.
+
+\appendix
+\section{Explicit Exact Rational \texorpdfstring{$LDL^\top$}{LDL\^{}T} Certificates}
+\label{app:certs}
+
+In this appendix we print the complete exact rational $LDL^\top$ factorizations $H_n^{\mathrm{open}}(J_1, J_2) - (n-1)e_{\mathrm{LB}}I_{3^n} = L\,\mathrm{diag}(D)\,L^\top$ for all five 3-site ($27\times 27$) BLBQ parameter points, together with the complete diagonal vector $D$ of the 4-site ($81\times 81$) Lai--Sutherland $e_{\mathrm{LB}} = 1/6$ certificate. Basis states $|s_1, s_2, \dots, s_n\rangle$ with $s_k \in \{0, 1, 2\}$ (corresponding to $S^z = +1, 0, -1$) are indexed lexicographically as $i = \sum_{k=1}^{n} s_k 3^{n-k} \in \{0, \dots, 3^n-1\}$. All diagonal entries satisfy $D_i \ge 0$, all diagonal entries of $L$ equal $L_{ii} = 1$, and all unlisted off-diagonal entries of $L$ are $0$.
+
+\subsection*{A.1 Takhtajan--Babujian Point ($J_1=1,\; J_2=-1,\; e_{\mathrm{LB}}=-\frac{22}{5}$)}
+Dimension $27\times 27$, rank $27/27$, nonzero strictly lower-triangular entries: $36$.
+\paragraph{Nonzero diagonal entries $(i, D_i)$:}
+\begin{flushleft}\small
+$(0:\,\tfrac{44}{5}),\quad (1:\,\tfrac{39}{5})$ \\
+$(2:\,\tfrac{29}{5}),\quad (3:\,\tfrac{1301}{195})$ \\
+$(4:\,\tfrac{741}{145}),\quad (5:\,\tfrac{34}{5})$ \\
+$(6:\,\tfrac{5749}{3705}),\quad (7:\,\tfrac{791}{170})$ \\
+$(8:\,\tfrac{29}{5}),\quad (9:\,\tfrac{49764}{6505})$ \\
+$(10:\,\tfrac{185941}{28745}),\quad (11:\,\tfrac{18384}{3955})$ \\
+$(12:\,\tfrac{375952}{132815}),\quad (13:\,\tfrac{5792}{1915})$ \\
+$(14:\,\tfrac{741}{145}),\quad (15:\,\tfrac{113387}{43440})$ \\
+$(16:\,\tfrac{24469}{3705}),\quad (17:\,\tfrac{39}{5})$ \\
+$(18:\,\tfrac{945516}{822395}),\quad (19:\,\tfrac{627038}{566935})$ \\
+$(20:\,\tfrac{185941}{122345}),\quad (21:\,\tfrac{10296}{2845})$ \\
+$(22:\,\tfrac{375952}{132815}),\quad (23:\,\tfrac{1301}{195})$ \\
+$(24:\,\tfrac{945516}{822395}),\quad (25:\,\tfrac{49764}{6505})$ \\
+$(26:\,\tfrac{44}{5})$
+\end{flushleft}
+\paragraph{Nonzero strictly lower-triangular entries $(i, j, L_{ij})$ with $L_{ii}=1$:}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{5}{39}),\quad (4,2:\,\tfrac{10}{29}),\quad (6,2:\,-\tfrac{5}{29})$ \\
+$(6,4:\,\tfrac{340}{741}),\quad (7,5:\,\tfrac{5}{34}),\quad (9,3:\,\tfrac{195}{1301})$ \\
+$(10,4:\,\tfrac{145}{741}),\quad (10,6:\,-\tfrac{1700}{5749}),\quad (11,5:\,\tfrac{5}{34})$ \\
+$(11,7:\,-\tfrac{25}{791}),\quad (12,6:\,\tfrac{7410}{5749}),\quad (12,10:\,\tfrac{6535}{26563})$ \\
+$(13,7:\,\tfrac{340}{791}),\quad (13,11:\,\tfrac{170}{383}),\quad (14,8:\,\tfrac{10}{29})$ \\
+$(15,11:\,-\tfrac{3955}{18384}),\quad (15,13:\,\tfrac{585}{724}),\quad (16,14:\,\tfrac{145}{741})$ \\
+$(18,6:\,-\tfrac{3705}{5749}),\quad (18,10:\,-\tfrac{8500}{185941}),\quad (18,12:\,\tfrac{27905}{23497})$ \\
+$(19,7:\,-\tfrac{170}{791}),\quad (19,11:\,-\tfrac{125}{18384}),\quad (19,13:\,\tfrac{585}{724})$ \\
+$(19,15:\,-\tfrac{86075}{113387}),\quad (20,8:\,-\tfrac{5}{29}),\quad (20,14:\,\tfrac{340}{741})$ \\
+$(20,16:\,-\tfrac{1700}{24469}),\quad (21,15:\,\tfrac{43440}{113387}),\quad (21,19:\,\tfrac{905}{569})$ \\
+$(22,16:\,\tfrac{3705}{24469}),\quad (22,20:\,\tfrac{36170}{26563}),\quad (23,17:\,\tfrac{5}{39})$ \\
+$(24,20:\,-\tfrac{122345}{185941}),\quad (24,22:\,\tfrac{27905}{23497}),\quad (25,23:\,\tfrac{195}{1301})$
+\end{flushleft}
+
+\subsection*{A.2 Haldane Spin-1 Heisenberg Point ($J_1=1,\; J_2=0,\; e_{\mathrm{LB}}=-\frac{3}{2}$)}
+Dimension $27\times 27$, rank $24/27$, nonzero strictly lower-triangular entries: $28$.
+Zero diagonal indices (kernel directions): $\{18, 21, 24\}$.
+\paragraph{Nonzero diagonal entries $(i, D_i)$:}
+\begin{flushleft}\small
+$(0:\,5),\quad (1:\,4)$ \\
+$(2:\,3),\quad (3:\,\tfrac{11}{4})$ \\
+$(4:\,\tfrac{8}{3}),\quad (5:\,3)$ \\
+$(6:\,\tfrac{5}{8}),\quad (7:\,\tfrac{5}{3})$ \\
+$(8:\,3),\quad (9:\,\tfrac{40}{11})$ \\
+$(10:\,\tfrac{12}{5}),\quad (11:\,\tfrac{8}{5})$ \\
+$(12:\,\tfrac{1}{3}),\quad (13:\,\tfrac{3}{2})$ \\
+$(14:\,\tfrac{8}{3}),\quad (15:\,\tfrac{4}{3})$ \\
+$(16:\,\tfrac{21}{8}),\quad (17:\,4)$ \\
+$(19:\,1),\quad (20:\,\tfrac{4}{7})$ \\
+$(22:\,\tfrac{1}{3}),\quad (23:\,\tfrac{11}{4})$ \\
+$(25:\,\tfrac{40}{11}),\quad (26:\,5)$
+\end{flushleft}
+\paragraph{Nonzero strictly lower-triangular entries $(i, j, L_{ij})$ with $L_{ii}=1$:}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{4}),\quad (4,2:\,\tfrac{1}{3}),\quad (6,4:\,\tfrac{3}{8})$ \\
+$(7,5:\,\tfrac{1}{3}),\quad (9,3:\,\tfrac{4}{11}),\quad (10,4:\,\tfrac{3}{8})$ \\
+$(10,6:\,-\tfrac{3}{5}),\quad (11,5:\,\tfrac{1}{3}),\quad (11,7:\,-\tfrac{1}{5})$ \\
+$(12,6:\,\tfrac{8}{5}),\quad (12,10:\,\tfrac{2}{3}),\quad (13,7:\,\tfrac{3}{5})$ \\
+$(13,11:\,\tfrac{3}{4}),\quad (14,8:\,\tfrac{1}{3}),\quad (15,13:\,\tfrac{2}{3})$ \\
+$(16,14:\,\tfrac{3}{8}),\quad (18,12:\,3),\quad (19,13:\,\tfrac{2}{3})$ \\
+$(19,15:\,-\tfrac{1}{2}),\quad (20,14:\,\tfrac{3}{8}),\quad (20,16:\,-\tfrac{1}{7})$ \\
+$(21,15:\,\tfrac{3}{4}),\quad (21,19:\,\tfrac{3}{2}),\quad (22,16:\,\tfrac{8}{21})$ \\
+$(22,20:\,2),\quad (23,17:\,\tfrac{1}{4}),\quad (24,22:\,3)$ \\
+$(25,23:\,\tfrac{4}{11})$
+\end{flushleft}
+
+\subsection*{A.3 AKLT Valence-Bond Solid Point ($J_1=1,\; J_2=\frac{1}{3},\; e_{\mathrm{LB}}=-\frac{2}{3}$)}
+Dimension $27\times 27$, rank $23/27$, nonzero strictly lower-triangular entries: $32$.
+Zero diagonal indices (kernel directions): $\{12, 13, 21, 22\}$.
+\paragraph{Nonzero diagonal entries $(i, D_i)$:}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,3)$ \\
+$(2:\,\tfrac{7}{3}),\quad (3:\,\tfrac{5}{3})$ \\
+$(4:\,\tfrac{15}{7}),\quad (5:\,2)$ \\
+$(6:\,\tfrac{7}{15}),\quad (7:\,\tfrac{5}{6})$ \\
+$(8:\,\tfrac{7}{3}),\quad (9:\,\tfrac{12}{5})$ \\
+$(10:\,\tfrac{29}{21}),\quad (11:\,\tfrac{8}{15})$ \\
+$(14:\,\tfrac{15}{7}),\quad (15:\,\tfrac{9}{8})$ \\
+$(16:\,\tfrac{23}{15}),\quad (17:\,3)$ \\
+$(18:\,\tfrac{60}{29}),\quad (19:\,\tfrac{10}{9})$ \\
+$(20:\,\tfrac{29}{69}),\quad (23:\,\tfrac{5}{3})$ \\
+$(24:\,\tfrac{60}{29}),\quad (25:\,\tfrac{12}{5})$ \\
+$(26:\,4)$
+\end{flushleft}
+\paragraph{Nonzero strictly lower-triangular entries $(i, j, L_{ij})$ with $L_{ii}=1$:}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{3}),\quad (4,2:\,\tfrac{2}{7}),\quad (6,2:\,\tfrac{1}{7})$ \\
+$(6,4:\,\tfrac{4}{15}),\quad (7,5:\,\tfrac{1}{2}),\quad (9,3:\,\tfrac{3}{5})$ \\
+$(10,4:\,\tfrac{7}{15}),\quad (10,6:\,-\tfrac{4}{7}),\quad (11,5:\,\tfrac{1}{2})$ \\
+$(11,7:\,-\tfrac{3}{5}),\quad (12,6:\,\tfrac{10}{7}),\quad (12,10:\,1)$ \\
+$(13,7:\,\tfrac{4}{5}),\quad (13,11:\,2),\quad (14,8:\,\tfrac{2}{7})$ \\
+$(15,11:\,\tfrac{5}{8}),\quad (16,14:\,\tfrac{7}{15}),\quad (18,6:\,\tfrac{5}{7})$ \\
+$(18,10:\,\tfrac{4}{29}),\quad (19,7:\,\tfrac{2}{5}),\quad (19,11:\,\tfrac{3}{8})$ \\
+$(19,15:\,-\tfrac{1}{9}),\quad (20,8:\,\tfrac{1}{7}),\quad (20,14:\,\tfrac{4}{15})$ \\
+$(20,16:\,-\tfrac{4}{23}),\quad (21,15:\,\tfrac{8}{9}),\quad (21,19:\,1)$ \\
+$(22,16:\,\tfrac{15}{23}),\quad (22,20:\,2),\quad (23,17:\,\tfrac{1}{3})$ \\
+$(24,20:\,\tfrac{23}{29}),\quad (25,23:\,\tfrac{3}{5})$
+\end{flushleft}
+
+\subsection*{A.4 Lai--Sutherland $SU(3)$ Point (3-Site Cluster) ($J_1=1,\; J_2=1,\; e_{\mathrm{LB}}=0$)}
+Dimension $27\times 27$, rank $26/27$, nonzero strictly lower-triangular entries: $21$.
+Zero diagonal indices (kernel directions): $\{21\}$.
+\paragraph{Nonzero diagonal entries $(i, D_i)$:}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,3)$ \\
+$(2:\,3),\quad (3:\,\tfrac{5}{3})$ \\
+$(4:\,3),\quad (5:\,2)$ \\
+$(6:\,\tfrac{5}{3}),\quad (7:\,\tfrac{3}{2})$ \\
+$(8:\,3),\quad (9:\,\tfrac{12}{5})$ \\
+$(10:\,\tfrac{5}{3}),\quad (11:\,\tfrac{4}{3})$ \\
+$(12:\,\tfrac{12}{5}),\quad (13:\,4)$ \\
+$(14:\,3),\quad (15:\,\tfrac{5}{4})$ \\
+$(16:\,\tfrac{5}{3}),\quad (17:\,3)$ \\
+$(18:\,\tfrac{12}{5}),\quad (19:\,\tfrac{6}{5})$ \\
+$(20:\,\tfrac{5}{3}),\quad (22:\,\tfrac{12}{5})$ \\
+$(23:\,\tfrac{5}{3}),\quad (24:\,\tfrac{12}{5})$ \\
+$(25:\,\tfrac{12}{5}),\quad (26:\,4)$
+\end{flushleft}
+\paragraph{Nonzero strictly lower-triangular entries $(i, j, L_{ij})$ with $L_{ii}=1$:}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{3}),\quad (6,2:\,\tfrac{1}{3}),\quad (7,5:\,\tfrac{1}{2})$ \\
+$(9,3:\,\tfrac{3}{5}),\quad (10,4:\,\tfrac{1}{3}),\quad (11,5:\,\tfrac{1}{2})$ \\
+$(11,7:\,-\tfrac{1}{3}),\quad (12,10:\,\tfrac{3}{5}),\quad (15,11:\,\tfrac{3}{4})$ \\
+$(16,14:\,\tfrac{1}{3}),\quad (18,6:\,\tfrac{3}{5}),\quad (19,7:\,\tfrac{2}{3})$ \\
+$(19,11:\,\tfrac{1}{4}),\quad (19,15:\,-\tfrac{1}{5}),\quad (20,8:\,\tfrac{1}{3})$ \\
+$(21,15:\,\tfrac{4}{5}),\quad (21,19:\,1),\quad (22,16:\,\tfrac{3}{5})$ \\
+$(23,17:\,\tfrac{1}{3}),\quad (24,20:\,\tfrac{3}{5}),\quad (25,23:\,\tfrac{3}{5})$
+\end{flushleft}
+
+\subsection*{A.5 Spin-1 Temperley--Lieb Point ($J_1=0,\; J_2=-1,\; e_{\mathrm{LB}}=-3$)}
+Dimension $27\times 27$, rank $24/27$, nonzero strictly lower-triangular entries: $19$.
+Zero diagonal indices (kernel directions): $\{18, 19, 24\}$.
+\paragraph{Nonzero diagonal entries $(i, D_i)$:}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,4)$ \\
+$(2:\,3),\quad (3:\,4)$ \\
+$(4:\,\tfrac{8}{3}),\quad (5:\,4)$ \\
+$(6:\,1),\quad (7:\,3)$ \\
+$(8:\,3),\quad (9:\,4)$ \\
+$(10:\,4),\quad (11:\,3)$ \\
+$(12:\,2),\quad (13:\,\tfrac{4}{3})$ \\
+$(14:\,\tfrac{8}{3}),\quad (15:\,\tfrac{4}{3})$ \\
+$(16:\,4),\quad (17:\,4)$ \\
+$(20:\,1),\quad (21:\,4)$ \\
+$(22:\,2),\quad (23:\,4)$ \\
+$(25:\,4),\quad (26:\,4)$
+\end{flushleft}
+\paragraph{Nonzero strictly lower-triangular entries $(i, j, L_{ij})$ with $L_{ii}=1$:}
+\begin{flushleft}\small
+$(4,2:\,\tfrac{1}{3}),\quad (6,2:\,-\tfrac{1}{3}),\quad (6,4:\,\tfrac{1}{2})$ \\
+$(12,6:\,1),\quad (13,7:\,\tfrac{1}{3}),\quad (13,11:\,\tfrac{1}{3})$ \\
+$(14,8:\,\tfrac{1}{3}),\quad (15,11:\,-\tfrac{1}{3}),\quad (15,13:\,1)$ \\
+$(18,6:\,-1),\quad (18,12:\,1),\quad (19,7:\,-\tfrac{1}{3})$ \\
+$(19,13:\,1),\quad (19,15:\,-1),\quad (20,8:\,-\tfrac{1}{3})$ \\
+$(20,14:\,\tfrac{1}{2}),\quad (22,20:\,1),\quad (24,20:\,-1)$ \\
+$(24,22:\,1)$
+\end{flushleft}
+
+\subsection*{A.6 Lai--Sutherland $SU(3)$ Point (4-Site Cluster) ($J_1=1,\; J_2=1,\; e_{\mathrm{LB}}=\frac{1}{6}$)}
+Dimension $81\times 81$, full rank $81/81$, strictly lower-triangular nonzero entries: $129$ (exact rational sparse $L$ matrix and the tighter $e_{\mathrm{LB}}=39/200$ certificate are embedded verbatim in \texttt{rust\_verifier/src/certificates.rs}).
+\paragraph{Complete diagonal entries $(i, D_i)$ for $i=0,\dots,80$:}
+\begin{flushleft}\footnotesize
+$(0:\,\tfrac{11}{2}),\; (1:\,\tfrac{9}{2})$ \\
+$(2:\,\tfrac{9}{2}),\; (3:\,\tfrac{59}{18})$ \\
+$(4:\,\tfrac{9}{2}),\; (5:\,\tfrac{7}{2})$ \\
+$(6:\,\tfrac{59}{18}),\; (7:\,\tfrac{45}{14})$ \\
+$(8:\,\tfrac{9}{2}),\; (9:\,\tfrac{377}{118})$ \\
+$(10:\,\tfrac{41}{18}),\; (11:\,\tfrac{197}{90})$ \\
+$(12:\,\tfrac{251}{82}),\; (13:\,\tfrac{9}{2})$ \\
+$(14:\,\tfrac{7}{2}),\; (15:\,\tfrac{805}{394})$ \\
+$(16:\,\tfrac{31}{14}),\; (17:\,\tfrac{7}{2})$ \\
+$(18:\,\tfrac{377}{118}),\; (19:\,\tfrac{3517}{1610})$ \\
+$(20:\,\tfrac{41}{18}),\; (21:\,\tfrac{10793}{7034})$ \\
+$(22:\,\tfrac{189}{62}),\; (23:\,\tfrac{31}{14})$ \\
+$(24:\,\tfrac{251}{82}),\; (25:\,\tfrac{189}{62})$ \\
+$(26:\,\tfrac{9}{2}),\; (27:\,\tfrac{3157}{754})$ \\
+$(28:\,\tfrac{1505}{502}),\; (29:\,\tfrac{62603}{21586})$ \\
+$(30:\,\tfrac{747}{430}),\; (31:\,\tfrac{59}{18})$ \\
+$(32:\,\tfrac{821}{378}),\; (33:\,\tfrac{157975}{125206})$ \\
+$(34:\,\tfrac{2257}{1642}),\; (35:\,\tfrac{1199}{378})$ \\
+$(36:\,\tfrac{5863}{1494}),\; (37:\,\tfrac{377}{118})$ \\
+$(38:\,\tfrac{12803}{4514}),\; (39:\,\tfrac{3157}{754})$ \\
+$(40:\,\tfrac{11}{2}),\; (41:\,\tfrac{9}{2})$ \\
+$(42:\,\tfrac{80593}{25606}),\; (43:\,\tfrac{59}{18})$ \\
+$(44:\,\tfrac{9}{2}),\; (45:\,\tfrac{855413}{315950})$ \\
+$(46:\,\tfrac{276353}{161186}),\; (47:\,\tfrac{5239}{2398})$ \\
+$(48:\,\tfrac{855413}{552706}),\; (49:\,\tfrac{377}{118})$ \\
+$(50:\,\tfrac{41}{18}),\; (51:\,\tfrac{31877}{10478})$ \\
+$(52:\,\tfrac{251}{82}),\; (53:\,\tfrac{9}{2})$ \\
+$(54:\,\tfrac{3157}{754}),\; (55:\,\tfrac{4882479}{1710826})$ \\
+$(56:\,\tfrac{1505}{502}),\; (57:\,\tfrac{1391581}{1394994})$ \\
+$(58:\,\tfrac{5355991}{1710826}),\; (59:\,\tfrac{125813}{63754})$ \\
+$(60:\,\tfrac{747}{430}),\; (61:\,\tfrac{377593}{251626})$ \\
+$(62:\,\tfrac{59}{18}),\; (63:\,\tfrac{123123}{67882})$ \\
+$(64:\,\tfrac{13706259}{10711982}),\; (65:\,\tfrac{904757}{755186})$ \\
+$(66:\,\tfrac{41041}{31838}),\; (67:\,\tfrac{3157}{754})$ \\
+$(68:\,\tfrac{1505}{502}),\; (69:\,\tfrac{272655}{258502})$ \\
+$(70:\,\tfrac{747}{430}),\; (71:\,\tfrac{59}{18})$ \\
+$(72:\,\tfrac{5863}{1494}),\; (73:\,\tfrac{1391581}{545310})$ \\
+$(74:\,\tfrac{377}{118}),\; (75:\,\tfrac{123123}{67882})$ \\
+$(76:\,\tfrac{5863}{1494}),\; (77:\,\tfrac{377}{118})$ \\
+$(78:\,\tfrac{3157}{754}),\; (79:\,\tfrac{3157}{754})$ \\
+$(80:\,\tfrac{11}{2})$
+\end{flushleft}
+
+
+\paragraph{Code and Certificate Availability.}
+All Lean~4.36.0 proof files, exact rational certificates, and the zero-float Rust verifier are publicly archived at \url{https://github.com/androidpoeple-agent-bot/integrable-chains-sos-lean4}.
+
+\begin{thebibliography}{12}
+
+\bibitem{Toda1967}
+M. Toda,
+\emph{Vibration of a Chain with Nonlinear Interaction},
+J. Phys. Soc. Jpn. \textbf{22}, 431--436 (1967),
+doi:\href{https://doi.org/10.1143/JPSJ.22.431}{10.1143/JPSJ.22.431}.
+
+\bibitem{Flaschka1974}
+H. Flaschka,
+\emph{The Toda lattice. I. Existence of integrals},
+Phys. Rev. B \textbf{9}, 1924--1925 (1974).
+
+\bibitem{vanMoerbeke1976}
+P. van Moerbeke,
+\emph{The Spectrum of Jacobi Matrices},
+Invent. Math. \textbf{37}, 45--81 (1976).
+
+\bibitem{FPUT1955}
+E. Fermi, J. Pasta, S. Ulam, and M. Tsingou,
+\emph{Studies of nonlinear problems. I},
+Los Alamos Scientific Laboratory Report LA-1940 (1955),
+doi:\href{https://doi.org/10.2172/4376203}{10.2172/4376203}.
+
+\bibitem{Sutherland1975}
+B. Sutherland,
+\emph{Model for a multicomponent quantum system},
+Phys. Rev. B \textbf{12}, 3795--3805 (1975),
+doi:\href{https://doi.org/10.1103/PhysRevB.12.3795}{10.1103/PhysRevB.12.3795}.
+
+\bibitem{Kulish1981}
+P. P. Kulish, N. Yu. Reshetikhin, and E. K. Sklyanin,
+\emph{Yang-Baxter equation and representation theory: I},
+Lett. Math. Phys. \textbf{5}, 393--403 (1981),
+doi:\href{https://doi.org/10.1007/BF02285311}{10.1007/BF02285311}.
+
+\bibitem{Takhtajan1982}
+L. A. Takhtajan,
+\emph{The picture of low-lying excitations in the isotropic Heisenberg chain of arbitrary spins},
+Phys. Lett. A \textbf{87}, 479--482 (1982),
+doi:\href{https://doi.org/10.1016/0375-9601(82)90764-2}{10.1016/0375-9601(82)90764-2}.
+
+\bibitem{Babujian1982}
+H. M. Babujian,
+\emph{Exact solution of the one-dimensional isotropic Heisenberg chain with arbitrary spins $S$},
+Phys. Lett. A \textbf{90}, 479--482 (1982),
+doi:\href{https://doi.org/10.1016/0375-9601(82)90403-0}{10.1016/0375-9601(82)90403-0}.
+
+\bibitem{Haldane1983}
+F. D. M. Haldane,
+\emph{Nonlinear Field Theory of Large-Spin Heisenberg Antiferromagnets: Semiclassically Quantized Solitons of the One-Dimensional Easy-Axis N\'eel State},
+Phys. Rev. Lett. \textbf{50}, 1153--1156 (1983),
+doi:\href{https://doi.org/10.1103/PhysRevLett.50.1153}{10.1103/PhysRevLett.50.1153}.
+
+\bibitem{AKLT1987}
+I. Affleck, T. Kennedy, E. H. Lieb, and H. Tasaki,
+\emph{Rigorous results on valence-bond ground states in antiferromagnets},
+Phys. Rev. Lett. \textbf{59}, 799--802 (1987),
+doi:\href{https://doi.org/10.1103/PhysRevLett.59.799}{10.1103/PhysRevLett.59.799}.
+
+\bibitem{BarberBatchelor1989}
+M. N. Barber and M. T. Batchelor,
+\emph{Spectrum of the biquadratic spin-1 antiferromagnetic chain},
+Phys. Rev. B \textbf{40}, 4621--4626 (1989),
+doi:\href{https://doi.org/10.1103/PhysRevB.40.4621}{10.1103/PhysRevB.40.4621}.
+
+\bibitem{Anderson1951}
+P. W. Anderson,
+\emph{Limits on the Energy of the Antiferromagnetic Ground State},
+Phys. Rev. \textbf{83}, 1260 (1951),
+doi:\href{https://doi.org/10.1103/PhysRev.83.1260}{10.1103/PhysRev.83.1260}.
+
+\end{thebibliography}
+
+\end{document}

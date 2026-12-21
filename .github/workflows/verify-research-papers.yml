@@ -10,20 +10,22 @@ permissions:
 
 jobs:
   policy-unit-tests:
-    name: Governance Policy Unit Tests
+    name: Governance Policy & Lean Import Audit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Run Sans-I/O auto-merge policy unit tests
+      - name: Run Sans-I/O policy & audit unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
+      - name: Hard-ban umbrella root imports & forbidden Lean constructs across papers/
+        run: python3 scripts/audit_lean_imports_and_axioms.py papers
 
   lean4-pure-kernel:
-    name: Pure-Kernel Lean 4 Verification
+    name: Pure-Kernel Lean 4 Verification (Tier A Init/Std)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -32,23 +34,99 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Verify every Lean 4 file under papers/*/lean/
+      - name: Verify every Tier-A (zero-dependency Init/Std) Lean 4 project/file under papers/*/lean/
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(papers/*/lean/*.lean)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No Lean files found under papers/*/lean/."
+          lean_dirs=(papers/*/lean)
+          if [ ${#lean_dirs[@]} -eq 0 ]; then
+            echo "No Lean directories found under papers/*/lean."
             exit 0
           fi
-          for f in "${files[@]}"; do
-            echo "=== Pure-kernel Lean 4 check: $f ==="
-            OUT=$(lean "$f")
-            echo "$OUT"
-            if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
-              echo "::error file=$f::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected!"
-              exit 1
+          for d in "${lean_dirs[@]}"; do
+            if [ -f "$d/lakefile.toml" ] || [ -f "$d/lakefile.lean" ]; then
+              HAS_EXT=$(python3 -c 'import pathlib, sys; sys.path.insert(0, "scripts"); import audit_lean_imports_and_axioms as a; d = pathlib.Path(sys.argv[1]); print("1" if any(a.lakefile_has_external_deps(p) for p in [d/"lakefile.toml", d/"lakefile.lean"] if p.exists()) else "0")' "$d")
+              if [ "$HAS_EXT" = "1" ]; then
+                echo "Skipping external-dependency Lake project $d (handled by Tier-B/C lean4-lake-targeted)."
+                continue
+              fi
+              echo "=== Pure-kernel Lake build: $d ==="
+              (cd "$d" && lake build)
+            else
+              for f in "$d"/*.lean; do
+                echo "=== Pure-kernel Lean 4 check: $f ==="
+                OUT=$(lean "$f")
+                echo "$OUT"
+                if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+                  echo "::error file=$f::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected!"
+                  exit 1
+                fi
+              done
             fi
+          done
+
+  lean4-lake-targeted:
+    name: Targeted Community & Mathlib Lean 4 Verification (Tier B/C Diff-Scoped)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect changed Tier-B/C external-dependency Lake projects
+        id: detect
+        run: |
+          set -euo pipefail
+          python3 - << 'PY' >> "$GITHUB_OUTPUT"
+          import os, pathlib, subprocess, sys
+          sys.path.insert(0, "scripts")
+          import audit_lean_imports_and_axioms as audit
+
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          base_ref = os.environ.get("GITHUB_BASE_REF", "main")
+          changed = set()
+          if event == "pull_request":
+              out = subprocess.check_output(["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True)
+              changed = set(out.splitlines())
+
+          ext_dirs = []
+          seen = set()
+          for lf in sorted(list(pathlib.Path("papers").glob("*/lakefile.*")) + list(pathlib.Path("papers").glob("*/lean/lakefile.*"))):
+              d = lf.parent.as_posix()
+              if d in seen:
+                  continue
+              if audit.lakefile_has_external_deps(lf):
+                  seen.add(d)
+                  if event != "pull_request" or any(c.startswith(d + "/") or c == d for c in changed):
+                      ext_dirs.append(d)
+
+          print("dirs=" + " ".join(ext_dirs))
+          PY
+      - name: Install elan (only when Tier-B/C Lake projects changed)
+        if: steps.detect.outputs.dirs != ''
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build changed Tier-B/C Lake projects with targeted cache fetch
+        if: steps.detect.outputs.dirs != ''
+        run: |
+          set -euo pipefail
+          for d in ${{ steps.detect.outputs.dirs }}; do
+            echo "=== Tier-B/C Targeted Lake build: $d ==="
+            python3 scripts/audit_lean_imports_and_axioms.py "$d"
+            MODS=$(python3 scripts/audit_lean_imports_and_axioms.py --print-mathlib-imports "$d")
+            (
+              cd "$d"
+              if [ -n "$MODS" ]; then
+                echo "Targeted Mathlib imports: $MODS"
+                lake exe cache get $MODS || lake exe cache get
+              elif grep -qi 'physlib' lakefile.* 2>/dev/null; then
+                echo "Fetching Physlib cache..."
+                lake exe get_cache || true
+              fi
+              lake build
+            )
           done
 
   rust-zero-float:
@@ -74,7 +152,6 @@ jobs:
               echo "::error file=$f::Missing #![forbid(unsafe_code)]!"
               exit 1
             fi
-            # Check non-comment lines for forbidden floating-point types
             if grep -vE '^\s*(//|/\*|\*)' "$f" | grep -Eq '\b(f32|f64)\b'; then
               echo "::error file=$f::Forbidden floating-point type (f32/f64) detected in verifier!"
               exit 1
