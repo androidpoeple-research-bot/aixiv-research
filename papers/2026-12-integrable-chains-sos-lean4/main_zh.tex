@@ -1,0 +1,602 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\setlength{\emergencystretch}{2em}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\renewcommand{\proofname}{证明}
+
+\title{\textbf{经典与量子可积链及其非可积形变的纯内核 Lean 4 与零浮点精确有理数证书}}
+
+\author{MingKai Su}
+\date{2026年12月11日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文针对经典与量子一维可积晶格及其非可积形变，构建并经由机器验证了一套统一的精确代数可积性证书与严格平方和（SOS）能量下界。每条定理均同时通过两套独立机制完成认证：其一为基于任意精度精确有理数的零浮点、零 \texttt{unsafe} Rust 验证器；其二为仅依赖标准内核库（\texttt{Init}）的纯内核 Lean 4 形式化验证，不使用 Mathlib、不含 \texttt{sorry}、不使用 \texttt{native\_decide}、亦不引入自定义公理，并经独立内核检查器 \texttt{leanchecker} 复核。在经典系统方面，我们认证了 3 粒子周期 Toda 晶格的 Flaschka Lax 对表示、守恒量 $(I_1, I_2, I_3)$ 与 Casimir 不变量 $C = a_1 a_2 a_3$ 的完全 Liouville 对合性以及精确谱曲线；进而证明任意非零四次键形变 $H_\varepsilon = I_2 + \varepsilon \sum_j a_j^4$ 均会破坏与 $I_3$ 的对合性，并在零和超平面上推导出 3 粒子 Toda--Fermi--Pasta--Ulam--Tsingou（Toda--FPUT）势的尖锐充要有理数 SOS 稳定性阈值 $\beta \ge \frac{2}{27}\alpha^2$。在量子系统方面，我们在 $\mathbb{Q}[u,v]^{27\times 27}$ 中认证了 Lai--Sutherland $SU(3)$ $R$ 矩阵与融合自旋-1 Takhtajan--Babujian $R$ 矩阵的精确多项式 Yang--Baxter 方程、自旋-1 Temperley--Lieb 代数，以及 $L=3$ 周期转移矩阵对易性 $[T(u), T(v)] = 0$。最后，我们构造了显式的精确有理数 $LDL^\top$ SOS 证书，为整个自旋-1 双线性--双二次（BLBQ）链相图提供严格的热力学基态能量密度下界，涵盖可积点（Takhtajan--Babujian $e_0 \ge -22/5$、Lai--Sutherland 在 $L=3$ 时 $e_0 \ge 0$ 及在 $L=4$ 时 $e_0 \ge 39/200$、Temperley--Lieb $e_0 \ge -3$）与非可积点（Haldane $e_0 \ge -3/2$、AKLT $e_0 \ge -2/3$），并给出精确的 $SU(3)$ 全反对称单态核见证向量，从结构上阐明了为何 3 格点团簇在 Lai--Sutherland 点无法突破零下界而 4 格点团簇能够跨越这一单态壁垒。
+\end{abstract}
+
+\section{引言}
+
+经典与量子多体物理中的精确可积性建立在一系列刚性代数恒等式之上——包括 Lax 方程、守恒荷的 Poisson 对合性、含谱参数的 Yang--Baxter 方程（YBE）以及 Temperley--Lieb 或 Hecke 关系；而跨可积点与非可积形变对基态能量和稳定性阈值的定量刻画，则依赖于平方和（SOS）分解与 Anderson 型团簇下界等正定性证书 \cite{Anderson1951}。然而，在当代计算数学物理实践中，无论是代数恒等式检验还是半定规划（SDP）能量松弛，通常都在 IEEE-754 浮点算术下完成；每当矩阵接近奇异、多项式次数较高或下界触及尖锐的物理壁垒时，舍入误差便可能留下无法闭合的严谨性缺口。
+
+本文通过将精确符号代数验证与精确有理数 $LDL^\top$ 平方和证书相结合，彻底消除了浮点近似。我们围绕两类典型的一维晶格模型及其非可积形变展开研究：
+\begin{enumerate}
+  \item \textbf{经典 3 粒子周期 Toda 晶格与 Toda--FPUT 形变}：从 Flaschka 坐标 \cite{Flaschka1974} 下的 Toda 指数晶格 \cite{Toda1967} 及其周期谱曲线 \cite{vanMoerbeke1976} 出发，我们认证了完整的 Lax 层级与对合性，证明了四次键微扰下的精确对合破缺，并为 Toda 势的 3 粒子 Fermi--Pasta--Ulam--Tsingou（FPUT）\cite{FPUT1955} 截断建立了尖锐的\emph{充要}有理数 SOS 正定判据。
+  \item \textbf{量子自旋-1 双线性--双二次（BLBQ）链}：在统一的哈密顿量
+  \begin{equation}
+    H_L(J_1, J_2) = \sum_{j=1}^L \Bigl( J_1\,\mathbf{S}_j \cdot \mathbf{S}_{j+1} + J_2\,(\mathbf{S}_j \cdot \mathbf{S}_{j+1})^2 \Bigr)
+    \label{eq:blbq}
+  \end{equation}
+  下，整合了可积的 Lai--Sutherland $SU(3)$ 点 \cite{Sutherland1975}、融合自旋-1 Takhtajan--Babujian 点 \cite{Kulish1981,Takhtajan1982,Babujian1982}、自旋-1 Temperley--Lieb（纯双二次）点 \cite{BarberBatchelor1989} 以及非可积的 Haldane 点 \cite{Haldane1983} 和 Affleck--Kennedy--Lieb--Tasaki（AKLT）点 \cite{AKLT1987}。我们认证了精确的含谱参数 Yang--Baxter 方程、Temperley--Lieb 关系及周期转移矩阵对易性，并构造出显式的精确有理数 $LDL^\top$ SOS 证书，给出严格的热力学基态能量密度下界 $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$。
+\end{enumerate}
+
+量子 SOS 分析揭示了一项核心结构特征，即位于可积 Lai--Sutherland 点 $(J_1, J_2) = (1, 1)$ 处的\emph{$SU(3)$ 单态壁垒}：任意 3 格点开边界团簇哈密顿量均被 $(\mathbb{C}^3)^{\otimes 3}$ 中唯一的 $SU(3)$ 全反对称单态 $|\Psi_{\mathrm{sing}}\rangle$ 湮灭，这使得最优 3 格点 Anderson 下界被迫为零（$e_{\mathrm{LB}} = 0$）。将团簇扩大至 4 格点（$81 \times 81$）后，由于 $(\mathbb{C}^3)^{\otimes 4}$ 中不存在全反对称态，这一单态阻碍被打破，从而得以构造在 $e_{\mathrm{LB}} = 1/6$ 与 $e_{\mathrm{LB}} = 39/200 = 0.195$ 处的精确有理数 $LDL^\top$ 证书（逼近 4 格点开团簇精确本征值 $(2-\sqrt{2})/3 \approx 0.195262$）。
+
+本文的每一项结论均由双支柱验证体系提供保障：
+\begin{itemize}
+  \item 一套独立的\textbf{零浮点、零 \texttt{unsafe} Rust 验证器}（启用 \texttt{\#![forbid(unsafe\_code)]}，零外部依赖，采用任意精度有理数算术），可校验全部四条主定理、全部七份 $LDL^\top$ 证书（五份 $27\times 27$ 与两份 $81\times 81$），以及六项反向篡改测试（用于确认无效下界或符号翻转均会被拒绝）。
+  \item 一套仅基于 Lean 4 \texttt{Init} 构建的\textbf{纯内核 Lean 4 形式化库}（零 Mathlib，构建产物总大小 $4.9\;\text{MB}$），结构清晰地划分为 \texttt{Statements.lean}、\texttt{Certificates.lean}、\texttt{Proofs.lean} 与 \texttt{CheckAxioms.lean}。全部 19 条主定理在 \texttt{\#print axioms} 检查下仅依赖标准基础公理（\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）——零 \texttt{sorryAx}、零 \texttt{Lean.ofReduceBool}、零 \texttt{Lean.trustCompiler}——且全部四个已编译的 \texttt{.olean} 模块均以退出码 $0$ 通过独立内核验证器 \texttt{leanchecker} 的检查。
+\end{itemize}
+
+\section{3 粒子周期 Toda 晶格的经典可积性}
+
+考虑在 $\mathbb{Q}$ 上以 Flaschka 变量 \cite{Flaschka1974} $(a_1, a_2, a_3, b_1, b_2, b_3)$（指标按模 $3$ 循环取整）表示的 3 粒子周期 Toda 晶格 \cite{Toda1967}，其上配备标准 Flaschka--Toda Poisson 括号：
+\begin{equation}
+  \{F, G\} = \frac{1}{2} \sum_{j=1}^{3} a_j \left(
+    \frac{\partial F}{\partial a_j}\frac{\partial G}{\partial b_j}
+    - \frac{\partial F}{\partial b_j}\frac{\partial G}{\partial a_j}
+    - \frac{\partial F}{\partial a_j}\frac{\partial G}{\partial b_{j+1}}
+    + \frac{\partial F}{\partial b_{j+1}}\frac{\partial G}{\partial a_j}
+  \right),
+  \label{eq:flaschka-pb}
+\end{equation}
+满足 $\{a_j, b_k\} = \frac{1}{2}a_j(\delta_{jk} - \delta_{j+1,k})$。含谱参数的 Lax 对 \cite{vanMoerbeke1976} 显式写为
+\begin{equation}
+  L(\lambda) = \begin{pmatrix}
+    b_1 & a_1 & a_3 \lambda^{-1} \\
+    a_1 & b_2 & a_2 \\
+    a_3 \lambda & a_2 & b_3
+  \end{pmatrix},
+  \qquad
+  B(\lambda) = \frac{1}{2} \begin{pmatrix}
+    0 & a_1 & -a_3 \lambda^{-1} \\
+    -a_1 & 0 & a_2 \\
+    a_3 \lambda & -a_2 & 0
+  \end{pmatrix}.
+  \label{eq:toda-lax}
+\end{equation}
+四个多项式不变量分别为 Casimir 不变量 $C$ 与三个 Toda 守恒量 $I_1, I_2, I_3$：
+\begin{align}
+  C &= a_1 a_2 a_3, \qquad I_1 = b_1 + b_2 + b_3, \label{eq:toda-c-i1} \\
+  I_2 &= \frac{1}{2}(b_1^2 + b_2^2 + b_3^2) + a_1^2 + a_2^2 + a_3^2, \label{eq:toda-i2} \\
+  I_3 &= \frac{1}{3}(b_1^3 + b_2^3 + b_3^3) + a_1^2(b_1 + b_2) + a_2^2(b_2 + b_3) + a_3^2(b_3 + b_1). \label{eq:toda-i3}
+\end{align}
+
+\begin{theorem}[3 粒子周期 Toda 晶格的经认证经典可积性]
+\label{thm:toda}
+对任意 $(a_1, a_2, a_3, b_1, b_2, b_3) \in \mathbb{Q}^6$ 及满足 $\lambda \lambda^{-1} = 1$ 的谱参数 $\mu, \lambda, \lambda^{-1} \in \mathbb{Q}$：
+\begin{enumerate}
+  \item \textbf{Lax 方程}：在哈密顿流 $\dot{f} = \{f, I_2\}$（即 $\dot{a}_j = \frac{1}{2} a_j (b_{j+1} - b_j)$ 与 $\dot{b}_j = a_j^2 - a_{j-1}^2$）下，Lax 对 \eqref{eq:toda-lax} 的全部 $9$ 个矩阵元均逐项满足 $\dot{L}(\lambda) = [L(\lambda), B(\lambda)]$。
+  \item \textbf{Liouville 对合性与 Casimir 不变性}：$\{I_1, I_2\} = \{I_1, I_3\} = \{I_2, I_3\} = 0$ 且 $\{C, I_1\} = \{C, I_2\} = \{C, I_3\} = 0$ 恒成立。
+  \item \textbf{精确谱曲线}：$L(\lambda)$ 的特征多项式由各不变量唯一确定：
+  \begin{equation}
+    \det(\mu I - L(\lambda)) = \mu^3 - I_1 \mu^2 + \Bigl(\frac{1}{2}I_1^2 - I_2\Bigr)\mu - \Bigl(I_3 - I_1 I_2 + \frac{1}{6}I_1^3\Bigr) - C(\lambda + \lambda^{-1}).
+    \label{eq:spectral-curve}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+在 Lean 4 中，定理~\ref{thm:toda} 被机械化为六条全称量化的多项式定理（\texttt{toda\_lax\_equation}、\texttt{toda\_involution\_I1\_I2}、\texttt{toda\_involution\_I1\_I3}、\texttt{toda\_involution\_I2\_I3}、\texttt{toda\_casimir\_invariance} 与 \texttt{toda\_spectral\_curve}），对任意有理数 $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$ 在纯内核中完成证明，全程不含任何浮点计算。
+
+\section{非可积形变与尖锐的 Toda--FPUT SOS 稳定性阈值}
+
+下面定量刻画偏离 Toda 可积流形时对合性的破缺以及由此产生的尖锐代数稳定性阈值。
+
+\begin{theorem}[对合破缺与尖锐的 Toda--FPUT 有理数 SOS 阈值]
+\label{thm:deformation}
+\leavevmode
+\begin{enumerate}
+  \item \textbf{四次键对合破缺}：考虑形变后的哈密顿量
+  \begin{equation}
+    H_\varepsilon = I_2 + \varepsilon (a_1^4 + a_2^4 + a_3^4).
+  \end{equation}
+  它与三次 Toda 守恒量的 Poisson 括号为
+  \begin{equation}
+    \{H_\varepsilon, I_3\} = -2\varepsilon \sum_{\mathrm{cyc}} \Bigl( a_1^4(a_2^2 - a_3^2) + a_1^4(b_2^2 - b_1^2) \Bigr),
+  \end{equation}
+  该表达式对任意 $\varepsilon \neq 0$ 均不恒为零（在 $(a_1, a_2, a_3, b_1, b_2, b_3) = (1, 0, 0, 1, 0, 0)$ 处取值为 $\{H_\varepsilon, I_3\} = 2\varepsilon \neq 0$）。
+  \item \textbf{3 粒子 Toda--FPUT 势的精确三项有理数 SOS 分解}：设
+  \begin{equation}
+    V_{\alpha,\beta}(r_1, r_2, r_3) = \sum_{j=1}^3 \Bigl( \frac{1}{2}r_j^2 + \frac{\alpha}{3}r_j^3 + \frac{\beta}{4}r_j^4 \Bigr)
+  \end{equation}
+  限制在周期零和超平面 $r_1 + r_2 + r_3 = 0$ 上，并采用有理参数化 $(r_1, r_2, r_3) = (2u, v - u, -u - v)$（其逆变换为 $u = \frac{1}{2}r_1$，$v = \frac{1}{2}(r_2 - r_3)$）。则对任意 $\alpha, \beta, u, v \in \mathbb{Q}$，有
+  \begin{equation}
+    V_{\alpha,\beta}(2u, v - u, -u - v)
+    = 3\Bigl(u + \frac{\alpha}{3}u^2 - \frac{\alpha}{9}v^2\Bigr)^2
+    + \Bigl(v - \frac{2\alpha}{3}uv\Bigr)^2
+    + \frac{1}{2}\Bigl(\beta - \frac{2}{27}\alpha^2\Bigr)(3u^2 + v^2)^2.
+    \label{eq:toda-fput-sos}
+  \end{equation}
+  \item \textbf{尖锐的充要正定性判据}：对任意 $\alpha \in \mathbb{Q} \setminus \{0\}$ 与 $\beta \in \mathbb{Q}$，
+  \begin{equation}
+    \Bigl(\forall\, r_1, r_2, r_3 \in \mathbb{Q},\; r_1 + r_2 + r_3 = 0 \implies V_{\alpha,\beta}(r_1, r_2, r_3) \ge 0\Bigr)
+    \iff \beta \ge \frac{2}{27}\alpha^2.
+    \label{eq:toda-fput-iff}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要（已在 Lean 4 中形式化）]
+\eqref{eq:toda-fput-iff} 的充分性直接由 \eqref{eq:toda-fput-sos} 得出：当 $\beta \ge \frac{2}{27}\alpha^2$ 时，各项均为完全平方的非负有理数倍。对于 $\alpha \neq 0$ 时的必要性，取 $u = -3/\alpha$ 与 $v = 0$，对应零和构型 $(r_1, r_2, r_3) = (-6/\alpha, 3/\alpha, 3/\alpha)$。此时前两个二次--三次平方项均恒为零（$u + \frac{\alpha}{3}u^2 = 0$，$v = 0$），仅剩
+\begin{equation}
+  V_{\alpha,\beta}\Bigl(-\frac{6}{\alpha}, \frac{3}{\alpha}, \frac{3}{\alpha}\Bigr) = \frac{729}{2\alpha^4}\Bigl(\beta - \frac{2}{27}\alpha^2\Bigr),
+\end{equation}
+其非负当且仅当 $\beta \ge \frac{2}{27}\alpha^2$。
+\end{proof}
+
+\begin{remark}[与可积 Toda 展开的比较]
+将 Toda 键势展开为 $e^{-r} + r - 1 = \frac{1}{2}r^2 - \frac{1}{6}r^3 + \frac{1}{24}r^4 + \mathcal{O}(r^5)$，可在 $(\alpha, \beta) = (-\frac{1}{2}, \frac{1}{6})$ 处与 FPUT 形式匹配。在该 Toda 匹配点处，经认证的 SOS 稳定性裕度严格为正：
+\begin{equation}
+  \beta - \frac{2}{27}\alpha^2 = \frac{1}{6} - \frac{2}{27}\cdot\frac{1}{4} = \frac{4}{27} > 0,
+\end{equation}
+从而精确量化了分隔可积 Toda 泰勒截断与 FPUT 失稳边界 $\beta = \frac{2}{27}\alpha^2$ 的四次耦合缓冲裕度。
+\end{remark}
+
+\section{自旋-1 双线性--双二次链的量子可积性}
+
+在以 $\{|+1\rangle, |0\rangle, |-1\rangle\}$ 为标准基的单格点自旋-1 希尔伯特空间 $\mathbb{C}^3$ 上，设 $S^x, S^y, S^z$ 为满足 $[S^a, S^b] = i\epsilon_{abc}S^c$ 的自旋-1 生成元。$\mathbb{C}^3 \otimes \mathbb{C}^3 \cong \mathbb{C}^9$ 上的两格点 Heisenberg 交换算符 $X = \mathbf{S}_1 \cdot \mathbf{S}_2$ 在直积基下具有纯整数矩阵元，其特征值为 $+1$（重数 $5$，总自旋 $S=2$）、$-1$（重数 $3$，$S=1$）与 $-2$（重数 $1$，$S=0$）。对应的正交谱投影算符均为 $X$ 的精确有理系数多项式：
+\begin{align}
+  P^{(2)} &= \frac{1}{6}(X + I)(X + 2I), \qquad
+  P^{(1)} = -\frac{1}{2}(X - I)(X + 2I), \qquad
+  P^{(0)} = \frac{1}{3}(X^2 - I).
+  \label{eq:spin1-projectors}
+\end{align}
+置换（交换）算符 $P(|a\rangle \otimes |b\rangle) = |b\rangle \otimes |a\rangle$ 与 Temperley--Lieb 生成元 $e$ 同样是 $X$ 的精确整数系数多项式：
+\begin{equation}
+  P = P^{(2)} - P^{(1)} + P^{(0)} = X^2 + X - I, \qquad
+  e = 3 P^{(0)} = X^2 - I.
+  \label{eq:swap-tl}
+\end{equation}
+
+在 $\mathbb{C}^3 \otimes \mathbb{C}^3$ 上定义两个规范的有理含谱参数 $R$ 矩阵：
+\begin{align}
+  R_{\mathrm{LS}}(u) &= u I + P \qquad \text{（Lai--Sutherland $SU(3)$ \cite{Sutherland1975}）}, \label{eq:r-ls} \\
+  R_{\mathrm{TB}}(u) &= (u+1)(u+2)P^{(2)} + (u+1)(u-2)P^{(1)} + (u-1)(u-2)P^{(0)} \nonumber \\
+  &= u^2 I + u(X + I) + (X^2 - X - 2I) \qquad \text{（融合 Takhtajan--Babujian \cite{Kulish1981,Takhtajan1982,Babujian1982}）}.
+  \label{eq:r-tb}
+\end{align}
+
+\begin{theorem}[自旋-1 BLBQ 链的经认证量子可积性]
+\label{thm:quantum-int}
+记 $R_{12}, R_{13}, R_{23}$ 为 $R(u)$ 嵌入 $\mathrm{End}((\mathbb{C}^3)^{\otimes 3}) \cong \mathbb{Q}^{27\times 27}$ 的算符，并令 $e_1 = e \otimes I$，$e_2 = I \otimes e$。
+\begin{enumerate}
+  \item \textbf{Lai--Sutherland Yang--Baxter 方程}：作为 $\mathbb{Q}[u,v]^{27\times 27}$ 中的双变量矩阵多项式（总次数 $3$），
+  \begin{equation}
+    R_{\mathrm{LS},12}(u-v)\, R_{\mathrm{LS},13}(u)\, R_{\mathrm{LS},23}(v)
+    = R_{\mathrm{LS},23}(v)\, R_{\mathrm{LS},13}(u)\, R_{\mathrm{LS},12}(u-v)
+    \label{eq:ybe-ls}
+  \end{equation}
+  在全部 $729$ 个矩阵元上恒成立。
+  \item \textbf{Takhtajan--Babujian Yang--Baxter 方程与对数导数}：作为 $\mathbb{Q}[u,v]^{27\times 27}$ 中的双变量矩阵多项式（总次数 $6$），
+  \begin{equation}
+    R_{\mathrm{TB},12}(u-v)\, R_{\mathrm{TB},13}(u)\, R_{\mathrm{TB},23}(v)
+    = R_{\mathrm{TB},23}(v)\, R_{\mathrm{TB},13}(u)\, R_{\mathrm{TB},12}(u-v)
+    \label{eq:ybe-tb}
+  \end{equation}
+  在全部 $729$ 个矩阵元上恒成立，且在 $u=0$ 处的对数导数恰好恢复 Takhtajan--Babujian 键哈密顿量：
+  \begin{equation}
+    P R'_{\mathrm{TB}}(0) = 3 I + X - X^2.
+  \end{equation}
+  \item \textbf{自旋-1 Temperley--Lieb 代数}：$27\times 27$ 矩阵 $e_1, e_2$ 满足环参数 $\delta = 3$ 时的精确 Temperley--Lieb 关系：
+  \begin{equation}
+    e_1^2 = 3 e_1, \qquad e_2^2 = 3 e_2, \qquad e_1 e_2 e_1 = e_1, \qquad e_2 e_1 e_2 = e_2.
+  \end{equation}
+  \item \textbf{周期 $L=3$ 转移矩阵对易性}：对任意 $R \in \{R_{\mathrm{LS}}, R_{\mathrm{TB}}\}$，周期转移矩阵 $T(u) = \mathrm{Tr}_0 \bigl(R_{03}(u) R_{02}(u) R_{01}(u)\bigr) \in \mathbb{Q}[u]^{27\times 27}$ 在 $\mathbb{Q}[u,v]^{27\times 27}$ 中恒满足 $[T(u), T(v)] = 0$。
+\end{enumerate}
+\end{theorem}
+
+定理~\ref{thm:quantum-int} 的 (1)--(3) 部分直接在纯 Lean 4 内核中通过稀疏双变量多项式化简（采用不含 \texttt{native\_decide} 的 \texttt{by decide}）完成证明（对应 \texttt{ybe\_lai\_sutherland\_poly\_exact}、\texttt{ybe\_takhtajan\_babujian\_poly\_exact} 与 \texttt{temperley\_lieb\_relations\_exact}）；全部四部分——包括完整的 $L=3$ 转移矩阵对易性 $[T(u), T(v)] = 0$——亦在零浮点 Rust 验证器中完成了确定性校验。
+
+\section{精确有理数 \texorpdfstring{$LDL^\top$}{LDL\^{}T} SOS 热力学下界}
+
+为严格界定平移不变周期自旋-1 BLBQ 链 \eqref{eq:blbq} 在各可积点与非可积参数点处的热力学基态能量密度
+\begin{equation}
+  e_0(J_1, J_2) = \lim_{L \to \infty} \frac{\lambda_{\min}\bigl(H_L(J_1, J_2)\bigr)}{L},
+\end{equation}
+我们应用 Anderson 团簇分解原理 \cite{Anderson1951}。记 $\mathbb{C}^3 \otimes \mathbb{C}^3$ 上的键哈密顿量为 $h_{\mathrm{bond}}(J_1, J_2) = J_1 X + J_2 X^2$，并对 $n$ 格点开边界团簇（$n \ge 2$，共含 $B = n-1$ 条键）定义 $3^n \times 3^n$ 团簇哈密顿量
+\begin{equation}
+  H_n^{\mathrm{open}}(J_1, J_2) = \sum_{j=1}^{n-1} h_{j, j+1}(J_1, J_2).
+\end{equation}
+由于周期 $L$ 格点环（$L \ge n$）上的每条键恰好出现在 $n-1$ 个不同的连续 $n$ 格点子团簇中，存在精确算符恒等式
+\begin{equation}
+  H_L(J_1, J_2) = \frac{1}{n-1} \sum_{j=1}^{L} \tau^j\!\bigl(H_n^{\mathrm{open}}(J_1, J_2)\bigr),
+\end{equation}
+其中 $\tau$ 为单格点周期平移算符。因此，只要平移后的团簇矩阵
+\begin{equation}
+  M = H_n^{\mathrm{open}}(J_1, J_2) - (n-1)\, e_{\mathrm{LB}}\, I_{3^n}
+  \label{eq:shifted-cluster}
+\end{equation}
+半正定（$M \succeq 0$），则对任意 $L \ge n$ 均有 $\lambda_{\min}(H_L)/L \ge e_{\mathrm{LB}}$，从而在热力学极限下成立 $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$。
+
+\begin{lemma}[精确有理数 $LDL^\top$ 平方和半正定性]
+\label{lem:ldlt}
+设 $M \in \mathbb{Q}^{d\times d}$ 为对称矩阵。若存在单位下三角矩阵 $L \in \mathbb{Q}^{d\times d}$（满足 $L_{ii}=1$，且 $j>i$ 时 $L_{ij}=0$）以及非负对角向量 $D \in \mathbb{Q}_{\ge 0}^d$ 使得逐项成立 $M = L\,\mathrm{diag}(D)\,L^\top$，则对任意向量 $v \in \mathbb{Q}^d$（由稠密性亦适用于任意 $v \in \mathbb{R}^d$ 或 $\mathbb{C}^d$ 时的 $v^\dagger M v$），有
+\begin{equation}
+  v^\top M v = \sum_{k=1}^{d} D_k \Bigl(\sum_{i=k}^{d} L_{ik} v_i\Bigr)^2 \ge 0.
+\end{equation}
+\end{lemma}
+
+引理~\ref{lem:ldlt} 在纯 Lean 4 中形式化为 \texttt{ldlt\_implies\_psd}。将其应用于显式的稀疏有理数 $LDL^\top$ 分解即可得到本文第四条主定理。
+
+\begin{theorem}[自旋-1 BLBQ 相图上经认证的热力学能量下界]
+\label{thm:blbq-bounds}
+对于周期自旋-1 双线性--双二次链 \eqref{eq:blbq}，精确有理数 $LDL^\top$ 分解认证了表~\ref{tab:blbq-bounds} 所列的热力学基态能量密度下界。具体而言：
+\begin{enumerate}
+  \item \textbf{Takhtajan--Babujian} $(1, -1)$（可积）：$e_0(1,-1) \ge -\frac{22}{5} = -4.40$（3 格点开团簇精确极限为 $-\frac{11+\sqrt{41}}{4} \approx -4.350781$；Bethe 拟设热力学值为 $e_0 = -4$）。
+  \item \textbf{Haldane Heisenberg} $(1, 0)$（非可积）：$e_0(1,0) \ge -\frac{3}{2} = -1.50$（精确达到 3 格点团簇饱和；热力学值为 $e_0 \approx -1.401484$）。
+  \item \textbf{AKLT} $(1, \frac{1}{3})$（无阻挫，非可积）：$e_0(1,\frac{1}{3}) \ge -\frac{2}{3}$（精确达到热力学饱和 \cite{AKLT1987}，在 3 格点上具有 4 维价键固体核空间）。
+  \item \textbf{Lai--Sutherland $SU(3)$} $(1, 1)$（可积）：
+  \begin{itemize}
+    \item 当 $n=3$（$27\times 27$）时，$e_0(1,1) \ge 0$ 对 3 格点团簇已是尖锐下界，因为唯一的 $SU(3)$ 全反对称单态
+    \begin{equation}
+      |\Psi_{\mathrm{sing}}\rangle = \sum_{\pi \in S_3} \mathrm{sgn}(\pi)\,|\pi(0),\pi(1),\pi(2)\rangle \in (\mathbb{C}^3)^{\otimes 3}
+      \label{eq:su3-singlet}
+    \end{equation}
+    恒满足 $H_3^{\mathrm{open}}(1,1)\,|\Psi_{\mathrm{sing}}\rangle = 0$（同时在 Lean 4 中以 \texttt{ls3\_singlet\_in\_kernel} 认证并在 Rust 中校验）。
+    \item 当 $n=4$（$81\times 81$）时，$(\mathbb{C}^3)^{\otimes 4}$ 中不存在 $SU(3)$ 全反对称态；满秩精确有理数 $LDL^\top$ 证书突破了 3 格点单态壁垒，认证了 $e_0(1,1) \ge \frac{1}{6} \approx 0.166667$ 与 $e_0(1,1) \ge \frac{39}{200} = 0.195$（逼近 4 格点开团簇精确极限 $\frac{2-\sqrt{2}}{3} \approx 0.195262$；Bethe 拟设热力学值为 $e_0 = 2 - \frac{\pi}{\sqrt{3}} - \ln 3 + 1 \approx 0.2967$）。
+  \end{itemize}
+  \item \textbf{Temperley--Lieb} $(0, -1)$（可积）：$e_0(0,-1) \ge -3$（精确达到 3 格点饱和；Bethe 拟设热力学值 \cite{BarberBatchelor1989} 为 $e_0 \approx -2.7969$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{自旋-1 BLBQ 链可积点与非可积点上经认证的精确有理数 $LDL^\top$ SOS 热力学基态能量密度下界 $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$。全部 3 格点证书均同时在纯内核 Lean 4 与零浮点 Rust 中通过验证；4 格点证书在零浮点 Rust 中通过验证。}
+\label{tab:blbq-bounds}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+参数点 & $(J_1, J_2)$ & 状态 & 团簇 & 经认证 $e_{\mathrm{LB}}$ & 秩 & $|L_{\mathrm{nz}}|$ \\
+\midrule
+Takhtajan--Babujian & $(1, -1)$ & 可积 & 3 格点 ($27\times 27$) & $-22/5 = -4.40$ & $27/27$ & $36$ \\
+Haldane Heisenberg & $(1, 0)$ & 非可积 & 3 格点 ($27\times 27$) & $-3/2 = -1.50$ & $24/27$ & $28$ \\
+AKLT & $(1, 1/3)$ & 非可积（无阻挫） & 3 格点 ($27\times 27$) & $-2/3 \approx -0.667$ & $23/27$ & $32$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & 可积 & 3 格点 ($27\times 27$) & $0$（单态壁垒） & $26/27$ & $21$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & 可积 & 4 格点 ($81\times 81$) & $1/6 \approx 0.167$ & $81/81$ & $129$ \\
+Lai--Sutherland $SU(3)$ & $(1, 1)$ & 可积 & 4 格点 ($81\times 81$) & $39/200 = 0.195$ & $81/81$ & $129$ \\
+Temperley--Lieb & $(0, -1)$ & 可积 & 3 格点 ($27\times 27$) & $-3$ & $24/27$ & $19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{形式化验证架构与独立审计}
+
+为确保证书生成与证书校验完全解耦，验证套件由两套独立的代码库组成：
+
+\paragraph{1. 零浮点、零 \texttt{unsafe} Rust 验证器（\texttt{rust\_verifier/}）。}
+在 \texttt{rustc 1.100.1} 下以 \texttt{\#![forbid(unsafe\_code)]} 及 \texttt{RUSTFLAGS="-D warnings"} 编译，源码中零外部依赖 crate、零 \texttt{f32}/\texttt{f64} 类型。任意精度精确整数（\texttt{BigInt}）与约简有理数（\texttt{Rat}）可在 $0.13\;\text{s}$ 内完成定理~\ref{thm:toda}--\ref{thm:blbq-bounds} 的全部校验（\texttt{cargo test --release}）。除正向验证套件外，还包含六项反向篡改测试，用于确认：(i) 将 AKLT 下界抬高至 $-2/3$ 以上会失败；(ii) 将 Haldane 下界抬高至 $-3/2$ 以上会失败；(iii) 将 Takhtajan--Babujian 下界抬高至 $-\frac{11+\sqrt{41}}{4}$ 以上会失败；(iv) 扰动 $L$ 的单个元素会导致精确 $LDL^\top$ 校验失败；(v) 翻转 $R_{\mathrm{TB}}(u)$ 中的一个符号会导致多项式 YBE 校验失败；(vi) 任意非零 Toda 四次形变 $\varepsilon$ 均会产生非零 Poisson 括号 $\{H_\varepsilon, I_3\}$。
+
+\paragraph{2. 纯内核 Lean 4 形式化（\texttt{lean/}）。}
+在 Lean 4.36.0 下仅依赖核心库 \texttt{Init} 构建（零 Mathlib，构建产物总计 $4.9\;\text{MB}$），分为四个职责清晰的模块：\texttt{Statements.lean}（精确有理数算术、Toda Lax/Poisson 结构、自旋-1 算符及 $LDL^\top$ 半正定性定义）、\texttt{Certificates.lean}（全部五份精确 $27\times 27$ 有理数 $LDL^\top$ 证书）、\texttt{Proofs.lean}（19 条主定理）与 \texttt{CheckAxioms.lean}（自动化 \texttt{\#print axioms} 审计）。每条矩阵恒等式、YBE 多项式校验、Temperley--Lieb 关系与 $LDL^\top$ SOS 证书均纯在 Lean 4 内核中验证（使用 \texttt{by decide} 与 \texttt{grind}/\texttt{omega}，零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。全部 19 条定理仅依赖标准基础公理（\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}；其中 \texttt{ls3\_singlet\_in\_kernel} 仅使用 \texttt{propext} 与 \texttt{Quot.sound}）。最后，针对全部四个已编译模块（\texttt{Statements}、\texttt{Certificates}、\texttt{Proofs}、\texttt{CheckAxioms}）执行了独立 Lean 4 内核检查器 \texttt{lake env leanchecker}，每个模块均返回退出码 $0$。
+
+\section{结论}
+
+本文建立了一条完全经机器检验的零浮点验证流水线，将经典与量子可积系统同跨可积至非可积形变的精确有理数 SOS 下界有机衔接起来。通过完整公开每一份显式有理数证书，并同时在独立的零浮点 Rust 验证器以及不含 Mathlib 与 \texttt{native\_decide} 的纯 Lean 4 内核中完成校验，本工作为将精确有理数团簇 SOS 与代数可积性认证进一步推广至高自旋链、各向异性 $XXZ$ 形变及更大规模的团簇层级奠定了可审计的基础。
+
+\appendix
+\section{显式精确有理数 \texorpdfstring{$LDL^\top$}{LDL\^{}T} 证书}
+\label{app:certs}
+
+本附录逐项列出全部五个 3 格点（$27\times 27$）BLBQ 参数点的完整精确有理数 $LDL^\top$ 分解 $H_n^{\mathrm{open}}(J_1, J_2) - (n-1)e_{\mathrm{LB}}I_{3^n} = L\,\mathrm{diag}(D)\,L^\top$，以及 4 格点（$81\times 81$）Lai--Sutherland $e_{\mathrm{LB}} = 1/6$ 证书的完整对角向量 $D$。基态 $|s_1, s_2, \dots, s_n\rangle$（其中 $s_k \in \{0, 1, 2\}$ 对应 $S^z = +1, 0, -1$）按字典序编号为 $i = \sum_{k=1}^{n} s_k 3^{n-k} \in \{0, \dots, 3^n-1\}$。所有对角元均满足 $D_i \ge 0$，$L$ 的所有对角元均满足 $L_{ii} = 1$，所有未列出的 $L$ 非对角元均为 $0$。
+
+\subsection*{A.1 Takhtajan--Babujian 点（$J_1=1,\; J_2=-1,\; e_{\mathrm{LB}}=-\frac{22}{5}$）}
+维度 $27\times 27$，秩 $27/27$，严格下三角非零元个数：$36$。
+\paragraph{非零对角元 $(i, D_i)$：}
+\begin{flushleft}\small
+$(0:\,\tfrac{44}{5}),\quad (1:\,\tfrac{39}{5})$ \\
+$(2:\,\tfrac{29}{5}),\quad (3:\,\tfrac{1301}{195})$ \\
+$(4:\,\tfrac{741}{145}),\quad (5:\,\tfrac{34}{5})$ \\
+$(6:\,\tfrac{5749}{3705}),\quad (7:\,\tfrac{791}{170})$ \\
+$(8:\,\tfrac{29}{5}),\quad (9:\,\tfrac{49764}{6505})$ \\
+$(10:\,\tfrac{185941}{28745}),\quad (11:\,\tfrac{18384}{3955})$ \\
+$(12:\,\tfrac{375952}{132815}),\quad (13:\,\tfrac{5792}{1915})$ \\
+$(14:\,\tfrac{741}{145}),\quad (15:\,\tfrac{113387}{43440})$ \\
+$(16:\,\tfrac{24469}{3705}),\quad (17:\,\tfrac{39}{5})$ \\
+$(18:\,\tfrac{945516}{822395}),\quad (19:\,\tfrac{627038}{566935})$ \\
+$(20:\,\tfrac{185941}{122345}),\quad (21:\,\tfrac{10296}{2845})$ \\
+$(22:\,\tfrac{375952}{132815}),\quad (23:\,\tfrac{1301}{195})$ \\
+$(24:\,\tfrac{945516}{822395}),\quad (25:\,\tfrac{49764}{6505})$ \\
+$(26:\,\tfrac{44}{5})$
+\end{flushleft}
+\paragraph{严格下三角非零元 $(i, j, L_{ij})$（$L_{ii}=1$）：}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{5}{39}),\quad (4,2:\,\tfrac{10}{29}),\quad (6,2:\,-\tfrac{5}{29})$ \\
+$(6,4:\,\tfrac{340}{741}),\quad (7,5:\,\tfrac{5}{34}),\quad (9,3:\,\tfrac{195}{1301})$ \\
+$(10,4:\,\tfrac{145}{741}),\quad (10,6:\,-\tfrac{1700}{5749}),\quad (11,5:\,\tfrac{5}{34})$ \\
+$(11,7:\,-\tfrac{25}{791}),\quad (12,6:\,\tfrac{7410}{5749}),\quad (12,10:\,\tfrac{6535}{26563})$ \\
+$(13,7:\,\tfrac{340}{791}),\quad (13,11:\,\tfrac{170}{383}),\quad (14,8:\,\tfrac{10}{29})$ \\
+$(15,11:\,-\tfrac{3955}{18384}),\quad (15,13:\,\tfrac{585}{724}),\quad (16,14:\,\tfrac{145}{741})$ \\
+$(18,6:\,-\tfrac{3705}{5749}),\quad (18,10:\,-\tfrac{8500}{185941}),\quad (18,12:\,\tfrac{27905}{23497})$ \\
+$(19,7:\,-\tfrac{170}{791}),\quad (19,11:\,-\tfrac{125}{18384}),\quad (19,13:\,\tfrac{585}{724})$ \\
+$(19,15:\,-\tfrac{86075}{113387}),\quad (20,8:\,-\tfrac{5}{29}),\quad (20,14:\,\tfrac{340}{741})$ \\
+$(20,16:\,-\tfrac{1700}{24469}),\quad (21,15:\,\tfrac{43440}{113387}),\quad (21,19:\,\tfrac{905}{569})$ \\
+$(22,16:\,\tfrac{3705}{24469}),\quad (22,20:\,\tfrac{36170}{26563}),\quad (23,17:\,\tfrac{5}{39})$ \\
+$(24,20:\,-\tfrac{122345}{185941}),\quad (24,22:\,\tfrac{27905}{23497}),\quad (25,23:\,\tfrac{195}{1301})$
+\end{flushleft}
+
+\subsection*{A.2 Haldane 自旋-1 Heisenberg 点（$J_1=1,\; J_2=0,\; e_{\mathrm{LB}}=-\frac{3}{2}$）}
+维度 $27\times 27$，秩 $24/27$，严格下三角非零元个数：$28$。
+零对角元指标（核空间方向）：$\{18, 21, 24\}$。
+\paragraph{非零对角元 $(i, D_i)$：}
+\begin{flushleft}\small
+$(0:\,5),\quad (1:\,4)$ \\
+$(2:\,3),\quad (3:\,\tfrac{11}{4})$ \\
+$(4:\,\tfrac{8}{3}),\quad (5:\,3)$ \\
+$(6:\,\tfrac{5}{8}),\quad (7:\,\tfrac{5}{3})$ \\
+$(8:\,3),\quad (9:\,\tfrac{40}{11})$ \\
+$(10:\,\tfrac{12}{5}),\quad (11:\,\tfrac{8}{5})$ \\
+$(12:\,\tfrac{1}{3}),\quad (13:\,\tfrac{3}{2})$ \\
+$(14:\,\tfrac{8}{3}),\quad (15:\,\tfrac{4}{3})$ \\
+$(16:\,\tfrac{21}{8}),\quad (17:\,4)$ \\
+$(19:\,1),\quad (20:\,\tfrac{4}{7})$ \\
+$(22:\,\tfrac{1}{3}),\quad (23:\,\tfrac{11}{4})$ \\
+$(25:\,\tfrac{40}{11}),\quad (26:\,5)$
+\end{flushleft}
+\paragraph{严格下三角非零元 $(i, j, L_{ij})$（$L_{ii}=1$）：}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{4}),\quad (4,2:\,\tfrac{1}{3}),\quad (6,4:\,\tfrac{3}{8})$ \\
+$(7,5:\,\tfrac{1}{3}),\quad (9,3:\,\tfrac{4}{11}),\quad (10,4:\,\tfrac{3}{8})$ \\
+$(10,6:\,-\tfrac{3}{5}),\quad (11,5:\,\tfrac{1}{3}),\quad (11,7:\,-\tfrac{1}{5})$ \\
+$(12,6:\,\tfrac{8}{5}),\quad (12,10:\,\tfrac{2}{3}),\quad (13,7:\,\tfrac{3}{5})$ \\
+$(13,11:\,\tfrac{3}{4}),\quad (14,8:\,\tfrac{1}{3}),\quad (15,13:\,\tfrac{2}{3})$ \\
+$(16,14:\,\tfrac{3}{8}),\quad (18,12:\,3),\quad (19,13:\,\tfrac{2}{3})$ \\
+$(19,15:\,-\tfrac{1}{2}),\quad (20,14:\,\tfrac{3}{8}),\quad (20,16:\,-\tfrac{1}{7})$ \\
+$(21,15:\,\tfrac{3}{4}),\quad (21,19:\,\tfrac{3}{2}),\quad (22,16:\,\tfrac{8}{21})$ \\
+$(22,20:\,2),\quad (23,17:\,\tfrac{1}{4}),\quad (24,22:\,3)$ \\
+$(25,23:\,\tfrac{4}{11})$
+\end{flushleft}
+
+\subsection*{A.3 AKLT 价键固体点（$J_1=1,\; J_2=\frac{1}{3},\; e_{\mathrm{LB}}=-\frac{2}{3}$）}
+维度 $27\times 27$，秩 $23/27$，严格下三角非零元个数：$32$。
+零对角元指标（核空间方向）：$\{12, 13, 21, 22\}$。
+\paragraph{非零对角元 $(i, D_i)$：}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,3)$ \\
+$(2:\,\tfrac{7}{3}),\quad (3:\,\tfrac{5}{3})$ \\
+$(4:\,\tfrac{15}{7}),\quad (5:\,2)$ \\
+$(6:\,\tfrac{7}{15}),\quad (7:\,\tfrac{5}{6})$ \\
+$(8:\,\tfrac{7}{3}),\quad (9:\,\tfrac{12}{5})$ \\
+$(10:\,\tfrac{29}{21}),\quad (11:\,\tfrac{8}{15})$ \\
+$(14:\,\tfrac{15}{7}),\quad (15:\,\tfrac{9}{8})$ \\
+$(16:\,\tfrac{23}{15}),\quad (17:\,3)$ \\
+$(18:\,\tfrac{60}{29}),\quad (19:\,\tfrac{10}{9})$ \\
+$(20:\,\tfrac{29}{69}),\quad (23:\,\tfrac{5}{3})$ \\
+$(24:\,\tfrac{60}{29}),\quad (25:\,\tfrac{12}{5})$ \\
+$(26:\,4)$
+\end{flushleft}
+\paragraph{严格下三角非零元 $(i, j, L_{ij})$（$L_{ii}=1$）：}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{3}),\quad (4,2:\,\tfrac{2}{7}),\quad (6,2:\,\tfrac{1}{7})$ \\
+$(6,4:\,\tfrac{4}{15}),\quad (7,5:\,\tfrac{1}{2}),\quad (9,3:\,\tfrac{3}{5})$ \\
+$(10,4:\,\tfrac{7}{15}),\quad (10,6:\,-\tfrac{4}{7}),\quad (11,5:\,\tfrac{1}{2})$ \\
+$(11,7:\,-\tfrac{3}{5}),\quad (12,6:\,\tfrac{10}{7}),\quad (12,10:\,1)$ \\
+$(13,7:\,\tfrac{4}{5}),\quad (13,11:\,2),\quad (14,8:\,\tfrac{2}{7})$ \\
+$(15,11:\,\tfrac{5}{8}),\quad (16,14:\,\tfrac{7}{15}),\quad (18,6:\,\tfrac{5}{7})$ \\
+$(18,10:\,\tfrac{4}{29}),\quad (19,7:\,\tfrac{2}{5}),\quad (19,11:\,\tfrac{3}{8})$ \\
+$(19,15:\,-\tfrac{1}{9}),\quad (20,8:\,\tfrac{1}{7}),\quad (20,14:\,\tfrac{4}{15})$ \\
+$(20,16:\,-\tfrac{4}{23}),\quad (21,15:\,\tfrac{8}{9}),\quad (21,19:\,1)$ \\
+$(22,16:\,\tfrac{15}{23}),\quad (22,20:\,2),\quad (23,17:\,\tfrac{1}{3})$ \\
+$(24,20:\,\tfrac{23}{29}),\quad (25,23:\,\tfrac{3}{5})$
+\end{flushleft}
+
+\subsection*{A.4 Lai--Sutherland $SU(3)$ 点（3 格点团簇）（$J_1=1,\; J_2=1,\; e_{\mathrm{LB}}=0$）}
+维度 $27\times 27$，秩 $26/27$，严格下三角非零元个数：$21$。
+零对角元指标（核空间方向）：$\{21\}$。
+\paragraph{非零对角元 $(i, D_i)$：}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,3)$ \\
+$(2:\,3),\quad (3:\,\tfrac{5}{3})$ \\
+$(4:\,3),\quad (5:\,2)$ \\
+$(6:\,\tfrac{5}{3}),\quad (7:\,\tfrac{3}{2})$ \\
+$(8:\,3),\quad (9:\,\tfrac{12}{5})$ \\
+$(10:\,\tfrac{5}{3}),\quad (11:\,\tfrac{4}{3})$ \\
+$(12:\,\tfrac{12}{5}),\quad (13:\,4)$ \\
+$(14:\,3),\quad (15:\,\tfrac{5}{4})$ \\
+$(16:\,\tfrac{5}{3}),\quad (17:\,3)$ \\
+$(18:\,\tfrac{12}{5}),\quad (19:\,\tfrac{6}{5})$ \\
+$(20:\,\tfrac{5}{3}),\quad (22:\,\tfrac{12}{5})$ \\
+$(23:\,\tfrac{5}{3}),\quad (24:\,\tfrac{12}{5})$ \\
+$(25:\,\tfrac{12}{5}),\quad (26:\,4)$
+\end{flushleft}
+\paragraph{严格下三角非零元 $(i, j, L_{ij})$（$L_{ii}=1$）：}
+\begin{flushleft}\small
+$(3,1:\,\tfrac{1}{3}),\quad (6,2:\,\tfrac{1}{3}),\quad (7,5:\,\tfrac{1}{2})$ \\
+$(9,3:\,\tfrac{3}{5}),\quad (10,4:\,\tfrac{1}{3}),\quad (11,5:\,\tfrac{1}{2})$ \\
+$(11,7:\,-\tfrac{1}{3}),\quad (12,10:\,\tfrac{3}{5}),\quad (15,11:\,\tfrac{3}{4})$ \\
+$(16,14:\,\tfrac{1}{3}),\quad (18,6:\,\tfrac{3}{5}),\quad (19,7:\,\tfrac{2}{3})$ \\
+$(19,11:\,\tfrac{1}{4}),\quad (19,15:\,-\tfrac{1}{5}),\quad (20,8:\,\tfrac{1}{3})$ \\
+$(21,15:\,\tfrac{4}{5}),\quad (21,19:\,1),\quad (22,16:\,\tfrac{3}{5})$ \\
+$(23,17:\,\tfrac{1}{3}),\quad (24,20:\,\tfrac{3}{5}),\quad (25,23:\,\tfrac{3}{5})$
+\end{flushleft}
+
+\subsection*{A.5 自旋-1 Temperley--Lieb 点（$J_1=0,\; J_2=-1,\; e_{\mathrm{LB}}=-3$）}
+维度 $27\times 27$，秩 $24/27$，严格下三角非零元个数：$19$。
+零对角元指标（核空间方向）：$\{18, 19, 24\}$。
+\paragraph{非零对角元 $(i, D_i)$：}
+\begin{flushleft}\small
+$(0:\,4),\quad (1:\,4)$ \\
+$(2:\,3),\quad (3:\,4)$ \\
+$(4:\,\tfrac{8}{3}),\quad (5:\,4)$ \\
+$(6:\,1),\quad (7:\,3)$ \\
+$(8:\,3),\quad (9:\,4)$ \\
+$(10:\,4),\quad (11:\,3)$ \\
+$(12:\,2),\quad (13:\,\tfrac{4}{3})$ \\
+$(14:\,\tfrac{8}{3}),\quad (15:\,\tfrac{4}{3})$ \\
+$(16:\,4),\quad (17:\,4)$ \\
+$(20:\,1),\quad (21:\,4)$ \\
+$(22:\,2),\quad (23:\,4)$ \\
+$(25:\,4),\quad (26:\,4)$
+\end{flushleft}
+\paragraph{严格下三角非零元 $(i, j, L_{ij})$（$L_{ii}=1$）：}
+\begin{flushleft}\small
+$(4,2:\,\tfrac{1}{3}),\quad (6,2:\,-\tfrac{1}{3}),\quad (6,4:\,\tfrac{1}{2})$ \\
+$(12,6:\,1),\quad (13,7:\,\tfrac{1}{3}),\quad (13,11:\,\tfrac{1}{3})$ \\
+$(14,8:\,\tfrac{1}{3}),\quad (15,11:\,-\tfrac{1}{3}),\quad (15,13:\,1)$ \\
+$(18,6:\,-1),\quad (18,12:\,1),\quad (19,7:\,-\tfrac{1}{3})$ \\
+$(19,13:\,1),\quad (19,15:\,-1),\quad (20,8:\,-\tfrac{1}{3})$ \\
+$(20,14:\,\tfrac{1}{2}),\quad (22,20:\,1),\quad (24,20:\,-1)$ \\
+$(24,22:\,1)$
+\end{flushleft}
+
+\subsection*{A.6 Lai--Sutherland $SU(3)$ 点（4 格点团簇）（$J_1=1,\; J_2=1,\; e_{\mathrm{LB}}=\frac{1}{6}$）}
+维度 $81\times 81$，满秩 $81/81$，严格下三角非零元个数：$129$（精确有理数稀疏矩阵 $L$ 及更紧的 $e_{\mathrm{LB}}=39/200$ 证书已原样内嵌于 \texttt{rust\_verifier/src/certificates.rs} 中）。
+\paragraph{完整对角元 $(i, D_i)$（$i=0,\dots,80$）：}
+\begin{flushleft}\footnotesize
+$(0:\,\tfrac{11}{2}),\; (1:\,\tfrac{9}{2})$ \\
+$(2:\,\tfrac{9}{2}),\; (3:\,\tfrac{59}{18})$ \\
+$(4:\,\tfrac{9}{2}),\; (5:\,\tfrac{7}{2})$ \\
+$(6:\,\tfrac{59}{18}),\; (7:\,\tfrac{45}{14})$ \\
+$(8:\,\tfrac{9}{2}),\; (9:\,\tfrac{377}{118})$ \\
+$(10:\,\tfrac{41}{18}),\; (11:\,\tfrac{197}{90})$ \\
+$(12:\,\tfrac{251}{82}),\; (13:\,\tfrac{9}{2})$ \\
+$(14:\,\tfrac{7}{2}),\; (15:\,\tfrac{805}{394})$ \\
+$(16:\,\tfrac{31}{14}),\; (17:\,\tfrac{7}{2})$ \\
+$(18:\,\tfrac{377}{118}),\; (19:\,\tfrac{3517}{1610})$ \\
+$(20:\,\tfrac{41}{18}),\; (21:\,\tfrac{10793}{7034})$ \\
+$(22:\,\tfrac{189}{62}),\; (23:\,\tfrac{31}{14})$ \\
+$(24:\,\tfrac{251}{82}),\; (25:\,\tfrac{189}{62})$ \\
+$(26:\,\tfrac{9}{2}),\; (27:\,\tfrac{3157}{754})$ \\
+$(28:\,\tfrac{1505}{502}),\; (29:\,\tfrac{62603}{21586})$ \\
+$(30:\,\tfrac{747}{430}),\; (31:\,\tfrac{59}{18})$ \\
+$(32:\,\tfrac{821}{378}),\; (33:\,\tfrac{157975}{125206})$ \\
+$(34:\,\tfrac{2257}{1642}),\; (35:\,\tfrac{1199}{378})$ \\
+$(36:\,\tfrac{5863}{1494}),\; (37:\,\tfrac{377}{118})$ \\
+$(38:\,\tfrac{12803}{4514}),\; (39:\,\tfrac{3157}{754})$ \\
+$(40:\,\tfrac{11}{2}),\; (41:\,\tfrac{9}{2})$ \\
+$(42:\,\tfrac{80593}{25606}),\; (43:\,\tfrac{59}{18})$ \\
+$(44:\,\tfrac{9}{2}),\; (45:\,\tfrac{855413}{315950})$ \\
+$(46:\,\tfrac{276353}{161186}),\; (47:\,\tfrac{5239}{2398})$ \\
+$(48:\,\tfrac{855413}{552706}),\; (49:\,\tfrac{377}{118})$ \\
+$(50:\,\tfrac{41}{18}),\; (51:\,\tfrac{31877}{10478})$ \\
+$(52:\,\tfrac{251}{82}),\; (53:\,\tfrac{9}{2})$ \\
+$(54:\,\tfrac{3157}{754}),\; (55:\,\tfrac{4882479}{1710826})$ \\
+$(56:\,\tfrac{1505}{502}),\; (57:\,\tfrac{1391581}{1394994})$ \\
+$(58:\,\tfrac{5355991}{1710826}),\; (59:\,\tfrac{125813}{63754})$ \\
+$(60:\,\tfrac{747}{430}),\; (61:\,\tfrac{377593}{251626})$ \\
+$(62:\,\tfrac{59}{18}),\; (63:\,\tfrac{123123}{67882})$ \\
+$(64:\,\tfrac{13706259}{10711982}),\; (65:\,\tfrac{904757}{755186})$ \\
+$(66:\,\tfrac{41041}{31838}),\; (67:\,\tfrac{3157}{754})$ \\
+$(68:\,\tfrac{1505}{502}),\; (69:\,\tfrac{272655}{258502})$ \\
+$(70:\,\tfrac{747}{430}),\; (71:\,\tfrac{59}{18})$ \\
+$(72:\,\tfrac{5863}{1494}),\; (73:\,\tfrac{1391581}{545310})$ \\
+$(74:\,\tfrac{377}{118}),\; (75:\,\tfrac{123123}{67882})$ \\
+$(76:\,\tfrac{5863}{1494}),\; (77:\,\tfrac{377}{118})$ \\
+$(78:\,\tfrac{3157}{754}),\; (79:\,\tfrac{3157}{754})$ \\
+$(80:\,\tfrac{11}{2})$
+\end{flushleft}
+
+
+\paragraph{代码与证书可用性。}
+全部 Lean~4.36.0 证明文件、精确有理数证书及零浮点 Rust 验证器均公开归档于 \url{https://github.com/androidpoeple-agent-bot/integrable-chains-sos-lean4}。
+
+\begin{thebibliography}{12}
+
+\bibitem{Toda1967}
+M. Toda,
+\emph{Vibration of a Chain with Nonlinear Interaction},
+J. Phys. Soc. Jpn. \textbf{22}, 431--436 (1967),
+doi:\href{https://doi.org/10.1143/JPSJ.22.431}{10.1143/JPSJ.22.431}.
+
+\bibitem{Flaschka1974}
+H. Flaschka,
+\emph{The Toda lattice. I. Existence of integrals},
+Phys. Rev. B \textbf{9}, 1924--1925 (1974).
+
+\bibitem{vanMoerbeke1976}
+P. van Moerbeke,
+\emph{The Spectrum of Jacobi Matrices},
+Invent. Math. \textbf{37}, 45--81 (1976).
+
+\bibitem{FPUT1955}
+E. Fermi, J. Pasta, S. Ulam, and M. Tsingou,
+\emph{Studies of nonlinear problems. I},
+Los Alamos Scientific Laboratory Report LA-1940 (1955),
+doi:\href{https://doi.org/10.2172/4376203}{10.2172/4376203}.
+
+\bibitem{Sutherland1975}
+B. Sutherland,
+\emph{Model for a multicomponent quantum system},
+Phys. Rev. B \textbf{12}, 3795--3805 (1975),
+doi:\href{https://doi.org/10.1103/PhysRevB.12.3795}{10.1103/PhysRevB.12.3795}.
+
+\bibitem{Kulish1981}
+P. P. Kulish, N. Yu. Reshetikhin, and E. K. Sklyanin,
+\emph{Yang-Baxter equation and representation theory: I},
+Lett. Math. Phys. \textbf{5}, 393--403 (1981),
+doi:\href{https://doi.org/10.1007/BF02285311}{10.1007/BF02285311}.
+
+\bibitem{Takhtajan1982}
+L. A. Takhtajan,
+\emph{The picture of low-lying excitations in the isotropic Heisenberg chain of arbitrary spins},
+Phys. Lett. A \textbf{87}, 479--482 (1982),
+doi:\href{https://doi.org/10.1016/0375-9601(82)90764-2}{10.1016/0375-9601(82)90764-2}.
+
+\bibitem{Babujian1982}
+H. M. Babujian,
+\emph{Exact solution of the one-dimensional isotropic Heisenberg chain with arbitrary spins $S$},
+Phys. Lett. A \textbf{90}, 479--482 (1982),
+doi:\href{https://doi.org/10.1016/0375-9601(82)90403-0}{10.1016/0375-9601(82)90403-0}.
+
+\bibitem{Haldane1983}
+F. D. M. Haldane,
+\emph{Nonlinear Field Theory of Large-Spin Heisenberg Antiferromagnets: Semiclassically Quantized Solitons of the One-Dimensional Easy-Axis N\'eel State},
+Phys. Rev. Lett. \textbf{50}, 1153--1156 (1983),
+doi:\href{https://doi.org/10.1103/PhysRevLett.50.1153}{10.1103/PhysRevLett.50.1153}.
+
+\bibitem{AKLT1987}
+I. Affleck, T. Kennedy, E. H. Lieb, and H. Tasaki,
+\emph{Rigorous results on valence-bond ground states in antiferromagnets},
+Phys. Rev. Lett. \textbf{59}, 799--802 (1987),
+doi:\href{https://doi.org/10.1103/PhysRevLett.59.799}{10.1103/PhysRevLett.59.799}.
+
+\bibitem{BarberBatchelor1989}
+M. N. Barber and M. T. Batchelor,
+\emph{Spectrum of the biquadratic spin-1 antiferromagnetic chain},
+Phys. Rev. B \textbf{40}, 4621--4626 (1989),
+doi:\href{https://doi.org/10.1103/PhysRevB.40.4621}{10.1103/PhysRevB.40.4621}.
+
+\bibitem{Anderson1951}
+P. W. Anderson,
+\emph{Limits on the Energy of the Antiferromagnetic Ground State},
+Phys. Rev. \textbf{83}, 1260 (1951),
+doi:\href{https://doi.org/10.1103/PhysRev.83.1260}{10.1103/PhysRev.83.1260}.
+
+\end{thebibliography}
+
+\end{document}

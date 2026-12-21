@@ -1,0 +1,378 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!65!black,
+  pdftitle={面向非微扰量子力学与矩阵模型的零浮点精确有理数 Hankel-SOS 自举证书与纯内核 Lean 4 证明},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\renewcommand{\appendixname}{附录}
+\renewcommand{\proofname}{证明}
+
+\title{\textbf{面向非微扰量子力学与矩阵模型的零浮点精确有理数 Hankel-SOS 自举证书与纯内核 Lean 4 证明}}
+\author{MingKai Su}
+\date{2026年12月11日}
+
+\allowdisplaybreaks
+\emergencystretch=1.5em
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+由 Han、Hartnoll 与 Kruthoff 提出，并经 Lin、Berenstein、Hulsey、Kazakov 及 Zheng 等人发展的数值矩阵与量子力学自举（bootstrap）方法，利用 Hankel 矩矩阵的正定性结合精确的 Schwinger--Dyson 方程或对易子递推关系，能够导出能谱与平面关联函数的非微扰界。尽管该方法在实践中具有极高的数值精度，但标准实现普遍依赖浮点半正定规划（SDP）求解器与离散网格扫描，从而在数值排除图与严格数学定理之间留下了形式化鸿沟。本文通过构建一套零浮点、精确有理数的 Hankel 平方和（SOS）与 Bernstein 多项式认证流水线，彻底弥合了这一鸿沟；该流水线同时由两部分独立支撑：其一是采用 Bareiss 无分数算术的零浮点、零 \texttt{unsafe} Rust 独立验证器，其二是完全构建于 Lean 4 \texttt{Init} 之上的纯内核 Lean 4 形式化证明（零 Mathlib 依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。本文将该框架应用于高能理论物理中的两类典型非微扰模型：（1）一维量子力学中的四次非谐振子（$H = p^2 + x^2 + g x^4$）与对称双势阱（$H = p^2 - m^2 x^2 + g x^4$）势，认证了严格的精确有理数基态能量下界，包括 $E_0 > 227/200$（$g=1/4$）、$E_0 > 277/200$（$g=1$，达到精确基态能量的 99.47\%，突破了 $(1,2)$ 阶 Weyl 代数算符 SOS 上限 $383/324 \approx 1.1821$）、$E_0 > 231/100$（$g=10$）、$E_0 > 11/100 > 0$（$\mu=-2, g=1$，严格证明量子涨落将基态抬升至经典势垒极大值 $V(0)=0$ 之上）以及 $E_0 > -23/5$（$\mu=-5, g=1$）；（2）零维厄米单矩阵模型 $V(X) = \frac{1}{2} X^2 + \frac{g}{4} X^4$ 在大 $N$ 平面极限下跨越 $g \in \{1/4, 1, 10\}$ 与截断阶数 $K \in \{3, 4, 5\}$ 的情形，认证了精确夹住 Br\'ezin--Itzykson--Parisi--Zuber（BIPZ）平面关联函数 $t_2$ 的双侧精确有理数区间，区间宽度最小可达 $4.0 \times 10^{-6}$（在 $g=1/4$ 时，$370369/500000 < t_2 < 370371/500000$，紧贴精确值 $20/27$），并由此导出了 $t_4 = (1-t_2)/g$ 的严格上下界。全部 17 个主 Lean 4 定理均通过了 \texttt{leanchecker} 的独立内核检查，仅依赖标准公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound}；完整的显式有理数证书也在正文与附录中逐项列出。
+\end{abstract}
+
+\noindent\textbf{分类：} \texttt{hep-th}（主）；\texttt{math-ph}、\texttt{quant-ph}（交叉列表）。
+
+\section{引言}
+\label{sec:intro}
+
+基于算符与矩矩阵正定性的非微扰自举方法，为求解强耦合量子力学系统与大 $N$ 矩阵模型开辟了全新途径。继 Lin~\cite{Lin2020} 在随机矩阵模型上的奠基性工作与 Han、Hartnoll 及 Kruthoff~\cite{HanHartnollKruthoff2020} 在矩阵量子力学上的开创性研究之后，Berenstein 与 Hulsey~\cite{BerensteinHulsey2021} 以及 Kazakov 与 Zheng~\cite{KazakovZheng2022} 进一步证明，将截断 Hankel 矩矩阵的正定性 $M_{ij} = \langle x^{i+j} \rangle \succeq 0$ 与精确的 Schwinger--Dyson 或对易子递推关系相结合，能够在精确的非微扰观测量周围迅速刻画出呈指数级收缩的允许区域。
+
+尽管传统自举工作流展现出惊人的数值精度，但其结果在严格数学意义上仍受限于两项结构性缺陷：
+\begin{enumerate}
+  \item \textbf{浮点 SDP 的数值不确定性：} 内点法 SDP 求解器运行于 IEEE-754 浮点算术之上。在可行域边界附近，Hankel 矩阵往往呈现严重病态，因此求解器报告的“不可行”状态可能源于数值舍入误差或对偶可行性容差，而非真正的代数矛盾。
+  \item \textbf{离散网格点扫描的局限：} 标准的量子力学与矩阵模型自举扫描仅在有限个能量 $E$ 或首个未知矩 $t_2$ 的采样点上检验可行性。要严格证明 $E_0 > E_{\mathrm{LB}}$ 或 $L < t_2 < U$，必须排除实参数空间上的整个\emph{连续统}，而非仅仅排除离散网格点。
+\end{enumerate}
+
+本文通过构建一套基于“三重验证架构”的\emph{零浮点、计算机形式化验证的代数定理证明器}，同时克服了上述两项局限：
+\begin{enumerate}
+  \item \textbf{候选解生成与精确有理化：} 浮点求解器仅作为不受信任的预言机（oracle），用于在自适应细化的参数子区间 $[a_\ell, b_\ell]$ 上搜索候选对偶见证向量。随后，所有候选对偶向量、权重与子区间端点均被有理化为精确分数 $p/q \in \mathbb{Q}$，并序列化至自包含的 JSON 工件（\texttt{certificates.json}）中。
+  \item \textbf{零浮点独立 Rust 验证器：} 一个独立的 Rust 可执行程序（启用 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{\#![deny(warnings)]}，零外部依赖，零浮点类型）利用精确任意精度整数与有理数算术、Bareiss 无分数整数行列式半正定性检验~\cite{Bareiss1968}以及每个子区间上的精确有理数 Bernstein 基正性检验，验证全部 14 份证书，并通过 6 项负向篡改测试确认受损的无效证书会被确定性地拒绝。
+  \item \textbf{纯内核 Lean 4 形式化：} 一个完全基于 Lean 4 \texttt{Init} 构建的自包含 Lean 4 库（零 Mathlib 依赖，总构建体积仅 16\,MB），将便于人工审计的物理定义（\texttt{Statements.lean}）、在任意线性序域 $F$ 上成立的精确有理数验证与可靠性证明（\texttt{Engine.lean}）、证书数据（\texttt{Certificates.lean}）以及纯内核定理实例化（\texttt{Proofs.lean}）清晰分离。全部 17 个主定理均通过纯内核 \texttt{by decide} 完成证明，零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理，并经由 \texttt{leanchecker} 独立检验通过。
+\end{enumerate}
+
+本文方法的数学核心是一个简洁而完全普适的观察。在任意闭参数区间 $[a, b] \subset \mathbb{R}$ 上，偶块与奇块 Hankel 二次型的有限正有理数组合可构造出一个关于参数 $z$（在一维量子力学中为 $z = E$，在零维单矩阵模型中为 $z = t_2$）的一元多项式 $P(z) \in \mathbb{Q}[z]$，该多项式在任意物理合法的矩状态上均\emph{非正}：
+\begin{equation}
+  P(z) = -\sum_{r} w_r \, v_r^{\mathsf{T}} H^{(\sigma_r)}(z) v_r \le 0, \qquad w_r \in \mathbb{Q}_{>0},\quad \sigma_r \in \{\text{even}, \text{odd}\}.
+  \label{eq:dual_poly}
+\end{equation}
+在一维量子力学问题中，矩 $t_{2k} = \langle x^{2k} \rangle$ 是未知二阶矩 $t_2$ 的仿射函数 $t_{2k} = A_k(E) + t_2 B_k(E)$；通过施加精确的线性消元条件，令 $P$ 中 $t_2$ 的系数恒为零，即可在整个子区间 $[a, b]$ 上\emph{全局}消去 $t_2$。将 $P(z)$ 在 $[a, b]$ 上按 Bernstein 基展开：
+\begin{equation}
+  P(z) = \sum_{j=0}^{d} c_j \binom{d}{j} \frac{(z - a)^j (b - z)^{d-j}}{(b - a)^d},
+  \label{eq:bernstein}
+\end{equation}
+只要每一个精确有理数 Bernstein 系数均满足 $c_j > 0$，便有 $P(z) > 0$ 对所有 $z \in [a, b]$ 严格成立，从而在整个连续区间 $[a, b]$ 上直接导出代数矛盾 $0 < P(z) \le 0$。借助初等精确尾部下界 $E \ge E_{\mathrm{tail}}$，再用有限个相邻闭子区间 $[a_\ell, b_\ell]$ 覆盖 $(-\infty, E_{\mathrm{LB}}]$ 或 $[0, L] \cup [U, 1]$，即可得到对\emph{任意}线性序域 $F$（特别是实数域 $\mathbb{R}$）均成立的 100\% 纯代数证明。
+
+\section{精确代数框架与三重验证架构}
+\label{sec:framework}
+
+\subsection{线性序域的形式化}
+
+为使可信计算基保持极小并避免引入庞大的外部库（如 Mathlib），我们在 Lean 4 \texttt{Init} 之上于 \texttt{BootstrapSOS/Statements.lean} 中直接形式化了线性序域 $(F, +, -, \cdot, (\cdot)^{-1}, 0, 1, <, \le)$ 的代数公理。每个精确有理数 $q = n/d \in \mathbb{Q}$（$d > 0$）通过典范嵌入 $\mathrm{ofQ} : \mathbb{Q} \to F$ 映入 $F$，且保持环运算与严格序关系。由于 $\mathbb{R}$ 是线性序域，针对任意 \texttt{OrderedField F} 证得的每一条定理都自动在 $\mathbb{R}$ 上成立。
+
+\subsection{闭区间上的 Bernstein 正性}
+
+设 $P(z) = \sum_{i=0}^{d} p_i z^i \in \mathbb{Q}[z]$ 为精确 $d$ 次多项式（$p_d \neq 0$），且 $a < b$ 为有理数。作代换 $z = a + (b - a) u$（$u \in [0, 1]$），定义 $Q(u) = P(a + (b - a) u) = \sum_{k=0}^{d} q_k u^k$。利用精确二项恒等式 $u^k = \sum_{j=k}^{d} \frac{\binom{j}{k}}{\binom{d}{k}} B_{j,d}(u)$（其中 $B_{j,d}(u) = \binom{d}{j} u^j (1 - u)^{d-j}$ 为第 $j$ 个 $d$ 次 Bernstein 基多项式），可得 $P$ 在 $[a, b]$ 上的精确有理数 Bernstein 系数：
+\begin{equation}
+  c_j = \sum_{k=0}^{j} q_k \frac{\binom{j}{k}}{\binom{d}{k}} \in \mathbb{Q}, \qquad j = 0, 1, \dots, d.
+  \label{eq:bernstein_coeff}
+\end{equation}
+由于对所有 $u \in [0, 1]$ 均有 $B_{j,d}(u) \ge 0$ 且 $\sum_{j=0}^{d} B_{j,d}(u) = 1$，因此只要所有有理系数均严格满足 $c_j > 0$，便推出对所有 $z \in [a, b]$ 有 $P(z) \ge \min_j c_j > 0$。该定理在 \texttt{BootstrapSOS/Engine.lean} 中仅使用环公理、序公理与精确二项恒等式即完成了构造性证明。
+
+\subsection{三重验证架构}
+
+本文的验证流水线严格分离了\emph{发现}（不可信）与\emph{认证}（精确）：
+\begin{itemize}
+  \item \textbf{不可信候选生成器：} 一个 Python 脚本在分层截断阶数 $K \in \{2, 3, \dots, K_{\max}\}$ 与自适应区间二分下求解小规模浮点特征值/线性规划子问题，随后通过连分数逼近将对偶向量舍入为小分母分数，在确认严格 Bernstein 正性后将其保存为 \texttt{certificates.json}。
+  \item \textbf{零浮点 Rust 验证器（\texttt{rust\_verifier/src/main.rs}）：} 采用 100\% 安全 Rust（\texttt{\#![forbid(unsafe\_code)]}，\texttt{\#![deny(warnings)]}）编写，零外部 crate，内置自定义任意精度 \texttt{BigInt}/\texttt{BigRat}。对于每个子区间，验证器重新计算精确符号矩多项式，核验 $t_2$ 的精确消元（QM 模型）、权重的正性、秩和（rank-sum）对偶矩阵基于 Bareiss 无分数整数行列式的半正定性~\cite{Bareiss1968}、子区间的连续拼接性，以及全部有理数 Bernstein 系数的严格正性。它还运行 6 项负向篡改测试（修改 $E_{\mathrm{LB}}$、翻转权重符号、引入子区间间隙、扰动对偶向量破坏 $t_2$ 消元、偏移 $t_2$ 界限以及破坏 Bernstein 证书），确认 6 项测试全部被拒绝。
+  \item \textbf{纯内核 Lean 4 形式化（\texttt{lean/BootstrapSOS/}）：} 包含四个简洁模块：\texttt{Statements.lean}（定义 \texttt{Q}、\texttt{OrderedField}、\texttt{QMMomentState}、\texttt{MatrixModelPlanarState}）、\texttt{Engine.lean}（可判定有理数检验器 \texttt{checkQMCert}、\texttt{checkMMCert} 以及一般可靠性定理 \texttt{qm\_cert\_sound}、\texttt{mm\_cert\_sound}）、\texttt{Certificates.lean}（全部 14 份精确有理数证书）以及 \texttt{Proofs.lean}（经纯内核 \texttt{by decide} 验证的 17 个定理及 \texttt{\#print axioms} 检查）。
+\end{itemize}
+
+\section{模型一：一维四次非谐振子与双势阱势}
+\label{sec:qm}
+
+\subsection{HHK 递推关系与精确尾部下界}
+
+考虑一维宇称对称的四次哈密顿量~\cite{BenderWu1969,HanHartnollKruthoff2020,BerensteinHulsey2021}：
+\begin{equation}
+  H = p^2 + \mu x^2 + g x^4, \qquad g > 0, \quad \mu \in \mathbb{Q}, \quad [x, p] = i.
+  \label{eq:qm_ham}
+\end{equation}
+对于任意能量为 $E$ 的归一化宇称对称本征态 $|\psi\rangle$（满足 $H|\psi\rangle = E|\psi\rangle$、$\langle 1 \rangle = 1$、$\langle x^{2k+1} \rangle = 0$），记 $t_k = \langle x^{2k} \rangle$ 为偶阶位置矩（故 $t_0 = 1$，$t_1 = \langle x^2 \rangle$，$t_2 = \langle x^4 \rangle$，\dots）。应用 Han--Hartnoll--Kruthoff（HHK）对易子与维里恒等式 $\langle [H, x^s p] \rangle = 0$ 及 $\langle H x^s \rangle = E \langle x^s \rangle$，可得精确递推关系~\cite{HanHartnollKruthoff2020,BerensteinHulsey2021}：
+\begin{equation}
+  4 g (2m + 1) t_{m+1} = 4 (2m - 1) E \, t_{m-1} - 4 \mu (2m) t_m + (2m - 1)(2m - 2)(2m - 3) t_{m-2},
+  \label{eq:hhk}
+\end{equation}
+对所有整数 $m \ge 1$ 成立（当 $m = 1$ 时 $t_{m-2}$ 项缺省，给出 $12 g t_2 = 4 E - 8 \mu t_1$）。对 $k$ 作数学归纳可知，每个矩 $t_k$ 都是 $t_1 = \langle x^2 \rangle$ 的精确仿射函数，且系数为关于 $E$ 的有理系数多项式：
+\begin{equation}
+  t_k = A_k(E) + t_1 \, B_k(E), \qquad A_k, B_k \in \mathbb{Q}[E].
+  \label{eq:qm_affine}
+\end{equation}
+由于对任意多项式 $\mathcal{O} = \sum_i v_i x^{2i}$（偶宇称）或 $\mathcal{O} = \sum_i v_i x^{2i+1}$（奇宇称）均有 $\langle \mathcal{O}^\dagger \mathcal{O} \rangle \ge 0$，偶块与奇块 Hankel 矩阵
+\begin{equation}
+  H^{\mathrm{even}}_{ij} = t_{i+j}, \qquad H^{\mathrm{odd}}_{ij} = t_{i+j+1}
+  \label{eq:hankel_blocks}
+\end{equation}
+均半正定：对所有有限向量 $v$ 有 $v^{\mathsf{T}} H^{\mathrm{even}} v \ge 0$ 与 $v^{\mathsf{T}} H^{\mathrm{odd}} v \ge 0$。
+
+为以有限个紧子区间覆盖半无限射线 $(-\infty, E_{\mathrm{LB}}]$，我们首先直接由 $m=1$ 的 HHK 方程 $12 g t_2 = 4 E - 8 \mu t_1$ 与 Hankel 正性 $t_1 \ge 0$、$t_2 \ge t_1^2$ 证明一个初等代数尾部下界：
+\begin{proposition}[精确代数尾部下界]
+  对于任意满足 $g > 0$ 的 \texttt{QMMomentState}：
+  \begin{enumerate}
+    \item 若 $\mu \ge 0$（非谐振子），则 $E = 3 g t_2 + 2 \mu t_1 \ge 0$，故 $E_{\mathrm{tail}} = 0$。
+    \item 对于任意 $\mu \in \mathbb{Q}$（包括双势阱 $\mu < 0$），对 $3 g t_1^2 + 2 \mu t_1$ 配方可得
+    \begin{equation}
+      3 g E = 9 g^2 t_2 + 6 g \mu t_1 \ge (3 g t_1 + \mu)^2 - \mu^2 \ge -\mu^2 \implies E \ge -\frac{\mu^2}{3 g}.
+    \end{equation}
+  \end{enumerate}
+\end{proposition}
+因此，对所有非谐振子（$\mu = 1$）有 $E_{\mathrm{tail}} = 0$；对 $(\mu, g) = (-2, 1)$ 有 $E_{\mathrm{tail}} = -4/3$；对 $(\mu, g) = (-5, 1)$ 有 $E_{\mathrm{tail}} = -25/3$。
+
+\subsection{与纯 Weyl 代数算符 SOS 的对比}
+
+在展示本征态 Hankel-SOS 下界之前，将其与纯 Weyl 代数算符平方和分解 $H - E_{\mathrm{LB}}^{\mathrm{op}} = \sum_k c_k A_k^\dagger A_k$（该分解在不施加本征态理想 $\langle H \mathcal{O} \rangle = E \langle \mathcal{O} \rangle$ 的前提下认证 $E_0 \ge E_{\mathrm{LB}}^{\mathrm{op}}$）进行对比颇具启发意义。对于非谐振子 $H = p^2 + x^2 + x^4$（$\mu = 1, g = 1$），考虑 $(1,2)$ 阶拟设 $A_1 = p - i a x$、$A_2 = x^2 - d$。利用 $[x, p] = i$ 可得 $A_1^\dagger A_1 = p^2 + a^2 x^2 - a$，取 $d = (a^2 - 1)/2$ 即给出精确算符恒等式：
+\begin{equation}
+  H - \left(a - \frac{(a^2 - 1)^2}{4}\right) = (p - i a x)^\dagger (p - i a x) + \left(x^2 - \frac{a^2 - 1}{2}\right)^2 \ge 0.
+  \label{eq:op_sos_family}
+\end{equation}
+关于 $a \in \mathbb{R}$ 求极大值得到 $a^3 - a - 1 = 0$（塑胶常数 $\rho \approx 1.324718$），其精确上限为 $E_{\max}^{\mathrm{op}} = \rho - (\rho^2 - 1)^2/4 \approx 1.182302$。选取简单的有理数 $a = 4/3$（$d = 7/18$），即可得一行精确有理数算符 SOS 证书：
+\begin{equation}
+  H - \frac{383}{324} = \left(p - i \frac{4}{3} x\right)^\dagger \left(p - i \frac{4}{3} x\right) + \left(x^2 - \frac{7}{18}\right)^2 \ge 0 \implies E_0 \ge \frac{383}{324} \approx 1.182099.
+  \label{eq:op_sos_exact}
+\end{equation}
+尽管形式极其紧凑，但这一 $(1,2)$ 阶算符 SOS 下界仅捕获了真实基态能量 $E_0 \approx 1.392352$ 的 $84.90\%$。相比之下，将本征态 HHK 递推~\eqref{eq:hhk} 纳入本文的 Hankel-SOS + Bernstein 框架后，$g=1$ 情形下经过认证的精确有理数下界被大幅推进至 $E_0 > 277/200 = 1.385$（达到 $E_0$ 的 $99.47\%$）。
+
+\subsection{经认证的一维量子力学定理}
+
+表~\ref{tab:qm_results} 汇总了全部五项经过认证的一维量子力学基态能量下界；每一项均被证明为纯内核 Lean 4 定理，并经由零浮点 Rust 验证器独立核验。
+
+\begin{table}[t]
+  \centering
+  \caption{一维量子力学（$H = p^2 + \mu x^2 + g x^4$）经认证的精确有理数基态能量下界。每一项下界均在 Lean 4（\texttt{BootstrapSOS/Proofs.lean}）中对任意线性序域 $F$ 完成证明，并经零浮点 Rust 验证器核验。精确 $E_0$ 为供对比的数值对角化参考值。}
+  \label{tab:qm_results}
+  \small
+  \begin{tabular}{@{}lccccccc@{}}
+    \toprule
+    模型（$\mu, g$） & $E_{\mathrm{tail}}$ & 认证下界 $E_{\mathrm{LB}}$ & 小数 $E_{\mathrm{LB}}$ & 精确 $E_0$ & $E_{\mathrm{LB}}/E_0$ & $K_{\max}$ & 子区间数 \\
+    \midrule
+    AHO ($1, 1/4$) & $0$ & $227/200$ & $1.135000$ & $1.141902$ & $99.40\%$ & $5$ & $90$ \\
+    AHO ($1, 1$)   & $0$ & $277/200$ & $1.385000$ & $1.392352$ & $99.47\%$ & $6$ & $40$ \\
+    AHO ($1, 10$)  & $0$ & $231/100$ & $2.310000$ & $2.449174$ & $94.32\%$ & $5$ & $16$ \\
+    DW ($-2, 1$)   & $-4/3$ & $11/100$ & $0.110000$ & $0.137786$ & $>0$（抬升） & $6$ & $15$ \\
+    DW ($-5, 1$)   & $-25/3$ & $-23/5$ & $-4.600000$ & $-3.410143$ & ($V_{\min}=-6.25$) & $5$ & $7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+表~\ref{tab:qm_results} 中有两点物理亮点尤为突出：
+\begin{itemize}
+  \item 对于浅对称双势阱 $H = p^2 - 2x^2 + x^4$（$\mu = -2, g = 1$），经典势能的极小值为 $V_{\min} = -1$，中央势垒位于 $V(0) = 0$。我们的定理 \texttt{dw\_mu\_m2\_g\_1\_energy\_lb} 严格证明了 $E_0 > 11/100 = 0.11 > 0$，从而为零点量子涨落将基态严格抬升至经典势垒之上提供了一份零浮点、经计算机形式化验证的证明。
+  \item 对于 $g = 1$ 非谐振子（\texttt{aho\_g\_1\_energy\_lb}），紧邻 $E_{\mathrm{LB}} = 277/200$ 的最后一个子区间为 $[226863/163840, 277/200]$，其中 $t_2$ 由如下两项对偶见证精确消去：
+  \begin{align*}
+    w_1 &= \tfrac{553}{201}, \quad \text{偶块}, \quad v_1 = \left(\tfrac{33}{754}, -\tfrac{539}{933}, 1, -\tfrac{23}{48}, \tfrac{27}{454}, \tfrac{1}{725}\right), \\
+    w_2 &= 1, \quad \text{奇块}, \quad v_2 = \left(-\tfrac{13}{602}, -\tfrac{418}{955}, 1, -\tfrac{164}{303}, \tfrac{60}{761}\right).
+  \end{align*}
+\end{itemize}
+深双势阱 \texttt{DW\_mu\_m5\_g\_1} 的完整 7 子区间证书在附录~\ref{app:dw5} 中逐字列出。
+
+\section{模型二：大 \texorpdfstring{$N$}{N} 平面极限下的零维厄米单矩阵模型}
+\label{sec:mm}
+
+\subsection{平面 Schwinger--Dyson 环方程与精确 BIPZ 解}
+
+考虑具有四次势的零维厄米单矩阵模型~\cite{BrezinItzyksonParisiZuber1978,Lin2020,KazakovZheng2022}：
+\begin{equation}
+  Z = \int dX \, \exp\!\left(-N \, \mathrm{Tr}\!\left(\frac{1}{2} X^2 + \frac{g}{4} X^4\right)\right), \qquad g > 0.
+  \label{eq:mm_action}
+\end{equation}
+在大 $N$ 平面且 $\mathbb{Z}_2$ 对称的极限下，奇阶矩恒为零，归一化偶阶关联函数 $t_k = \lim_{N\to\infty} \langle \frac{1}{N} \mathrm{Tr}\, X^{2k} \rangle$ 满足 $t_0 = 1$、Hankel 正定性 $H^{\mathrm{even}}_{ij} = t_{i+j} \succeq 0$ 与 $H^{\mathrm{odd}}_{ij} = t_{i+j+1} \succeq 0$，以及精确的平面 Schwinger--Dyson 环方程~\cite{Lin2020}：
+\begin{equation}
+  t_m + g t_{m+1} = \sum_{k=0}^{m-1} t_k \, t_{m-1-k}, \qquad m \ge 1.
+  \label{eq:mm_sd}
+\end{equation}
+在 $m = 1$ 处，式~\eqref{eq:mm_sd} 即 $t_1 + g t_2 = 1$（按物理记号记作 $t_2^{\mathrm{phys}} + g t_4^{\mathrm{phys}} = 1$；本文下标 $k$ 表示幂次 $2k$，因此 \texttt{st.t 1} 对应 $\langle \frac{1}{N}\mathrm{Tr}\,X^2 \rangle$，\texttt{st.t 2} 对应 $\langle \frac{1}{N}\mathrm{Tr}\,X^4 \rangle$）。由 $t_1 \ge 0$（来自 $H^{\mathrm{odd}}_{00} = t_1 \ge 0$）与 $t_2 \ge 0$（来自 $H^{\mathrm{even}}_{11} = t_2 \ge 0$），每个平面态均自动满足 $0 \le t_1 \le 1$。此外，反复迭代式~\eqref{eq:mm_sd} 可将任意高阶矩 $t_m = P_m(t_1) \in \mathbb{Q}[t_1]$ 表示为仅含 $t_1$ 的精确一元多项式，不含任何额外自由参数。
+
+作为解析基准，Br\'ezin、Itzykson、Parisi 与 Zuber~\cite{BrezinItzyksonParisiZuber1978} 给出了平面单矩阵模型的闭式精确解：
+\begin{equation}
+  a^2 = \frac{-1 + \sqrt{1 + 12 g}}{6 g}, \qquad t_2^{\mathrm{BIPZ}} = \frac{a^2 (4 - a^2)}{3}, \qquad t_4^{\mathrm{BIPZ}} = \frac{1 - t_2^{\mathrm{BIPZ}}}{g}.
+  \label{eq:bipz}
+\end{equation}
+值得注意的是，在 $g = 1/4$（$\sqrt{4} = 2 \implies a^2 = 2/3, t_2^{\mathrm{BIPZ}} = 20/27$）与 $g = 10$（$\sqrt{121} = 11 \implies a^2 = 1/6, t_2^{\mathrm{BIPZ}} = 23/108$）两处，$1 + 12 g$ 恰好为完全平方数；而在 $g = 1$ 处，精确解为无理数 $t_2^{\mathrm{BIPZ}} = (13\sqrt{13} - 19)/54 \approx 0.5161512330$。
+
+\subsection{\texorpdfstring{$t_2$ 与 $t_4$}{t2 and t4} 的经认证双侧界}
+
+表~\ref{tab:mm_results} 列出了跨越耦合常数 $g \in \{1/4, 1, 10\}$ 与 Hankel 截断阶数 $K \in \{3, 4, 5\}$ 的全部九项经认证双侧有理数区间 $L < t_2 < U$，以及由 $K=5$ 导出的三项四次关联函数 $t_4 = (1 - t_2)/g$ 定理。图~\ref{fig_convergence} 展示了量子力学能量下界以及矩阵模型认证区间宽度 $U - L$ 随 $K$ 呈指数级收缩的行为。
+
+\begin{table}[t]
+  \centering
+  \caption{零维厄米单矩阵模型在大 $N$ 平面极限下经认证的精确有理数双侧界 $L < t_2 < U$，并与 BIPZ（1978）精确解析解~\cite{BrezinItzyksonParisiZuber1978} 对比。全部 9 项 $t_2$ 界与 3 项 $K=5$ 的 $t_4$ 推论均在纯内核 Lean 4 中完成证明，并经零浮点 Rust 验证器核验。}
+  \label{tab:mm_results}
+  \small
+  \begin{tabular}{@{}cccccc@{}}
+    \toprule
+    $g$（精确 $t_2^{\mathrm{BIPZ}}$） & $K$ & 认证下界 $L$ & 认证上界 $U$ & 宽度 $U - L$ & 子区间（$L + U$） \\
+    \midrule
+    $1/4$ ($20/27 \approx 0.740741$) & $3$ & $183/250$ & $371/500$ & $1.00 \times 10^{-2}$ & $8 + 7$ \\
+                                     & $4$ & $14813/20000$ & $18519/25000$ & $1.10 \times 10^{-4}$ & $14 + 13$ \\
+                                     & $5$ & $370369/500000$ & $370371/500000$ & $4.00 \times 10^{-6}$ & $17 + 17$ \\
+    \midrule
+    $1$ ($\frac{13\sqrt{13}-19}{54} \approx 0.516151$) & $3$ & $499/1000$ & $519/1000$ & $2.00 \times 10^{-2}$ & $3 + 5$ \\
+                                     & $4$ & $5157/10000$ & $5163/10000$ & $6.00 \times 10^{-4}$ & $9 + 9$ \\
+                                     & $5$ & $51613/100000$ & $1613/3125$ & $3.00 \times 10^{-5}$ & $12 + 13$ \\
+    \midrule
+    $10$ ($23/108 \approx 0.212963$) & $3$ & $199/1000$ & $27/125$ & $1.70 \times 10^{-2}$ & $3 + 9$ \\
+                                     & $4$ & $1061/5000$ & $533/2500$ & $1.00 \times 10^{-3}$ & $7 + 11$ \\
+                                     & $5$ & $5323/25000$ & $10649/50000$ & $6.00 \times 10^{-5}$ & $11 + 14$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+由 $m=1$ 环方程 $t_2 + g t_4 = 1$ 出发，我们的 Lean 4 推论 \texttt{mm\_t4\_bounds\_from\_t2} 在 $K=5$ 下直接认证了四次关联函数 $t_4 = \langle \frac{1}{N} \mathrm{Tr}\, X^4 \rangle$ 的精确双侧有理数界：
+\begin{align}
+  g = \tfrac{1}{4}: &\quad \frac{129629}{125000} < t_4 < \frac{129631}{125000} \qquad \left(\text{精确值 } t_4^{\mathrm{BIPZ}} = \frac{28}{27} \approx 1.037037\right), \\
+  g = 1: &\quad \frac{1512}{3125} < t_4 < \frac{48387}{100000} \qquad \left(\text{精确值 } t_4^{\mathrm{BIPZ}} \approx 0.483849\right), \\
+  g = 10: &\quad \frac{39351}{500000} < t_4 < \frac{19677}{250000} \qquad \left(\text{精确值 } t_4^{\mathrm{BIPZ}} = \frac{17}{216} \approx 0.078704\right).
+\end{align}
+\texttt{MM\_g\_1\_K3} 的完整 8 子区间证书在附录~\ref{app:mm1k3} 中逐字列出。
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_convergence.pdf}
+  \caption{（a）一维量子力学经认证的精确有理数基态能量下界 $E_{\mathrm{LB}}$（蓝色），对比精确数值本征值 $E_0$（金色）、经典势能极小值 $V_{\min}$（红色横杠）以及 $g=1$ 处的 $(1,2)$ 阶 Weyl 代数算符 SOS 下界 $383/324$（红色菱形）。（b）零维厄米单矩阵模型在 $g \in \{1/4, 1, 10\}$ 下，平面关联函数 $t_2$ 的认证精确有理数区间宽度 $U - L$ 随截断阶数 $K \in \{3, 4, 5\}$ 呈指数收敛。}
+  \label{fig_convergence}
+\end{figure}
+
+\section{独立验证结果：Rust 与纯内核 Lean 4}
+\label{sec:verification}
+
+\subsection{零浮点、零 \texttt{unsafe} Rust 验证器}
+
+独立验证器 \texttt{rust\_verifier/src/main.rs} 在 \texttt{rustc 1.100.1} 下启用 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{\#![deny(warnings)]} 零警告编译通过（零浮点类型或浮点运算；零外部 crate）。运行 \texttt{cargo test --release} 与 \texttt{cargo run --release -- ../certificates.json} 在 2 秒内确定性地通过全部 14 份精确有理数证书（5 份 QM + 9 份矩阵模型）以及全部 6 项负向篡改测试。
+
+\subsection{纯内核 Lean 4 形式化与 \texttt{leanchecker} 审计}
+
+Lean 4 形式化库（\texttt{lean/BootstrapSOS/}）面向 Lean \texttt{v4.36.0}，仅依赖纯 \texttt{Init}（零 Mathlib 依赖；总构建体积 16\,MB）。为确保纯内核归约高效且规避良基递归开销，矩阵模型矩多项式 $P_m(t_1)$ 通过结构递归的 $O(m^2)$ 表格 \texttt{mmPolyTable} 计算，并在 \texttt{Engine.lean} 中证明其与 Schwinger--Dyson 递推关系等价。执行 \texttt{lake build} 可在 65 秒内通过纯内核 \texttt{by decide} 编译并验证全部 17 个主定理（5 个 QM 能量下界、9 个矩阵模型 $t_2$ 双侧界以及 3 个 $K=5$ 的 $t_4$ 推论）。
+
+对全部 17 个主定理执行 \texttt{\#print axioms} 后，输出仅包含 Lean 标准基础公理：
+\[
+  \texttt{[propext, Classical.choice, Quot.sound]}
+\]
+零 \texttt{sorryAx}、零 \texttt{Lean.ofReduceBool}（\texttt{native\_decide}）、零自定义公理。最后，在 \texttt{BootstrapSOS} 与 \texttt{BootstrapSOS.Proofs} 上调用独立内核验证器 \texttt{leanchecker} 均以状态码 0 退出，确认了端到端的内核可靠性。
+
+\section{结论}
+\label{sec:conclusion}
+
+本文表明，针对一维量子力学与零维大 $N$ 矩阵模型的非微扰 Hankel 矩矩阵自举方法，可以从浮点数值排除图全面升级为 100\% 严格、零浮点且经机器检验的数学定理。通过将精确有理数 Hankel-SOS 对偶见证与 Bernstein 基区间正性相结合，我们在保持形式化证明库极为精简（16\,MB，纯 Lean 4 \texttt{Init}）的前提下，同时消除了浮点求解器不确定性与连续统离散化漏洞。未来自然的研究方向包括将精确有理数 Bernstein-Hankel 认证推广至多矩阵模型~\cite{KazakovZheng2022}、耦合非谐振子、带有非阿贝尔规范约束的矩阵量子力学~\cite{HanHartnollKruthoff2020}，以及对激发态能隙进行严格的上下界认证。
+
+\appendix
+
+\section{\texttt{DW\_mu\_m5\_g\_1} 的完整显式精确有理数证书}
+\label{app:dw5}
+
+以下逐字给出证明深对称双势阱哈密顿量 $H = p^2 - 5x^2 + x^4$（$E_{\mathrm{tail}} = -25/3$，$K_{\max} = 5$）满足 $E_0 > -23/5 = -4.6$ 的完整 7 子区间证书。在每一个子区间 $[a, b]$ 上，偶块 Hankel 二次型的加权和恒等消去了 $t_1 = \langle x^2 \rangle$，并在 $E$ 上给出严格为正的 Bernstein 展开：
+\begin{enumerate}
+  \item $[-\frac{25}{3}, -\frac{97}{15}]$: $w=1$，偶块，$v = (-\frac{47}{60}, -\frac{81}{94}, 1, -\frac{13}{94})$。
+  \item $[-\frac{97}{15}, -\frac{83}{15}]$: $w_1=\frac{181}{644}$，偶块，$v_1 = (-\frac{28}{123}, -1, \frac{428}{431}, -\frac{29}{150}, \frac{4}{621})$；\\
+    $w_2=1$，偶块，$v_2 = (-\frac{149}{661}, -1, \frac{665}{712}, -\frac{74}{431}, \frac{4}{847})$。
+  \item $[-\frac{83}{15}, -\frac{76}{15}]$: $w_1=\frac{275}{949}$，偶块，$v_1 = (\frac{3}{38}, -1, \frac{13}{15}, -\frac{4}{19}, \frac{1}{68})$；\\
+    $w_2=1$，偶块，$v_2 = (\frac{2}{23}, -1, \frac{52}{63}, -\frac{5}{26}, \frac{1}{78})$。
+  \item $[-\frac{76}{15}, -\frac{29}{6}]$: $w=1$，偶块，$v = (\frac{3}{19}, -1, \frac{22}{27}, -\frac{1}{5}, \frac{1}{68})$。
+  \item $[-\frac{29}{6}, -\frac{283}{60}]$: $w=1$，偶块，$v = (\frac{7}{38}, -1, \frac{67}{83}, -\frac{20}{99}, \frac{1}{66})$。
+  \item $[-\frac{283}{60}, -\frac{559}{120}]$: $w=1$，偶块，$v = (\frac{8}{41}, -1, \frac{37}{46}, -\frac{17}{84}, \frac{1}{65})$。
+  \item $[-\frac{559}{120}, -\frac{23}{5}]$: $w_1=\frac{269}{750}$，偶块，$v_1 = (\frac{19}{96}, -1, \frac{30}{37}, -\frac{13}{63}, \frac{1}{63})$；\\
+    $w_2=1$，偶块，$v_2 = (\frac{19}{94}, -1, \frac{53}{66}, -\frac{15}{74}, \frac{1}{64})$。
+\end{enumerate}
+
+\section{\texttt{MM\_g\_1\_K3} 的完整显式精确有理数证书}
+\label{app:mm1k3}
+
+以下逐字给出证明零维厄米单矩阵模型在 $g = 1$、$K = 3$ 时满足 $\frac{499}{1000} < t_2 < \frac{519}{1000}$ 的完整 8 子区间证书：
+\begin{itemize}
+  \item \textbf{下侧排除区间 $[0, \frac{499}{1000}]$（3 个子区间）：}
+  \begin{enumerate}
+    \item $[0, \frac{499}{2000}]$: $w=1$，奇块，$v = (-\frac{2}{3}, 1)$。
+    \item $[\frac{499}{2000}, \frac{1497}{4000}]$: $w=1$，奇块，$v = (\frac{13}{17}, -1)$。
+    \item $[\frac{1497}{4000}, \frac{499}{1000}]$: $w=1$，奇块，$v = (\frac{17}{19}, -1)$。
+  \end{enumerate}
+  \item \textbf{上侧排除区间 $[\frac{519}{1000}, 1]$（5 个子区间）：}
+  \begin{enumerate}
+    \item $[\frac{519}{1000}, \frac{1757}{3200}]$: $w=1$，偶块，$v = (\frac{1}{6}, -1, \frac{3}{4})$。
+    \item $[\frac{1757}{3200}, \frac{4633}{8000}]$: $w=1$，偶块，$v = (\frac{3}{19}, -1, \frac{11}{13})$。
+    \item $[\frac{4633}{8000}, \frac{2557}{4000}]$: $w=1$，偶块，$v = (\frac{1}{6}, -1, \frac{16}{17})$。
+    \item $[\frac{2557}{4000}, \frac{1519}{2000}]$: $w=1$，偶块，$v = (\frac{8}{13}, -1)$。
+    \item $[\frac{1519}{2000}, 1]$: $w=1$，偶块，$v = (\frac{8}{13}, -1)$。
+  \end{enumerate}
+\end{itemize}
+
+\paragraph{代码与证书获取。}
+全部 Lean~4.36.0 证明文件、精确有理数证书与零浮点 Rust 验证器均已公开归档于 \url{https://github.com/androidpoeple-agent-bot/bootstrap-sos-lean4}。
+
+\begin{thebibliography}{9}
+
+\bibitem{HanHartnollKruthoff2020}
+X.~Han, S.~A.~Hartnoll, and J.~Kruthoff,
+\textit{Bootstrapping Matrix Quantum Mechanics},
+Phys.\ Rev.\ Lett.\ \textbf{125}, 041601 (2020),
+\href{https://arxiv.org/abs/2004.10212}{arXiv:2004.10212 [hep-th]}.
+
+\bibitem{Lin2020}
+H.~W.~Lin,
+\textit{Bootstraps to Strings: Solving Random Matrix Models with Positivity},
+JHEP \textbf{06} (2020) 090,
+\href{https://arxiv.org/abs/2002.08387}{arXiv:2002.08387 [hep-th]}.
+
+\bibitem{BerensteinHulsey2021}
+D.~Berenstein and G.~Hulsey,
+\textit{Bootstrapping Simple QM Systems},
+\href{https://arxiv.org/abs/2108.08757}{arXiv:2108.08757 [hep-th]} (2021).
+
+\bibitem{KazakovZheng2022}
+V.~Kazakov and Z.~Zheng,
+\textit{Analytic and numerical bootstrap for one-matrix model and ``unsolvable'' two-matrix model},
+JHEP \textbf{06} (2022) 030,
+DOI: \href{https://doi.org/10.1007/JHEP06(2022)030}{10.1007/JHEP06(2022)030},
+\href{https://arxiv.org/abs/2108.04830}{arXiv:2108.04830 [hep-th]}.
+
+\bibitem{BrezinItzyksonParisiZuber1978}
+E.~Br\'ezin, C.~Itzykson, G.~Parisi, and J.~B.~Zuber,
+\textit{Planar Diagrams},
+Commun.\ Math.\ Phys.\ \textbf{59}(1), 35--51 (1978).
+
+\bibitem{BenderWu1969}
+C.~M.~Bender and T.~T.~Wu,
+\textit{Anharmonic Oscillator},
+Phys.\ Rev.\ \textbf{184}, 1231 (1969),
+DOI: \href{https://doi.org/10.1103/PhysRev.184.1231}{10.1103/PhysRev.184.1231}.
+
+\bibitem{Lasserre2001}
+J.~B.~Lasserre,
+\textit{Global Optimization with Polynomials and the Problem of Moments},
+SIAM J.\ Optim.\ \textbf{11}(3), 796--817 (2001),
+DOI: \href{https://doi.org/10.1137/S1052623400366802}{10.1137/S1052623400366802}.
+
+\bibitem{Bareiss1968}
+E.~H.~Bareiss,
+\textit{Sylvester's Identity and Multistep Integer-Preserving Gaussian Elimination},
+Math.\ Comput.\ \textbf{22}, 565--578 (1968),
+DOI: \href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{10.1090/S0025-5718-1968-0226829-0}.
+
+\end{thebibliography}
+
+\end{document}

@@ -4,6 +4,11 @@ Pure-Kernel Lean 4 and Zero-Float Exact Rational Certificates for Classical (Per
 
 Author: MingKai Su
 
+## Documents
+
+- **English paper**: `main.pdf` (`main.tex`)
+- **Chinese edition**: `main_zh.pdf` (`main_zh.tex`)
+
 ## Verification
 
 - **Rust zero-float verifier**: `cd rust_verifier && cargo test --release`

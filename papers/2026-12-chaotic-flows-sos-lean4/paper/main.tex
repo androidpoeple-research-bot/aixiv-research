@@ -1,0 +1,223 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Formal Sum-of-Squares Certificates for Chaotic Flows:\\
+Global Absorbing Ellipsoids, Time-Averaged Observables,\\
+and Lyapunov Exponent Bounds on Lorenz-63 and Lorenz-84}}
+
+\author{MingKai Su\\[4pt]
+\small aiXiv ID: \texttt{2612.03474} \quad|\quad Category: \texttt{nlin.CD} (cross-list: \texttt{math-ph})\\[2pt]
+\small Repository: \href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}{\texttt{aixiv-research/papers/2026-12-chaotic-flows-sos-lean4}}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present 13 exact rational Sum-of-Squares (SOS) certificates for two canonical three-dimensional polynomial chaotic flows: the Lorenz-63 system ($\sigma=10, \rho=28, \beta=8/3$) and the Lorenz-84 system ($a=1/4, b=4, F=8, G=1$). The certificates establish (i) two global absorbing ellipsoids ($V_{\mathrm{abs}} \le R$ with positive decay rates $\alpha > 0$), (ii) nine upper and lower bounds on infinite-time-averaged observables ($\overline{z}, \overline{x^2}, \overline{z^2}, \overline{y^2}$ for Lorenz-63 and $\overline{x}, \overline{x^2}, \overline{y^2+z^2}$ for Lorenz-84), and (iii) two upper bounds on the largest Lyapunov exponent ($\lambda_1 \le 15$ for Lorenz-63 and $\lambda_1 \le 10$ for Lorenz-84) using quadratic-in-state polynomial Riemannian metrics $M(x) \succeq I_3$. Floating-point interior-point optimization (Python/Clarabel) serves strictly as an untrusted candidate generator. Every final certificate stored in \texttt{certificates/all\_certs.json} is independently verified with zero floating-point arithmetic by (1) a standalone, \texttt{unsafe}-free, arbitrary-precision Rust Bareiss $LDL^\top$ verifier with negative tamper tests, and (2) pure-kernel proofs in Lean~4.36.0 (\texttt{Statements.lean}, \texttt{Certificates.lean}, \texttt{Proofs.lean}) with zero imports, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms. We state explicitly the scope boundary between the machine-checked algebraic SOS identities in $\mathbb{Q}[x,y,z]$ and the standard classical ODE arguments linking them to forward invariance, ergodic time averages, and tangent-space growth rates.
+\end{abstract}
+
+\section{Introduction}
+Rigorous quantitative bounds on chaotic dynamical systems are difficult to obtain by direct trajectory simulation because exponential sensitivity magnifies rounding and discretization errors. Polynomial optimization via Sum-of-Squares (SOS) relaxations~\cite{parrilo2000} replaces intractable global nonnegativity conditions along trajectories with convex semidefinite programs (SDPs) for auxiliary polynomial functions~\cite{goluskin2018,oeri2023}. However, interior-point SDP solvers compute approximate floating-point solutions whose residuals and minimum eigenvalues are vulnerable to numerical ill-conditioning and tolerance artifacts.
+
+To close the gap between floating-point SDP synthesis and formal mathematical proof, we combine three separated layers for Lorenz-63~\cite{lorenz1963} and Lorenz-84~\cite{lorenz1984}:
+\begin{enumerate}
+  \item \textbf{Untrusted candidate synthesis:} Python scripts (\texttt{scripts/generate\_certificates.py}) invoke the Clarabel conic solver~\cite{goulart2024} to obtain candidate auxiliary polynomials $V(x,y,z)$ (or symmetric polynomial matrices $M(x,y,z)$) and Gram matrices $Q$, then round them to exact rationals and compute exact Bareiss $LDL^\top$ factorizations~\cite{bareiss1968}.
+  \item \textbf{Independent zero-float Rust verification:} \texttt{verifiers/rust\_bareiss\_verifier.rs} (882 lines, zero \texttt{f32}/\texttt{f64}, zero \texttt{unsafe}, zero external crates) parses \texttt{certificates/all\_certs.json}, recomputes exact polynomial identities over arbitrary-precision rationals, and verifies strict positive definiteness of every Gram matrix via exact fraction-free Bareiss $LDL^\top$ pivoting ($D_k > 0$ for all $k$).
+  \item \textbf{Pure-kernel Lean~4.36.0 verification:} \texttt{lean4/Statements.lean} (244 lines) defines exact rationals, sparse multivariate polynomials over $\mathbb{Q}$, Lie derivatives, Jacobians, and the 13 universal theorem statements (\texttt{stmt\_*}). \texttt{lean4/Certificates.lean} (292 lines) supplies denominator-cleared integer witnesses. \texttt{lean4/Proofs.lean} (1{,}251 lines) proves a sound binary-tree polynomial reduction (\texttt{PTree}) and discharges all 13 theorems solely via kernel reduction (\texttt{by decide})~\cite{demoura2021}.
+\end{enumerate}
+
+The complete repository artifact is available at:\\
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}.
+
+\section{Dynamical Systems and Exact Formulations}
+We consider autonomous polynomial ordinary differential equations $\dot{\mathbf{x}} = f(\mathbf{x})$ with state $\mathbf{x} = (x,y,z)^\top \in \mathbb{R}^3$ and exact rational vector field $f \in \mathbb{Q}[x,y,z]^3$.
+
+\paragraph{Lorenz-63 system~\cite{lorenz1963}.}
+With classical parameters $\sigma = 10$, $\rho = 28$, and $\beta = 8/3$ (\texttt{lorenz63VF} in \texttt{Statements.lean}):
+\begin{equation}
+  \dot{x} = -10x + 10y, \qquad
+  \dot{y} = 28x - y - xz, \qquad
+  \dot{z} = xy - \frac{8}{3}z.
+\end{equation}
+
+\paragraph{Lorenz-84 system~\cite{lorenz1984}.}
+With classical parameters $a = 1/4$, $b = 4$, $F = 8$, and $G = 1$ (\texttt{lorenz84VF} in \texttt{Statements.lean}):
+\begin{equation}
+  \dot{x} = -y^2 - z^2 - \frac{1}{4}x + 2, \qquad
+  \dot{y} = xy - 4xz - y + 1, \qquad
+  \dot{z} = 4xy + xz - z.
+\end{equation}
+Notice that $aF = (1/4)\cdot 8 = 2$, matching the constant term in $\dot{x}$.
+
+\paragraph{Operators and SOS predicates.}
+For a polynomial $p \in \mathbb{Q}[x,y,z]$, its formal Lie derivative along $f$ is
+$\mathcal{L}_f p = \frac{\partial p}{\partial x} f_x + \frac{\partial p}{\partial y} f_y + \frac{\partial p}{\partial z} f_z$.
+We say $p$ is a rational sum of squares (\texttt{IsSOS}) if there exist finitely many weights $w_k \in \mathbb{Q}_{\ge 0}$ and polynomials $q_k \in \mathbb{Q}[x,y,z]$ such that $p \equiv \sum_k w_k q_k^2$ coefficient-wise. Similarly, a symmetric $3 \times 3$ polynomial matrix $H \in \mathbb{Q}[x,y,z]^{3\times 3}$ is matrix SOS (\texttt{IsMatSOS}) if there exist weights $w_k \in \mathbb{Q}_{\ge 0}$ and polynomial vectors $\mathbf{q}_k \in \mathbb{Q}[x,y,z]^3$ such that $H_{ij} \equiv \sum_k w_k (\mathbf{q}_k)_i (\mathbf{q}_k)_j$ for all $i,j \in \{0,1,2\}$.
+
+\section{Certificate Specifications and Classical Analytical Bridge}
+All 13 theorems in \texttt{lean4/Statements.lean} fall into three classes.
+
+\begin{proposition}[Global absorbing ellipsoids: \texttt{IsAbsorbingEllipsoid}]
+Let $\alpha, R \in \mathbb{Q}_{>0}$ and $V_{\mathrm{abs}} \in \mathbb{Q}[x,y,z]$ satisfy
+\begin{align}
+  \alpha R - \mathcal{L}_f V_{\mathrm{abs}} - \alpha V_{\mathrm{abs}} &\in \mathrm{SOS}, \label{eq:abs1}\\
+  V_{\mathrm{abs}} - (x^2 + y^2 + z^2) &\in \mathrm{SOS}. \label{eq:abs2}
+\end{align}
+Then every solution $\mathbf{x}(t)$ satisfies $V_{\mathrm{abs}}(\mathbf{x}(t)) \le R + e^{-\alpha t}\bigl(V_{\mathrm{abs}}(\mathbf{x}(0)) - R\bigr)$ for all $t \ge 0$ (by multiplying $\dot{V}_{\mathrm{abs}} + \alpha V_{\mathrm{abs}} \le \alpha R$ by $e^{\alpha t}$ and integrating). Since $V_{\mathrm{abs}}(\mathbf{x}) \ge \|\mathbf{x}\|_2^2$, the sublevel set $\Omega = \{\mathbf{x} \in \mathbb{R}^3 : g(\mathbf{x}) \ge 0\}$ with $g(\mathbf{x}) = R - V_{\mathrm{abs}}(\mathbf{x})$ is compact, forward-invariant, and globally absorbing.
+\end{proposition}
+
+\begin{proposition}[Time-averaged observables: \texttt{IsTimeAvgUpperBound} / \texttt{LowerBound}]
+Let $\phi, V \in \mathbb{Q}[x,y,z]$ and $U, L \in \mathbb{Q}$. If
+\begin{equation}
+  U - \phi - \mathcal{L}_f V \in \mathrm{SOS}
+  \qquad\text{(resp.\ } \phi - L - \mathcal{L}_f V \in \mathrm{SOS}\text{)},
+\end{equation}
+then along every bounded trajectory $\mathbf{x}(t)$ (guaranteed for all trajectories by the absorbing ellipsoids above), integrating over $[0,T]$ and dividing by $T$ yields
+\begin{equation}
+  \limsup_{T \to \infty} \frac{1}{T}\int_0^T \phi(\mathbf{x}(t))\,dt \le U
+  \qquad\text{(resp.\ } \liminf_{T \to \infty} \frac{1}{T}\int_0^T \phi(\mathbf{x}(t))\,dt \ge L\text{)},
+\end{equation}
+because $\frac{1}{T}\bigl(V(\mathbf{x}(T)) - V(\mathbf{x}(0))\bigr) \to 0$ as $T \to \infty$.
+\end{proposition}
+
+\begin{proposition}[Largest Lyapunov exponent: \texttt{IsLyapunovUpperBound}]
+Let $\Omega = \{\mathbf{x} : g(\mathbf{x}) \ge 0\}$ be a compact forward-invariant absorbing set with $g = R - V_{\mathrm{abs}}$, let $J_f(\mathbf{x})$ be the Jacobian of $f$, and let $\Lambda \in \mathbb{Q}$. If there exist symmetric polynomial matrices $M, S_g \in \mathbb{Q}[x,y,z]^{3\times 3}$ such that
+\begin{align}
+  M(\mathbf{x}) - I_3 &\in \mathrm{MatSOS}, \\
+  S_g(\mathbf{x}) &\in \mathrm{MatSOS}, \\
+  2\Lambda M(\mathbf{x}) - \bigl(J_f(\mathbf{x})^\top M(\mathbf{x}) + M(\mathbf{x}) J_f(\mathbf{x}) + \mathcal{L}_f M(\mathbf{x})\bigr) - g(\mathbf{x}) S_g(\mathbf{x}) &\in \mathrm{MatSOS},
+\end{align}
+then for any trajectory $\mathbf{x}(t)$ in $\Omega$ and any nonzero tangent vector $\boldsymbol{\xi}(t)$ satisfying $\dot{\boldsymbol{\xi}} = J_f(\mathbf{x}(t))\boldsymbol{\xi}$, the quadratic energy $E(t) = \boldsymbol{\xi}(t)^\top M(\mathbf{x}(t))\boldsymbol{\xi}(t)$ obeys $\dot{E}(t) \le 2\Lambda E(t)$. By Gr\"onwall's inequality and $M(\mathbf{x}) \succeq I_3$, $\|\boldsymbol{\xi}(t)\|_2^2 \le E(t) \le e^{2\Lambda t} E(0)$, whence
+$\lambda_1 = \limsup_{t \to \infty} \frac{1}{t}\ln\|\boldsymbol{\xi}(t)\|_2 \le \Lambda$.
+\end{proposition}
+
+\begin{remark}[Scope of formalization]
+In \texttt{lean4/Statements.lean} and \texttt{lean4/Proofs.lean}, the 13 Lean~4 theorems prove the exact algebraic predicates \texttt{IsAbsorbingEllipsoid}, \texttt{IsTimeAvgUpperBound}, \texttt{IsTimeAvgLowerBound}, and \texttt{IsLyapunovUpperBound} over exact rationals $\mathbb{Q}$ with zero external library imports. The continuous-time calculus deductions in Propositions~1--3 (ODE existence/uniqueness, integration of $\dot{V}$, and Gr\"onwall's inequality) are classical analytical arguments stated in prose rather than formalized over Mathlib.
+\end{remark}
+
+\section{Summary of All 13 Certified Results}
+Table~\ref{tab:certs} summarizes all 13 exact rational certificates stored in \texttt{certificates/all\_certs.json}, their corresponding Lean~4 theorem names in \texttt{lean4/Proofs.lean}, polynomial degrees, Gram matrix dimensions $N$, and minimum Bareiss $LDL^\top$ pivots $D_{\min}$. Every single Bareiss pivot across all matrices is strictly positive ($D_k > 0$).
+
+\begin{table}[ht]
+\centering
+\caption{Summary of all 13 machine-checked rational SOS certificates for Lorenz-63 and Lorenz-84. Gram dimensions $N$ correspond to the scalar monomial basis ($N=4$ for degree~1, $N=10$ for degree~2) or tensor basis $\mathbb{R}^3 \otimes b(\mathbf{x})$ ($N=12, 30$). All minimum Bareiss pivots satisfy $D_{\min} > 0$.}
+\label{tab:certs}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrrl@{}}
+\toprule
+System & Lean~4 Theorem (\texttt{Proofs.lean}) & Exact Bound & Decimal & $\deg V$ & $N$ & $D_{\min}$ (approx.) \\
+\midrule
+L63 & \texttt{lorenz63\_absorbing} & $\alpha=1,\; R = 121208/25$ & $4848.32$ & $2$ & $4,4$ & $2.22\times 10^{-2},\; 2.00\times 10^{-2}$ \\
+L84 & \texttt{lorenz84\_absorbing} & $\alpha=2/5,\; R = 3086/25$ & $123.44$ & $2$ & $4,4$ & $2.06\times 10^{-2},\; 2.52\times 10^{-2}$ \\
+\midrule
+L63 & \texttt{lorenz63\_z\_upper} & $\overline{z} \le 541/20$ & $27.05$ & $2$ & $4$ & $4.99\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_x2\_upper} & $\overline{x^2} \le 1441/20$ & $72.05$ & $2$ & $4$ & $5.00\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_z2\_upper} & $\overline{z^2} \le 14581/20$ & $729.05$ & $2$ & $4$ & $5.00\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_y2\_upper} & $\overline{y^2} \le 454/5$ & $90.80$ & $4$ & $10$ & $1.85\times 10^{-8}$ \\
+L84 & \texttt{lorenz84\_x\_upper} & $\overline{x} \le 811/100$ & $8.11$ & $4$ & $10$ & $2.79\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x\_lower} & $\overline{x} \ge 51/100$ & $0.51$ & $4$ & $10$ & $1.32\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x2\_upper} & $\overline{x^2} \le 3203/50$ & $64.06$ & $4$ & $10$ & $3.06\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x2\_lower} & $\overline{x^2} \ge 83/100$ & $0.83$ & $4$ & $10$ & $1.20\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_y2z2\_upper} & $\overline{y^2+z^2} \le 189/100$ & $1.89$ & $4$ & $10$ & $1.33\times 10^{-5}$ \\
+\midrule
+L63 & \texttt{lorenz63\_lyapunov\_upper} & $\lambda_1 \le 15$ & $15.00$ & $2^\dagger$ & $12,30,12$ & $5.07\times 10^{-3},\; 7.24\times 10^{-5},\; 6.89\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_lyapunov\_upper} & $\lambda_1 \le 10$ & $10.00$ & $2^\dagger$ & $12,30,12$ & $3.26\times 10^{-2},\; 4.27\times 10^{-4},\; 9.52\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}%
+}
+\\[3pt]
+{\footnotesize $^\dagger$Quadratic-in-state $3\times 3$ symmetric metric $M(x,y,z)$ with Gram dimensions $(N_M, N_1, N_2) = (12, 30, 12)$ for $M-I_3$, the Lyapunov operator residual, and the multiplier $S_g$, respectively.}
+\end{table}
+
+\section{Selected Exact Rational Auxiliary Functions}
+For transparency and direct inspection, we reproduce the exact rational auxiliary polynomials for the two absorbing ellipsoids and the three degree-$2$ Lorenz-63 time-average certificates verbatim from \texttt{certificates/all\_certs.json}. The larger degree-$4$ scalar polynomials (15--25 monomials) and $3\times 3$ quadratic metrics ($30\times 30$ Gram matrices) are stored in full in \texttt{certificates/all\_certs.json} and \texttt{lean4/Certificates.lean}, and can also be formatted to LaTeX via \texttt{scripts/gen\_latex\_appendix.py}.
+
+\paragraph{Lorenz-63 absorbing ellipsoid ($\alpha=1,\; R = 121208/25$).}
+\begin{equation}
+  V_{\mathrm{abs}}(x,y,z) = \frac{917077}{250} - \frac{607997}{5000}z + \frac{51}{50}x^2 + \frac{202991}{100000}y^2 + \frac{202991}{100000}z^2.
+\end{equation}
+
+\paragraph{Lorenz-84 absorbing ellipsoid ($\alpha=2/5,\; R = 3086/25$).}
+\begin{equation}
+  V_{\mathrm{abs}}(x,y,z) = \frac{35107}{4000} - \frac{17311}{10000}x - \frac{111}{20000}y - \frac{57}{2500}z + \frac{111053}{100000}(x^2 + y^2 + z^2).
+\end{equation}
+
+\paragraph{Lorenz-63 degree-$2$ time-average certificates.}
+\begin{align}
+  V_{z \le 541/20}(x,y,z) &= -\frac{751213007}{2000000000}z + \frac{27835909}{40000000000}x^2 + \frac{278190001}{40000000000}(y^2 + z^2), \\
+  V_{x^2 \le 1441/20}(x,y,z) &= -\frac{500151973}{250000000}z + \frac{207416847}{4000000000}x^2 + \frac{741153989}{40000000000}(y^2 + z^2), \\
+  V_{z^2 \le 14581/20}(x,y,z) &= -\frac{40501199409}{2000000000}z + \frac{1500968719}{40000000000}x^2 + \frac{7500203553}{20000000000}(y^2 + z^2).
+\end{align}
+
+\section{Dual Zero-Float Verification Architecture}
+A key design principle is that \textbf{no floating-point solver is in the trusted computing base}.
+
+\subsection{Standalone Rust Bareiss Verifier}
+The file \texttt{verifiers/rust\_bareiss\_verifier.rs} implements a self-contained arbitrary-precision integer (\texttt{BigInt}) and rational (\texttt{BigRat}) engine, JSON parser, sparse polynomial algebra, Lie derivative and Jacobian operators, and exact fraction-free Bareiss $LDL^\top$ positive-definiteness checker (\texttt{verify\_bareiss\_pd}). It contains zero \texttt{f32}/\texttt{f64} types, zero \texttt{unsafe} blocks, and zero external crate dependencies. In addition to verifying all 13 certificates in \texttt{certificates/all\_certs.json}, its unit test suite includes three negative tamper tests:
+\begin{itemize}
+  \item \texttt{test\_reject\_tampered\_time\_avg\_bound}: tightens the Lorenz-63 $\overline{z}$ upper bound from $541/20$ to $26/1$ and asserts rejection;
+  \item \texttt{test\_reject\_tampered\_gram\_matrix\_non\_pd}: sets $Q_{0,0} = -1$ and asserts Bareiss rejects the non-positive-definite matrix;
+  \item \texttt{test\_reject\_tampered\_lyapunov\_bound}: tightens the Lorenz-63 Lyapunov bound from $\lambda_1 \le 15$ to $\lambda_1 \le 14$ and asserts the polynomial identity check fails.
+\end{itemize}
+
+\subsection{Pure-Kernel Lean~4.36.0 Verification}
+To eliminate reliance on the Rust compiler and arbitrary-precision arithmetic implementation, every Bareiss $LDL^\top$ factorization is converted by \texttt{scripts/gen\_lean\_certs.py} into denominator-cleared integer SOS witnesses (\texttt{CertSOSZ} and \texttt{CertMatSOSZ}) in \texttt{lean4/Certificates.lean}.
+
+Inside \texttt{lean4/Proofs.lean}, we implement a canonical binary search tree (\texttt{PTree}) keyed by an injective encoding of monomial exponents (\texttt{monKey\_inj} under exponent bounds $< 100$) and prove soundness lemmas (\texttt{checkScaledSOSZ\_sound} and \texttt{checkScaledMatSOSZ\_sound}) reducing each rational polynomial identity to a single decidable Boolean check \texttt{checkPTreeEq}. All 13 theorems (\texttt{lorenz63\_absorbing} through \texttt{lorenz84\_lyapunov\_upper}) are discharged by pure kernel reduction (\texttt{by decide}) under Lean~4.36.0 with zero \texttt{native\_decide}, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{unsafe}, and zero custom axioms, and audited via \texttt{\#print axioms}.
+
+\section{Limitations and Future Work}
+The current bounds are intentionally conservative rational certificates designed to verify cleanly inside the Lean~4 kernel without \texttt{native\_decide}. In particular, our Lyapunov exponent upper bounds ($\lambda_1 \le 15$ for Lorenz-63 and $\lambda_1 \le 10$ for Lorenz-84) use quadratic-in-state metrics $M(x)$ rather than higher-degree state-dependent auxiliary functions on the unit tangent sphere~\cite{oeri2023}. Similarly, the Lorenz-63 $\overline{z} \le 27.05$, $\overline{x^2} \le 72.05$, and $\overline{z^2} \le 729.05$ bounds sit slightly above the classical fixed-point values ($27$, $72$, and $729$) by a $0.05$ margin to maintain comfortable positive definiteness for exact rational rounding. Higher-degree SDP relaxations combined with sharper rational rounding and formalized Mathlib ODE bridges are natural directions for future work.
+
+\begin{thebibliography}{9}
+
+\bibitem{lorenz1963}
+E.~N. Lorenz, ``Deterministic Nonperiodic Flow,'' \emph{Journal of the Atmospheric Sciences}, vol.~20, no.~2, pp.~130--141, 1963. \href{https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}{doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}.
+
+\bibitem{lorenz1984}
+E.~N. Lorenz, ``Irregularity: a fundamental property of the atmosphere,'' \emph{Tellus A}, vol.~36, no.~2, pp.~98--110, 1984. \href{https://doi.org/10.3402/tellusa.v36i2.11473}{doi:10.3402/tellusa.v36i2.11473}.
+
+\bibitem{parrilo2000}
+P.~A. Parrilo, \emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization}, Ph.D. thesis, California Institute of Technology, 2000.
+
+\bibitem{goluskin2018}
+D.~Goluskin, ``Bounding averages rigorously using semidefinite programming: mean moments of the Lorenz system,'' \emph{Journal of Nonlinear Science}, vol.~28, pp.~621--651, 2018.
+
+\bibitem{oeri2023}
+H.~Oeri and D.~Goluskin, ``Convex computation of maximal Lyapunov exponents,'' arXiv:2212.07565v2 [math.DS], 2023. \href{https://doi.org/10.48550/arXiv.2212.07565}{doi:10.48550/arXiv.2212.07565}.
+
+\bibitem{bareiss1968}
+E.~H. Bareiss, ``Sylvester's identity and multistep integer-preserving Gaussian elimination,'' \emph{Mathematics of Computation}, vol.~22, no.~103, pp.~565--578, 1968. \href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{doi:10.1090/S0025-5718-1968-0226829-0}.
+
+\bibitem{goulart2024}
+P.~J. Goulart and Y.~Chen, ``Clarabel: An interior-point solver for conic programs with quadratic objectives,'' arXiv:2405.12762 [math.OC], 2024.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 Theorem Prover and Programming Language,'' in \emph{Automated Deduction -- CADE 28}, LNCS vol.~12699, pp.~625--635, Springer, 2021. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+
+\end{document}

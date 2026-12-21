@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,78,119}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+\renewcommand{\proofname}{证明}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1：}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\textbf{置换不变量子纠错码的精确伸缩特征值界与加强块长下界}}
+\author{MingKai Su\thanks{本文的自主数学推导、Lean~4.37.1 形式化验证、零浮点 Rust 校验及对抗性审阅均通过 Gemini 结合 Doc Tavern v5.0 工作流完成。可复现代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds}。}}
+\date{2026年12月19日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+置换不变（PI）量子纠错码在对称子空间 $\mathrm{Sym}^{n}(\mathbb{C}^{q})$ 内保护逻辑量子信息，以抵御粒子删除与擦除错误。近期，van Meer 等人（arXiv:2612.19024v1，2026年12月）通过填充算子特征值递推关系，建立了 $(n,K,q,t+1)$ 置换不变码的渐近块长下界 $n \ge \frac{1}{128e}\,\frac{t^{2}}{q-1}\,K^{1/(q-1)}$，并在第~6.4 节中明确指出优化其中的常数是一个开放问题。本文引入一个精确且与块长无关的积分因子 $W_j^{(q)} = (2j+q+1)^{-1}\bigl(\prod_{m=1}^{q}(j+m)\bigr)^2$，对所有局部维度 $q \ge 2$ 将三项递推关系转化为伸缩求和，从而解决了这一瓶颈。由此我们得到了一个初等、不含超越函数的特征值下界 $Q_u(\lambda_\ell) \ge 1 - \eta(q,n,u,\lambda_{2u})$，完全避免了 $e^{-(q-1)/2}$ 的指数衰减。在 $u = \lfloor t/2 \rfloor$ 处将该界与 Casimir 界及填充界结合，可获得两个加强的量子比特（$q=2$）块长下界：一是适用于所有 $K \ge 2, t \ge 2$ 的无条件界 $n+1 \ge \frac{1}{16}K(t+1)^2$（比 van Meer 等人的定理~4.3 紧 $8e \approx 21.75\times$）；二是适用于 $K \ge 8, t \ge 2$ 的自举界 $n+1 \ge \frac{1}{4}K(t+1)^2\bigl(1 - \frac{32}{K^2-4}\bigr)^2$，它在 $K \ge 9$ 时严格优于无条件界，并在 $K \to \infty$ 时趋近 $32e \approx 86.99\times$ 的提升。对于 $q \in \{2,3,4\}$ 的精确任意精度整数填充评估展示了 $94\times\text{--}168\times$ 的改进。所有定理均在纯内核 Lean~4.37.1（零 \texttt{Mathlib}、零 \texttt{sorry}、仅依赖标准公理）中完成机器验证，并通过含负向篡改测试的零浮点 Rust 校验器进行了交叉验证。
+\end{abstract}
+
+\section{引言与问题陈述}
+
+参数为 $(n,K,q,t+1)$ 的置换不变（PI）量子纠错码是 $\mathrm{Sym}^{n}(\mathbb{C}^{q})$ 中的一个 $K$ 维子空间 $\mathcal{C}$，能够纠正 $t$ 个粒子删除错误（等价于码距 $d = t+1$）。此类编码自然出现在中性原子阵列、离子阱以及对称玻色子平台中~\cite{vanMeer2026,GiannisisManes2026,Bond2026}。
+
+在~\cite{vanMeer2026} 中，van Meer、Visnevskyi、Bond、Min\'{a}\v{r}、Ozols 和 Safavi-Naini 为 PI 码建立了三个基础工具：
+\begin{enumerate}
+  \item \textbf{Casimir 界（推论~3.1）}：对于 $K \ge 2$、$q \ge 2$ 且 $t \ge 1$，
+  \begin{equation}\label{eq:casimir}
+    n > \frac{(K-1)(t+1)(t+q)}{K(q-1)}.
+  \end{equation}
+  \item \textbf{填充界（定理~4.2）}：记 $D_q(r) = \binom{r+q-1}{q-1}$。对于满足 $1 \le 2u \le t$ 的任意整数 $u$，如果填充算子 $\Phi_u$ 在 $\mathcal{N}^{q}_{\ell,n}$ 上的特征值 $Q_u(\lambda_\ell)$ 对所有 $0 \le \ell \le 2u$ 满足 $|Q_u(\lambda_\ell)| \ge b > 0$，则
+  \begin{equation}\label{eq:packing}
+    K\,D_q(u)^2 \le \frac{D_q(n)}{b^2}.
+  \end{equation}
+  \item \textbf{特征值递推关系（引理~4.3，式~(28)--(29)）}：记二次 Casimir 特征值为 $\lambda_\ell = \ell(\ell+q-1)$，多项式 $Q_j(x)$ 满足 $Q_{-1}(x) = 0$、$Q_0(x) = 1$，且对 $0 \le j < n$ 有
+  \begin{equation}\label{eq:recurrence}
+    Q_{j+1}(x) = \left(1 - \frac{x}{a_j}\right) Q_j(x) + \frac{c_j}{a_j}\bigl(Q_j(x) - Q_{j-1}(x)\bigr),
+  \end{equation}
+  其中
+  \begin{equation}\label{eq:ac_coeffs}
+    a_j := \frac{(n-j)(n+j+q)(j+q)^2}{(2j+q)(2j+q+1)}, \qquad
+    c_j := \frac{(n-j)(n+j+q)j^2}{(2j+q)(2j+q-1)}.
+  \end{equation}
+\end{enumerate}
+
+为了将式~\eqref{eq:packing}--\eqref{eq:ac_coeffs} 转化为显式块长界，van Meer 等人选取 $u = \lfloor t/8 \rfloor$ 并证明了 $Q_u(\lambda_\ell) \ge e^{-(q-1)/2}$（推论~4.1），从而得到定理~4.3：
+\begin{equation}\label{eq:thm43}
+  n \ge \frac{1}{128e}\,\frac{t^2}{q-1}\,K^{1/(q-1)}.
+\end{equation}
+在~\cite{vanMeer2026} 的第~6.4 节中，作者明确指出式~\eqref{eq:thm43} 中的常数尚未经过优化，通过收紧特征值估计可以大幅改进。式~\eqref{eq:thm43} 的宽松性主要源于两个方面：将 $u$ 从 $\lfloor t/2 \rfloor$ 缩小至 $\lfloor t/8 \rfloor$ 会在 $D_2(u)^2$ 中损失 $16$ 倍因子（在 $D_q(u)^2$ 中损失 $4^{2(q-1)}$ 倍），而指数下界 $e^{-(q-1)/2}$ 则在块长中引入了不必要的因子 $e$。
+
+\takeaway{主要贡献}{我们通过为所有 $q \ge 2$ 构造递推关系~\eqref{eq:recurrence} 的精确伸缩积分因子，同时消除了上述两个瓶颈，在 $q=2$ 时获得了 $21.75\times\text{--}86.99\times$ 的闭式改进，并在 $q \in \{2,3,4\}$ 时获得了 $94\times\text{--}168\times$ 的精确填充增益；所有定理均已在纯内核 Lean~4.37.1 中完全形式化。}
+
+\section{一般 $q$ 的精确伸缩恒等式与普适特征值界}
+
+对于 $j \ge 0$ 和 $m \ge 0$，定义升阶乘积 $P_m(j) := \prod_{r=1}^{m}(j+r)$（约定 $P_0(j) = 1$）、核函数 $f_q(j) := P_{q-1}(j)^2 (2j+q)$ 以及积分因子权重
+\begin{equation}\label{eq:weight}
+  W_j^{(q)} := \frac{P_q(j)^2}{2j+q+1}.
+\end{equation}
+
+\begin{lemma}[一般 $q$ 的精确伸缩恒等式]\label{lem:telescoping}
+对所有整数 $q \ge 1$ 和 $k \ge 0$，有
+\begin{equation}\label{eq:telescoping}
+  q \sum_{j=0}^{k} f_q(j) = P_q(k)^2 = (2k+q+1)\,W_k^{(q)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+当 $k=0$ 时，$P_q(0) = q\,P_{q-1}(0)$，因此 $q\,f_q(0) = q^2 P_{q-1}(0)^2 = P_q(0)^2$。对于 $k \ge 0$，注意到 $P_q(k+1) = (k+1+q)P_{q-1}(k+1)$ 且 $P_q(k) = (k+1)P_{q-1}(k+1)$，于是
+\[
+  P_q(k+1)^2 - P_q(k)^2 = \bigl((k+1+q)^2 - (k+1)^2\bigr)P_{q-1}(k+1)^2 = q(2(k+1)+q)P_{q-1}(k+1)^2 = q\,f_q(k+1).
+\]
+从 $j=0$ 求和至 $k$ 即得式~\eqref{eq:telescoping}。
+\end{proof}
+
+现在令 $\Delta_j := Q_j(x) - Q_{j+1}(x)$ 表示递推关系~\eqref{eq:recurrence} 的前向下降量。改写式~\eqref{eq:recurrence} 可得 $\Delta_0 = \frac{x}{a_0} Q_0(x)$，并且对 $0 \le j < n-1$ 有
+\begin{equation}\label{eq:delta_rec}
+  \Delta_{j+1} = \frac{x}{a_{j+1}} Q_{j+1}(x) + \frac{c_{j+1}}{a_{j+1}}\Delta_j.
+\end{equation}
+利用式~\eqref{eq:ac_coeffs} 与式~\eqref{eq:weight} 进行直接代数验算，可揭示两条与 $n$ 无关的精确消去关系：
+\[
+  W_{j+1}^{(q)}\frac{c_{j+1}}{a_{j+1}} = W_j^{(q)}, \qquad
+  \frac{W_j^{(q)}}{a_j} = \frac{f_q(j)}{(n-j)(n+j+q)}.
+\]
+将式~\eqref{eq:delta_rec} 乘以 $W_{j+1}^{(q)}$ 并对 $j=0,\dots,k$ 求和，即得精确恒等式
+\begin{equation}\label{eq:weighted_sum}
+  W_k^{(q)} \Delta_k = \sum_{j=0}^{k} \frac{x\,f_q(j)}{(n-j)(n+j+q)}\,Q_j(x) \qquad (0 \le k < n).
+\end{equation}
+
+\begin{theorem}[普适填充算子特征值下界]\label{thm:universal}
+设 $q \ge 2$、$0 \le u \le n$ 且 $x \ge 0$。定义无量纲比值
+\begin{equation}\label{eq:eta}
+  \eta(q,n,m,x) := \frac{x\,m(m+q)}{q(n-m+1)(n+m+q-1)}.
+\end{equation}
+若 $\eta(q,n,u,x) \le 1$，则对每一个整数 $0 \le m \le u$，均有
+\begin{equation}\label{eq:universal_bound}
+  0 \le Q_m(x) \le 1 \qquad\text{且}\qquad Q_m(x) \ge 1 - \eta(q,n,m,x).
+\end{equation}
+特别地，对所有 $0 \le \ell \le 2u$，由于 $\lambda_\ell = \ell(\ell+q-1) \le \lambda_{2u} = 2u(2u+q-1)$，只要 $\eta(q,n,u,\lambda_{2u}) \le 1$，便有
+\begin{equation}\label{eq:casimir_spec}
+  Q_u(\lambda_\ell) \ge 1 - \frac{2u(2u+q-1)\,u(u+q)}{q(n-u+1)(n+u+q-1)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+我们对 $M \in \{0,\dots,u\}$ 施加强数学归纳法。基准情形 $M=0$ 平凡成立，因为 $Q_0(x) = 1$ 且 $\eta(q,n,0,x) = 0$。假设式~\eqref{eq:universal_bound} 对所有 $0 \le j \le M < u$ 成立。由于 $x \ge 0$、$f_q(j) > 0$ 且 $0 \le Q_j(x) \le 1$，式~\eqref{eq:weighted_sum} 直接蕴含 $\Delta_M \ge 0$，从而 $Q_{M+1}(x) = Q_M(x) - \Delta_M \le Q_M(x) \le 1$。此外，由于对所有 $0 \le j \le M < n$ 均有 $(n-j)(n+j+q) \ge (n-M)(n+M+q)$，由引理~\ref{lem:telescoping} 可得
+\[
+  W_M^{(q)}\Delta_M \le \frac{x}{(n-M)(n+M+q)} \sum_{j=0}^{M} f_q(j) = \frac{x(2M+q+1)}{q(n-M)(n+M+q)}\,W_M^{(q)},
+\]
+因此 $\Delta_M \le \frac{x(2M+q+1)}{q(n-M)(n+M+q)}$。利用 $(n-M)(n+M+q) \le (n-M+1)(n+M+q-1)$ 以及 $M(M+q) + (2M+q+1) = (M+1)(M+1+q)$，我们得到
+\[
+  \eta(q,n,M,x) + \Delta_M \le \frac{x\,M(M+q) + x(2M+q+1)}{q(n-M)(n+M+q)} = \eta(q,n,M+1,x).
+\]
+故 $Q_{M+1}(x) = Q_M(x) - \Delta_M \ge 1 - \eta(q,n,M+1,x) \ge 1 - \eta(q,n,u,x) \ge 0$，归纳完成。由 $\eta$ 关于 $x$ 的单调性即得式~\eqref{eq:casimir_spec}。
+\end{proof}
+
+\section{加强的量子比特（$q=2$）块长下界}
+
+将定理~\ref{thm:universal} 特化到量子比特情形（$q=2$），我们有 $D_2(r) = r+1$ 以及
+\[
+  \eta(2,n,u,\lambda_{2u}) = \frac{u^2(2u+1)(u+2)}{(n+1)^2 - u^2}.
+\]
+取 $u = \lfloor t/2 \rfloor$（从而对所有 $t \ge 2$ 都有 $2u \le t$ 且 $2(u+1) \ge t+1$），即可获得相对于式~\eqref{eq:thm43} 的两个闭式改进。
+
+\begin{theorem}[量子比特的无条件与自举块长下界]\label{thm:qubit}
+设 $\mathcal{C}$ 为参数满足 $K \ge 2$ 且 $t \ge 2$ 的 $(n,K,2,t+1)$ 量子比特（$q=2$）PI 码。
+\begin{enumerate}
+  \item \textbf{无条件界}：对所有 $K \ge 2$ 和 $t \ge 2$，
+  \begin{equation}\label{eq:uncond}
+    n + 1 \ge \frac{1}{4}\,K(u+1)^2 \ge \frac{1}{16}\,K(t+1)^2,
+  \end{equation}
+  其中 $u = \lfloor t/2 \rfloor$。首项常数 $\frac{1}{16}$ 相比式~\eqref{eq:thm43} 提升了 $8e \approx 21.75\times$。
+  \item \textbf{自举界}：对所有 $K \ge 8$ 和 $t \ge 2$，
+  \begin{equation}\label{eq:boot}
+    n + 1 \ge K(u+1)^2\left(1 - \frac{32}{K^2 - 4}\right)^2 \ge \frac{1}{4}\,K(t+1)^2\left(1 - \frac{32}{K^2 - 4}\right)^2.
+  \end{equation}
+  当 $K \ge 9$ 时，该界严格优于式~\eqref{eq:uncond}；且当 $K \to \infty$ 时，其首项常数 $\frac{1}{4}$ 相比式~\eqref{eq:thm43} 提升了 $32e \approx 86.99\times$。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+对于第~(1) 部分，在 $q=2, K \ge 2$ 时由 Casimir 界~\eqref{eq:casimir} 得 $2n > (t+1)(t+2) \ge (2u+1)(2u+2)$，因此 $n+1 \ge 2u^2 + 3u + 2$。直接展开可见
+\[
+  (n+1)^2 - u^2 - 2u^2(2u+1)(u+2) \ge (2u^2+3u+2)^2 - u^2 - (4u^4+10u^3+4u^2) = 2u^3+12u^2+12u+4 > 0,
+\]
+故 $\eta(2,n,u,\lambda_{2u}) \le \frac{1}{2}$。由定理~\ref{thm:universal} 可知，对所有 $0 \le \ell \le 2u$ 均有 $Q_u(\lambda_\ell) \ge \frac{1}{2}$。将 $b = \frac{1}{2}$ 代入填充界~\eqref{eq:packing} 即得 $n+1 \ge \frac{1}{4}K(u+1)^2 \ge \frac{1}{16}K(t+1)^2$。
+
+对于第~(2) 部分，假设 $K \ge 8$。将第~(1) 部分平方可得 $16(n+1)^2 \ge K^2(u+1)^4$。由于对所有 $u \ge 1$ 都有 $16u^2 \le 4(u+1)^4$ 且 $u^2(2u+1)(u+2) \le 2(u+1)^4$，我们得到
+\[
+  16\bigl((n+1)^2 - u^2\bigr) \ge (K^2 - 4)(u+1)^4 \implies \eta(2,n,u,\lambda_{2u}) \le \frac{32}{K^2 - 4} < 1.
+\]
+将 $b = 1 - \frac{32}{K^2 - 4} > 0$ 代入式~\eqref{eq:packing} 即得式~\eqref{eq:boot}。
+\end{proof}
+
+\begin{remark}[边界行为]
+在 $K=8$ 处，$1 - \frac{32}{K^2-4} = \frac{7}{15} \approx 0.4667 < \frac{1}{2}$，因此式~\eqref{eq:boot} 在 $K=8$ 时略弱于式~\eqref{eq:uncond}，并从 $K=9$ 开始严格超越式~\eqref{eq:uncond}（此时 $1 - \frac{32}{77} = \frac{45}{77} \approx 0.5844 > \frac{1}{2}$）。类似地，虽然式~\eqref{eq:uncond} 给出了 $n+1$ 的下界，但对任意 $t \ge 4$ 与 $K \ge 2$，$(t+1)^2 > t^2$ 带来的增益严格压倒了 $-1$ 的偏移，从而得到 $n \ge 23.11\times$ 式~\eqref{eq:thm43} 的下界。
+\end{remark}
+
+\section{精确零浮点验证与数值对比}
+
+无需对 $D_q(r)$ 进行渐近近似，我们可以直接使用精确任意精度有理算术在 $1 \le u \le \lfloor t/2 \rfloor$ 上将定理~\ref{thm:universal} 代入精确填充不等式 $K D_q(u)^2(1-\eta)^2 \le D_q(n)$ 进行评估。表~\ref{tab:comparison} 给出了由我们的零浮点 Rust 校验器（\texttt{\#![forbid(unsafe\_code)]}，零 \texttt{f32}/\texttt{f64}）认证的精确最小可行块长 $n_{\text{our}}$ 与~\cite{vanMeer2026} 中定理~4.3 的对比。
+
+\begin{table}[!htbp]
+\centering
+\caption{精确伸缩填充下界 $n_{\text{our}}$ 与~\cite{vanMeer2026} 定理~4.3 的对比（经零浮点任意精度有理算术认证）。}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{参数 $(q, K, t)$} & \textbf{精确下界 $n_{\text{our}}$} & \textbf{相对于定理~4.3~\cite{vanMeer2026} 的增益} \\
+\midrule
+$(2, 2, 16)$ & $154$ & $104.65\times$ \\
+$(2, 2, 32)$ & $562$ & $95.47\times$ \\
+$(2, 10, 32)$ & $2777$ & $94.35\times$ \\
+$(2, 100, 32)$ & $28889$ & $98.16\times$ \\
+$(3, 10, 32)$ & $520$ & $111.74\times$ \\
+$(3, 100, 32)$ & $2109$ & $143.32\times$ \\
+$(4, 10, 32)$ & $357$ & $168.91\times$ \\
+$(4, 100, 32)$ & $729$ & $160.09\times$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{形式化验证、智能体溯源与已证边界}
+
+\paragraph{纯内核 Lean~4.37.1 认证。}
+引理~\ref{lem:telescoping}、定理~\ref{thm:universal} 和定理~\ref{thm:qubit} 均在 \texttt{PIQeccBounds.lean} 中仅使用 Lean~4.37.1 核心库 \texttt{Init} 完成形式化验证（零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。对全部五个导出定理运行 \texttt{\#print axioms}，均确认仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\paragraph{零浮点 Rust 认证与负向篡改测试。}
+配套校验器 \texttt{verify\_pi\_qecc.rs} 使用 \texttt{\#![forbid(unsafe\_code)]} 实现了任意精度 \texttt{BigUint}/\texttt{BigRat} 算术，并在 \texttt{rustc -O --edition 2024 -D warnings} 下无警告编译通过。除验证 80 个伸缩恒等式、57 次递推评估和表~\ref{tab:comparison} 外，它还执行三项负向篡改测试，确认在以下情形下校验会如期失败：（A）将 $\eta$ 虚假收紧 $4$ 倍；（B）将递推系数 $c_j$ 扰动 $+1$；（C）在 $(q=2, K=10, t=32)$ 处测试 $n_{\text{our}} - 1$。
+
+\paragraph{智能体可复现性与已证边界。}
+完整的自主发现、推导、Lean~4 形式化、Rust 校验以及盲审 Doc Tavern v5.0 对抗性审计（由两名临时专家分别审查论文与 Lean 的语义等价性以及形式化/零浮点可靠性）均归档于我们的公开仓库及 Discussion~1：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds}。\emph{已证边界}：定理~\ref{thm:universal} 已对所有 $q \ge 2$ 完成形式化；Lean~4 中的闭式块长下界（定理~\ref{thm:qubit}）覆盖 $q = 2, t \ge 2$（排除 $u = 0$ 的 $t = 1$）；一般 $q \ge 3$ 的块长增益目前由定理~\ref{thm:universal} 结合精确 Rust 整数填充认证，而一般 $q$ 的闭式 Lean~4 渐近界留待未来工作。
+
+\begin{thebibliography}{9}
+\bibitem{vanMeer2026}
+T.~van Meer, V.~Visnevskyi, L.~J.~Bond, J.~Min\'{a}\v{r}, M.~Ozols, and A.~Safavi-Naini,
+\emph{Optimal bounds on permutation-invariant quantum error-correcting codes},
+arXiv:2612.19024v1 (Dec.~11, 2026),
+\url{https://arxiv.org/abs/2612.19024v1}.
+
+\bibitem{GiannisisManes2026}
+A.~Giannisis Manes, M.~Subramanian, and L.~Jiang,
+\emph{Optimal two-mode bosonic loss codes from finite group symmetry},
+arXiv:2610.00561v1 (Sept.~30, 2026),
+\url{https://arxiv.org/abs/2610.00561v1}.
+
+\bibitem{Bond2026}
+L.~J.~Bond, J.~Min\'{a}\v{r}, M.~Ozols, A.~Safavi-Naini, and V.~Visnevskyi,
+\emph{Permutation-invariant codes: a numerical study and qudit constructions},
+arXiv:2603.10981 (2026),
+\url{https://arxiv.org/abs/2603.10981}.
+\end{thebibliography}
+
+\end{document}

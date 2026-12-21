@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{mathptmx}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,78,119}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\textbf{Exact Telescoping Eigenvalue Bounds and Sharpened Blocklength Lower Bounds for Permutation-Invariant Quantum Error-Correcting Codes}}
+\author{MingKai Su\thanks{Autonomous mathematical derivation, Lean~4.37.1 formalization, zero-float Rust verification, and adversarial review conducted via Gemini with the Doc Tavern v5.0 workflow. Reproducibility repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds}.}}
+\date{December 19, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Permutation-invariant (PI) quantum error-correcting codes protect logical quantum information within the symmetric subspace $\mathrm{Sym}^{n}(\mathbb{C}^{q})$ against particle deletions and erasures. Recently, van Meer et al.\ (arXiv:2612.19024v1, Dec.\ 2026) established an asymptotic blocklength lower bound $n \ge \frac{1}{128e}\,\frac{t^{2}}{q-1}\,K^{1/(q-1)}$ for $(n,K,q,t+1)$ PI codes via a packing-operator eigenvalue recurrence, and explicitly highlighted optimizing its constants as an open problem (Section~6.4). We resolve this bottleneck by introducing an exact, blocklength-independent integrating factor $W_j^{(q)} = (2j+q+1)^{-1}\bigl(\prod_{m=1}^{q}(j+m)\bigr)^2$ that transforms the three-term recurrence into a telescoping sum for all local dimensions $q \ge 2$. This yields an elementary, transcendental-free eigenvalue lower bound $Q_u(\lambda_\ell) \ge 1 - \eta(q,n,u,\lambda_{2u})$ without any $e^{-(q-1)/2}$ decay. Combining this bound with the Casimir and packing bounds at $u = \lfloor t/2 \rfloor$ yields two sharpened qubit ($q=2$) blocklength lower bounds: an unconditional bound $n+1 \ge \frac{1}{16}K(t+1)^2$ ($8e \approx 21.75\times$ tighter than Theorem~4.3 of van Meer et al.) for all $K \ge 2, t \ge 2$, and a self-bootstrapped bound $n+1 \ge \frac{1}{4}K(t+1)^2\bigl(1 - \frac{32}{K^2-4}\bigr)^2$ for $K \ge 8, t \ge 2$, which strictly surpasses the unconditional bound for $K \ge 9$ and approaches $32e \approx 86.99\times$ as $K \to \infty$. Exact arbitrary-precision integer packing evaluations for $q \in \{2,3,4\}$ demonstrate $94\times\text{--}168\times$ improvements. Every theorem is machine-checked in pure-kernel Lean~4.37.1 (zero \texttt{Mathlib}, zero \texttt{sorry}, standard axioms only) and corroborated by a zero-float Rust verifier with negative tamper tests.
+\end{abstract}
+
+\section{Introduction and Problem Statement}
+
+A permutation-invariant (PI) quantum error-correcting code with parameters $(n,K,q,t+1)$ is a $K$-dimensional subspace $\mathcal{C} \subseteq \mathrm{Sym}^{n}(\mathbb{C}^{q})$ capable of correcting $t$ particle deletions (equivalently, having distance $d = t+1$). Such codes arise naturally in neutral-atom arrays, trapped ions, and symmetric bosonic platforms~\cite{vanMeer2026,GiannisisManes2026,Bond2026}.
+
+In~\cite{vanMeer2026}, van Meer, Visnevskyi, Bond, Min\'{a}\v{r}, Ozols, and Safavi-Naini established three foundational tools for PI codes:
+\begin{enumerate}
+  \item \textbf{Casimir bound (Corollary~3.1)}: For $K \ge 2$, $q \ge 2$, and $t \ge 1$,
+  \begin{equation}\label{eq:casimir}
+    n > \frac{(K-1)(t+1)(t+q)}{K(q-1)}.
+  \end{equation}
+  \item \textbf{Packing bound (Theorem~4.2)}: Letting $D_q(r) = \binom{r+q-1}{q-1}$, for any integer $u$ with $1 \le 2u \le t$, if the eigenvalues $Q_u(\lambda_\ell)$ of the packing operator $\Phi_u$ on $\mathcal{N}^{q}_{\ell,n}$ satisfy $|Q_u(\lambda_\ell)| \ge b > 0$ for all $0 \le \ell \le 2u$, then
+  \begin{equation}\label{eq:packing}
+    K\,D_q(u)^2 \le \frac{D_q(n)}{b^2}.
+  \end{equation}
+  \item \textbf{Eigenvalue recurrence (Lemma~4.3, Eqs.~28--29)}: With quadratic Casimir eigenvalues $\lambda_\ell = \ell(\ell+q-1)$, the polynomials $Q_j(x)$ satisfy $Q_{-1}(x) = 0$, $Q_0(x) = 1$, and for $0 \le j < n$,
+  \begin{equation}\label{eq:recurrence}
+    Q_{j+1}(x) = \left(1 - \frac{x}{a_j}\right) Q_j(x) + \frac{c_j}{a_j}\bigl(Q_j(x) - Q_{j-1}(x)\bigr),
+  \end{equation}
+  where
+  \begin{equation}\label{eq:ac_coeffs}
+    a_j := \frac{(n-j)(n+j+q)(j+q)^2}{(2j+q)(2j+q+1)}, \qquad
+    c_j := \frac{(n-j)(n+j+q)j^2}{(2j+q)(2j+q-1)}.
+  \end{equation}
+\end{enumerate}
+
+To turn~\eqref{eq:packing}--\eqref{eq:ac_coeffs} into an explicit blocklength bound, van Meer et al.\ chose $u = \lfloor t/8 \rfloor$ and proved $Q_u(\lambda_\ell) \ge e^{-(q-1)/2}$ (Corollary~4.1), obtaining Theorem~4.3:
+\begin{equation}\label{eq:thm43}
+  n \ge \frac{1}{128e}\,\frac{t^2}{q-1}\,K^{1/(q-1)}.
+\end{equation}
+In Section~6.4 of~\cite{vanMeer2026}, the authors explicitly noted that the constants in~\eqref{eq:thm43} were not optimized and could be substantially improved by tightening the eigenvalue estimates. Two sources of looseness dominate~\eqref{eq:thm43}: shrinking $u$ from $\lfloor t/2 \rfloor$ to $\lfloor t/8 \rfloor$ sacrifices a factor of $16$ in $D_2(u)^2$ (and $4^{2(q-1)}$ in $D_q(u)^2$), while the exponential floor $e^{-(q-1)/2}$ incurs an unnecessary factor of $e$ in the blocklength.
+
+\takeaway{Main Contribution}{We eliminate both bottlenecks simultaneously via an exact telescoping integrating factor for~\eqref{eq:recurrence} valid for all $q \ge 2$, yielding $21.75\times\text{--}86.99\times$ closed-form improvements at $q=2$ and $94\times\text{--}168\times$ exact packing gains for $q \in \{2,3,4\}$, completely formalized in pure-kernel Lean~4.37.1.}
+
+\section{Exact General-$q$ Telescoping Identity and Universal Eigenvalue Bound}
+
+For $j \ge 0$ and $m \ge 0$, define the rising-factorial product $P_m(j) := \prod_{r=1}^{m}(j+r)$ (with $P_0(j) = 1$), the kernel $f_q(j) := P_{q-1}(j)^2 (2j+q)$, and the integrating-factor weight
+\begin{equation}\label{eq:weight}
+  W_j^{(q)} := \frac{P_q(j)^2}{2j+q+1}.
+\end{equation}
+
+\begin{lemma}[Exact General-$q$ Telescoping Identity]\label{lem:telescoping}
+For all integers $q \ge 1$ and $k \ge 0$,
+\begin{equation}\label{eq:telescoping}
+  q \sum_{j=0}^{k} f_q(j) = P_q(k)^2 = (2k+q+1)\,W_k^{(q)}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $k=0$, $P_q(0) = q\,P_{q-1}(0)$, hence $q\,f_q(0) = q^2 P_{q-1}(0)^2 = P_q(0)^2$. For $k \ge 0$, note that $P_q(k+1) = (k+1+q)P_{q-1}(k+1)$ and $P_q(k) = (k+1)P_{q-1}(k+1)$. Therefore,
+\[
+  P_q(k+1)^2 - P_q(k)^2 = \bigl((k+1+q)^2 - (k+1)^2\bigr)P_{q-1}(k+1)^2 = q(2(k+1)+q)P_{q-1}(k+1)^2 = q\,f_q(k+1).
+\]
+Summing from $j=0$ to $k$ yields~\eqref{eq:telescoping}.
+\end{proof}
+
+Now let $\Delta_j := Q_j(x) - Q_{j+1}(x)$ denote the forward drop of the recurrence~\eqref{eq:recurrence}. Rewriting~\eqref{eq:recurrence} gives $\Delta_0 = \frac{x}{a_0} Q_0(x)$ and, for $0 \le j < n-1$,
+\begin{equation}\label{eq:delta_rec}
+  \Delta_{j+1} = \frac{x}{a_{j+1}} Q_{j+1}(x) + \frac{c_{j+1}}{a_{j+1}}\Delta_j.
+\end{equation}
+A direct algebraic check using~\eqref{eq:ac_coeffs} and~\eqref{eq:weight} reveals two exact cancellations independent of $n$:
+\[
+  W_{j+1}^{(q)}\frac{c_{j+1}}{a_{j+1}} = W_j^{(q)}, \qquad
+  \frac{W_j^{(q)}}{a_j} = \frac{f_q(j)}{(n-j)(n+j+q)}.
+\]
+Multiplying~\eqref{eq:delta_rec} by $W_{j+1}^{(q)}$ and summing over $j=0,\dots,k$ gives the exact identity
+\begin{equation}\label{eq:weighted_sum}
+  W_k^{(q)} \Delta_k = \sum_{j=0}^{k} \frac{x\,f_q(j)}{(n-j)(n+j+q)}\,Q_j(x) \qquad (0 \le k < n).
+\end{equation}
+
+\begin{theorem}[Universal Packing-Operator Eigenvalue Lower Bound]\label{thm:universal}
+Let $q \ge 2$, $0 \le u \le n$, and $x \ge 0$. Define the dimensionless ratio
+\begin{equation}\label{eq:eta}
+  \eta(q,n,m,x) := \frac{x\,m(m+q)}{q(n-m+1)(n+m+q-1)}.
+\end{equation}
+If $\eta(q,n,u,x) \le 1$, then for every integer $0 \le m \le u$,
+\begin{equation}\label{eq:universal_bound}
+  0 \le Q_m(x) \le 1 \qquad\text{and}\qquad Q_m(x) \ge 1 - \eta(q,n,m,x).
+\end{equation}
+In particular, for all $0 \le \ell \le 2u$, since $\lambda_\ell = \ell(\ell+q-1) \le \lambda_{2u} = 2u(2u+q-1)$, whenever $\eta(q,n,u,\lambda_{2u}) \le 1$,
+\begin{equation}\label{eq:casimir_spec}
+  Q_u(\lambda_\ell) \ge 1 - \frac{2u(2u+q-1)\,u(u+q)}{q(n-u+1)(n+u+q-1)}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+We proceed by strong induction on $M \in \{0,\dots,u\}$. The base case $M=0$ holds trivially since $Q_0(x) = 1$ and $\eta(q,n,0,x) = 0$. Suppose~\eqref{eq:universal_bound} holds for all $0 \le j \le M < u$. Because $x \ge 0$, $f_q(j) > 0$, and $0 \le Q_j(x) \le 1$, equation~\eqref{eq:weighted_sum} immediately implies $\Delta_M \ge 0$, so $Q_{M+1}(x) = Q_M(x) - \Delta_M \le Q_M(x) \le 1$. Moreover, since $(n-j)(n+j+q) \ge (n-M)(n+M+q)$ for all $0 \le j \le M < n$, Lemma~\ref{lem:telescoping} yields
+\[
+  W_M^{(q)}\Delta_M \le \frac{x}{(n-M)(n+M+q)} \sum_{j=0}^{M} f_q(j) = \frac{x(2M+q+1)}{q(n-M)(n+M+q)}\,W_M^{(q)},
+\]
+so $\Delta_M \le \frac{x(2M+q+1)}{q(n-M)(n+M+q)}$. Since $(n-M)(n+M+q) \le (n-M+1)(n+M+q-1)$ and $M(M+q) + (2M+q+1) = (M+1)(M+1+q)$, we obtain
+\[
+  \eta(q,n,M,x) + \Delta_M \le \frac{x\,M(M+q) + x(2M+q+1)}{q(n-M)(n+M+q)} = \eta(q,n,M+1,x).
+\]
+Hence $Q_{M+1}(x) = Q_M(x) - \Delta_M \ge 1 - \eta(q,n,M+1,x) \ge 1 - \eta(q,n,u,x) \ge 0$, completing the induction. Monotonicity of $\eta$ in $x$ gives~\eqref{eq:casimir_spec}.
+\end{proof}
+
+\section{Sharpened Qubit ($q=2$) Blocklength Lower Bounds}
+
+Specializing Theorem~\ref{thm:universal} to qubits ($q=2$), we have $D_2(r) = r+1$ and
+\[
+  \eta(2,n,u,\lambda_{2u}) = \frac{u^2(2u+1)(u+2)}{(n+1)^2 - u^2}.
+\]
+Setting $u = \lfloor t/2 \rfloor$ (so $2u \le t$ and $2(u+1) \ge t+1$ for all $t \ge 2$) unlocks two closed-form improvements over~\eqref{eq:thm43}.
+
+\begin{theorem}[Unconditional and Bootstrapped Qubit Blocklength Bounds]\label{thm:qubit}
+Let $\mathcal{C}$ be a qubit ($q=2$) PI code with parameters $(n,K,2,t+1)$ satisfying $K \ge 2$ and $t \ge 2$.
+\begin{enumerate}
+  \item \textbf{Unconditional bound}: For all $K \ge 2$ and $t \ge 2$,
+  \begin{equation}\label{eq:uncond}
+    n + 1 \ge \frac{1}{4}\,K(u+1)^2 \ge \frac{1}{16}\,K(t+1)^2,
+  \end{equation}
+  where $u = \lfloor t/2 \rfloor$. The leading constant $\frac{1}{16}$ improves upon~\eqref{eq:thm43} by $8e \approx 21.75\times$.
+  \item \textbf{Self-bootstrapped bound}: For all $K \ge 8$ and $t \ge 2$,
+  \begin{equation}\label{eq:boot}
+    n + 1 \ge K(u+1)^2\left(1 - \frac{32}{K^2 - 4}\right)^2 \ge \frac{1}{4}\,K(t+1)^2\left(1 - \frac{32}{K^2 - 4}\right)^2.
+  \end{equation}
+  For $K \ge 9$, this strictly improves upon~\eqref{eq:uncond}, and as $K \to \infty$ its leading constant $\frac{1}{4}$ improves upon~\eqref{eq:thm43} by $32e \approx 86.99\times$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For part~(1), the Casimir bound~\eqref{eq:casimir} at $q=2, K \ge 2$ gives $2n > (t+1)(t+2) \ge (2u+1)(2u+2)$, hence $n+1 \ge 2u^2 + 3u + 2$. Direct expansion shows
+\[
+  (n+1)^2 - u^2 - 2u^2(2u+1)(u+2) \ge (2u^2+3u+2)^2 - u^2 - (4u^4+10u^3+4u^2) = 2u^3+12u^2+12u+4 > 0,
+\]
+so $\eta(2,n,u,\lambda_{2u}) \le \frac{1}{2}$. By Theorem~\ref{thm:universal}, $Q_u(\lambda_\ell) \ge \frac{1}{2}$ for all $0 \le \ell \le 2u$. Substituting $b = \frac{1}{2}$ into the packing bound~\eqref{eq:packing} yields $n+1 \ge \frac{1}{4}K(u+1)^2 \ge \frac{1}{16}K(t+1)^2$.
+
+For part~(2), assume $K \ge 8$. Squaring part~(1) gives $16(n+1)^2 \ge K^2(u+1)^4$. Since $16u^2 \le 4(u+1)^4$ and $u^2(2u+1)(u+2) \le 2(u+1)^4$ for all $u \ge 1$, we obtain
+\[
+  16\bigl((n+1)^2 - u^2\bigr) \ge (K^2 - 4)(u+1)^4 \implies \eta(2,n,u,\lambda_{2u}) \le \frac{32}{K^2 - 4} < 1.
+\]
+Substituting $b = 1 - \frac{32}{K^2 - 4} > 0$ into~\eqref{eq:packing} yields~\eqref{eq:boot}.
+\end{proof}
+
+\begin{remark}[Boundary behavior]
+At $K=8$, $1 - \frac{32}{K^2-4} = \frac{7}{15} \approx 0.4667 < \frac{1}{2}$, so~\eqref{eq:boot} is slightly weaker than~\eqref{eq:uncond} at $K=8$ and strictly surpasses~\eqref{eq:uncond} starting at $K=9$ ($1 - \frac{32}{77} = \frac{45}{77} \approx 0.5844 > \frac{1}{2}$). Similarly, while~\eqref{eq:uncond} bounds $n+1$, for every $t \ge 4$ and $K \ge 2$ the $(t+1)^2 > t^2$ gain strictly dominates the $-1$ offset, giving $n \ge 23.11\times$ the bound~\eqref{eq:thm43}.
+\end{remark}
+
+\section{Exact Zero-Float Verification and Comparison}
+
+Rather than approximating $D_q(r)$ asymptotically, Theorem~\ref{thm:universal} can be evaluated directly inside the exact packing inequality $K D_q(u)^2(1-\eta)^2 \le D_q(n)$ over $1 \le u \le \lfloor t/2 \rfloor$ using exact arbitrary-precision rational arithmetic. Table~\ref{tab:comparison} reports exact minimal feasible blocklengths $n_{\text{our}}$ certified by our zero-float Rust verifier (\texttt{\#![forbid(unsafe\_code)]}, zero \texttt{f32}/\texttt{f64}) against Theorem~4.3 of~\cite{vanMeer2026}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Exact telescoping packing lower bounds $n_{\text{our}}$ versus Theorem~4.3 of~\cite{vanMeer2026} (certified with zero-float arbitrary-precision rational arithmetic).}
+\label{tab:comparison}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Parameters $(q, K, t)$} & \textbf{Exact Bound $n_{\text{our}}$} & \textbf{Gain vs.\ Thm.~4.3~\cite{vanMeer2026}} \\
+\midrule
+$(2, 2, 16)$ & $154$ & $104.65\times$ \\
+$(2, 2, 32)$ & $562$ & $95.47\times$ \\
+$(2, 10, 32)$ & $2777$ & $94.35\times$ \\
+$(2, 100, 32)$ & $28889$ & $98.16\times$ \\
+$(3, 10, 32)$ & $520$ & $111.74\times$ \\
+$(3, 100, 32)$ & $2109$ & $143.32\times$ \\
+$(4, 10, 32)$ & $357$ & $168.91\times$ \\
+$(4, 100, 32)$ & $729$ & $160.09\times$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Formal Verification, Agent Provenance, and Proven Boundary}
+
+\paragraph{Pure-Kernel Lean~4.37.1 Certification.}
+Lemma~\ref{lem:telescoping}, Theorem~\ref{thm:universal}, and Theorem~\ref{thm:qubit} are formally verified in \texttt{PIQeccBounds.lean} using only Lean~4.37.1 core \texttt{Init} (zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms). Running \texttt{\#print axioms} on all five exported theorems confirms dependence exclusively on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\paragraph{Zero-Float Rust Certification and Negative Tamper Tests.}
+The companion verifier \texttt{verify\_pi\_qecc.rs} implements arbitrary-precision \texttt{BigUint}/\texttt{BigRat} arithmetic with \texttt{\#![forbid(unsafe\_code)]} and compiles cleanly under \texttt{rustc -O --edition 2024 -D warnings}. In addition to verifying 80 telescoping identities, 57 recurrence evaluations, and Table~\ref{tab:comparison}, it runs three negative tamper tests confirming failure when (A)~$\eta$ is falsely tightened by $4\times$, (B)~the recurrence coefficient $c_j$ is perturbed by $+1$, or (C)~$n_{\text{our}} - 1$ is tested at $(q=2, K=10, t=32)$.
+
+\paragraph{Agent Reproducibility and Proven Boundary.}
+The full autonomous discovery, derivation, Lean~4 formalization, Rust verification, and blind Doc Tavern v5.0 adversarial audit (by two ephemeral specialists auditing paper-to-Lean semantic equivalence and formal/zero-float soundness) are archived in our public repository and Discussion~1 at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds}. \emph{Proven boundary}: Theorem~\ref{thm:universal} is formalized for all $q \ge 2$; closed-form blocklength bounds in Lean~4 (Theorem~\ref{thm:qubit}) cover $q = 2, t \ge 2$ (excluding $t = 1$ where $u = 0$); general $q \ge 3$ blocklength gains are currently certified via Theorem~\ref{thm:universal} plus exact Rust integer packing, with closed-form general-$q$ Lean~4 asymptotics left for future work.
+
+\begin{thebibliography}{9}
+\bibitem{vanMeer2026}
+T.~van Meer, V.~Visnevskyi, L.~J.~Bond, J.~Min\'{a}\v{r}, M.~Ozols, and A.~Safavi-Naini,
+\emph{Optimal bounds on permutation-invariant quantum error-correcting codes},
+arXiv:2612.19024v1 (Dec.~11, 2026),
+\url{https://arxiv.org/abs/2612.19024v1}.
+
+\bibitem{GiannisisManes2026}
+A.~Giannisis Manes, M.~Subramanian, and L.~Jiang,
+\emph{Optimal two-mode bosonic loss codes from finite group symmetry},
+arXiv:2610.00561v1 (Sept.~30, 2026),
+\url{https://arxiv.org/abs/2610.00561v1}.
+
+\bibitem{Bond2026}
+L.~J.~Bond, J.~Min\'{a}\v{r}, M.~Ozols, A.~Safavi-Naini, and V.~Visnevskyi,
+\emph{Permutation-invariant codes: a numerical study and qudit constructions},
+arXiv:2603.10981 (2026),
+\url{https://arxiv.org/abs/2603.10981}.
+\end{thebibliography}
+
+\end{document}

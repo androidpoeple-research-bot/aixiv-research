@@ -1,0 +1,308 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={孤独跑者猜想中的稀疏对膨胀溢出与Chowla余弦问题的Schur三元组二分},
+  pdfauthor={苏铭楷（MingKai Su）}
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\title{\textbf{孤独跑者猜想中的稀疏对膨胀溢出\\与 Chowla 余弦问题的 Schur 三元组二分}}
+
+\author{苏铭楷（MingKai Su）\\[4pt]
+\small \texttt{aiXiv:2612.03227} \quad $\cdot$ \quad 分类：\texttt{math.NT}\\[2pt]
+\small 代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-lrc-chowla-lean4}}
+
+\date{2026 年 12 月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+本文给出基于 Lean~4（\texttt{leanprover/lean4:v4.36.0}）与 Mathlib4（\texttt{v4.36.0}）的形式化库 \texttt{LrcMathlib}，共包含 18 个经内核验证的模块，划分为两个严格的依赖层级：3 个零依赖 \texttt{Init} 模块（Tier~A，位于 \texttt{standalone\_init/}）与 15 个 Mathlib4 模块（Tier~C，位于 \texttt{LrcMathlib.lean} 及 \texttt{LrcMathlib/*.lean}）。全部 18 个文件均不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，仅依赖标准 Lean 公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound}。
+
+在孤独跑者猜想（LRC）方面，我们形式化了：（i）纯 \texttt{Init} 下的一般 $n$ 阶 Wills $1/(2k)$ 下界与素数门 $1/(2k-1)$ 判据；（ii）$\mathbb{N}$ 上（Tier~A）与 $\mathbb{R}$ 上（Tier~C）的窄跨度定理（当 $v_{\min} \le v \le k v_{\min}$ 时精确达到 $\ge 1/(k+1)$）；（iii）交换环上的精确指数溢出恒等式及单调性律；（iv）带显式谱-GCD 共振下界的 Fourier-FKG 正相关定理；（v）自对偶端点见证原则与无条件非负的阻尼 Riesz 权；以及（vi）一般 $n \ge 2$ 的稀疏对膨胀溢出主界（\texttt{sparse\_pair\_spillover\_master}）。在将 Hu--Jing 不等式作为显式定理假设的前提下，在有理节点 $y = 141/100$ 处验证了 $g_1 \ge 397189/7219200 \approx 0.055018 > 5/96$ 以及 $g_{57/50} \ge 3279/120320000 > 0$，从而给出 $\mathrm{ML}(V) > 1.14/(2n)$（相对间隔较 $5/192$ 提升 $5.37\times$）。
+
+在 Chowla 余弦问题方面，我们将纯代数的 $L^2/L^3$ H\"older 盈余不等式（\texttt{holder\_L1\_from\_L2\_L3}）应用于 \texttt{AddMonoidAlgebra} $\mathbb{R}\;\mathbb{Z}$ 上的 $g_k = f_A(t_k) + M \ge 0$。在内核完整验证前两阶 Fourier 矩 $\widehat{F_A}(0)=0$ 与 $\widehat{F_A^2}(0)=|A|/2$ 后，将三阶矩恒等式 $\widehat{F_A^3}(0)=\frac{3}{4} T_3(A)$ 与离散网格正交性作为显式假设，得到精确的 Chowla--Schur 主不等式 $n^2/4 \le \frac{3}{4} M T_3 + \frac{1}{2} M^2 n$，由此推出：无和集（$T_3=0$）满足 $K(A) \ge \sqrt{|A|/2}$，Sidon（$B_2$）集（$T_3 \le 2n$）满足 $M^2 + 3M \ge |A|/2$，且一般集合满足二分结论 $M^2 \ge n/4 \lor n^2 \le 6 M T_3$。
+\end{abstract}
+
+\section{引言与验证范围}
+
+孤独跑者猜想（Lonely Runner Conjecture, LRC）由 Wills~\cite{wills1967} 提出，并由 Cusick~\cite{cusick1973} 在视线遮挡几何中独立提出：对任意正整数 $k \ge 1$ 及任意 $k$ 个互异正整数速度构成的集合 $V$（对应 $n = k+1$ 名跑者，其中一名静止），是否存在 $t \in \mathbb{R}$ 使得
+\[
+  \|t v\| \ge \frac{1}{k+1} \qquad (\forall\, v \in V),
+\]
+其中 $\|x\| = \min(\{x\}, 1 - \{x\})$ 为到最近整数的距离。沿用 Bienia 等~\cite{bienia1998} 与 Hu--Jing~\cite{hujing2026} 的记号，设 $\mathrm{ML}(V) = \sup_{t \in \mathbb{R}} \min_{v \in V} \|t v\|$。经典初等下界为 $\mathrm{ML}(V) \ge 1/(2k)$；Hu 与 Jing~\cite{hujing2026} 近期结合区间重数的膨胀溢出不等式与大 GCD 论证，给出了一致常数改进 $\mathrm{ML}(V) > (1+c)/(2n)$。
+
+与此同时，Chowla 余弦问题考察有限正整数集 $A \subset \mathbb{Z}_{>0}$（$|A| = n$）对应的余弦多项式 $f_A(x) = \sum_{a \in A} \cos(2\pi a x)$ 的最小值。记 $K(A) = -\min_x f_A(x)$。Bourgain~\cite{bourgain1986} 与 Ruzsa~\cite{ruzsa2004} 的经典工作表明 $K(A)$ 必须随 $|A|$ 增长。本形式化通过纯代数的 $L^2/L^3$ H\"older 盈余不等式，将 LRC 中的调和分析工具直接桥接到 Chowla 余弦问题。
+
+\subsection{模块架构、层级与信任边界}
+
+本仓库全部 18 个 Lean~4 文件均固定于 \texttt{leanprover/lean4:v4.36.0} 与 Mathlib4 \texttt{v4.36.0}（见 \texttt{lakefile.toml}），不含任何 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，仅使用标准公理（\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）。模块结构如表~\ref{tab:modules_zh} 所示。
+
+\begin{table}[htbp]
+\centering
+\caption{\texttt{LrcMathlib} 全部 18 个 Lean~4 模块按依赖层级的汇总。}
+\label{tab:modules_zh}
+\begin{tabular}{@{}llp{7.8cm}@{}}
+\toprule
+层级 / 模块 & 依赖 & 关键形式化定理与定义 \\
+\midrule
+\textbf{Tier A}（\texttt{standalone\_init/}） & 仅 \texttt{Init} & \\
+\quad \texttt{GeneralLowerBound.lean} & \texttt{Init} & \texttt{general\_n\_union\_bound}、\texttt{general\_n\_prime\_gate\_coprime} \\
+\quad \texttt{ExpSpillover.lean} & \texttt{Init} & \texttt{SimpleCommRing}、\texttt{exp\_spillover\_identity}、\texttt{exp\_spillover\_monotonicity} \\
+\quad \texttt{NarrowSpan.lean} & \texttt{Init} & \texttt{narrow\_span\_lonely\_nat}、\texttt{narrow\_span\_lonely\_all} \\
+\midrule
+\textbf{Tier C}（\texttt{LrcMathlib}） & Mathlib4 \texttt{v4.36.0} & \\
+\quad \texttt{LrcMathlib.lean} & Mathlib4 & \texttt{distToInt}、\texttt{narrow\_span\_lonely\_real}、\texttt{exp\_spillover\_identity}、\texttt{exp\_spillover\_monotonicity\_real} \\
+\quad \texttt{SparsePairTheorem.lean} & Mathlib4 & \texttt{sparse\_pair\_spillover\_master}、\texttt{sparse\_pair\_baseline\_beats\_hujing}、\texttt{sparse\_pair\_loneliness\_114} \\
+\quad \texttt{ChowlaCosine.lean} & Mathlib4 & \texttt{cosinePoly\_coeff\_zero}、\texttt{cosinePoly\_sq\_coeff\_zero}、\texttt{chowla\_schur\_L2\_L3\_master}、\texttt{chowla\_sum\_free\_sqrt\_bound}、\texttt{chowla\_sidon\_sqrt\_bound}、\texttt{chowla\_general\_schur\_dichotomy} \\
+\quad \texttt{FourierFKG.lean} & Mathlib4 & \texttt{IsFourierNonneg}、\texttt{prod\_coeff\_zero\_ge}、\texttt{pow\_sum\_dilate\_coeff\_zero\_ge}、\texttt{dilate\_pair\_energy\_ge\_gcd\_resonance} \\
+\quad \texttt{EndpointRieszBridge.lean} & Mathlib4 & \texttt{endpoint\_self\_safe}、\texttt{endpoint\_weighted\_witness}、\texttt{damped\_riesz\_nonneg}、\texttt{holder\_L1\_from\_L2\_L3} \\
+\quad 其余 10 个配套模块 & Mathlib4 & \texttt{OriginExcisor}、\texttt{InductiveReduction}、\texttt{DilationSpillover}、\texttt{ContinuousSpillover}、\texttt{RationalCenters}、\texttt{LevelExcess}、\texttt{RationalBox}、\texttt{ToricMeasureBridge}、\texttt{ValuationConcentration}、\texttt{HuJingBridge} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[显式假设与验证边界说明]
+为确保陈述与内核检查范围严格一致：
+\begin{enumerate}
+  \item 在 \texttt{LrcMathlib/SparsePairTheorem.lean} 中，Hu--Jing~\cite{hujing2026} 的膨胀溢出不等式与稀疏对 Type~II 二次界作为显式定理假设（\texttt{hspill}、\texttt{hQ\_lo}、\texttt{hQ\_hi}）传入。
+  \item 在 \texttt{LrcMathlib/ChowlaCosine.lean} 中，$F_A$ 的前两阶 Fourier 矩（$\widehat{F_A}(0)=0$ 与 $\widehat{F_A^2}(0)=|A|/2$）以及 $L^2/L^3$ 主消去恒等式均已完整内核验证；三阶矩恒等式 $\widehat{F_A^3}(0)=\frac{3}{4} T_3(A)$ 与 $N > 3\max(A)$ 时的离散正交求积作为显式假设（\texttt{hm1}、\texttt{hm2}、\texttt{hm3}）传入 \texttt{chowla\_schur\_L2\_L3\_master}。
+\end{enumerate}
+\end{remark}
+
+\section{Tier A 零依赖基础（\texttt{standalone\_init/}）}
+
+\texttt{standalone\_init/} 下的三个文件不依赖任何外部库（含 Mathlib4），构成可独立审计的基础层。
+
+\subsection{一般 $n$ 阶并界与素数门（\texttt{GeneralLowerBound.lean}）}
+
+\begin{theorem}[一般 $n$ 阶 Wills $1/(2k)$ 下界；\texttt{general\_n\_union\_bound}]
+设 $V$ 为包含 $k = |V| \ge 1$ 个正自然数的列表，$m \ge 1$ 为任意缩放参数。令 $P = m \prod_{v \in V} v$，$N = 2kP + 1$，则存在 $a \in \{1, \dots, N-1\}$ 使得对每个 $v \in V$ 均有
+\[
+  P \le (a v) \bmod N \le N - P.
+\]
+\end{theorem}
+
+证明依次建立 $\gcd(v, N) = 1$（\texttt{gcd\_add\_one\_eq\_one}）、$a \mapsto (av) \bmod N$ 在 $\{0,\dots,N-1\}$ 上的单射性（\texttt{mul\_mod\_inj}）、每个速度对应的坏剩余计数上界 $2(P-1)$（\texttt{countP\_isBad\_le}），以及有限列表并界（\texttt{countP\_anyBad\_le\_sum}）。因 $k \cdot 2(P-1) = 2kP - 2k < 2kP = N - 1$，故必存在有效见证 $a$，从而 $\|(a/N)v\| \ge P/(2kP+1) \to 1/(2k)$（$m \to \infty$）。
+
+\begin{theorem}[素数门互素界；\texttt{general\_n\_prime\_gate\_coprime}]
+对任意 $p \ge 3$ 及任意满足 $\forall v \in V,\, p \nmid v$ 的速度列表 $V$，均有 $1 \le v \bmod p \le p - 1$。取 $p = 2k - 1$ 可将 $1/(2k)$ 严格改进为 $\mathrm{ML}(V) \ge 1/(2k-1)$。
+\end{theorem}
+
+\subsection{窄跨度定理与指数溢出（\texttt{NarrowSpan.lean}、\texttt{ExpSpillover.lean}）}
+
+\begin{theorem}[窄跨度定理；\texttt{narrow\_span\_lonely\_nat}、\texttt{narrow\_span\_lonely\_real}]
+对任意整数 $k \ge 1$ 与 $v_{\min} \ge 1$，若每个速度 $v \in V$ 均满足 $v_{\min} \le v \le k v_{\min}$，则：
+\begin{enumerate}
+  \item （Tier~A，$\mathbb{N}$ 形式）对所有 $v \in V$ 有 $v_{\min} \le v$ 且 $v_{\min} \le (k+1) v_{\min} - v$；
+  \item （Tier~C，\texttt{LrcMathlib.lean} 中 $\mathbb{R}$ 形式）在 $t = \frac{1}{(k+1) v_{\min}} \in \mathbb{R}$ 处，对所有 $v \in V$ 有 $\mathrm{distToInt}(t v) \ge \frac{1}{k+1}$。
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[精确指数溢出恒等式；\texttt{exp\_spillover\_identity}]
+在任意交换环 $R$（Tier~A 中通过 \texttt{SimpleCommRing} 形式化，Tier~C 中使用 Mathlib4 的 \texttt{CommRing}）中，对任意 $q \in R$ 与 $a \in \mathbb{N}$ 有
+\[
+  q^a = 1 - (1 - q)\, a + (1 - q)^2 \sum_{j=0}^{a-1} q^j (a - 1 - j).
+\]
+\end{theorem}
+
+在 \texttt{LrcMathlib.lean} 中，该恒等式与 \texttt{exp\_spillover\_monotonicity\_real} 配合：若 $(1 - Z(\delta))/\delta = 2k(1-q) - (1-q)^2 S(\delta)$ 且 $S(\delta)$ 在 $(0,\infty)$ 上单调非减，则 $\delta \mapsto (1 - Z(\delta))/\delta$ 单调非增。Tier~A 给出了对应的整数版本 \texttt{exp\_spillover\_monotonicity}。
+
+\section{稀疏对膨胀溢出（\texttt{SparsePairTheorem.lean}）}
+
+在稀疏对情形（即约化高度 $\max(u,v)/\gcd(u,v) \le 64n$ 的无序速度对至多 $n^2/64$ 对）下，\texttt{LrcMathlib/SparsePairTheorem.lean} 证明了归一化半径 $x \in (0, y]$ 处未覆盖测度 $g_x$ 的显式 $n$ 一致下界。
+
+\begin{theorem}[一般 $n$ 阶稀疏对溢出主界；\texttt{sparse\_pair\_spillover\_master}]
+设 $n \ge 2$、$0 < x \le y$，且实数 $g_x, g_y, Q_x, Q_y$ 满足 $g_y \ge 0$ 与以下 Hu--Jing~\cite{hujing2026} 不等式：
+\begin{align*}
+  Q_y &\ge \frac{y}{x} Q_x + 2\!\left((y - 1 + g_y) - \frac{y}{x}(x - 1 + g_x)\right), \\
+  Q_x &\ge \left(1 - \frac{1}{n} - \frac{1}{32}\right) x \left(x - \frac{1}{32}\right), \\
+  Q_y &\le \left(1 - \frac{1}{n}\right) y^2.
+\end{align*}
+则有
+\[
+  g_x \ge \frac{x}{2}\!\left(2\!\left(\frac{1}{x} - \frac{1}{y}\right) + \frac{31}{32}\!\left(x - \frac{1}{32}\right) - y\right) + \frac{x}{2n}\!\left(y - x + \frac{1}{32}\right).
+\]
+特别地，因 $y \ge x$，有限尺寸项 $\frac{x}{2n}(y - x + \frac{1}{32})$ 对一切 $n \ge 2$ 严格为正。
+\end{theorem}
+
+在单一有理节点 $y = 141/100$ 处特化主界，得到两条对所有 $n \ge 2$ 无条件成立的推论：
+
+\begin{corollary}[\texttt{sparse\_pair\_baseline\_beats\_hujing}]
+在基准半径 $x = 1$ 与 $y = 141/100$ 处，在上述假设下有
+\[
+  g_1 \ge \frac{397189}{7219200} \approx 0.055018 > \frac{5}{96} \approx 0.052083.
+\]
+\end{corollary}
+
+\begin{corollary}[\texttt{sparse\_pair\_loneliness\_114}]
+直接在 $x = 57/50 = 1.14$ 与 $y = 141/100$ 处应用膨胀溢出，在上述假设下有
+\[
+  g_{57/50} \ge \frac{3279}{120320000} > 0,
+\]
+从而直接给出孤独间隔 $\mathrm{ML}(V) > 1.14/(2n)$。相对于基准 $1/(2n)$，盈余 $0.14$ 较模块文档中记录的 Hu--Jing~\cite{hujing2026} 相对间隔 $5/192 \approx 0.02604$ 提升了 $5.37\times$。
+\end{corollary}
+
+\section{调和与代数桥接（\texttt{FourierFKG}、\texttt{EndpointRieszBridge}）}
+
+\subsection{Fourier-FKG 正相关（\texttt{FourierFKG.lean}）}
+
+在 Mathlib4 卷积环 \texttt{AddMonoidAlgebra} $\mathbb{R}\;\mathbb{Z}$（表示有限三角多项式 $\sum_n f_n e^{2\pi i n t}$）中，定义 \texttt{IsFourierNonneg} $f \iff \forall n \in \mathbb{Z},\; 0 \le f.\mathrm{coeff}\; n$。该锥在加法、有限和、卷积乘法以及频率膨胀 \texttt{dilate} $v\; K$（映射 $n \mapsto v n$）下封闭。
+
+\begin{theorem}[Fourier-FKG 与谱-GCD 共振]
+设 $s$ 为有限指标集，$V$ 为非零自然数有限集，且 $K \in \texttt{AddMonoidAlgebra}\;\mathbb{R}\;\mathbb{Z}$ 满足 \texttt{IsFourierNonneg} $K$。
+\begin{enumerate}
+  \item （\texttt{prod\_coeff\_zero\_ge}）若每个 $f_i$（$i \in s$）均为 Fourier 非负，则
+  \[
+    \prod_{i \in s} f_i.\mathrm{coeff}\; 0 \le \left(\prod_{i \in s} f_i\right).\mathrm{coeff}\; 0.
+  \]
+  \item （\texttt{pow\_sum\_dilate\_coeff\_zero\_ge}）对任意 $m \in \mathbb{N}$ 有
+  \[
+    \bigl(|V| \cdot K.\mathrm{coeff}\; 0\bigr)^m \le \left(\left(\sum_{v \in V} \mathrm{dilate}\; v\; K\right)^{\!m}\right).\mathrm{coeff}\; 0.
+  \]
+  \item （\texttt{dilate\_pair\_energy\_ge\_gcd\_resonance}）若 $K$ 为偶函数（$K.\mathrm{coeff}(-n) = K.\mathrm{coeff}\; n$）且 $u, v > 0$，记 $g = \gcd(u, v)$，则成对谱能量捕获 $\mathrm{lcm}(u,v)$ 共振：
+  \[
+    (K.\mathrm{coeff}\; 0)^2 + 2\, K.\mathrm{coeff}(v/g)\, K.\mathrm{coeff}(u/g) \le (\mathrm{dilate}\; u\; K * \mathrm{dilate}\; v\; K).\mathrm{coeff}\; 0.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{自对偶端点测度与 $L^2/L^3$ 盈余桥（\texttt{EndpointRieszBridge.lean}）}
+
+对任意 $v_j > 0$ 与 $\delta \in [0, 1/2]$，定义右端点时刻 $t_m = (m + \delta)/v_j$。
+
+\begin{theorem}[端点见证、阻尼 Riesz 与 $L^2/L^3$ H\"older 桥]
+\begin{enumerate}
+  \item （\texttt{endpoint\_self\_safe}）对所有 $m \in \mathbb{N}$，有 $\mathrm{distToInt}(t_m v_j) = \delta$，自动分离跑者 $v_j$。
+  \item （\texttt{endpoint\_weighted\_witness}）设 $W : \mathbb{R} \to \mathbb{R}$ 在 $\{t_m : 0 \le m < v_j\}$ 上非负。记 $\mathrm{badCount}(U, \delta, t) = |\{v \in U : \mathrm{distToInt}(tv) < \delta\}|$，若
+  \[
+    \sum_{m=0}^{v_j - 1} W(t_m)\, \mathrm{badCount}(V \setminus \{v_j\}, \delta, t_m) < \sum_{m=0}^{v_j - 1} W(t_m),
+  \]
+  则存在 $m < v_j$ 使得对所有 $v \in V$ 均有 $\mathrm{distToInt}(t_m v) \ge \delta$。
+  \item （\texttt{damped\_riesz\_nonneg}）对任意有限集 $S \subset \mathbb{N}$ 及 $|\alpha| \le 1$，有 $\prod_{v \in S} (1 - \alpha \cos(2\pi v t)) \ge 0$（$\forall\, t \in \mathbb{R}$）。
+  \item （\texttt{holder\_L1\_from\_L2\_L3}）对任意有限带权非负族 $(w_i, x_i)_{i \in s}$，有
+  \[
+    \left(\sum_{i \in s} w_i x_i^2\right)^{\!2} \le \left(\sum_{i \in s} w_i x_i\right)\!\left(\sum_{i \in s} w_i x_i^3\right).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\texttt{holder\_L1\_from\_L2\_L3} 的证明仅需展开非负双重和 $\sum_{i,j \in s} w_i w_j x_i x_j (x_i - x_j)^2 \ge 0$，无需平方根或测度论。
+
+\section{Chowla--Schur 二分（\texttt{ChowlaCosine.lean}）}
+
+对基数为 $n = |A|$ 的有限正整数集 $A \subset \mathbb{Z}_{>0}$，在 \texttt{AddMonoidAlgebra} $\mathbb{R}\;\mathbb{Z}$ 中定义余弦多项式
+\[
+  F_A = \sum_{a \in A} \left(\frac{1}{2} e_a + \frac{1}{2} e_{-a}\right).
+\]
+前两阶 Fourier 矩已对一切 $A \subset \mathbb{Z}_{>0}$ 无条件内核验证：
+\begin{itemize}
+  \item \texttt{cosinePoly\_coeff\_zero}：$F_A.\mathrm{coeff}\; 0 = 0$；
+  \item \texttt{cosinePoly\_sq\_coeff\_zero}：$(F_A * F_A).\mathrm{coeff}\; 0 = |A|/2$（精确 Parseval 恒等式）。
+\end{itemize}
+
+\begin{theorem}[Chowla--Schur $L^2/L^3$ 主二分；\texttt{chowla\_schur\_L2\_L3\_master}]
+设 $s$ 为有限求积网格，$N > 0$，$n, T_3, M \in \mathbb{R}$，且 $g : s \to \mathbb{R}$ 在 $s$ 上非负。假设精确矩条件成立：
+\[
+  \sum_{i \in s} g_i = N M, \qquad
+  \sum_{i \in s} g_i^2 = N\!\left(\frac{n}{2} + M^2\right), \qquad
+  \sum_{i \in s} g_i^3 = N\!\left(\frac{3}{4} T_3 + \frac{3}{2} M n + M^3\right).
+\]
+以单位权重应用 \texttt{holder\_L1\_from\_L2\_L3} 后，$M^4$ 项恒等相消，得到
+\[
+  \frac{n^2}{4} \le \frac{3}{4} M T_3 + \frac{1}{2} M^2 n.
+\]
+\end{theorem}
+
+由此直接推出三条纯代数推论：
+\begin{enumerate}
+  \item \textbf{无和集}（\texttt{chowla\_sum\_free\_sqrt\_bound}）：若 $n > 0$ 且 $T_3 = 0$，则 $M^2 \ge n/2$，即 $K(A) \ge \sqrt{|A|/2} \approx 0.7071\sqrt{|A|}$。
+  \item \textbf{Sidon（$B_2$）集}（\texttt{chowla\_sidon\_sqrt\_bound}）：若 $n > 0$、$M \ge 0$ 且 $T_3 \le 2n$，则 $M^2 + 3M \ge n/2$，给出首项常数 $1/\sqrt{2}$ 的完整 $\Omega(\sqrt{|A|})$ 界。
+  \item \textbf{一般二分}（\texttt{chowla\_general\_schur\_dichotomy}）：对一切满足主不等式的 $(n, T_3, M)$ 均有
+  \[
+    \frac{n}{4} \le M^2 \quad \lor \quad n^2 \le 6 M T_3.
+  \]
+  即要么 $K(A) \ge \frac{1}{2}\sqrt{|A|}$，要么 $K(A) \ge |A|^2 / (6 T_3)$；因此任何满足 $T_3(A) = O(|A|^{3/2})$ 的集合族均自动满足 $K(A) = \Omega(\sqrt{|A|})$。
+\end{enumerate}
+
+\section{配套 \texttt{LrcMathlib/} 模块}
+
+其余 10 个 Mathlib4 模块形式化了连接区间重数、Lebesgue 测度与 $p$-进赋值的支撑组件：
+\begin{itemize}
+  \item \texttt{OriginExcisor.lean}：反 Fej\'er 原点消去子（\texttt{antiFejer}、\texttt{antiFejer\_coeff\_zero}、\texttt{antiFejer\_preserves\_dilate\_mean}、\texttt{antiFejer\_mul\_fourierNonneg\_ge}）。
+  \item \texttt{InductiveReduction.lean}：$k-1 \to k$ 归纳约化引擎（\texttt{safe\_arc\_margin\_transfer}、\texttt{lacunary\_jump\_inductive\_step}、\texttt{prejump\_coprime\_inductive\_step}）。
+  \item \texttt{DilationSpillover.lean} 与 \texttt{ContinuousSpillover.lean}：代数区间重数单调性（\texttt{dilation\_intersection\_mono}、\texttt{pair\_union\_dilation\_antitone}）及其 Lebesgue 测度提升（\texttt{volume\_biInter\_dilation\_mono}）。
+  \item \texttt{RationalCenters.lean} 与 \texttt{LevelExcess.lean}：有理中心处的 Type~I 重叠（\texttt{typeI\_center\_overlap\_exact}、\texttt{pairSharedCenterOverlap\_pos}）与分层分解（\texttt{level\_one\_excess\_identity}、\texttt{master\_excess\_to\_lonely\_gap}）。
+  \item \texttt{RationalBox.lean} 与 \texttt{ValuationConcentration.lean}：公因子分桶（\texttt{pigeonhole\_divisor\_bucket}、\texttt{rational\_box\_beats\_half\_k}）与 $p$-进分解 GCD 下界（\texttt{gcd\_ge\_prod\_min\_factorization}、\texttt{valuation\_bucket\_cauchy\_schwarz}）。
+  \item \texttt{ToricMeasureBridge.lean} 与 \texttt{HuJingBridge.lean}：Lebesgue 测度并界（\texttt{volume\_biUnion\_centered\_le}、\texttt{exists\_not\_mem\_of\_volume\_lt\_one}）与端到端跨模块桥接（\texttt{valuation\_concentration\_to\_gcd\_overlap}、\texttt{continuous\_measure\_lonely\_from\_excess}）。
+\end{itemize}
+
+\section{可复现性}
+
+全部模块可通过 Lean~4 \texttt{v4.36.0} 与 Mathlib4 \texttt{v4.36.0} 复现构建：
+\begin{verbatim}
+lake exe cache get
+lake build LrcMathlib LrcMathlib.SparsePairTheorem LrcMathlib.ChowlaCosine \
+           LrcMathlib.FourierFKG LrcMathlib.EndpointRieszBridge
+\end{verbatim}
+静态 Lean 卫生检查确认全部 18 个 Lean 文件均无 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide}、\texttt{unsafe}、\texttt{implemented\_by}、\texttt{extern} 声明，且无宽泛根库导入（umbrella imports）。
+
+\begin{thebibliography}{9}
+
+\bibitem{wills1967}
+J.~M. Wills,
+\emph{Zwei S\"atze \"uber inhomogene diophantische Approximation von Irrationalzahlen},
+Monatshefte f\"ur Mathematik \textbf{71} (1967), 263--269.
+
+\bibitem{cusick1973}
+T.~W. Cusick,
+\emph{View-obstruction problems},
+Aequationes Mathematicae \textbf{9} (1973), 165--170.
+
+\bibitem{bienia1998}
+W.~Bienia, L.~Goddyn, P.~Gvozdjak, A.~Seb\H{o}, and M.~Tarsi,
+\emph{Flows, view obstructions, and the lonely runner},
+Journal of Combinatorial Theory, Series~B \textbf{72}(1) (1998), 1--9.
+
+\bibitem{hujing2026}
+X.~Hu and Y.~Jing,
+\emph{Near optimal gap in the Lonely Runner Conjecture},
+arXiv:2610.23790 (2026).
+
+\bibitem{bourgain1986}
+J.~Bourgain,
+\emph{Sur le minimum d'une somme de cosinus},
+Acta Arithmetica \textbf{45}(4) (1986), 381--389.
+
+\bibitem{ruzsa2004}
+I.~Z. Ruzsa,
+\emph{Negative values of cosine sums},
+Acta Arithmetica \textbf{111}(2) (2004), 179--186.
+
+\end{thebibliography}
+
+\end{document}

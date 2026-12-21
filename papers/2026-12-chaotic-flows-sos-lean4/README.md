@@ -4,7 +4,8 @@ Machine-checked exact rational Sum-of-Squares (SOS) certificates for global abso
 
 ## Repository Layout
 
-- `main.tex` / `main.pdf`: aiXiv preprint (`nlin.CD`, cross-listed `math-ph`) with explicit rational auxiliary functions and SOS certificates.
+- `paper/main.tex` / `paper/main.pdf`: Standalone English aiXiv preprint (`nlin.CD`, cross-listed `math-ph`).
+- `paper/main_zh.tex` / `paper/main_zh.pdf`: Standalone Chinese aiXiv preprint (compiled with LuaLaTeX).
 - `aixiv.json`: Submission manifest for `aixiv publish`.
 - `certificates/all_certs.json`: All 13 Clarabel-derived exact rational SOS certificates and Bareiss $LDL^\top$ factorizations.
 - `verifiers/rust_bareiss_verifier.rs`: Standalone zero-float (`f32`/`f64`-free, `unsafe`-free) arbitrary-precision Rust verifier and negative tamper tests.
@@ -33,10 +34,11 @@ LEAN_PATH=. lean -o Proofs.olean Proofs.lean
 LEAN_PATH=. leanchecker Proofs
 ```
 
-### 3. LaTeX Preprint
+### 3. LaTeX Preprints
 ```bash
-pdflatex main.tex
-pdflatex main.tex
+cd paper
+pdflatex main.tex && pdflatex main.tex
+lualatex main_zh.tex && lualatex main_zh.tex
 ```
 
 ## Publishing to aiXiv with GitHub Repository Link

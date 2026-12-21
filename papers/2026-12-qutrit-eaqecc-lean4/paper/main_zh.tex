@@ -1,0 +1,380 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage{amsmath,amssymb,amsthm}
+\setcounter{MaxMatrixCols}{25}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={十四个纯零码率三量子位纠缠辅助量子纠错码的纯内核 Lean 4 证书},
+  pdfauthor={苏铭楷（MingKai Su）}
+}
+
+\newtheorem{definition}{定义}
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}{命题}
+\newtheorem{remark}{注}
+
+\title{\textbf{十四个纯零码率三量子位纠缠辅助量子纠错码的\\纯内核 Lean 4 证书}}
+\author{苏铭楷（MingKai Su）}
+\date{2026年12月 \quad|\quad aiXiv:2612.03230}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文介绍在有限域 $\mathbb{F}_9 = \mathbb{F}_3[w]/(w^2 + w + 2)$ 上构造的 14 个纯零码率三量子位（qutrit）纠缠辅助量子纠错码（EAQECC）的自包含纯内核 Lean~4（\texttt{v4.36.0}）形式化证书，以及独立的 Rust、Python 和 Magma 验证脚本。依据仓库记录（\texttt{aiXiv:2612.03230}），这组记录包含 10 个新的纯零码率三量子位 EAQECC 和 4 个非退化替代构造。每个码均由显式的满行秩 Hermitian 自正交生成矩阵 $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$（$r \in \{2,3,4\}$，$n \in \{11,\dots,22\}$）给出，对应参数 $[[n, 0, \delta; c]]_3$，其中 $c = n - 2r$，Hermitian 壳（hull）维数 $h = r$，纯最小距离 $\delta = d(\mathcal{D})$。在 Lean~4 形式化中，$\mathbb{F}_9$ 的全部域公理、Frobenius 共轭恒等式、可靠性桥接定理（\texttt{verified\_eaqecc\_of\_check}）以及全部 14 个码的定理均严格通过内核归约（\texttt{by decide}）与结构归纳完成证明——零 \texttt{native\_decide}、零 \texttt{sorry}、零自定义公理、零 \texttt{unsafe} 代码。本文同时记录了 \texttt{verifiers/eaqecc\_phase\_a.rs} 中实现的随机搜索与 Hermitian 对角缩放算法，给出经 Python 独立穷举核实的最小重量码字数 $A_\delta$，并在附录中完整列出全部 14 个生成矩阵。
+\end{abstract}
+
+\noindent\textbf{分类：} \texttt{quant-ph} \qquad \textbf{编号：} \texttt{aiXiv:2612.03230}\\
+\textbf{仓库地址：} \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-qutrit-eaqecc-lean4}
+
+\section{引言}
+
+Brun、Devetak 与 Hsieh~\cite{brun2006} 提出的纠缠辅助量子纠错码（EAQECC）允许编码端与解码端预共享 $c$ 对最大纠缠量子态（ebit/edit），从而放宽了标准稳定子码所需的对偶包含（或自正交）限制。Wilde 与 Brun~\cite{wilde2008} 给出了 EAQECC 最优纠缠消耗量的精确秩公式，Galindo 等人~\cite{galindo2019} 将该构造与对偶框架推广到任意有限域 $\mathbb{F}_q$。后续研究通过熵不等式澄清了广义量子 Singleton 界~\cite{grassl2022}，而广义扩展码等构造持续推进了二元与三元 EAQECC 的参数记录~\cite{li2026}。
+
+当新的显式码记录依赖计算机搜索发现时，有限域乘法表错误、Frobenius 共轭疏漏、最小距离枚举不完整或非内核证明捷径都可能使声称的参数失效。为消除此类风险，\texttt{aiXiv:2612.03230} 配套仓库提供了：
+\begin{enumerate}
+  \item 零外部依赖的纯内核 Lean~4~\cite{demoura2021} 形式化工程（\texttt{leanprover/lean4:v4.36.0}），划分为干净的规范声明（\texttt{lean4/Statements.lean}）、证书矩阵（\texttt{lean4/Certificates.lean}）以及可靠性与内核归约证明（\texttt{lean4/Proofs.lean}）。
+  \item 机器可读的记录文件（\texttt{verifiers/all\_14\_records.json}），保存全部 14 个码的参数、$G_{\mathcal{D}}$ 与对偶基矩阵 $H_{\mathcal{C}}$。
+  \item 独立的 Python~3（\texttt{verifiers/verify\_eaqecc.py}）、Rust（\texttt{verifiers/eaqecc\_phase\_a.rs}、\texttt{verifiers/eaqecc\_search.rs}）与 Magma（\texttt{verifiers/verify\_14\_qutrit\_eaqecc.m}）验证脚本。
+\end{enumerate}
+
+仓库 \texttt{README.md} 将这 14 个经核实的码概括为“10 个新的纯零码率三量子位 EAQECC 与 4 个非退化替代构造”。由于 \texttt{verifiers/all\_14\_records.json} 中未设置逐行标记区分这两类，本文统一列出全部 14 条核实记录，不作无依据的逐行划分。
+
+\section{数学框架与 Hermitian 构造}
+
+\subsection{有限域 $\mathbb{F}_9$}
+
+我们将 $\mathbb{F}_3$ 上的二次扩域表示为
+\[
+  \mathbb{F}_9 = \mathbb{F}_3[w] / (w^2 + w + 2),
+\]
+其中 $w^2 = 1 + 2w$ 且 $w^4 = 2 = -1$，故 $w$ 是 $\mathbb{F}_9^\times$ 中的 8 次本原单位根。在 JSON 与 Rust 实现中，元素 $a + bw \in \mathbb{F}_9$（$a, b \in \{0,1,2\}$）被编码为整数 $a + 3b \in \{0,\dots,8\}$。在 \texttt{lean4/Statements.lean} 中，该域被直接定义为包含 9 个构造子的归纳类型 \texttt{F9}（\texttt{z0}、\texttt{z1}、\texttt{z2}、\texttt{w}、\texttt{w1}、\texttt{w2}、\texttt{tw}、\texttt{tw1}、\texttt{tw2}），并配有显式构造函数表实现的 \texttt{add}、\texttt{neg}、\texttt{mul}、\texttt{inv}（约定 $\mathrm{inv}(0)=0$）与 Frobenius 共轭 \texttt{conj}。
+
+Frobenius 自同构 $\overline{x} = x^3$ 满足 $\overline{a + bw} = (a + 2b) + 2bw \pmod{3}$，固定子域 $\mathbb{F}_3 = \{0,1,2\}$。Lean~4 中的定理 \texttt{f9\_field\_axioms} 证明了 \texttt{F9.FieldAxioms} 的全部域公理、多项式关系 $w^2 + w + 2 = 0$ 以及 $\mathrm{conj}(x) = x^3$。
+
+\subsection{Hermitian 内积与纯零码率 EAQECC}
+
+对于向量 $u, v \in \mathbb{F}_9^n$，Hermitian 内积定义为
+\[
+  \langle u, v \rangle_H = \sum_{j=0}^{n-1} u_j \overline{v_j} = \sum_{j=0}^{n-1} u_j v_j^3 \in \mathbb{F}_9.
+\]
+矩阵 $M \in \mathbb{F}_9^{r \times n}$ 的共轭转置记为 $M^\dagger$，其元素为 $(M^\dagger)_{j,i} = \overline{M_{i,j}}$。向量 $v$ 的 Hamming 重量 $\mathrm{wt}(v)$ 为非零分量的个数。
+
+\begin{definition}[Hermitian 自正交码]
+设 $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$ 生成线性码 $\mathcal{D} = \operatorname{rowspace}(G_{\mathcal{D}}) \subseteq \mathbb{F}_9^n$。若 $G_{\mathcal{D}} G_{\mathcal{D}}^\dagger = 0$（即对所有 $0 \le i_1, i_2 < r$ 有 $\langle G_{\mathcal{D}}[i_1], G_{\mathcal{D}}[i_2] \rangle_H = 0$），则称 $\mathcal{D}$ 为 Hermitian 自正交码。
+\end{definition}
+
+依据 Hermitian EAQECC 构造~\cite{wilde2008,galindo2019,li2026}（亦见 \texttt{lean4/Statements.lean} 中 \texttt{ExistsPureZeroRateEAQECC} 的注释说明），若 $\mathcal{D} = \operatorname{rowspace}(G_{\mathcal{D}})$ 是参数为 $[n, r, \ge d]_9$ 的 Hermitian 自正交线性码（满行秩 $r$、$G_{\mathcal{D}} G_{\mathcal{D}}^\dagger = 0$ 且最小距离 $d(\mathcal{D}) \ge d$），则其 Hermitian 对偶码 $\mathcal{C} = \mathcal{D}^{\perp_H}$ 的校验矩阵 $H_{\mathcal{C}}$ 具有秩 $m = n - r$，且 $\operatorname{Hull}_H(\mathcal{C}) = \mathcal{C} \cap \mathcal{C}^{\perp_H} = \mathcal{D}$ 的维数为 $h = r$。由此得到参数为 $[[n, \kappa, \delta; c]]_3$ 的三量子位 EAQECC，其中：
+\begin{align*}
+  c &= \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger) = m - h = n - 2r, \\
+  \kappa &= n - 2m + c = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger) = 0, \\
+  \delta &= d(\mathcal{D}) \ge d.
+\end{align*}
+由于 $\kappa = 0$ 且 $\mathcal{D} \subseteq \mathcal{C}$，所得码为纯零码率 EAQECC，其纯最小距离为 $\delta = d_{\mathrm{pure}} = d(\mathcal{D})$。
+
+\begin{remark}[形式化证明与编码理论桥接的边界]
+在 \texttt{lean4/Statements.lean} 中，谓词 \texttt{ExistsPureZeroRateEAQECC n r d c} 精确刻画了上述纯代数充分条件：
+\[
+  c + 2r = n \;\land\; \exists G \in \mathbb{F}_9^{r \times n},\; \mathrm{IsFullRank}(G) \;\land\; \mathrm{IsHermitianSelfOrthogonal}(G) \;\land\; \mathrm{MinDistanceAtLeast}(G, d).
+\]
+Lean~4 对全部 14 个矩阵正式证明了这些有限域与线性码性质；从 $[n, r, \ge d]_9$ Hermitian 自正交码到量子 $[[n, 0, \ge d; c]]_3$ EAQECC 的存在性桥接则引用自已有文献~\cite{wilde2008,galindo2019,li2026}，未在 Lean~4 中重新形式化 Hilbert 空间量子力学模型。
+\end{remark}
+
+\section{全部十四个已核实码的参数汇总}
+
+表~\ref{tab:all14} 列出了 \texttt{verifiers/all\_14\_records.json} 中的全部 14 条记录。所有记录均满足 $\kappa = 0$、$h = r$、$m = n - r$、$c = n - 2r$ 以及 $\delta = d_{\mathrm{pure}}$。表中同时给出 JSON 文件记录的对比区间 $[\texttt{prev\_lo}, \texttt{prev\_hi}]$、码字总数 $|\mathcal{D}| = 9^r$、射影射线数 $(9^r - 1)/8$、经 Python 独立穷举计算得到的最小重量码字数 $A_\delta$，以及 \texttt{lean4/Proofs.lean} 中的对应定理名称。
+
+\begin{table}[htbp]
+\centering
+\caption{全部 14 个经核实的 $\mathbb{F}_9$ 上纯零码率三量子位 EAQECC 的参数、代数不变量、最小重量码字数与 Lean~4 定理名。所有记录均满足 $\kappa=0$、$h=r$、$m=n-r$、$c=n-2r$ 且 $\delta = d_{\mathrm{pure}} > \texttt{prev\_lo}$。}
+\label{tab:all14}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clccccrrrl@{}}
+\toprule
+序号 & 记号 & $(n,r,m,c)$ & $\delta$ & \texttt{prev\_lo}--\texttt{prev\_hi} & $|\mathcal{D}|$ & 射影射线 & $A_\delta$ & $n-r+1$ & Lean~4 定理名 \\
+\midrule
+1  & $[[11,0,9;7]]_3$   & $(11,2,9,7)$   & 9  & 8--10  & 81   & 10  & 16  & 10 & \texttt{record\_11\_0\_9\_7} \\
+2  & $[[13,0,11;9]]_3$  & $(13,2,11,9)$  & 11 & 10--12 & 81   & 10  & 32  & 12 & \texttt{record\_13\_0\_11\_9} \\
+3  & $[[11,0,8;5]]_3$   & $(11,3,8,5)$   & 8  & 7--9   & 729  & 91  & 56  & 9  & \texttt{record\_11\_0\_8\_5} \\
+4  & $[[12,0,9;6]]_3$   & $(12,3,9,6)$   & 9  & 8--10  & 729  & 91  & 112 & 10 & \texttt{record\_12\_0\_9\_6} \\
+5  & $[[14,0,11;8]]_3$  & $(14,3,11,8)$  & 11 & 9--12  & 729  & 91  & 168 & 12 & \texttt{record\_14\_0\_11\_8} \\
+6  & $[[18,0,14;12]]_3$ & $(18,3,15,12)$ & 14 & 13--16 & 729  & 91  & 120 & 16 & \texttt{record\_18\_0\_14\_12} \\
+7  & $[[18,0,13;10]]_3$ & $(18,4,14,10)$ & 13 & 11--15 & 6561 & 820 & 152 & 15 & \texttt{record\_18\_0\_13\_10} \\
+8  & $[[12,0,8;4]]_3$   & $(12,4,8,4)$   & 8  & 7--9   & 6561 & 820 & 264 & 9  & \texttt{record\_12\_0\_8\_4} \\
+9  & $[[15,0,10;7]]_3$  & $(15,4,11,7)$  & 10 & 9--12  & 6561 & 820 & 104 & 12 & \texttt{record\_15\_0\_10\_7} \\
+10 & $[[16,0,11;8]]_3$  & $(16,4,12,8)$  & 11 & 10--13 & 6561 & 820 & 136 & 13 & \texttt{record\_16\_0\_11\_8} \\
+11 & $[[17,0,12;9]]_3$  & $(17,4,13,9)$  & 12 & 10--13 & 6561 & 820 & 120 & 14 & \texttt{record\_17\_0\_12\_9} \\
+12 & $[[19,0,14;11]]_3$ & $(19,4,15,11)$ & 14 & 12--16 & 6561 & 820 & 304 & 16 & \texttt{record\_19\_0\_14\_11} \\
+13 & $[[21,0,15;13]]_3$ & $(21,4,17,13)$ & 15 & 12--16 & 6561 & 820 & 24  & 18 & \texttt{record\_21\_0\_15\_13} \\
+14 & $[[22,0,16;14]]_3$ & $(22,4,18,14)$ & 16 & 12--16 & 6561 & 820 & 32  & 19 & \texttt{record\_22\_0\_16\_14} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+作为一致性检查，所有码均满足 $\mathcal{D}$ 上的经典 Singleton 界 $\delta \le n - r + 1$，差距 $(n-r+1)-\delta \in \{1,2,3\}$。其中记录 1--5 与 8 距离经典 Singleton 界仅差 1，而记录 14（$[[22,0,16;14]]_3$）达到了所记录的上界 $\texttt{prev\_hi} = 16$。需要说明的是，Lean~4 定理形式化证明的是下界 $\mathrm{MinDistanceAtLeast}(G_{\mathcal{D}}, \delta)$（即 $d(\mathcal{D}) \ge \delta$），而 Python 与 Magma 脚本则验证精确等式 $d(\mathcal{D}) = \delta$ 及对偶矩阵的精确秩 $c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$。
+
+\section{搜索与 Hermitian 缩放方法}
+
+Rust 搜索程序 \texttt{verifiers/eaqecc\_phase\_a.rs} 实现了 $\mathbb{F}_9$ 上的两阶段“经典搜索 + 对角缩放”启发式流程（\texttt{main} 中随机种子固定为 \texttt{2026\_1210\_9999}）：
+\begin{enumerate}
+  \item \textbf{经典最小距离爬山搜索。} 针对目标参数 $(n, r, d)$，\texttt{search\_classical\_and\_scale} 初始化系统形式生成矩阵 $G = [I_r \mid A] \in \mathbb{F}_9^{r \times n}$（要求 $A$ 的每列非零），随后通过多重启局部搜索随机扰动 $A$ 的单个元素或整列，仅在精确最小距离 $d(G)$ 严格增大，或 $d(G)$ 不变且最小重量码字数不增时接受新状态。
+  \item \textbf{Hermitian 自正交缩放。} 当 $d(G) \ge d$ 时，\texttt{find\_hermitian\_scaling} 寻找对角向量 $\sigma \in \{1,2\}^n \subset \mathbb{F}_3^n$（由于 $w \overline{w} = w^4 = 2$，等价于将相应列乘以 $w$），使得缩放后的矩阵 $G_\sigma$ 满足 $G_\sigma G_\sigma^\dagger = 0$。将 Hermitian 正交条件拆解为 $\mathbb{F}_3$ 上的 $r^2 \times n$ 齐次线性方程组（对角元位于 $\mathbb{F}_3$，严格上三角元各给出 2 个 $\mathbb{F}_3$ 方程），利用 \texttt{rref\_f3} 计算零空间基并搜索全非零解（零空间维数 $\le 10$ 时用 DFS 穷举，否则至多随机采样 2000 次）。对角单项式缩放保持 Hamming 重量不变，因此 $d(G_\sigma) = d(G)$。
+  \item \textbf{实时独立核验。} 每个候选解立即交由 \texttt{verify\_eaqecc\_from\_dual} 核验：计算 Hermitian 对偶基 $H_{\mathcal{C}}$，断言 $\operatorname{rank}(G_{\mathcal{D}}) = r$、$\operatorname{rank}(H_{\mathcal{C}}) = n-r$、$H_{\mathcal{C}} G_{\mathcal{D}}^\dagger = 0$、$c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$、$\kappa = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger)$ 以及精确纯/非纯最小距离。
+\end{enumerate}
+\texttt{verifiers/eaqecc\_phase\_a.rs} 中同时包含面向正码率（$\kappa \ge 1$）开放格点的 \texttt{find\_target\_kappa\_scaling} 函数（$n \le 16$ 时使用 Gray 码穷举扫描，$n > 16$ 时采用随机采样），不过 \texttt{verifiers/all\_14\_records.json} 中的全部 14 条最终记录均为零码率（$\kappa = 0$）。
+
+\section{纯内核 Lean 4 形式化架构}
+
+\subsection{模块划分与可靠性桥接定理}
+
+Lean~4 工程固定使用 \texttt{leanprover/lean4:v4.36.0}（见 \texttt{lean4/lean-toolchain}），无任何外部依赖（不依赖 Mathlib），包含三个核心文件：
+\begin{itemize}
+  \item \texttt{lean4/Statements.lean}：定义 \texttt{F9}、域运算、\texttt{F9.FieldAxioms}、\texttt{vecMatMul}、\texttt{hermitianDot}、\texttt{HammingWeight}、\texttt{IsFullRank}、\texttt{IsHermitianSelfOrthogonal}、\texttt{MinDistanceAtLeast}、\texttt{ExistsPureZeroRateEAQECC} 以及全部 14 个干净的命题 \texttt{Spec\_11\_0\_9\_7} 至 \texttt{Spec\_22\_0\_16\_14}。该文件不含任何矩阵数据或证明代码。
+  \item \texttt{lean4/Certificates.lean}：以 \texttt{List (List F9)} 形式保存全部 14 个显式生成矩阵 \texttt{cert\_11\_0\_9\_7} 至 \texttt{cert\_22\_0\_16\_14}。
+  \item \texttt{lean4/Proofs.lean}：证明域公理（\texttt{f9\_field\_axioms}）、有限求和与 Hamming 重量引理、可执行布尔检查器（\texttt{checkShape}、\texttt{checkOrth}、\texttt{checkProjective}）、可靠性桥接定理以及全部 14 个记录定理。
+\end{itemize}
+
+为在不使用 \texttt{native\_decide} 的前提下实现高效的纯内核归约验证，形式化利用了射影归一化：对任意 $\alpha \in \mathbb{F}_9^\times$ 均有 $\mathrm{wt}(\alpha v) = \mathrm{wt}(v)$（\texttt{hammingWeight\_smul}），因此只需检查首个非零系数为 $1$ 的射影代表向量（\texttt{IsProjective}），即将待检向量数从 $9^r - 1$ 缩小至 $(9^r - 1)/8$。当 $r = 4$ 时，待检向量从 $6560$ 个降至 $820$ 条射线。
+
+\begin{theorem}[主可靠性桥接定理；\texttt{verified\_eaqecc\_of\_check}]
+对任意 $n, r, d, c \in \mathbb{N}$ 及矩阵表示 \texttt{rows} $: \mathrm{List\ (List\ F9)}$，若同时满足：
+\begin{enumerate}
+  \item $c + 2r = n$ 且 $d \ge 1$，
+  \item \texttt{checkShape r n rows = true}（精确的 $r \times n$ 维度），
+  \item \texttt{checkOrth rows = true}（全部 $r^2$ 个两两 Hermitian 内积均为零），
+  \item \texttt{checkProjective rows d = true}（全部射影线性组合的重量均 $\ge d$），
+\end{enumerate}
+则 \texttt{ExistsPureZeroRateEAQECC n r d c} 成立。
+\end{theorem}
+
+该定理的证明由 \texttt{lean4/Proofs.lean} 中的三个关键引理组合而成：
+\begin{itemize}
+  \item \texttt{checkOrth\_sound}：将列表上的 \texttt{listHermitianDot} 检查转化为矩阵层面的 \texttt{IsHermitianSelfOrthogonal (matOfRows r n rows)}。
+  \item \texttt{checkProjective\_minDistance}：将任意非零系数向量 $x \in \mathbb{F}_9^r$ 乘以其首个非零分量的逆元（\texttt{firstNonzero}、\texttt{map\_inv\_firstNonzero\_isProjective}），调用 \texttt{checkProjective\_sound}，再通过 \texttt{hammingWeight\_smul} 还原重量下界。
+  \item \texttt{minDistance\_pos\_implies\_fullRank}：当 $d \ge 1$ 且每个非零线性组合的 Hamming 重量至少为 $d$ 时，不可能存在产生零向量的非零系数向量，从而直接导出 \texttt{IsFullRank}，无需额外的秩证书。
+\end{itemize}
+
+\subsection{公理审计与本地复现}
+
+\texttt{lean4/Proofs.lean} 中的每条记录定理均仅用一行代码调用 \texttt{verified\_eaqecc\_of\_check}（以 \texttt{rfl} 证明 $c + 2r = n$，以 \texttt{by decide} 证明其余四个布尔前提）。文件末尾对 \texttt{f9\_field\_axioms}、\texttt{verified\_eaqecc\_of\_check} 及全部 14 个记录定理执行 \texttt{\#print axioms}，以确保不含 \texttt{Lean.ofReduceBool}（即 \texttt{native\_decide}）、\texttt{Lean.trustCompiler} 与 \texttt{sorryAx}。
+
+在安装有 Lean~\texttt{v4.36.0} 的环境中，可通过以下命令本地复现内核检查：
+\begin{verbatim}
+cd lean4
+lean -o Statements.olean Statements.lean
+LEAN_PATH=. lean -o Certificates.olean Certificates.lean
+LEAN_PATH=. lean -o Proofs.olean Proofs.lean
+LEAN_PATH=. leanchecker Proofs
+\end{verbatim}
+
+\section{交叉验证范围}
+
+除 Lean~4 形式化外，仓库还提供三种独立的验证脚本：
+\begin{itemize}
+  \item \textbf{Python~3（\texttt{verifiers/verify\_eaqecc.py}）：} 从 JSON 解码 \texttt{g\_d} 与 \texttt{h\_c}，核查满行秩、$H_{\mathcal{C}} G_{\mathcal{D}}^\dagger = 0$、$c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$ 与 $\kappa = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger)$，并穷举 $\mathcal{D}$ 中全部 $9^r$ 个码字确认 $d(\mathcal{D}) = \delta$。需注意其 \texttt{main()} 函数中仍保留原始作者环境的硬编码输入路径；在编写本稿件时，我们直接针对 \texttt{verifiers/all\_14\_records.json} 运行了等价的独立 Python 验证脚本，确认全部 14 个码通过检验并得到表~\ref{tab:all14} 中的精确 $A_\delta$。
+  \item \textbf{Magma（\texttt{verifiers/verify\_14\_qutrit\_eaqecc.m}）：} 在 $\mathbb{F}_9 = \mathrm{GF}(3)[x]/(x^2+x+2)$ 上显式写入全部 14 个生成矩阵，断言满秩、Hermitian 自正交性、\texttt{MinimumWeight(LinearCode(G\_D)) eq expected\_d}、对偶基正交性及 \texttt{Rank(H * ConjTranspose(H)) eq expected\_c}。
+  \item \textbf{Rust（\texttt{verifiers/eaqecc\_phase\_a.rs}、\texttt{verifiers/eaqecc\_search.rs}）：} 提供搜索实现及单元测试（\texttt{test\_gray\_code\_kappa\_scaling}、\texttt{test\_rank\_small\_matches\_rank\_f9}）。
+\end{itemize}
+
+\begin{remark}[验证环境说明]
+在编译本稿件的过程中，已通过 Python 对 \texttt{verifiers/all\_14\_records.json} 中的全部 14 条记录完成了秩、Hermitian 自正交性、对偶正交性、$c = n - 2r$、精确 $d(\mathcal{D}) = \delta$ 与 $A_\delta$ 的独立复核。本次文档生成流程未重新调用外部 \texttt{leanchecker} 或 Magma 二进制程序；读者可在安装有 Lean~\texttt{v4.36.0} 和 Magma 的环境中执行上述命令进行复核。
+\end{remark}
+
+\section{结论}
+
+本文完整记录了 \texttt{aiXiv:2612.03230} 中 14 个纯零码率三量子位 EAQECC 的纯内核 Lean~4 形式化证书与多语言验证体系。将规范声明（\texttt{Statements.lean}）、显式生成矩阵（\texttt{Certificates.lean}）和可靠性证明（\texttt{Proofs.lean}）分离，并结合射影射线归一化策略，实现了零外部依赖、可审计的有限域 Hermitian 自正交性与最小距离下界验证。
+
+\appendix
+\section{全部十四个显式生成矩阵 $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$}
+
+以下完整列出 \texttt{verifiers/all\_14\_records.json} 中的 14 个生成矩阵，均采用多项式基 $\mathbb{F}_9 = \mathbb{F}_3[w]/(w^2+w+2)$ 表示；JSON 文件中的整数 $a + 3b \in \{0,\dots,8\}$ 对应域元素 $a + bw$。
+
+\paragraph{1. $[[11,0,9;7]]_3$ ($r=2$, $m=9$, \texttt{record\_11\_0\_9\_7}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 2+2w & 2w & 2+w & w & 2w & 2+2w & 2w & 2+2w & 1+2w \\
+0 & 1 & 1+w & 1+w & 2w & 2w & 2+w & 2w & 2w & w & 2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{2. $[[13,0,11;9]]_3$ ($r=2$, $m=11$, \texttt{record\_13\_0\_11\_9}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 1+2w & w & w & 2+2w & 1+w & 1 & 2+w & 2w & 1+w & w & 2+2w \\
+0 & 1 & 1+2w & 2 & 1+2w & 1+w & 2+2w & 1 & 1 & 2+2w & w & 2+w & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{3. $[[11,0,8;5]]_3$ ($r=3$, $m=8$, \texttt{record\_11\_0\_8\_5}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 1 & 2+w & w & 2w & 2+w & 0 & 2+w & w \\
+0 & w & 0 & 1 & w & 1+2w & 2w & 1+2w & 1+2w & 2 & 2+w \\
+0 & 0 & w & 2w & 2w & 2+2w & 2+w & 2 & 1 & w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{4. $[[12,0,9;6]]_3$ ($r=3$, $m=9$, \texttt{record\_12\_0\_9\_6}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 2+2w & 2w & 2+2w & 0 & w & w & 2+2w & 2 & 1 \\
+0 & w & 0 & 0 & 1+w & 2+2w & 2w & 1 & 2w & 1 & 2w & 2+w \\
+0 & 0 & w & 1+w & 2w & 2w & 2w & 0 & 2+2w & 1+w & 1+w & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{5. $[[14,0,11;8]]_3$ ($r=3$, $m=11$, \texttt{record\_14\_0\_11\_8}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 2+w & 2+w & 2 & w & 1+2w & 1+w & 2w & w & 1 & 2 & 0 \\
+0 & w & 0 & 1+w & 2w & 1 & w & 2w & w & 1 & 2w & w & 2+w & w \\
+0 & 0 & 1 & 2 & 1+w & 1+2w & 2w & w & 2 & 1 & 0 & 1+w & 2+w & 1+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{6. $[[18,0,14;12]]_3$ ($r=3$, $m=15$, \texttt{record\_18\_0\_14\_12}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & w & 2+w & 0 & 1 & 1 & 1+w & 2+2w & 1+w & 1 & 1+2w & 1 & 1+w & 2w & w & 1+w \\
+0 & w & 0 & 1 & 0 & 1+2w & 2+w & 2 & 2+w & 1+2w & 2 & 2+w & 2 & 1 & 1+2w & 2+w & 0 & 2 \\
+0 & 0 & 1 & 2 & 1 & 2w & 2 & 1+2w & 1 & 2 & 2+2w & w & 0 & 2+w & 2 & w & 1+w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{7. $[[18,0,13;10]]_3$ ($r=4$, $m=14$, \texttt{record\_18\_0\_13\_10}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & 2 & 1+2w & 2+2w & 2+2w & 1 & 2 & 1+w & 0 & 2+w & 1+2w & 0 & 2w & 2+w & 2 \\
+0 & 1 & 0 & 0 & 2+2w & 1 & 0 & 2 & 1 & 1 & w & w & 2+2w & w & 2+w & 2w & 1 & w \\
+0 & 0 & 1 & 0 & 2+w & 2 & 2w & 2+2w & 2+2w & 1+w & 0 & w & 2+2w & 1+2w & 1 & w & 2+w & 1+2w \\
+0 & 0 & 0 & w & 2+2w & 2 & 1+w & 2 & 2+2w & 2w & 2 & 1+2w & 1+2w & 2w & 2w & 2 & 1 & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{8. $[[12,0,8;4]]_3$ ($r=4$, $m=8$, \texttt{record\_12\_0\_8\_4}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2+w & 1+w & 1 & w & 2+w & w & 1+2w & 1+w & 1+2w & 2+w & 2w & w \\
+1+2w & 1+w & w & 2 & 2+2w & 1+w & 1 & 1 & 2+w & 1+2w & w & w \\
+1 & w & 2+2w & 1+2w & 1+w & 2+w & 1+2w & 1+w & w & 2w & 1+w & 0 \\
+2w & 2 & 2+2w & 1+2w & 2w & 1 & w & 1+2w & 2w & 1+2w & 1 & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{9. $[[15,0,10;7]]_3$ ($r=4$, $m=11$, \texttt{record\_15\_0\_10\_7}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2w & 2w & 0 & w & 1+w & 2+2w & 2+w & 1+w & 1 & 2w & 1 & 2+w & 1+w & 0 & 2 \\
+2+2w & 1+2w & 2+2w & 2+2w & 1 & 1 & 2w & 1+2w & 2+2w & 1+2w & 1+w & 1+2w & 1 & 1 & 1 \\
+1+2w & 2 & 1+w & w & 1+2w & 1 & 1 & 2 & 1 & 1+2w & 2w & w & w & 1 & 2+2w \\
+2+w & 1+w & 2+w & 1 & w & 1+2w & w & 2w & 2+2w & 0 & 0 & w & 0 & 0 & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{10. $[[16,0,11;8]]_3$ ($r=4$, $m=12$, \texttt{record\_16\_0\_11\_8}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2w & 2 & 2w & 2w & 1+2w & 2 & 2+2w & 2+2w & 1+2w & w & 0 & 2+2w & 2+2w & 1 & 1 & w \\
+2 & 1+w & 1+2w & w & 0 & 0 & w & 2+w & 2 & w & 2w & w & 1+w & 1 & 1+2w & 2 \\
+2w & 1+w & w & 2 & w & 2 & 1+w & 1+w & 2+2w & 1+w & w & 2+w & 2 & 2w & 1+w & 2 \\
+2+2w & w & 1+w & 1+w & 2+w & 2w & 1+w & 1+2w & w & 2+2w & 2 & 2+2w & 1+2w & 2 & 0 & 1
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{11. $[[17,0,12;9]]_3$ ($r=4$, $m=13$, \texttt{record\_17\_0\_12\_9}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & 1+2w & 2w & 2w & 2+2w & 2+w & 1+w & 2+2w & 2+w & 2+2w & 1 & 1 & 2+w & 2 \\
+0 & w & 0 & 0 & w & 2+2w & 0 & 1+2w & 1 & 1+2w & 0 & w & 2 & 2 & w & 1+w & 1+2w \\
+0 & 0 & w & 0 & 2+w & 2+2w & 1+2w & 2+w & 1+w & 2+2w & 2+2w & 2+2w & 2+2w & w & 1+w & 1 & 2+2w \\
+0 & 0 & 0 & 1 & 2+w & 1 & 1+w & 2 & 1+2w & 2 & 2 & w & 1+2w & 1+2w & w & 1+2w & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{12. $[[19,0,14;11]]_3$ ($r=4$, $m=15$, \texttt{record\_19\_0\_14\_11}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 0 & 1+2w & 1 & 1 & 2w & w & 1+2w & 1+w & 1 & 2+2w & 2w & 1+w & 2 & 1 & 2w & 2+2w \\
+0 & 1 & 0 & 0 & 0 & 1+w & 2 & 2 & 1+2w & 2+w & 2+w & 2+2w & 2w & 2w & w & 0 & 2w & w & 2 \\
+0 & 0 & 1 & 0 & 2+w & 0 & 1+w & 1+w & w & 2+w & 1+w & 2w & 1+w & 2+w & 1 & 1+2w & 2+w & 1 & 2+w \\
+0 & 0 & 0 & w & 1 & 2w & 2 & 2w & 1+w & 2+2w & 2+w & 1+2w & 1+w & w & 1+2w & w & 1+w & 1 & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{13. $[[21,0,15;13]]_3$ ($r=4$, $m=17$, \texttt{record\_21\_0\_15\_13}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & w & 2+w & 2w & 2w & 2+w & 2+2w & 1+w & 2 & 1+2w & 0 & w & 2 & 1+2w & 1 & 2w & 1+w & 1+w \\
+0 & w & 0 & 0 & 1 & 1 & 2 & 2w & w & 1 & w & 2+2w & 2+w & 1 & 1+w & 1+2w & 0 & 0 & 2+2w & 2+2w & 2+w \\
+0 & 0 & 1 & 0 & 2 & 2w & 2+w & 2+2w & 1 & 1+w & 2 & 2 & 2+2w & 2+w & 1 & 0 & 2w & 2w & 2+2w & 1+2w & 1 \\
+0 & 0 & 0 & w & 2+w & w & 1 & 2+w & w & 2 & w & 2+2w & 2+w & 2 & 1+2w & w & 2+w & 1 & w & w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{14. $[[22,0,16;14]]_3$ ($r=4$, $m=18$, \texttt{record\_22\_0\_16\_14}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & w & 2 & 1+w & w & 2w & 2w & 2+2w & 0 & 2 & 2 & w & 1+w & 1+2w & 0 & 1 & 1+2w & 2+w & 2+2w \\
+0 & 1 & 0 & 0 & 2+2w & w & 1+2w & 2+w & 1+w & 2 & 1+2w & 1 & w & 1+w & 0 & 2w & 2w & 1+w & 1 & 1 & 2w & 1 \\
+0 & 0 & 1 & 0 & 2w & 2+w & w & 1 & 2w & w & 2 & 2+w & w & 1+2w & 2+2w & 1 & 1+2w & 1+2w & 1 & 0 & 2+2w & 0 \\
+0 & 0 & 0 & 1 & 2 & 1+w & 2+w & 2+w & 2+w & 0 & 2 & 2w & 2w & 1+2w & 1+w & 0 & 1+2w & 2+w & 1+w & 2 & 2+2w & w
+\end{pmatrix}$}
+\end{center}
+
+
+\begin{thebibliography}{9}
+
+\bibitem{brun2006}
+T.~Brun, I.~Devetak, and M.-H.~Hsieh,
+``Correcting quantum errors with entanglement,''
+\emph{Science} \textbf{314}, 436--439 (2006),
+arXiv:quant-ph/0610092.
+
+\bibitem{wilde2008}
+M.~M.~Wilde and T.~A.~Brun,
+``Optimal entanglement formulas for entanglement-assisted quantum coding,''
+\emph{Phys.\ Rev.\ A} \textbf{77}, 064302 (2008),
+\url{https://doi.org/10.1103/PhysRevA.77.064302}.
+
+\bibitem{galindo2019}
+C.~Galindo, F.~Hernando, R.~Matsumoto, and D.~Ruano,
+``Entanglement-assisted quantum error-correcting codes over arbitrary finite fields,''
+\emph{Quantum Inf.\ Process.} \textbf{18}, 116 (2019),
+arXiv:1812.05312,
+\url{https://doi.org/10.1007/s11128-019-2234-5}.
+
+\bibitem{grassl2022}
+M.~Grassl, F.~Huber, and A.~Winter,
+``Entropic proofs of Singleton bounds for quantum error-correcting codes,''
+\emph{IEEE Trans.\ Inf.\ Theory} \textbf{68}(6), 3942 (2022),
+arXiv:2010.07902.
+
+\bibitem{li2026}
+Y.~Li, M.~F.~Ezerman, S.~Li, S.~Ling, and Z.~Sun,
+``Generalized extended codes with applications in entanglement-assisted qubit and qutrit codes,''
+arXiv:2607.02170v1 [cs.IT] (2026),
+\url{https://doi.org/10.48550/arXiv.2607.02170}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+``The Lean~4 theorem prover and programming language,''
+in \emph{Proc.\ CADE 2021}, Springer, Cham (2021),
+\url{https://lean-lang.org/papers/lean4.pdf}.
+
+\end{thebibliography}
+
+\end{document}
