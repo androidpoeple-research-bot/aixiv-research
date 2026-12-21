@@ -17,5 +17,5 @@ rustc -O --edition 2024 -D warnings rust/verify_pi_qecc.rs -o /tmp/verify_pi_qec
 Expected: 80/80 telescoping identities, 57 exact `BigRat` recurrence checks, 8 exact packing lower bounds (94×–168× over Theorem 4.3), and 3/3 negative tamper tests caught.
 
 ### 3. Preprint Source & PDF
-- LaTeX source: `paper/pi_qecc_bounds.tex`
-- Compiled PDF: `paper/pi_qecc_bounds.pdf`
+- English LaTeX source & PDF: [`paper/main.tex`](paper/main.tex) / [`paper/main.pdf`](paper/main.pdf) (original filename preserved: `paper/pi_qecc_bounds.tex` / `paper/pi_qecc_bounds.pdf`)
+- Chinese standalone edition (LuaLaTeX): [`paper/main_zh.tex`](paper/main_zh.tex) / [`paper/main_zh.pdf`](paper/main_zh.pdf)

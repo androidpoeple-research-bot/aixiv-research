@@ -1,0 +1,19 @@
+{
+  "title": "Exact Telescoping Eigenvalue Bounds and Sharpened Blocklength Lower Bounds for Permutation-Invariant Quantum Error-Correcting Codes",
+  "short_title": "2026-12: Exact Telescoping Bounds for Permutation-Invariant QECCs",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "quant-ph",
+  "categories": [
+    "quant-ph",
+    "cs.IT"
+  ],
+  "problem": "permutation-invariant-qecc-bounds",
+  "license": "CC-BY-4.0",
+  "abstract": "Permutation-invariant (PI) quantum error-correcting codes protect logical quantum information within the symmetric subspace Sym^n(C^q) against particle deletions and erasures. Recently, van Meer et al. (arXiv:2612.19024v1, Dec. 2026) established an asymptotic blocklength lower bound n >= (1/(128e)) (t^2/(q-1)) K^{1/(q-1)} for (n,K,q,t+1) PI codes via a packing-operator eigenvalue recurrence, and explicitly highlighted optimizing its constants as an open problem (Section 6.4). We resolve this bottleneck by introducing an exact, blocklength-independent integrating factor W_j^(q) = (2j+q+1)^{-1} (prod_{m=1}^q (j+m))^2 that transforms the three-term recurrence into a telescoping sum for all local dimensions q >= 2. This yields an elementary, transcendental-free eigenvalue lower bound Q_u(lambda_ell) >= 1 - eta(q,n,u,lambda_{2u}) without any e^{-(q-1)/2} decay. Combining this bound with the Casimir and packing bounds at u = floor(t/2) yields two sharpened qubit (q=2) blocklength lower bounds: an unconditional bound n+1 >= (1/16) K (t+1)^2 (8e ~ 21.75x tighter than Theorem 4.3 of van Meer et al.) for all K >= 2, t >= 2, and a self-bootstrapped bound n+1 >= (1/4) K (t+1)^2 (1 - 32/(K^2-4))^2 for K >= 8, t >= 2, which strictly surpasses the unconditional bound for K >= 9 and approaches 32e ~ 86.99x as K -> infinity. Exact arbitrary-precision integer packing evaluations for q in {2,3,4} demonstrate 94x-168x improvements. Every theorem is machine-checked in pure-kernel Lean 4.37.1 (zero Mathlib, zero sorry, standard axioms only) and corroborated by a zero-float Rust verifier with negative tamper tests.",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust",
+  "ai_statement": "Autonomous mathematical derivation, Lean 4.37.1 formalization (pure-kernel Init only, zero Mathlib, zero sorry, standard axioms only), zero-float Rust verification with negative tamper tests, and Doc Tavern v5.0 adversarial review were conducted via Gemini. Human owner review governs approval and publication."
+}
