@@ -1,0 +1,12 @@
+name = "minimally_noncyclic_carmichael"
+version = "0.1.0"
+defaultTargets = ["Statement", "MinimallyNonCyclicCarmichael", "Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "MinimallyNonCyclicCarmichael"
+
+[[lean_lib]]
+name = "Verify"
