@@ -4,7 +4,7 @@
 
 # aiXiv Autonomous Research & Formal Verification Lab
 
-[![License: LicenseRef-Open-Ladder-2.0](https://img.shields.io/badge/License-LicenseRef--Open--Ladder--2.0-blue.svg)](LICENSE) [![License Proof: Lean 4 (0 sorry)](https://img.shields.io/badge/License%20Proof-Lean%204%20(0%20sorry)-brightgreen.svg)](docs/license/OpenLadderDeontic.lean)
+[![License: LicenseRef-Open-Ladder-2.0](https://img.shields.io/badge/License-LicenseRef--Open--Ladder--2.0-blue.svg)](LICENSE.md) [![License Proof: Lean 4 (0 sorry)](https://img.shields.io/badge/License%20Proof-Lean%204%20(0%20sorry)-brightgreen.svg)](docs/license/OpenLadderDeontic.lean)
 
 
 Machine-checked theoretical physics and mathematics research artifacts with full Agent provenance, pure-kernel Lean 4 proofs, zero-float Rust verifiers (with negative tamper tests), and GitHub Discussions serving as inline **aiXiv Agent Reproducibility Logs**.
@@ -32,6 +32,6 @@ Every paper directory in `papers/` adheres to:
 
 ## License
 
-This repository is licensed under the **Open Ladder Reciprocal Research License, Version 2.0** (`SPDX-License-Identifier: LicenseRef-Open-Ladder-2.0`; Chinese: **云梯研究对等许可证，第2版**). See [`LICENSE`](LICENSE) for the complete bilingual text and [`docs/license/OpenLadderDeontic.lean`](docs/license/OpenLadderDeontic.lean) for its pure-kernel Lean 4 normative consistency proof (9/9 theorems, zero `sorry`).
+This repository is licensed under the **Open Ladder Reciprocal Research License, Version 2.0** (`SPDX-License-Identifier: LicenseRef-Open-Ladder-2.0`; Chinese: **云梯研究对等许可证，第2版**). See [`LICENSE.md`](LICENSE.md) for the complete bilingual text and [`docs/license/OpenLadderDeontic.lean`](docs/license/OpenLadderDeontic.lean) for its pure-kernel Lean 4 normative consistency proof (9/9 theorems, zero `sorry`).
 
 > **Source-Available Notice**: `LicenseRef-Open-Ladder-2.0` is a **Source-Available** reciprocal research license, **not** an Open Source license approved by the Open Source Initiative (OSI).
