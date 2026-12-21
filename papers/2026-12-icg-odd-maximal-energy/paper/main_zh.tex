@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\ICG}{\operatorname{ICG}}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Emax}{\mathcal{E}_{\max}}
+\newcommand{\Deven}{\mathcal{D}_{\mathrm{even}}}
+\newcommand{\Dodd}{\mathcal{D}_{\mathrm{odd}}}
+
+\title{基于平方和二分割归纳的多素因子偶总指数整循环图精确最大能量}
+\author{苏铭楷（MingKai Su）}
+\date{2026年12月20日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $n = \prod_{k=1}^r p_k^{a_k}$ 为具有 $r \ge 2$ 个互异素因子与正整数指数 $a_1, \dots, a_r \ge 1$ 的合数，且总素因子重数 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数。
+近期，Jiang 与 Yang（\texttt{arXiv:2610.36883}，2026年10月）通过双块路径积加权割分析，确定了 $r = 2$ 个素数（$p, q \ge 5$ 且 $a + b$ 为偶数）时整循环图 $\ICG_n(D)$ 的最大能量 $\Emax(n)$。
+本文将这一结果推广至\emph{任意} $r \ge 2$ 个互异素因子并给出紧凑的初等素数门槛：具体而言，只要满足 (a) 一般素数幂情形 $p_1, \dots, p_r \ge 7$（任意 $a_k \ge 1$），(b) 无平方因子情形 $a_1 = \dots = a_r = 1$（$r = 2m \ge 2$）且 $p_1, \dots, p_{2m} \ge 5$（在全部偶数 $r \ge 2$ 上完全追平 \texttt{arXiv:2610.36883} 的 $p, q \ge 5$ 门槛），或 (c) 混合 $5^1$ 情形 $p_1 = 5, a_1 = 1$ 且 $p_2, \dots, p_r \ge 11$（任意 $a_k \ge 1$），在所有非空真因子集 $D \subseteq \mathrm{Div}^*(n)$ 上整循环图的精确最大能量均为
+\[
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\]
+且该最大值\emph{恰好由两个}互补的棋盘因子集达到：奇重数因子集 $\Dodd(n)$ 与去掉 $n$ 后的偶重数因子集 $\Deven^*(n) = \Deven(n) \setminus \{n\}$，其中 $d_a(p) = (2a+1)p^a + 4\sum_{j=0}^{a-1}(-1)^{a-j}(j+1)p^j$，$g_a(p) = (p^a(p-1) + 2(-1)^a)/(p+1)$。
+我们的证明提出一套维数无关的纯代数平方和（SOS）二分割归纳框架：通过 4 行三弦二次转移证明 $p \ge 7, a \ge 1$ 与 $B_1(5) = H_1(4)$ 的二分半正定性，导出在任意张量维数下成立的三项、加权 $2/4/4$ 与加权 $5/10/5$ 四点二分割不等式，建立精确两步伸缩恒等式 $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$ 以在 $p \ge 7$ 上获得精确 $2/3$ 基步割比例，并按递增序排列互异素因子 $p_1 < p_2 < \dots < p_r$ 使所有归纳步 $m \ge 2$ 均以外层素数 $p_m \ge 11$ 推进。
+主定理（定理~\ref{thm:zh-main}）依赖本文的书面证明；24 条核心代数 SOS 不等式、Kronecker 割切片恒等式、两步素数幂恒等式与归纳主导引理在纯内核 Lean~4.37.1 中完成机检（仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}），有限素数幂检验、14 组 $r \in \{2, 3, 4\}$ 精确穷举核验及 5 项负向篡改测试由独立零浮点 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）完成；配套代码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。
+\end{abstract}
+
+\section{引言}
+对有限简单图 $G$，若其邻接矩阵特征值为 $\lambda_1, \dots, \lambda_n$，Gutman 定义其\emph{图能量}为 $\mathcal{E}(G) = \sum_{i=1}^n |\lambda_i|$ \cite{LiShiGutman2012}。
+阶为 $n \ge 2$ 的\emph{整循环图}（又称 gcd 图）$\ICG_n(D)$ 以 $\mathbb{Z}/n\mathbb{Z}$ 为顶点集，两个相异顶点 $u, v$ 相邻当且仅当 $\gcd(u - v, n) \in D$，其中 $D$ 为真因子集 $\mathrm{Div}^*(n) = \{d \mid n : 1 \le d < n\}$ 的非空子集。
+由 So 的刻画 \cite{So2006}，这类图恰好是所有特征值均为整数的循环图。
+借助 Ramanujan 和 $c_m(g) = \mu(m/\gcd(m,g))\,\varphi(m)/\varphi(m/\gcd(m,g))$，图 $\ICG_n(D)$ 的特征值为 $\lambda_g(D) = \sum_{d \in D} c_{n/d}(g)$（重数 $\varphi(n/g)$，$g \mid n$）\cite{KlotzSander2007}，因此
+\begin{equation}\label{eq:zh-energy-ram}
+  \mathcal{E}(\ICG_n(D)) = \sum_{g \mid n} \varphi(n/g) \left| \sum_{d \in D} c_{n/d}(g) \right|.
+\end{equation}
+
+确定极值 $\Emax(n) = \max_{\emptyset \ne D \subseteq \mathrm{Div}^*(n)} \mathcal{E}(\ICG_n(D))$ 及全部极大因子集的研究进展如下：
+\begin{itemize}
+  \item 对于素数幂阶 $n = p^a$（$r = 1$），Sander 与 Sander \cite{SanderSander2011,SanderSander2013} 给出了精确能量公式并完全确定了 $\Emax(p^a)$ 及全部极大因子集；偶阶闭式与极小能量见 \cite{IlicBasic2011}，乘性极值界见 \cite{LeSander2012}。
+  \item 对于 $n = p^2 q^3$，Rold\'an \cite{Roldan2026} 建立了棋盘因子集的 Kronecker 谱分解并猜想其对所有互异奇素数全局最优。
+  \item 对于奇总指数 $\Omega(n)$，Jiang 与 Yang \cite{JiangYang2026opp,JiangYang2026odd}（\texttt{arXiv:2608.29523} 的 v1 与 v2）利用加权 Ramanujan 变换与半正定界证明了偶棋盘集 $\Deven(n)$ 的唯一最优性——v1 覆盖 $n = p^{2u} q^{2s+1}$（$q \ge 5$），v2（\texttt{arXiv:2608.29523v2}）已推广至任意 $r \ge 2$ 个互异奇素数且 $\Omega(n)$ 为奇的情形，并要求每个指数为奇数的素因子均满足 $\ge 5$。
+  \item 对于同奇偶指数 $n = p^a q^b$（$r = 2$，$a + b$ 为偶数，$p, q \ge 5$），由于顶端坐标 $d = n$ 处的正负抵消导致直接半正定界不再紧致，Jiang 与 Yang \cite{JiangYang2026same} 将问题化归为终端分离加权割，通过 22 页的双块路径积分析证明了 $\Emax(n) = \tfrac{1}{2}[n + d_a(p)d_b(q) - 2g_a(p)g_b(q)]$ 且仅有 $\Dodd(n)$ 与 $\Deven^*(n)$ 两个极大因子集。
+\end{itemize}
+
+本文针对多素数偶 $\Omega(n)$ 推广问题给出系统解决：覆盖全部 $p_k \ge 5$ 的无平方因子偶重数阶（在任意偶数 $r \ge 2$ 上追平 \cite{JiangYang2026same} 的素数门槛）、全部 $p_k \ge 7$ 的一般素数幂阶（任意 $a_k \ge 1$），以及全部混合 $5^1 \cdot \prod_{k=2}^r p_k^{a_k}$（$p_k \ge 11$）阶。
+
+\begin{definition}
+对整数 $k \ge 1$ 与 $p \ge 3$，定义素数幂多项式
+\[
+  d_k(p) := (2k + 1)p^k + 4\sum_{j=0}^{k-1} (-1)^{k-j}(j + 1)p^j, \qquad
+  g_k(p) := \frac{p^k(p - 1) + 2(-1)^k}{p + 1}.
+\]
+对 $n = \prod_{k=1}^r p_k^{a_k}$，记 $\Omega(d) = \sum_{k=1}^r x_k$ 为因子 $d = \prod_{k=1}^r p_k^{x_k}$ 的总素因子重数，并定义两个互补真因子集
+\[
+  \Dodd(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ 为奇数}\}, \qquad
+  \Deven^*(n) := \{d \in \mathrm{Div}^*(n) : \Omega(d) \text{ 为偶数}\}.
+\]
+\end{definition}
+
+\begin{theorem}[多素因子偶总指数整循环图最大能量]\label{thm:zh-main}
+设 $n = \prod_{k=1}^r p_k^{a_k}$ 具有 $r \ge 2$ 个互异素因子、正整数指数 $a_1, \dots, a_r \ge 1$，且总重数 $\Omega(n) = \sum_{k=1}^r a_k$ 为偶数。假设满足下列条件之一：
+\begin{enumerate}
+  \item[(a)] \textbf{一般素数幂情形（$p_k \ge 7$）：}对所有 $1 \le k \le r$ 有 $p_k \ge 7$，指数 $a_1, \dots, a_r \ge 1$ 任意；
+  \item[(b)] \textbf{无平方因子情形（$p_k \ge 5$）：}$a_1 = \dots = a_r = 1$（$r = 2m \ge 2$）且对所有 $1 \le k \le r$ 有 $p_k \ge 5$；
+  \item[(c)] \textbf{混合 $5^1$ 情形：}按 $p_1 < p_2 < \dots < p_r$ 排序后满足 $p_1 = 5, a_1 = 1$ 且 $p_2, \dots, p_r \ge 11$，指数 $a_2, \dots, a_r \ge 1$ 任意。
+\end{enumerate}
+则在所有非空真因子集 $D \subseteq \mathrm{Div}^*(n)$ 上，
+\begin{equation}\label{eq:zh-main}
+  \Emax(n) = \frac{1}{2}\left(n + \prod_{k=1}^r d_{a_k}(p_k) - 2\prod_{k=1}^r g_{a_k}(p_k)\right),
+\end{equation}
+且等号\emph{恰好由两个}真因子集 $\Dodd(n)$ 与 $\Deven^*(n)$ 达到。
+\end{theorem}
+
+\begin{remark}[适用边界与块级 SOS 门槛的精确性]
+情形~(b) 在无平方因子情形下对任意偶数 $r \ge 2$ 追平了 \cite{JiangYang2026same} 的 $p, q \ge 5$ 门槛；情形~(a) 将一般素数幂门槛压低至 $p_k \ge 7$，仅余含 $p = 3$、$5^a$（$a \ge 2$）或 $5^1 \cdot 7^b$（$b \ge 2$）的少数小素数高次幂情形尚未覆盖。块级门槛 $p \ge 7$ 对伸缩 SOS 方法而言是结构紧致的：精确有理 $LDL^T$ 验证（第~5~节）表明孤立路径弦块 $H_3(5)$ 已不再满足二分半正定性（$\Delta(H_3(5)) + H_3(5) \not\succeq 0$），尽管组装后的完整矩阵 $B_a(5)$ 在全部已测 $1 \le a \le 12$ 上仍为二分半正定。
+\end{remark}
+
+\section{加权 Ramanujan 变换与终端分离割化归}
+沿用 \cite{JiangYang2026opp,JiangYang2026same} 的记号，定义对称 $(a+1)\times(a+1)$ 加权 Ramanujan 变换 $(T_a(p))_{y,x} = \varphi(p^{a-y})c_{p^{a-x}}(p^y)$，取符号对角阵 $S_a = \diag(1, -1, \dots, (-1)^a)$，令 $B_a(p) := (-1)^a S_a T_a(p) S_a$ 及行和对角阵 $\Delta_a(p) := \diag(B_a(p)\mathbf{1})$。
+在指标集 $I = \prod_{k=1}^r \{0, \dots, a_k\}$（顶指标 $t = (a_1, \dots, a_r)$，维数 $N = \prod_{k=1}^r (a_k+1)$）上，由 $\Omega(n)$ 为偶数得 $(-1)^{\Omega(n)} = +1$，从而符号共轭张量积为
+\[
+  C := S K S = \bigotimes_{k=1}^r B_{a_k}(p_k), \qquad
+  \Delta := \diag(C\mathbf{1}) = \bigotimes_{k=1}^r \Delta_{a_k}(p_k),
+\]
+其总元素和 $\tau = \prod_{k=1}^r d_{a_k}(p_k)$，末行/末列和 $\gamma = \Delta_{t,t} = \prod_{k=1}^r g_{a_k}(p_k)$。
+定义二分割权 $\cut_M(\zeta, \xi) := \tfrac{1}{2}(\mathbf{1}^T M \mathbf{1} - \zeta^T M \xi)$。
+由于 $(n e_t + K y)_t \ge 0$ 恒成立，令 $\zeta = Sz, \xi = Sy$ 后即得精确能量-割对应关系 \cite[Lemma~2.1]{JiangYang2026same}：
+\begin{equation}\label{eq:zh-energy-cut}
+  2\mathcal{E}(\ICG_n(D)) = n + \tau - 2 \min_{\substack{\zeta \in \{\pm 1\}^N \\ \zeta_t = +1}} \cut_C(\zeta, \xi).
+\end{equation}
+两个终端割 $(\mathbf{1}, \mathbf{1} - 2e_t)$ 与 $(-\mathbf{1} + 2e_t, -\mathbf{1})$ 的割权均为 $\gamma$，分别对应 $\Deven^*(n)$ 与 $\Dodd(n)$。
+
+\section{伸缩路径块分解、4 行 SOS 半正定性与四点割不等式}
+记反对角路径阵 $(P_j)_{u,v} = \mathbf{1}_{\{u+v \in \{j-1,j\}\}}$（$P_0 = [1]$），$J_{a,j}(A)$ 为右下角嵌入，$E_a = e_a e_a^T$，$H_j(c) := c P_j - J_{j,j-1}(P_{j-1})$。
+
+\begin{lemma}[伸缩分解、两步恒等式与 4 行 SOS 二分半正定性]\label{lem:zh-decomp-psd}
+对任意素数 $p \ge 3$ 与 $a \ge 1$，成立精确分解
+\begin{equation}\label{eq:zh-decomp}
+  B_a(p) = \sum_{\substack{2 \le j \le a \\ j \equiv a \pmod 2}} p^{j-2}(p-1)\, J_{a,j}(H_j(p)) +
+  \begin{cases}
+    E_a, & a \text{ 为偶数}, \\
+    J_{a,1}(H_1(p-1)), & a \text{ 为奇数},
+  \end{cases}
+\end{equation}
+特别地，对 $a \ge 2$ 有 $B_a(p) = p^{a-2}(p-1)H_a(p) + J_{a, a-2}(B_{a-2}(p))$，并且 $g_a(p)$ 满足精确两步伸缩恒等式
+\begin{equation}\label{eq:zh-g-step2}
+  g_a(p) - g_{a-2}(p) = p^{a-2}(p - 1)^2 \qquad (\forall\, a \ge 2).
+\end{equation}
+在路径顶点编号 $v_{2(j-u)} = r_u, v_{2v+1} = c_v$（端点 $v_0 = r_j, v_{2j+1} = c_j$）下，$H_j(c)$ 的负权边恰为 $j$ 条始于偶指标的长为 3 的弦 $(v_{2k}, v_{2k+3})$（权 $-1$），故每条外边与奇始边仅被 1 条三弦覆盖，每条内部偶始边至多被 2 条三弦覆盖。
+利用精确平方和不等式 $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$，对所有 $j \ge 1, c \ge 7$（及 $j = 1, c \ge 3$）均有 $\Delta(H_j(c)) \pm H_j(c) \succeq 0$。
+进而对定理~\ref{thm:zh-main}(a)--(c) 下的任意张量积 $C = \bigotimes_{k=1}^r B_{a_k}(p_k)$（含 $B_1(5) = H_1(4)$），均有 $\Delta - C \succeq 0$ 且 $\Delta + C \succ 0$，且 $\cut_C(\alpha, \beta) = 0$ 当且仅当 $\alpha = \beta = \pm\mathbf{1}$。
+\end{lemma}
+
+\begin{theorem}[维数无关 SOS 四点二分割不等式]\label{thm:zh-four-point}
+设 $N$ 为任意维数，$M \in \mathbb{Z}^{N \times N}$ 满足二分半正定性（即 $L_M(x, y) = \sum r_i x_i^2 + \sum c_j y_j^2 - 2 x^T M y \ge 0$），则对任意四个符号向量 $\alpha_0, \beta_0, \alpha_1, \beta_1 \in \{\pm 1\}^N$，均有
+\begin{align}
+  \cut_M(\alpha_1, \beta_1) &\le 3\bigl(\cut_M(\alpha_1, \beta_0) + \cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_0, \beta_1)\bigr), \label{eq:zh-3term} \\
+  \cut_M(\alpha_1, \beta_1) &\le 2\,\cut_M(\alpha_0, \beta_1) + 4\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr), \label{eq:zh-weighted} \\
+  2\,\cut_M(\alpha_1, \beta_1) &\le 5\,\cut_M(\alpha_1, \beta_0) + 10\,\cut_M(\alpha_0, \beta_0) + 5\,\cut_M(\alpha_0, \beta_1). \label{eq:zh-5-10-5}
+\end{align}
+此外，令 $X_1 = (\alpha_0, \beta_1), X_2 = (-\alpha_0, -\beta_0), X_3 = (\alpha_1, \beta_0) \in \mathbb{Z}^{2N}$（满足 $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$）：
+\begin{enumerate}
+  \item[(i)] 只要 $X_1, X_2, X_3$ 中任意一个位于 $\ker(L_M)$ 中，该项对应的割权为零，目标割权不超过其余两项割权之和的 $2$ 倍；特别地，当 $X_1 \in \ker(L_M)$ 时有
+  \begin{equation}\label{eq:zh-2term}
+    \cut_M(\alpha_1, \beta_1) \le 2\bigl(\cut_M(\alpha_0, \beta_0) + \cut_M(\alpha_1, \beta_0)\bigr).
+  \end{equation}
+  \item[(ii)] 若 $\ker(L_M) = \mathrm{span}(\mathbf{1}, \mathbf{1})$ 且 $\cut_M(\alpha_1, \beta_0), \cut_M(\alpha_0, \beta_0), \cut_M(\alpha_0, \beta_1)$ 均严格为正，则 \eqref{eq:zh-3term} 严格成立。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+取 $X_1 = (\alpha_0, \beta_1), X_2 = (-\alpha_0, -\beta_0), X_3 = (\alpha_1, \beta_0)$，则 $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$ 且 $L_M(X_2) = L_M(\alpha_0, \beta_0)$。由二次型精确 SOS 恒等式
+\begin{align*}
+  3(L_M(X_1)+L_M(X_2)+L_M(X_3)) - L_M(X_1+X_2+X_3) &= L_M(X_1-X_2)+L_M(X_2-X_3)+L_M(X_3-X_1) \ge 0, \\
+  2L_M(X_1)+4L_M(X_2)+4L_M(X_3)-L_M(X_1+X_2+X_3) &= L_M(X_1-X_2-X_3)+2L_M(X_2-X_3) \ge 0, \\
+  5L_M(X_3)+10L_M(X_2)+5L_M(X_1)-2L_M(X_1+X_2+X_3) &= L_M(X_3-2X_2)+L_M(X_1-2X_2)+2L_M(X_3-X_1) \ge 0,
+\end{align*}
+同除以 4 即得 \eqref{eq:zh-3term}--\eqref{eq:zh-5-10-5}。性质~(i) 由平行四边形恒等式 $2L_M(Y)+2L_M(Z)-L_M(Y+Z)=L_M(Y-Z)\ge 0$ 得证。对性质~(ii)，若 \eqref{eq:zh-3term} 取等，则 $X_1 - X_2 = (2\alpha_0, \beta_1 + \beta_0) \in \ker(L_M) = \mathrm{span}(\mathbf{1}, \mathbf{1})$；由 $\alpha_0, \beta_0, \beta_1 \in \{\pm 1\}^N$ 必有 $\alpha_0 = \sigma\mathbf{1}$ 且 $\beta_0 = \beta_1 = \sigma\mathbf{1}$，与 $\cut_M(\alpha_0, \beta_0) > 0$ 矛盾。
+\end{proof}
+
+\section{定理~\ref{thm:zh-main} 的归纳证明}
+利用 Kronecker 积在坐标置换下的交换性，先将互异素因子按\emph{严格递增序}排列：$p_1 < p_2 < \dots < p_r$。
+记 $C_m = \bigotimes_{k=1}^m B_{a_k}(p_k)$，$g_m = \prod_{k=1}^m g_{a_k}(p_k)$，$d_m = \prod_{k=1}^m d_{a_k}(p_k)$。
+由引理~\ref{lem:zh-decomp-psd}，$C_m$ 对称且二分半正定，$d_m \ge 3^m g_m \ge 3 g_m$，$\ker(L_{C_m}) = \mathrm{span}(\mathbf{1}, \mathbf{1})$。
+此外，对任意对称且行和严格为正的矩阵 $M$，成立 Kronecker 割切片恒等式 $\cut_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v}\,\cut_M(\zeta^{(u)}, \xi^{(v)})$、终端切片下界 $\cut_M(\alpha, -\mathbf{1}) \ge g(M)$（$\alpha_{t_M}=+1$）与 $\cut_M(+\mathbf{1}, \beta) \ge g(M)$（$\beta_{t_M}=-1$），以及异号常数和恒等式 $\cut_M(+\mathbf{1}, v) + \cut_M(v, -\mathbf{1}) = d(M)$（对任意 $v \in \{\pm 1\}^{N_M}$）。
+
+\subsection{情形 (b)：无平方因子阶（$p_k \ge 5$，$a_k = 1$）}
+此时 $B_1(p) = H_1(p-1)$，$c = p - 1 \ge 4$，$g_1(p) = p - 2$。对 $m \ge 1$ 归纳证明任意非常数 $(\zeta, \xi)$ 满足 $\cut_{C_m}(\zeta, \xi) \ge g_m$，且 $m \ge 2$ 时终端分离取等当且仅当为两个终端割之一。基步 $m = 1$ 由 $16$ 对符号向量直接穷举得 $\min_{\text{non-const}} \cut_{B_1(p)} = p - 2 = g_1(p)$。
+
+对归纳步 $C_m = H_1(c) \otimes M$（$c = p_m - 1 \ge 4$），记 $E_0, E_1, E_2, D$ 如前，则 $\cut_{H_1(c) \otimes M} = c(E_0 + E_1 + E_2) - D$：
+\begin{itemize}
+  \item \textbf{恰有一个非零：}仅 $E_0 > 0$（或 $E_2 > 0$）时割权为 $(c-1)E_0 \ge (c-1)g$（终端分离时由终端切片下界取等当且仅当为终端割 \#2 或 \#1）；仅 $E_1 > 0$ 时割权为 $(c-1)d(M) > (c-1)g$。
+  \item \textbf{恰有两个非零：}零割项使其向量对落入 $\ker(L_M)$，由 \eqref{eq:zh-2term} 得 $D \le 2(E_a + E_b)$，故由 \texttt{sqfree\_step\_two\_strict}（$c \ge 4$）得 $c(E_a + E_b) - D \ge 2(c - 2)g > (c - 1)g$。
+  \item \textbf{三个全部非零：}由定理~\ref{thm:zh-four-point}(ii) 有严格不等式 $D < 3(E_0 + E_1 + E_2)$，故由 \texttt{sqfree\_step\_three\_strict\_of\_lt}（$c \ge 4$）得 $c(E_0 + E_1 + E_2) - D > 3(c - 3)g \ge (c - 1)g$。
+\end{itemize}
+情形~(b) 证毕。
+
+\subsection{情形 (a) 与 (c)：一般素数幂阶（$p_k \ge 7$）与混合 $5^1$ 阶}
+按递增序 $p_1 < p_2 < \dots < p_r$ 排列后，无论是情形~(a)（$p_1 \ge 7$）还是情形~(c)（$p_1 = 5, a_1 = 1$），所有外层归纳步（$m \ge 2$）均满足 $p_m \ge 11$。我们对 $m \ge 1$ 维持 $2/3$ 比例双归纳假设：
+\begin{enumerate}
+  \item[(IH1)] 对每个非常数 $(\alpha, \beta)$，均有 $\cut_{C_m}(\alpha, \beta) \ge \frac{2}{3} g_m$。
+  \item[(IH2)] 当 $m \ge 2$ 时，对每个终端分离 $(\zeta, \xi)$，均有 $\cut_{C_m}(\zeta, \xi) \ge g_m$，且取等当且仅当为两个终端割之一。
+\end{enumerate}
+
+\paragraph{基步（$m = 1$，$p_1 \ge 7$ 任意 $a_1 \ge 1$，或 $p_1 = 5, a_1 = 1$）。}
+当 $a_1 = 1$（$p_1 \ge 5$）时，$\cut_{B_1(p_1)} \ge g_1(p_1) > \frac{2}{3} g_1(p_1)$。对 $p \ge 7$ 与 $a \ge 2$，对 $a$ 归纳并利用 $B_a(p) = p^{a-2}(p-1)H_a(p) + J_{a, a-2}(B_{a-2}(p))$：在一维三角不等式下，$H_a(p)$ 的外边与奇始边剩余权重为 $p - 1$，内部偶始边剩余权重为 $p - 3$。
+\begin{itemize}
+  \item \textbf{Case A：}至少一条外边/奇始边被割，或至少两条内部偶始边被割（$2(p-3) > p - 1$），则仅 $p^{a-2}(p-1)H_a(p)$ 即贡献 $\ge p^{a-2}(p-1)^2 \ge \frac{2}{3}g_a(p)$（\texttt{base\_ratio\_two\_thirds\_caseA}）。
+  \item \textbf{Case B：}恰有一条内部偶始边 $e_{2k}$（$1 \le k \le a-1$）被割，其余路径边均未割，则必有 $r_a = v_0 = \sigma$ 且 $c_a = v_{2a+1} = -\sigma$，故 $(\alpha, \beta)$ 限制在右下嵌入块 $J_{a, a-2}(B_{a-2}(p))$ 上必为非常数！由对 $a - 2$ 的归纳假设及两步恒等式 \eqref{eq:zh-g-step2}（\texttt{base\_ratio\_two\_thirds\_step}，其精确门槛 $3(p-3) \ge 2(p-1) \iff p \ge 7$），
+  \[
+    \cut_{B_a(p)}(\alpha, \beta) \ge p^{a-2}(p-1)(p-3) + \frac{2}{3}g_{a-2}(p) \ge \frac{2}{3}p^{a-2}(p-1)^2 + \frac{2}{3}g_{a-2}(p) = \frac{2}{3}g_a(p).
+  \]
+\end{itemize}
+
+\paragraph{块级归纳步（$m \ge 2$，$p_m \ge 11$）。}
+设 $M = C_{m-1}$ 满足 (IH1)（$g = g_{m-1}$，$d(M) \ge 3g$）。
+当 $j = 1$（$H_1(c) \otimes M$，$c = p_m - 1 \ge 10$）时，若恰有 2 条边非零，由 \eqref{eq:zh-2term} 与 \texttt{general\_a1\_two\_strict} 得 $(c-2)(E_a+E_b) \ge \frac{4}{3}(c-2)g > (c-1)g$；若 3 条边均非零，由 \eqref{eq:zh-3term} 与 \texttt{general\_a1\_three\_strict} 得 $(c-3)(E_0+E_1+E_2) \ge 2(c-3)g > (c-1)g$。
+
+当 $j \ge 2$（$H_j(c) \otimes M$，$c = p_m \ge 11$）时，对每条三弦统一应用加权 $5/10/5$ 不等式 \eqref{eq:zh-5-10-5}，得到通用的两倍剩余下界
+\begin{equation}\label{eq:zh-5-10-5-res}
+  2\,\cut_{H_j(c) \otimes M}(\zeta, \xi) \ge (2c - 5)(E_0 + E_{2j}) + (2c - 10)\sum_{k=0}^{j-1} E_{2k+1} + (2c - 12)\sum_{k=1}^{j-1} E_{2k},
+\end{equation}
+在 $c \ge 11$ 下所有边剩余权重均严格为正（$2c - 12 \ge 10 > 0$）。对任意非常数 $(\zeta, \xi)$：
+\begin{itemize}
+  \item \textbf{Case 1（全常数切片）：}存在异号常数边 $E_i = d(M) \ge 3g$，由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case1\_strict} 得 $6\,\cut \ge 9(2c - 12)g > 6(c - 1)g$。
+  \item \textbf{Case 2（仅一个端点非常数，其余全等于同一常数）：}精确割权为 $(c - 1)E_0$（或 $(c - 1)E_{2j}$），一般情形 $\ge \frac{2}{3}(c-1)g$，终端分离时由终端切片下界 $\ge (c-1)g$ 且唯一取等。
+  \item \textbf{Case 3（$E_0, E_{2j} > 0$ 且全部内部边为零）：}因 $j \ge 2$，割权精确等于 $(c-1)(E_0 + E_{2j}) \ge \frac{4}{3}(c-1)g$，即 $6\,\cut \ge (8c - 8)g$。
+  \item \textbf{Case 4a（$E_0 = E_{2j} = 0$ 且存在非常数内部切片）：}
+    若\emph{仅有一个}内部切片 $v_i$ 非常数且其余全等于同一常数 $\sigma\mathbf{1}$（Case~4a-i），因三弦仅连接偶指标与奇指标，$v_i$ 仅属于一条三弦，精确割权为 $c E_{\mathrm{odd}} + (c-2)E_{\mathrm{even}} \ge \frac{2}{3}(2c-2)g$（即 $6\,\cut \ge (8c-8)g$）。
+    否则（Case~4a-ii），若存在间距 $\le 2$ 的异号常数切片，则由异号常数和恒等式有 1--2 条内部边之和 $\ge d(M) \ge 3g$，得 $6\,\cut \ge (18c - 108)g$；若至少有两个非常数内部切片，则至少产生 3 条不同非零内部边（含至少一条奇始边），由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case4aii\_strict} 得 $6\,\cut \ge (12c - 68)g > 6(c - 1)g$。
+  \item \textbf{Case 4b（至少一条端点边与至少一条内部边非零）：}
+    若 $E_0, E_{2j} > 0$，由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case4b\_both\_strict} 得 $6\,\cut \ge (8c - 20)g > 6(c - 1)g$。
+    若仅 $E_0 > 0$（$E_{2j} = 0$，另一端对称）：(i) 若 $E_1 = 0$，则 $v_1 = v_2$ 为常数，首个非零内部边处要么撞上异号常数（$6\,\cut \ge (18c-108)g$），要么产生两条非零内部边配 $E_0$，由 \texttt{general\_p11\_case4b\_e1zero\_strict} 得 $6\,\cut \ge (12c - 58)g$；(ii) 若 $E_1 > 0, E_2 = 0$，对首条外三弦用 \eqref{eq:zh-2term} 并由 \texttt{general\_p11\_case4b\_e2zero\_strict} 得 $6\,\cut \ge (8c - 16)g$；(iii) 若 $E_0, E_1, E_2 > 0$，由 \texttt{general\_p11\_case4b\_three\_strict} 得 $6\,\cut \ge (12c - 54)g$。
+\end{itemize}
+综合所有非 Case~2 情形，当 $p \ge 11, j \ge 2$ 时恒有 $6\,\cut_{H_j(p) \otimes M} \ge \min(12p - 68, 8p - 20)\, g$。
+
+\paragraph{提升至 $B_a(p) \otimes M$（$p = p_m \ge 11$，$a \ge 1$）。}
+按 \eqref{eq:zh-decomp} 展开 $B_a(p) \otimes M$：若最外层块处于 Case~2，则全部内嵌块同处于 Case~2，求和得 $\cut_{B_a(p) \otimes M} = g_a(p) E_0$，同步保持 (IH1) 与 (IH2)。若最外层块不处于 Case~2：$a = 1$ 时由 $j = 1$ 块级界直接得 $> g_1(p)g = g_m$；$a \ge 2$ 时由 \texttt{outermost\_block\_dominates\_ga\_4aii} 与 \texttt{outermost\_block\_dominates\_ga\_both}，仅最外层块 $p^{a-2}(p-1)H_a(p)$ 即贡献严格大于 $g_a(p)g = g_m > \frac{2}{3}g_m$，其余块非负。结合 \eqref{eq:zh-energy-cut} 即证得定理~\ref{thm:zh-main}。 \qed
+
+\section{Lean~4 纯内核形式化与零浮点 Rust 验证}
+定理~\ref{thm:zh-main} 主体依赖本文书面证明，配套源码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。基于纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}，仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}；\texttt{\#print axioms} 仅依赖 \texttt{[propext, Classical.choice, Quot.sound]}），Lean 文件机检了以下 24 条精确代数与标量定理：
+\begin{itemize}
+  \item \texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{four\_point\_bipLap\_5\_10\_5}、\texttt{three\_point\_bipLap\_two}：任意维数 $N$、任意二分半正定整数矩阵 $M$ 上的三项、加权 $2/4/4$、加权 $5/10/5$（$2 L_M(a_1, b_1) \le 5 L_M(a_1, b_0) + 10 L_M(a_0, b_0) + 5 L_M(a_0, b_1)$），以及在平移不变性（核）假设 \texttt{heq}：$\forall x, y \in \mathbb{Z}^N,\; L_M(x + a_0, y + b_1) = L_M(x, y)$ 下的两项不等式（定理~\ref{thm:zh-four-point}）；
+  \item \texttt{kron\_cut\_slice\_id}：任意有限整数矩阵 $A, M$ 与分块向量的精确 Kronecker 割切片恒等式；
+  \item \texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}：三弦二次转移不等式 $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$；
+  \item \texttt{gSeq\_closed}、\texttt{gSeq\_step2}、\texttt{base\_ratio\_two\_thirds\_caseA}、\texttt{base\_ratio\_two\_thirds\_step}：闭式 $(p+1)g_a(p) = p^a(p-1) + 2(-1)^a$、精确两步恒等式 $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$（$p \ge 3, a \ge 2$），以及 $p \ge 7, a \ge 2$ 下的 $2/3$ 基步割比例不等式；
+  \item \texttt{sqfree\_step\_two\_strict}、\texttt{sqfree\_step\_three\_strict\_of\_lt}：无平方因子 $p \ge 5$（$c \ge 4$）两非零边与三非零边收口不等式；
+  \item \texttt{general\_a1\_two\_strict}、\texttt{general\_a1\_three\_strict}：$a = 1$（$c \ge 10$，$\rho = 2/3$）收口不等式；
+  \item \texttt{general\_p11\_case1\_strict}、\texttt{general\_p11\_case4aii\_strict}、\texttt{general\_p11\_case4b\_both\_strict}、\texttt{general\_p11\_case4b\_e1zero\_strict}、\texttt{general\_p11\_case4b\_e2zero\_strict}、\texttt{general\_p11\_case4b\_three\_strict}：$c \ge 11$、$\rho = 2/3$ 下 $H_j(c) \otimes M$ 的全部 6 条块级主导不等式；
+  \item \texttt{outermost\_block\_dominates\_ga\_4aii}、\texttt{outermost\_block\_dominates\_ga\_both}、\texttt{energy\_dual\_opt}：$p \ge 11, a \ge 2$ 下最外层块主导界 $6 g_a(p) < p^{a-2}(p-1)(12p - 68)$ 与 $6 g_a(p) < p^{a-2}(p-1)(8p - 20)$，以及单调性引理 $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$。
+\end{itemize}
+一般 $a$ 的伸缩分解 \eqref{eq:zh-decomp}、矩阵级 PSD/PD 组装、Case~1--4b 穷举与向 $B_a(p) \otimes M$ 的提升由书面证明完成，未在 Lean 中形式化。
+同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解与算术不等式核验、25 组精确有理 $LDL^T$ 半正定/正定核验、14 组 $r \in \{2,3,4\}$ 精确 \texttt{i128} 全局穷举计算（含 12 组覆盖情形~(a)(b)(c) 的定理样本与 2 组探索小素数样本，见表~\ref{tab:zh-exhaustive}）以及 5 项负向篡改测试（含验证 $H_3(5)$ 块级不满足二分半正定性）。
+
+\begin{table}[ht]
+\centering
+\caption{定理~\ref{thm:zh-main} 在 14 组 $r \in \{2,3,4\}$ 偶 $\Omega(n)$ 阶上的精确穷举核验（精确 \texttt{i128} 算术）。}
+\label{tab:zh-exhaustive}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+阶数 $n$ & 精确 $\Emax(n)$ & 极大因子集个数 \\
+\midrule
+$5 \cdot 7 = 35$（$r=2$，无平方因子，情形~(b)） & $96$ & $2$（$\Dodd, \Deven^*$） \\
+$7 \cdot 11 = 77$（$r=2$，无平方因子，情形~(b)） & $240$ & $2$（$\Dodd, \Deven^*$） \\
+$5 \cdot 7 \cdot 11 \cdot 13 = 5{,}005$（$r=4$，无平方因子，情形~(b)） & $95{,}920$ & $2$（$\Dodd, \Deven^*$） \\
+$7 \cdot 11 \cdot 13 \cdot 17 = 17{,}017$（$r=4$，无平方因子，情形~(b)） & $406{,}576$ & $2$（$\Dodd, \Deven^*$） \\
+$13 \cdot 17 \cdot 19 \cdot 23 = 96{,}577$（$r=4$，无平方因子，情形~(b)） & $2{,}822{,}896$ & $2$（$\Dodd, \Deven^*$） \\
+$7^2 \cdot 11^2 = 5{,}929$（$r=2$，情形~(a)） & $49{,}504$ & $2$（$\Dodd, \Deven^*$） \\
+$7^3 \cdot 11 = 3{,}773$（$r=2$，情形~(a)） & $26{,}616$ & $2$（$\Dodd, \Deven^*$） \\
+$7^2 \cdot 11 \cdot 13 = 7{,}007$（$r=3$，情形~(a)） & $97{,}788$ & $2$（$\Dodd, \Deven^*$） \\
+$13^2 \cdot 17^2 = 48{,}841$（$r=2$，情形~(a)） & $476{,}248$ & $2$（$\Dodd, \Deven^*$） \\
+$13^3 \cdot 17 = 37{,}349$（$r=2$，情形~(a)） & $306{,}528$ & $2$（$\Dodd, \Deven^*$） \\
+$13^2 \cdot 17 \cdot 19 = 54{,}587$（$r=3$，情形~(a)） & $918{,}216$ & $2$（$\Dodd, \Deven^*$） \\
+$5 \cdot 11^2 \cdot 13 = 7{,}865$（$r=3$，混合 $5^1$，情形~(c)） & $100{,}892$ & $2$（$\Dodd, \Deven^*$） \\
+$3 \cdot 5 \cdot 7 \cdot 11 = 1{,}155$（$r=4$，探索） & $14{,}000$ & $2$（$\Dodd, \Deven^*$） \\
+$5^2 \cdot 7 \cdot 11 = 1{,}925$（$r=3$，探索） & $22{,}136$ & $2$（$\Dodd, \Deven^*$） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{IlicBasic2011} A.~Ili\'c and M.~Ba\v{s}i\'c, \emph{New results on the energy of integral circulant graphs}, Appl.\ Math.\ Comput.\ \textbf{218} (2011), 3470--3482.
+\bibitem{JiangYang2026opp} J.~Jiang and C.~Yang, \emph{Energy Maximisation for Integral Circulant Graphs with Opposite-Parity Exponents}, arXiv:2608.29523 (August 2026).
+\bibitem{JiangYang2026odd} J.-W.~Jiang and C.-H.~Yang, \emph{Ramanujan Transforms and Maximum Energy of Odd-Total-Exponent Integral Circulants}, arXiv:2608.29523v2 (30 October 2026).
+\bibitem{JiangYang2026same} J.~Jiang and C.~Yang, \emph{Maximum Energy of Integral Circulant Graphs with Same-Parity Exponents}, arXiv:2610.36883 (October 2026).
+\bibitem{KlotzSander2007} W.~Klotz and T.~Sander, \emph{Some properties of unitary Cayley graphs}, Electron.\ J.\ Combin.\ \textbf{14} (2007), \#R45.
+\bibitem{LeSander2012} T.~A.~Le and J.~W.~Sander, \emph{Extremal energies of integral circulant graphs via multiplicativity}, Linear Algebra Appl.\ \textbf{437} (2012), 1408--1421.
+\bibitem{LiShiGutman2012} X.~Li, Y.~Shi, and I.~Gutman, \emph{Graph Energy}, Springer, New York, 2012.
+\bibitem{Roldan2026} D.~Rold\'an, \emph{Graph Energy Maximisation for Integral Circulant Graphs of Order $n = p^2 q^3$}, arXiv:2604.09491 (April 2026).
+\bibitem{SanderSander2011} J.~W.~Sander and T.~Sander, \emph{Integral circulant graphs of prime power order with maximal energy}, Linear Algebra Appl.\ \textbf{435} (2011), 3212--3232.
+\bibitem{SanderSander2013} J.~W.~Sander and T.~Sander, \emph{The exact maximal energy of integral circulant graphs with prime power order}, Contrib.\ Discrete Math.\ \textbf{8} (2013), no.~2, 19--40.
+\bibitem{So2006} W.~So, \emph{Integral circulant graphs}, Discrete Math.\ \textbf{306} (2006), 153--158.
+\end{thebibliography}
+
+\end{document}

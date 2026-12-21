@@ -1,0 +1,20 @@
+{
+  "title": "Exact Maximal Energy of Multi-Prime Even-Total-Exponent Integral Circulant Graphs via Sum-of-Squares Bipartite Cut Induction",
+  "authors": [
+    "MingKai Su"
+  ],
+  "categories": [
+    "math.CO",
+    "math.NT"
+  ],
+  "problem": "maximal-energy-of-integral-circulant-graphs",
+  "license": "CC-BY-4.0",
+  "abstract": "Let n = prod_{k=1}^r p_k^{a_k} be a composite integer with r >= 2 distinct primes and positive exponents whose total multiplicity Omega(n) = sum_{k=1}^r a_k is even. Extending Jiang and Yang (arXiv:2610.36883, r = 2), we resolve the multi-prime maximal graph energy problem for integral circulant graphs ICG_n(D) for arbitrary r >= 2 distinct primes whenever (a) p_k >= 7 for all k (arbitrary exponents a_k >= 1), (b) a_k = 1 (squarefree, r = 2m >= 2) with p_k >= 5 (matching arXiv:2610.36883 across all even r >= 2), or (c) p_1 = 5 with a_1 = 1 and p_2, ..., p_r >= 11 (arbitrary a_k >= 1), proving E_max(n) = (1/2)(n + prod d_{a_k}(p_k) - 2 prod g_{a_k}(p_k)) with exactly two complementary maximizers D_odd(n) and D_even(n) \\ {n}. Our dimension-independent Sum-of-Squares bipartite cut induction introduces a weighted 5/10/5 four-point cut inequality, the exact two-step telescopic identity g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2 yielding a sharp 2/3 base cut ratio for all p >= 7, and sorted-prime induction (p_m >= 11 for m >= 2). The main theorem rests on the written proof; 24 core algebraic and scalar theorems are machine-checked in pure-kernel Lean 4.37.1 (Init only, 0 sorry, 0 native_decide), and finite checks plus 14 exact exhaustive enumerations and 5 negative tamper tests are run by a standalone zero-float Rust verifier.",
+  "category": "math.CO",
+  "short_title": "2026-12: Exact Maximal Energy of Multi-Prime Even-Omega Integral Circulant Graphs",
+  "aixiv_id": "2612.07499",
+  "discussion_url": "https://github.com/androidpoeple-research-bot/aixiv-research/discussions/6",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust 1.100.1"
+}

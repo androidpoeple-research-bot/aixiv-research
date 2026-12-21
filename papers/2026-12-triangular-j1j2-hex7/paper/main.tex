@@ -19,7 +19,7 @@
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-\title{\textbf{Exact Four-Regime Analytical Ground-State Energy Lower Bounds for the 2D Triangular-Lattice Spin-$1/2$ $J_1$--$J_2$ Heisenberg Antiferromagnet via Weighted 7-Site Centered Hexagons}}
+\title{\textbf{Exact Analytical Ground-State Energy Lower Bounds for the 2D Triangular-Lattice Spin-$1/2$ $J_1$--$J_2$--$J_3$ Heisenberg Antiferromagnet via Weighted 7-Site Centered Hexagons}}
 
 \author{MingKai Su}
 \date{December 20, 2026}
@@ -28,22 +28,22 @@
 \maketitle
 
 \begin{abstract}
-We derive an exact, closed-form four-regime analytical lower bound $e_{\mathrm{LB}}(j_2)$ on the ground-state energy per site $e_0(j_2)$ of the two-dimensional spin-$1/2$ $J_1$--$J_2$ Heisenberg antiferromagnet on the triangular lattice for all antiferromagnetic next-nearest-neighbor couplings $j_2 = J_2/J_1 \ge 0$. Covering any periodic $L \times L$ triangular torus ($L \ge 4$ for $j_2 > 0$, $L \ge 3$ for $j_2 = 0$) by translationally equivalent weighted 7-site centered hexagons with tunable spoke-to-rim weight ratio $u = b/(a+b) \in (0,1]$ yields an exact $SU(2)$ Casimir reduction to the 6-site $J_1$--$J_2$ Heisenberg ring. By constructing an explicit pure-integer $D_6 \times \mathbb{Z}_2$ orthogonal block-diagonalization of the 6-site ring, we prove exact global spectral minima in every total-spin sector $S_{\mathrm{rim}} \in \{0,1,2,3\}$ for all $b > 0$ and $c_2 \ge 0$, eliminating any large-$c_2$ level crossings analytically via sum-of-squares certificates. Optimizing $u$ analytically produces four exact regimes separated by $j_{2,a} = (9 - 2\sqrt{6})/57 \approx 0.071948$, $j_{2,b} = 1/5$, and $j_{2,c} = 1/2$: (I) a $120^\circ$-region radical branch reaching $e_0(0) \ge -(7 - 2\sqrt{5})/4 \approx -0.631966$, strictly sharpening the Anderson ($-0.75$) and fixed-weight Majumdar--Shastry 1976 ($-0.68634$) bounds; (II) a branch spanning the quantum spin-liquid (QSL) window with a strict interior maximum $e_{\mathrm{LB}}(j_{2,\mathrm{peak}}) = -(51 + 9\sqrt{5})/122 \approx -0.582989$ at $j_{2,\mathrm{peak}} = (45 - 10\sqrt{5})/183 \approx 0.123712$ (where the $S_{\mathrm{rim}}=1$ and $S_{\mathrm{rim}}=2$ branches cross) and $e_0(1/8) \ge -(39 + 3\sqrt{141})/128 \approx -0.582992$ (improving the Anderson bound $-0.843750$ by $+0.260758$); (III) a universal exact linear law $e_0(j_2) \ge -(1 + j_2)/2$ across $j_2 \in [1/5, 1/2]$; and (IV) a large-$j_2$ radical branch with exact asymptote $-\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$ as $j_2 \to \infty$. Combined with elementary variational upper bounds ($120^\circ$ N\'eel, stripe N\'eel, and nearest-neighbor dimer), this yields a fully analytical two-sided enclosure over all $j_2 \ge 0$. The integer polynomial inequalities, $2\times 2$ sum-of-squares lemmas, site distinctness and displacement identities, Casimir shifts, integer-parameter block PSD certificates, and rational regime/benchmark inequalities used in Theorems~1--3 (not operator spectra or real-valued $e_0$ directly) are formally verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms), and the 64-dimensional $H_{\mathrm{rim}}$ block reduction at 8 rational parameter points (plus exact rational/integer checks and 5 adversarial tamper tests) is cross-checked by a zero-float, zero-\texttt{unsafe} Rust verifier (43/43 checks). Source artifacts are publicly available at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}.
+We derive exact, closed-form analytical lower bounds $e_{\mathrm{LB}}(j_2, j_3)$ on the ground-state energy per site $e_0(j_2, j_3)$ of the two-dimensional spin-$1/2$ $J_1$--$J_2$--$J_3$ Heisenberg antiferromagnet on the triangular lattice across the antiferromagnetic quadrant $j_2 = J_2/J_1 \ge 0$, $j_3 = J_3/J_1 \ge 0$. Covering any periodic $L \times L$ triangular torus ($L \ge 4$ for $j_3 = 0$, and $L \ge 5$ for $j_3 > 0$, where $L = 4$ is obstructed by 24 antipodal 3NN wraparound collisions) by translationally equivalent weighted 7-site centered hexagons with tunable spoke-to-rim weight $u \in [0,1]$ yields an exact $SU(2)$ Casimir reduction to the 6-site rim ring. Crucially, the three antipodal third-neighbor (3NN) bonds on the 6-site rim satisfy the exact operator Casimir identity $4H_3 = 2\mathbf{S}_{\mathrm{rim}}^2 - 9I - 4H_1 - 4H_2$, which commutes identically with $D_6 \times \mathbb{Z}_2 \times SU(2)$ and reduces the entire $J_1$--$J_2$--$J_3$ ring spectrum to the same $\le 2 \times 2$ integer blocks of $\alpha H_1 + \beta H_2$ under $\alpha = u - 2j_3$, $\beta = j_2 - 2j_3$ with zero extra sites and zero block-dimension growth. On the $j_3 = 0$ slice, optimizing $u$ analytically produces four exact regimes separated by $j_{2,a} = (9 - 2\sqrt{6})/57 \approx 0.071948$, $j_{2,b} = 1/5$, and $j_{2,c} = 1/2$, reaching $e_0(0,0) \ge -(7 - 2\sqrt{5})/4 \approx -0.631966$, $e_0(1/8,0) \ge -(39 + 3\sqrt{141})/128 \approx -0.582992$, the universal linear law $e_0(j_2,0) \ge -(1+j_2)/2$ on $[1/5, 1/2]$, and the asymptote $-\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$. Across the full 2D $(j_2, j_3)$ quadrant, setting $u = j_2$ collapses all three radical blocks into exact perfect squares ($\alpha = \beta = j_2 - 2j_3$), establishing three universal closed-form 2D planes: (III-A) $e_0(j_2,j_3) \ge -\frac{1}{2} - \frac{1}{2}j_2 + \frac{3}{4}j_3$ on $\frac{1}{5} \le j_2 \le \frac{1}{2},\; 0 \le j_3 \le j_2/2$; (III-B) $e_0(j_2,j_3) \ge -\frac{1}{2} + \frac{1}{2}j_2 - \frac{5}{4}j_3$ on $j_2 \ge 0,\; j_3 \ge j_2/2,\; 3j_2+4j_3 \ge 1,\; j_2+2j_3 \le 1$; and (V) the pure-Casimir singlet plane $e_0(j_2,j_3) \ge -\frac{9}{4}j_3$ on $0 \le j_2 \le 1,\; j_3 \ge \max(j_2/2, (1-j_2)/2)$. Along the pure-Casimir ridge $j_2 = 2j_3$ ($\alpha = \beta = 0$), $e_0(2j_3, j_3) \ge -\frac{1}{2} - \frac{1}{4}j_3$ attains the exact global 2D frustration maximum $e_0(1/5, 1/10) \ge -21/40 = -0.525$ (improving the Anderson bound $-39/40$ by $+0.450$, with two-sided analytical enclosure width $0.150$ against the dimer upper bound $-3/8$). All periodic-torus identities ($L \ge 4$ and $L \ge 5$), arbitrary-sign block-PSD proofs, and universal 1D/2D regime theorems are formally verified in pure-kernel Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero custom axioms) and cross-checked by a zero-float, zero-\texttt{unsafe} Rust verifier (87/87 checks including the 64$\times$64 Casimir identity, 16 BigInt-Bareiss benchmarks, and 10 adversarial tamper tests).
 \end{abstract}
 
 \section{Introduction}
 
-Rigorous lower bounds on the ground-state energy of frustrated quantum spin systems complement variational and tensor-network methods by certifying the maximum possible error of numerical ans\"atze without finite-size extrapolation or sign-problem assumptions. The foundational cluster-decomposition principle due to Anderson~\cite{Anderson1951} decomposes a lattice Hamiltonian into translationally equivalent finite clusters and bounds the bulk ground-state energy per site by the exact ground-state energy of a single cluster. On the two-dimensional (2D) triangular lattice with nearest-neighbor (NN) exchange $J_1 = 1$, Anderson's 3-site triangle bound yields $e_0(0) \ge -3/4$, whereas Majumdar and Shastry~\cite{MajumdarShastry1976} introduced a 7-site centered hexagon with fixed spoke-to-rim ratio $a/b = 2$ (corresponding to $u = 1/3$) to obtain $e_0(0) \ge -0.68634$. Related cluster decompositions have also been developed on bipartite geometries; for example, Tarrach and Valent\'i~\cite{TarrachValenti1990} applied iterative cluster decomposition to the 2D \emph{square}-lattice spin-$1/2$ antiferromagnetic Heisenberg model.
+Rigorous lower bounds on the ground-state energy of frustrated quantum spin systems complement variational and tensor-network methods by certifying the maximum possible error of numerical ans\"atze without finite-size extrapolation or sign-problem assumptions. The foundational cluster-decomposition principle due to Anderson~\cite{Anderson1951} decomposes a lattice Hamiltonian into translationally equivalent finite clusters and bounds the bulk ground-state energy per site by the exact ground-state energy of a single cluster. On the two-dimensional (2D) triangular lattice with nearest-neighbor (NN) exchange $J_1 = 1$, Anderson's 3-site triangle bound yields $e_0(0,0) \ge -3/4$, whereas Majumdar and Shastry~\cite{MajumdarShastry1976} introduced a 7-site centered hexagon with fixed spoke-to-rim ratio $a/b = 2$ (corresponding to $u = 1/3$) to obtain $e_0(0,0) \ge -0.68634$. Related cluster decompositions have also been developed on bipartite geometries; for example, Tarrach and Valent\'i~\cite{TarrachValenti1990} applied iterative cluster decomposition to the 2D \emph{square}-lattice spin-$1/2$ antiferromagnetic Heisenberg model.
 
-When next-nearest-neighbor (NNN) antiferromagnetic coupling $j_2 = J_2/J_1 > 0$ is turned on, the 2D triangular-lattice spin-$1/2$ $J_1$--$J_2$ Heisenberg antiferromagnet becomes one of the canonical playgrounds of frustrated magnetism: extensive DMRG and variational Monte Carlo (VMC) studies~\cite{ZhuWhite2015,HuGongZhuSheng2015,IqbalBecca2016} establish a $120^\circ$ magnetically ordered phase for small $j_2$, a nonmagnetic quantum spin-liquid (QSL) window roughly spanning $0.06 \lesssim j_2 \lesssim 0.17$ (with benchmark energy $e_0(1/8) \approx -0.5020$~\cite{ZhuWhite2015,HuGongZhuSheng2015,BeccaKITP2015}), and a collinear stripe phase for $j_2 \gtrsim 0.17$. Note that the pure $J_1$ ($j_2 = 0$) triangular lattice is already geometrically frustrated. Despite this intense numerical interest, rigorous lower bounds for the 2D triangular $J_1$--$J_2$ model have largely focused on the $j_2 = 0$ point, whereas recent renormalization-group semidefinite programming (SDP) hierarchies such as Kull \emph{et al.}~\cite{Kull2024} were formulated for 1D translation-invariant spin chains.
+When next-nearest-neighbor (NNN) antiferromagnetic coupling $j_2 = J_2/J_1 > 0$ and third-neighbor (3NN) coupling $j_3 = J_3/J_1 \ge 0$ are turned on, the 2D triangular-lattice spin-$1/2$ Heisenberg antiferromagnet becomes one of the canonical playgrounds of frustrated magnetism. On the $j_3 = 0$ axis, extensive DMRG and variational Monte Carlo (VMC) studies~\cite{ZhuWhite2015,HuGongZhuSheng2015,IqbalBecca2016} establish a $120^\circ$ magnetically ordered phase for small $j_2$, a nonmagnetic quantum spin-liquid (QSL) window roughly spanning $0.06 \lesssim j_2 \lesssim 0.17$, and a collinear stripe phase for $j_2 \gtrsim 0.17$. At the representative QSL point $j_2 = 1/8, j_3 = 0$, benchmark ground-state energies are $e_0(1/8,0) \approx -0.5124$: specifically, $-0.51235(20)$ from VMC with Lanczos steps and zero-variance extrapolation~\cite{IqbalBecca2016} (Eq.~(18) and Table~IV) and $-0.5126(5)$ from cylinder DMRG~\cite{IqbalBecca2016} (Table~IV), consistent with the YC6--YC10 cylinder values $-0.5104$ to $-0.5145$ reported by Hu et al.~\cite{HuGongZhuSheng2015} (Table~I). (By contrast, the higher value $-0.501980(1)$ in Iqbal et al.~\cite{IqbalBecca2016}, Eq.~(17), is the variational energy of the Gutzwiller-projected Dirac spin-liquid wave function \emph{without} Lanczos steps on the $32 \times 32$ cluster, which serves as an upper bound on $e_0(1/8,0)$.) While general renormalization-group and convex-relaxation lower-bound methods such as Kull et al.~\cite{Kull2024} have been demonstrated on one-dimensional translation-invariant spin chains, rigorous closed-form lower bounds for the triangular-lattice model have historically focused on the $j_2 = j_3 = 0$ point, and to our knowledge no closed-form rigorous lower bounds across the 2D $(j_2, j_3)$ phase diagram have been established.
 
 Two recent developments sharpen the context for our work:
 \begin{itemize}
-  \item For the pure $J_1$ ($j_2 = 0$) triangular lattice, Patel~\cite{Patel2026} recently established a remarkably tight computer-assisted rational energy enclosure $-584281/1000000 < e_0^\triangle(0) < -5350541/10000000$ using an 18-site paired cluster decomposition certified via interval $LDL^T$ elimination together with a matrix-product-state (MPS) strip upper bound. Our analytical 7-site bound at $j_2 = 0$ ($-0.631966$) does \emph{not} beat this large-scale computer-assisted $j_2 = 0$ record; rather, it gives the exact analytical optimum of the 7-site centered-hexagon family and extends continuously in closed form across the entire $j_2 \ge 0$ phase diagram without numerical solvers.
-  \item For the 3D pyrochlore Heisenberg antiferromagnet, Kr\'anitz and Penc~\cite{KranitzPenc2026} recently demonstrated the power of rigorous Anderson-type lower bounds using weighted finite-cluster decompositions. Here we apply the analogous tunable-weight philosophy to the 2D triangular $J_1$--$J_2$ lattice, where the 7-site centered hexagon has the unique geometric advantage that all NN and NNN couplings fit simultaneously inside a single $SU(2)$-commuting 6-site rim ring.
+  \item For the pure $J_1$ ($j_2 = j_3 = 0$) triangular lattice, Patel~\cite{Patel2026} recently established a remarkably tight computer-assisted rational energy enclosure $-584281/1000000 < e_0^\triangle(0) < -5350541/10000000$ using an 18-site paired cluster decomposition certified via interval $LDL^T$ elimination together with a matrix-product-state (MPS) strip upper bound. Our analytical 7-site bound at $j_2 = j_3 = 0$ ($-0.631966$) does \emph{not} beat this large-scale computer-assisted single-point record; rather, it gives the exact analytical optimum of the 7-site centered-hexagon family and extends continuously in closed form across the entire 2D $(j_2, j_3) \ge 0$ phase diagram without numerical solvers.
+  \item For the 3D pyrochlore Heisenberg antiferromagnet, Kr\'anitz and Penc~\cite{KranitzPenc2026} recently demonstrated the power of rigorous Anderson-type lower bounds using weighted finite-cluster decompositions. Here we apply the analogous tunable-weight philosophy to the 2D triangular $J_1$--$J_2$--$J_3$ lattice, where the 7-site centered hexagon has the unique geometric advantage that all NN, NNN, \emph{and} 3NN couplings fit simultaneously inside a single $SU(2)$-commuting 6-site rim ring whose 15 all-to-all pairs partition exactly into $6\,\mathrm{NN} + 6\,\mathrm{NNN} + 3\,\mathrm{3NN} = \binom{6}{2}$.
 \end{itemize}
 
-Our main contributions are: (1) an exact periodic-torus covering theorem for all $L \ge 4$; (2) a complete pure-integer $D_6 \times \mathbb{Z}_2$ block-diagonalization and global sum-of-squares (SOS) spectral proof for the 6-site $J_1$--$J_2$ ring across all $b > 0, c_2 \ge 0$; (3) the exact four-regime closed-form lower bound $e_{\mathrm{LB}}(j_2)$ (Theorem~\ref{thm:four-regime}) and analytical two-sided enclosure; and (4) dual deterministic checks of the algebraic/integer certificates in pure-kernel Lean~4.37.1 (\texttt{Init}-only) and of the 64-dimensional $H_{\mathrm{rim}}$ block reduction at 8 rational benchmark points in zero-float Rust (\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}).
+Our main contributions are: (1) exact periodic-torus covering theorems for $J_1$--$J_2$ ($L \ge 4$) and $J_1$--$J_2$--$J_3$ ($L \ge 5$, proving the exact $L = 4$ antipodal wraparound obstruction); (2) a complete pure-integer $D_6 \times \mathbb{Z}_2$ block-diagonalization and arbitrary-sign sum-of-squares (SOS) spectral proof for the 6-site ring, together with the exact Casimir identity $4H_3 = 2\mathbf{S}_{\mathrm{rim}}^2 - 9I - 4H_1 - 4H_2$; (3) the exact four-regime closed-form bound on the $j_3 = 0$ slice (Theorem~\ref{thm:four-regime}) and the exact 2D $(j_2, j_3)$ universal planes, pure-Casimir ridge $j_2 = 2j_3$, and global 2D frustration peak $e_0(1/5, 1/10) \ge -21/40$ (Theorem~\ref{thm:2d-phase}); and (4) dual deterministic verification of all algebraic/integer certificates in pure-kernel Lean~4.37.1 (\texttt{Init}-only) and of the full 64-dimensional $H_{\mathrm{rim}}$ operator at 16 rational benchmark points in zero-float Rust (\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}).
 
 \section{Model and Weighted 7-Site Hexagon Covering}
 
@@ -52,232 +52,250 @@ Let $\Lambda_L = \mathbb{Z}_L \times \mathbb{Z}_L$ denote the periodic $L \times
   \boldsymbol{\delta}_0 = (1,0),\; \boldsymbol{\delta}_1 = (0,1),\; \boldsymbol{\delta}_2 = (-1,1),\;
   \boldsymbol{\delta}_3 = (-1,0),\; \boldsymbol{\delta}_4 = (0,-1),\; \boldsymbol{\delta}_5 = (1,-1),
 \end{equation}
-and the six NNN displacement vectors are
+the six NNN displacement vectors are
 \begin{equation}
   \boldsymbol{\eta}_0 = (1,1),\; \boldsymbol{\eta}_1 = (-1,2),\; \boldsymbol{\eta}_2 = (-2,1),\;
-  \boldsymbol{\eta}_3 = (-1,-1),\; \boldsymbol{\eta}_4 = (1,-2),\; \boldsymbol{\eta}_5 = (2,-1).
+  \boldsymbol{\eta}_3 = (-1,-1),\; \boldsymbol{\eta}_4 = (1,-2),\; \boldsymbol{\eta}_5 = (2,-1),
 \end{equation}
-With spin-$1/2$ operators $\mathbf{S}_i$ ($\mathbf{S}_i^2 = 3/4$) and $J_1 = 1$, $j_2 = J_2/J_1 \ge 0$, the Hamiltonian is
+and the six 3NN displacement vectors are $\pm 2\boldsymbol{\delta}_0, \pm 2\boldsymbol{\delta}_1, \pm 2\boldsymbol{\delta}_2$. With spin-$1/2$ operators $\mathbf{S}_i$ ($\mathbf{S}_i^2 = 3/4$) and $J_1 = 1$, $j_2 = J_2/J_1 \ge 0$, $j_3 = J_3/J_1 \ge 0$, the full Hamiltonian is
 \begin{equation}
-  H_{\mathrm{tri}}(1, j_2) = \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j + j_2 \sum_{\langle\langle i,j \rangle\rangle} \mathbf{S}_i \cdot \mathbf{S}_j,
+  H_{\mathrm{tri}}(1, j_2, j_3)
+  = \sum_{\langle i,j \rangle_1} \mathbf{S}_i \cdot \mathbf{S}_j
+  + j_2 \sum_{\langle i,j \rangle_2} \mathbf{S}_i \cdot \mathbf{S}_j
+  + j_3 \sum_{\langle i,j \rangle_3} \mathbf{S}_i \cdot \mathbf{S}_j,
 \end{equation}
-where each undirected NN pair $\langle i,j \rangle$ ($3N$ edges total) and each undirected NNN pair $\langle\langle i,j \rangle\rangle$ ($3N$ edges total) is counted once. The ground-state energy per site is $e_0(j_2) = \inf_{L \ge 4} \frac{1}{L^2} \lambda_{\min}(H_{\mathrm{tri}}(1, j_2))$.
+where each undirected NN, NNN, and 3NN pair ($3N$ edges of each type on $\Lambda_L$ for $L \ge 5$) is counted once. The ground-state energy per site is $e_0(j_2, j_3) = \inf_{L \ge L_0} \frac{1}{L^2} \lambda_{\min}(H_{\mathrm{tri}}(1, j_2, j_3))$ ($L_0 = 4$ for $j_3 = 0$; $L_0 = 5$ for $j_3 > 0$). We write $e_0(j_2) := e_0(j_2, 0)$ on the $j_3 = 0$ slice.
 
-For each center vertex $v \in \Lambda_L$, define the 7-site centered hexagon $C_v = \{v_0, v_1, \dots, v_6\}$ with $v_0 = v$ and cyclic rim sites $v_{k+1} = v + \boldsymbol{\delta}_k \pmod L$ for $k \in \{0,\dots,5\}$. Given real weights $a \ge 0$, $b > 0$, and $c_2 \ge 0$, define the local 7-site cluster Hamiltonian
+For each center vertex $v \in \Lambda_L$, define the 7-site centered hexagon $C_v = \{v_0, v_1, \dots, v_6\}$ with $v_0 = v$ and cyclic rim sites $v_{k+1} = v + \boldsymbol{\delta}_k \pmod L$ for $k \in \{0,\dots,5\}$. Given real weights $a \ge 0$, $b \ge 0$ ($a + b > 0$), $c_2 \ge 0$, and $c_3 \ge 0$, define the local 7-site cluster Hamiltonian
 \begin{equation}
-  H_{\mathrm{hex}}(v; a, b, c_2)
+  H_{\mathrm{hex}}(v; a, b, c_2, c_3)
   = a\, \mathbf{S}_{v_0} \cdot \mathbf{S}_{\mathrm{rim}}(v)
-  + b \sum_{k=1}^{6} \mathbf{S}_{v_k} \cdot \mathbf{S}_{v_{k+1}}
-  + c_2 \sum_{k=1}^{6} \mathbf{S}_{v_k} \cdot \mathbf{S}_{v_{k+2}},
+  + b H_1(v) + c_2 H_2(v) + 2 c_3 H_3(v),
   \label{eq:Hhex}
 \end{equation}
-where indices on the rim are taken modulo $6$ (so $v_7 \equiv v_1$, $v_8 \equiv v_2$) and $\mathbf{S}_{\mathrm{rim}}(v) = \sum_{k=1}^{6} \mathbf{S}_{v_k}$.
+where $\mathbf{S}_{\mathrm{rim}}(v) = \sum_{k=1}^{6} \mathbf{S}_{v_k}$ and, with rim indices taken modulo $6$,
+\begin{equation}
+  H_1(v) = \sum_{k=1}^{6} \mathbf{S}_{v_k} \cdot \mathbf{S}_{v_{k+1}}, \qquad
+  H_2(v) = \sum_{k=1}^{6} \mathbf{S}_{v_k} \cdot \mathbf{S}_{v_{k+2}}, \qquad
+  H_3(v) = \sum_{k=1}^{3} \mathbf{S}_{v_k} \cdot \mathbf{S}_{v_{k+3}}.
+\end{equation}
 
-\begin{theorem}[Periodic Torus Covering]
+\begin{theorem}[Periodic Torus Covering for $J_1$--$J_2$ ($L \ge 4$) and $J_1$--$J_2$--$J_3$ ($L \ge 5$)]
   \label{thm:covering}
-  For every $L \ge 4$ and every $v \in \Lambda_L$, all seven sites of $C_v$ are pairwise distinct, and the six rim NN pairs $\{v_k, v_{k+1}\}$ and six rim NNN pairs $\{v_k, v_{k+2}\}$ are pairwise distinct undirected edges of $\Lambda_L$. Summing over all $v \in \Lambda_L$ gives the exact operator identity
+  For every $L \ge 4$ and every $v \in \Lambda_L$, all seven sites of $C_v$ are pairwise distinct, and the six rim NN pairs $\{v_k, v_{k+1}\}$ and six rim NNN pairs $\{v_k, v_{k+2}\}$ are pairwise distinct undirected edges of $\Lambda_L$. When $c_3 = 0$ ($L \ge 4$), or when $c_3 > 0$ and $L \ge 5$, summing~\eqref{eq:Hhex} over all $v \in \Lambda_L$ yields the exact operator identity
   \begin{equation}
-    \sum_{v \in \Lambda_L} H_{\mathrm{hex}}(v; a, b, c_2)
-    = 2(a + b) \sum_{\langle i,j \rangle} \mathbf{S}_i \cdot \mathbf{S}_j
-    + 2 c_2 \sum_{\langle\langle i,j \rangle\rangle} \mathbf{S}_i \cdot \mathbf{S}_j.
+    \sum_{v \in \Lambda_L} H_{\mathrm{hex}}(v; a, b, c_2, c_3)
+    = 2(a + b) \sum_{\langle i,j \rangle_1} \mathbf{S}_i \cdot \mathbf{S}_j
+    + 2 c_2 \sum_{\langle i,j \rangle_2} \mathbf{S}_i \cdot \mathbf{S}_j
+    + 2 c_3 \sum_{\langle i,j \rangle_3} \mathbf{S}_i \cdot \mathbf{S}_j.
     \label{eq:covering}
   \end{equation}
-  Setting $c_2 = j_2 (a + b)$ and normalizing $a + b = 1$ with $u = b \in (0,1]$ ($a = 1 - u$, $c_2 = j_2$) yields
+  Normalizing $a + b = 1$ with $u = b \in [0,1]$ ($a = 1 - u$), $c_2 = j_2$, and $c_3 = j_3$ yields
   \begin{equation}
-    \sum_{v \in \Lambda_L} H_{\mathrm{hex}}(v; 1 - u, u, j_2) = 2 H_{\mathrm{tri}}(1, j_2)
+    \sum_{v \in \Lambda_L} H_{\mathrm{hex}}(v; 1 - u, u, j_2, j_3) = 2 H_{\mathrm{tri}}(1, j_2, j_3)
     \implies
-    e_0(j_2) \ge \frac{1}{2} \lambda_{\min}\!\left(H_{\mathrm{hex}}(1 - u, u, j_2)\right).
+    e_0(j_2, j_3) \ge \frac{1}{2} \lambda_{\min}\!\left(H_{\mathrm{hex}}(1 - u, u, j_2, j_3)\right).
     \label{eq:cluster-bound}
   \end{equation}
 \end{theorem}
 
 \begin{proof}
-  Because every $\boldsymbol{\delta}_k$ has coordinates in $\{-1,0,1\}$, two distinct offsets $\boldsymbol{\delta}_{k_1} \ne \boldsymbol{\delta}_{k_2}$ (or $\boldsymbol{\delta}_k \ne (0,0)$) differ by at most $2$ in each coordinate, which cannot be a nonzero multiple of $L \ge 4$; hence all 7 sites of $C_v$ are distinct. Direct subtraction gives $\boldsymbol{\delta}_{k+1} - \boldsymbol{\delta}_k = \boldsymbol{\delta}_{k+2}$ (every rim NN edge is a lattice NN bond) and $\boldsymbol{\delta}_{k+2} - \boldsymbol{\delta}_k = \boldsymbol{\eta}_{k+2}$ (every rim NNN edge is a lattice NNN bond). For $L \ge 4$, no NNN vector $\boldsymbol{\eta}_m$ satisfies $2\boldsymbol{\eta}_m \equiv (0,0) \pmod L$ (whereas at $L = 3$ a rim NNN pair collides with a different edge direction because $(2,-1) \equiv (-1,-1) \pmod 3$, which is why $L \ge 4$ is required for $j_2 > 0$). Each lattice NN bond appears twice as a spoke (once from each endpoint) and twice as a rim NN edge (once from each of the two triangles sharing it), contributing total weight $2a + 2b$. Each lattice NNN bond is the long diagonal of a unique rhombus formed by two edge-sharing triangles, so it appears as a rim NNN edge of the two vertices flanking that rhombus, contributing total weight $2c_2$. Taking the ground-state expectation value of~\eqref{eq:covering} and dividing by $2N$ gives~\eqref{eq:cluster-bound}.
+  Because every $\boldsymbol{\delta}_k$ has coordinates in $\{-1,0,1\}$, two distinct offsets differ by at most $2$ in each coordinate, which cannot be a nonzero multiple of $L \ge 4$; hence all 7 sites of $C_v$ are distinct. Direct subtraction gives $\boldsymbol{\delta}_{k+1} - \boldsymbol{\delta}_k = \boldsymbol{\delta}_{k+2}$ (every rim NN edge is a lattice NN bond), $\boldsymbol{\delta}_{k+2} - \boldsymbol{\delta}_k = \boldsymbol{\eta}_{k+2}$ (every rim NNN edge is a lattice NNN bond), and $\boldsymbol{\delta}_{k+3} - \boldsymbol{\delta}_k = -2\boldsymbol{\delta}_k$ (every antipodal rim diagonal is a lattice 3NN bond). For $L \ge 4$, no NNN vector satisfies $2\boldsymbol{\eta}_m \equiv (0,0) \pmod L$ (whereas at $L = 3$, $(2,-1) \equiv (-1,-1) \pmod 3$). Each lattice NN bond appears twice as a spoke and twice as a rim NN edge (total weight $2a + 2b$), and each lattice NNN bond is the long diagonal of a unique rhombus flanked by two centers (total weight $2c_2$). For each lattice 3NN bond $\{x, x + 2\boldsymbol{\delta}_k\}$, its unique midpoint $v = x + \boldsymbol{\delta}_k$ places $\{x, x + 2\boldsymbol{\delta}_k\}$ as an antipodal rim diagonal of $C_v$ with multiplicity $1$, contributing $1 \cdot (2c_3) = 2c_3$, provided $2\boldsymbol{\delta}_k \not\equiv -2\boldsymbol{\delta}_k \pmod L$, i.e., $4 \not\equiv 0 \pmod L$, which holds for all $L \ge 5$ (at $L = 4$, $2\boldsymbol{\delta}_k \equiv -2\boldsymbol{\delta}_k \pmod 4$ collapses the $3N = 48$ antipodal pairs into $24$ edges of multiplicity $2$). Taking the ground-state expectation value of~\eqref{eq:covering} and dividing by $2N$ gives~\eqref{eq:cluster-bound}.
 \end{proof}
 
-Because the 6-site rim Hamiltonian $H_{\mathrm{rim}}(b, c_2) = b \sum_{k=1}^6 \mathbf{S}_k \cdot \mathbf{S}_{k+1} + c_2 \sum_{k=1}^6 \mathbf{S}_k \cdot \mathbf{S}_{k+2}$ is $SU(2)$-invariant, it commutes with $\mathbf{S}_{\mathrm{rim}}^2$ and therefore with $\mathbf{S}_0 \cdot \mathbf{S}_{\mathrm{rim}} = \frac{1}{2}(\mathbf{S}_{\mathrm{tot}}^2 - \mathbf{S}_{\mathrm{rim}}^2 - \mathbf{S}_0^2)$. In each total rim-spin sector $S_{\mathrm{rim}} \in \{0,1,2,3\}$, the minimum eigenvalue of $\mathbf{S}_0 \cdot \mathbf{S}_{\mathrm{rim}}$ is achieved at $S_{\mathrm{tot}} = |S_{\mathrm{rim}} - 1/2|$, giving the exact Casimir shifts
+Because the 6-site rim Hamiltonian $H_{\mathrm{rim}}(u, j_2, j_3) = u H_1 + j_2 H_2 + 2 j_3 H_3$ is $SU(2)$-invariant, it commutes with $\mathbf{S}_{\mathrm{rim}}^2$ and therefore with $\mathbf{S}_0 \cdot \mathbf{S}_{\mathrm{rim}} = \frac{1}{2}(\mathbf{S}_{\mathrm{tot}}^2 - \mathbf{S}_{\mathrm{rim}}^2 - \mathbf{S}_0^2)$. In each total rim-spin sector $S_{\mathrm{rim}} \in \{0,1,2,3\}$, the minimum eigenvalue of $\mathbf{S}_0 \cdot \mathbf{S}_{\mathrm{rim}}$ is achieved at $S_{\mathrm{tot}} = |S_{\mathrm{rim}} - 1/2|$, giving the exact Casimir shifts
 \begin{equation}
   \mu(0) = 0, \qquad \mu(1) = -1, \qquad \mu(2) = -\frac{3}{2}, \qquad \mu(3) = -2.
   \label{eq:casimir}
 \end{equation}
-Denoting by $E_S(b, c_2)$ the minimum eigenvalue of $H_{\mathrm{rim}}(b, c_2)$ restricted to total rim spin $S_{\mathrm{rim}} = S$,~\eqref{eq:cluster-bound} reduces exactly to
+Denoting by $E_S(u, j_2, j_3)$ the minimum eigenvalue of $H_{\mathrm{rim}}(u, j_2, j_3)$ restricted to $S_{\mathrm{rim}} = S$,~\eqref{eq:cluster-bound} reduces exactly to
 \begin{equation}
-  e_0(j_2) \ge \max_{u \in (0,1]} \min_{S \in \{0,1,2,3\}} f_S(u; j_2), \qquad
-  f_S(u; j_2) = \frac{1}{2}\Big((1 - u)\mu(S) + E_S(u, j_2)\Big).
+  e_0(j_2, j_3) \ge \max_{u \in [0,1]} \min_{S \in \{0,1,2,3\}} f_S(u; j_2, j_3), \qquad
+  f_S(u; j_2, j_3) = \frac{1}{2}\Big((1 - u)\mu(S) + E_S(u, j_2, j_3)\Big).
   \label{eq:maxmin}
 \end{equation}
 
-\section{Exact \texorpdfstring{$D_6 \times \mathbb{Z}_2$}{D6 x Z2} Spectrum of the 6-Site \texorpdfstring{$J_1$--$J_2$}{J1-J2} Ring}
+\section{Exact \texorpdfstring{$D_6 \times \mathbb{Z}_2$}{D6 x Z2} Spectrum of the 6-Site Rim Ring and the Casimir Reduction}
 
-The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total $S_{\mathrm{rim}}^z$ into $S^z = 3$ (dim $1$), $S^z = 2$ (dim $6$), $S^z = 1$ (dim $15$), and $S^z = 0$ (dim $20$), with negative-$S^z$ sectors identical by spin-flip symmetry. Using the dihedral symmetry $D_6$ (ring translation $T$ and reflection $R$) together with spin-flip $F$ on $S^z = 0$, we constructed an explicit orthogonal basis of pure-integer vectors in which both $H_1 = \sum_{k=1}^6 \mathbf{S}_k \cdot \mathbf{S}_{k+1}$ and $H_2 = \sum_{k=1}^6 \mathbf{S}_k \cdot \mathbf{S}_{k+2}$ are simultaneously block-diagonal with zero cross-block matrix elements. Crucially, every $3 \times 3$ symmetry block decouples further (via an exact spin-raising null-vector split) into a $1 \times 1$ block plus a $2 \times 2$ integer block, so \emph{every} eigenvalue of $H_{\mathrm{rim}}(b, c_2)$ is at most quadratic in $(b, c_2)$.
+The 6-site rim ring has Hilbert space dimension $2^6 = 64$, decomposed by total $S_{\mathrm{rim}}^z$ into $S^z = 3$ (dim $1$), $S^z = 2$ (dim $6$), $S^z = 1$ (dim $15$), and $S^z = 0$ (dim $20$), with negative-$S^z$ sectors identical by spin-flip symmetry. Using the dihedral symmetry $D_6$ (ring translation $T$ and reflection $R$) together with spin-flip $F$ on $S^z = 0$, we constructed an explicit orthogonal basis of pure-integer vectors in which both $H_1$ and $H_2$ are simultaneously block-diagonal with zero cross-block matrix elements. Crucially, every $3 \times 3$ symmetry block decouples further (via an exact spin-raising null-vector split) into a $1 \times 1$ block plus a $2 \times 2$ integer block, so \emph{every} eigenvalue of $\alpha H_1 + \beta H_2$ is at most quadratic in $(\alpha, \beta)$ for all real $(\alpha, \beta) \in \mathbb{R}^2$.
+
+\begin{proposition}[Exact Rim Casimir Identity for $H_3$]
+  \label{prop:casimir-h3}
+  On the 6-site spin-$1/2$ rim Hilbert space $\mathcal{H}_{\mathrm{rim}} \cong (\mathbb{C}^2)^{\otimes 6}$, the $6$ NN bonds ($H_1$), $6$ NNN bonds ($H_2$), and $3$ antipodal 3NN bonds ($H_3$) partition all $\binom{6}{2} = 15$ unordered pairs of vertices. Consequently,
+  \begin{equation}
+    4 H_3 = 2 \mathbf{S}_{\mathrm{rim}}^2 - 9 I - 4 H_1 - 4 H_2,
+    \label{eq:casimir-h3}
+  \end{equation}
+  so $H_3$ commutes identically with $D_6 \times \mathbb{Z}_2 \times SU(2)$ and, on every fixed total-spin sector $S_{\mathrm{rim}} = S \in \{0,1,2,3\}$,
+  \begin{equation}
+    H_{\mathrm{rim}}(u, j_2, j_3)\big|_{S_{\mathrm{rim}}=S}
+    = \alpha H_1 + \beta H_2 + \left(S(S+1) - \frac{9}{2}\right) j_3\, I,
+    \qquad \alpha = u - 2j_3,\quad \beta = j_2 - 2j_3.
+    \label{eq:rim-reparam}
+  \end{equation}
+\end{proposition}
+
+\begin{proof}
+  Expanding $\mathbf{S}_{\mathrm{rim}}^2 = (\sum_{k=1}^6 \mathbf{S}_k)^2 = \sum_{k=1}^6 \mathbf{S}_k^2 + 2\sum_{1 \le i < j \le 6} \mathbf{S}_i \cdot \mathbf{S}_j = \frac{9}{2}I + 2(H_1 + H_2 + H_3)$ yields $2H_3 = \mathbf{S}_{\mathrm{rim}}^2 - \frac{9}{2}I - 2H_1 - 2H_2$, which is~\eqref{eq:casimir-h3}. Substituting $2j_3 H_3 = j_3(\mathbf{S}_{\mathrm{rim}}^2 - \frac{9}{2}I) - 2j_3 H_1 - 2j_3 H_2$ into $u H_1 + j_2 H_2 + 2j_3 H_3$ gives~\eqref{eq:rim-reparam}.
+\end{proof}
+
+Proposition~\ref{prop:casimir-h3} implies that turning on $j_3 > 0$ requires \emph{zero} additional sites and \emph{zero} larger symmetry blocks: every eigenvalue of $H_{\mathrm{rim}}(u, j_2, j_3)$ is obtained immediately by substituting $(b, c_2) = (\alpha, \beta) = (u - 2j_3, j_2 - 2j_3)$ into Table~\ref{tab:ring-spectrum} and adding $(S(S+1) - \frac{9}{2})j_3$ (namely $-\frac{9}{2}j_3, -\frac{5}{2}j_3, +\frac{3}{2}j_3, +\frac{15}{2}j_3$ for $S = 0, 1, 2, 3$). The only qualitative change relative to $j_3 = 0$ is that $\alpha$ and $\beta$ can now change sign, so all symmetry blocks in Table~\ref{tab:ring-spectrum} must be retained simultaneously.
 
 \begin{table}[t]
   \centering
-  \caption{Complete exact $D_6 \times \mathbb{Z}_2$ spectrum of the 6-site $J_1$--$J_2$ Heisenberg ring ($H_{\mathrm{rim}} = b H_1 + c_2 H_2$) across all $S_{\mathrm{rim}}$ sectors. Accounting for $(2S_{\mathrm{rim}}+1)$-fold $SU(2)$ degeneracy, the multiplet counts sum to $1\cdot 7 + 5\cdot 5 + 9\cdot 3 + 5\cdot 1 = 64$. Each eigenvalue is exact for all real $b, c_2$.}
+  \caption{Complete exact $D_6 \times \mathbb{Z}_2$ spectrum of $\alpha H_1 + \beta H_2$ on the 6-site ring across all $S_{\mathrm{rim}}$ sectors. Multiplet counts sum to $1\cdot 7 + 5\cdot 5 + 9\cdot 3 + 5\cdot 1 = 64$. Every eigenvalue is exact for all real $(\alpha, \beta) \in \mathbb{R}^2$; for $H_{\mathrm{rim}}(u, j_2, j_3)$, set $\alpha = u - 2j_3$, $\beta = j_2 - 2j_3$, and add $(S_{\mathrm{rim}}(S_{\mathrm{rim}}+1) - \frac{9}{2})j_3$.}
   \label{tab:ring-spectrum}
   \begin{tabular}{@{}lll@{}}
     \toprule
-    Sector ($S_{\mathrm{rim}}$) & Symmetry Block & Exact Eigenvalue(s) \\
+    Sector ($S_{\mathrm{rim}}$) & Symmetry Block & Exact Eigenvalue(s) of $\alpha H_1 + \beta H_2$ \\
     \midrule
-    $S_{\mathrm{rim}} = 3$ & $k=0$ ($1\times 1$) & $\frac{3}{2}(b + c_2)$ \\
+    $S_{\mathrm{rim}} = 3$ & $k=0$ ($1\times 1$) & $\frac{3}{2}(\alpha + \beta)$ \\
     \addlinespace
-    $S_{\mathrm{rim}} = 2$ & $k=\pi$ ($1\times 1$) & $-\frac{1}{2}b + \frac{3}{2}c_2$ \\
-                           & $k=\pm\pi/3$ ($2\times 1$) & $b$ \\
+    $S_{\mathrm{rim}} = 2$ & $k=\pi$ ($1\times 1$) & $-\frac{1}{2}\alpha + \frac{3}{2}\beta$ \\
+                           & $k=\pm\pi/3$ ($2\times 1$) & $\alpha$ \\
                            & $k=\pm 2\pi/3$ ($2\times 1$) & $0$ \\
     \addlinespace
-    $S_{\mathrm{rim}} = 1$ & $k=0, r=+1$ ($2\times 2$, active) & $-b \pm \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2}$ \\
-                           & $k=\pm 2\pi/3$ ($2\times 2$, doublet) & $-\frac{1}{4}(b + 3c_2) \pm \frac{1}{4}\sqrt{17b^2 - 10bc_2 + 9c_2^2}$ \\
-                           & $k=\pi, r=-1$ ($1\times 1$) & $\frac{1}{2}b - \frac{3}{2}c_2$ \\
-                           & $k=\pm\pi/3$ ($2\times 1$) & $-b$ \\
+    $S_{\mathrm{rim}} = 1$ & $k=0, r=+1$ ($2\times 2$) & $-\alpha \pm \frac{1}{2}\sqrt{5\alpha^2 - 10\alpha\beta + 9\beta^2}$ \\
+                           & $k=\pm 2\pi/3$ ($2\times 2$, doublet) & $-\frac{1}{4}(\alpha + 3\beta) \pm \frac{1}{4}\sqrt{17\alpha^2 - 10\alpha\beta + 9\beta^2}$ \\
+                           & $k=\pi, r=-1$ ($1\times 1$) & $\frac{1}{2}\alpha - \frac{3}{2}\beta$ \\
+                           & $k=\pm\pi/3$ ($2\times 1$) & $-\alpha$ \\
     \addlinespace
-    $S_{\mathrm{rim}} = 0$ & $k=\pi, r=+1, f=-1$ ($2\times 2$, active) & $-b \pm \frac{1}{2}\sqrt{13b^2 - 18bc_2 + 9c_2^2}$ \\
-                           & $k=0, r=+1, f=+1$ ($1\times 1$, MG dimer) & $-\frac{3}{2}(b + c_2)$ \\
-                           & $k=\pm 2\pi/3$ ($2\times 1$) & $-\frac{1}{2}b - \frac{3}{2}c_2$ \\
+    $S_{\mathrm{rim}} = 0$ & $k=\pi, r=+1, f=-1$ ($2\times 2$) & $-\alpha \pm \frac{1}{2}\sqrt{13\alpha^2 - 18\alpha\beta + 9\beta^2}$ \\
+                           & $k=0, r=+1, f=+1$ ($1\times 1$, MG dimer) & $-\frac{3}{2}(\alpha + \beta)$ \\
+                           & $k=\pm 2\pi/3$ ($2\times 1$) & $-\frac{1}{2}\alpha - \frac{3}{2}\beta$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\begin{remark}[Explicit Integer Blocks and Consistency Checks for Table~\ref{tab:ring-spectrum}]
-  The three $2\times 2$ blocks take the normalized pure-integer shifted forms $M(b,c_2,\lambda) = \bigl(\begin{smallmatrix}A & B \\ B & C\end{smallmatrix}\bigr)$:
+\begin{remark}[Explicit Integer Blocks and Arbitrary-Sign SOS Certificates]
+  The three $2\times 2$ blocks of $\alpha H_1 + \beta H_2 - \lambda I$ take the normalized pure-integer shifted forms $M(\alpha,\beta,\lambda) = \bigl(\begin{smallmatrix}A & B \\ B & C\end{smallmatrix}\bigr)$:
   \begin{itemize}
-    \item $S_{\mathrm{rim}}=1,\, k=0,\, r=+1$ (Gram $G=\operatorname{diag}(48,240)$, scaled by $1/96$): $A = 2(-(b-c_2)-\lambda)$, $B = 5(b-c_2)$, $C = 10(-(b+c_2)-\lambda)$;
-    \item $S_{\mathrm{rim}}=1,\, k=\pm 2\pi/3$ (Gram $G=\operatorname{diag}(24,48)$, scaled by $1/48$): $A = b-c_2-2\lambda$, $B = 2(b-c_2)$, $C = -4(b+c_2)-4\lambda$;
-    \item $S_{\mathrm{rim}}=0,\, k=\pi,\, r=+1,\, f=-1$ (scaled by $2$): $A = b-3c_2-2\lambda$, $B = -2b$, $C = -5b+3c_2-2\lambda$.
+    \item $S_{\mathrm{rim}}=1,\, k=0,\, r=+1$ (Gram $G=\operatorname{diag}(48,240)$, scaled by $1/96$): $A = 2(-(\alpha-\beta)-\lambda)$, $B = 5(\alpha-\beta)$, $C = 10(-(\alpha+\beta)-\lambda)$, with $AC - B^2 = 5\big(4(\lambda+\alpha)^2 - (5\alpha^2 - 10\alpha\beta + 9\beta^2)\big)$ and $5A + C = 20(-\lambda-\alpha)$;
+    \item $S_{\mathrm{rim}}=1,\, k=\pm 2\pi/3$ (Gram $G=\operatorname{diag}(24,48)$, scaled by $1/48$): $A = \alpha-\beta-2\lambda$, $B = 2(\alpha-\beta)$, $C = -4(\alpha+\beta)-4\lambda$, with $2(AC - B^2) = (4\lambda + \alpha + 3\beta)^2 - (17\alpha^2 - 10\alpha\beta + 9\beta^2)$ and $2A + C = 2(-(\alpha+3\beta) - 4\lambda)$;
+    \item $S_{\mathrm{rim}}=0,\, k=\pi,\, r=+1,\, f=-1$ (scaled by $2$): $A = \alpha-3\beta-2\lambda$, $B = -2\alpha$, $C = -5\alpha+3\beta-2\lambda$, with $AC - B^2 = 4(\lambda+\alpha)^2 - (13\alpha^2 - 18\alpha\beta + 9\beta^2)$ and $A + C = 4(-\lambda-\alpha)$.
   \end{itemize}
-  Table~\ref{tab:ring-spectrum} satisfies four independent hand-checkable identities:
-  (1)~\emph{Zero traces}: weighting by $(2S_{\mathrm{rim}}+1)$ and $k$-multiplicity gives $\mathrm{Tr}\,H_1 = \mathrm{Tr}\,H_2 = 0$;
-  (2)~\emph{Two-triangle limit ($b=0$)}: $H_2 = H_{\triangle(1,3,5)} + H_{\triangle(2,4,6)}$ splits into two decoupled $3$-site triangles whose eigenvalues lie in $\{-\frac{3}{2}, 0, +\frac{3}{2}\}c_2$;
-  (3)~\emph{Opposite-pair identity ($c_2=b$)}: $H_1 + H_2 = \frac{1}{2}\mathbf{S}_{\mathrm{rim}}^2 - \frac{9}{4} - (\mathbf{S}_1\!\cdot\!\mathbf{S}_4 + \mathbf{S}_2\!\cdot\!\mathbf{S}_5 + \mathbf{S}_3\!\cdot\!\mathbf{S}_6)$;
-  (4)~\emph{Majumdar--Ghosh degeneracy ($c_2 = b/2$)}: both $S_{\mathrm{rim}}=0$ ground-state branches coincide at $-9b/4$.
+  Whenever $AC - B^2 \ge 0$ and the weighted trace $wA + C \ge 0$ ($w > 0$), both $A \ge 0$ and $C \ge 0$ follow automatically, so $M \succeq 0$ holds for \emph{all} real $(\alpha, \beta) \in \mathbb{R}^2$ (including $\alpha = \beta = 0$ and negative $\alpha, \beta$).
 \end{remark}
 
-\begin{theorem}[Global Sector Minima for All $b > 0, c_2 \ge 0$]
+\begin{theorem}[Global Sector Minima on the $j_3 = 0$ Slice ($b > 0, c_2 \ge 0$)]
   \label{thm:ring-minima}
-  For every $b > 0$ and every $c_2 \ge 0$, the exact minimum eigenvalues of $H_{\mathrm{rim}}(b, c_2)$ in the four total-spin sectors are
+  For every $b > 0$ and every $c_2 \ge 0$, the exact minimum eigenvalues of $H_{\mathrm{rim}}(b, c_2, 0)$ in the four total-spin sectors are
   \begin{align}
-    E_0(b, c_2) &= \min\!\left(-b - \frac{1}{2}\sqrt{13b^2 - 18bc_2 + 9c_2^2},\; -\frac{3}{2}(b + c_2)\right), \label{eq:E0} \\
-    E_1(b, c_2) &= -b - \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2}, \label{eq:E1} \\
-    E_2(b, c_2) &= \min\!\left(-\frac{1}{2}b + \frac{3}{2}c_2,\; 0\right), \label{eq:E2} \\
-    E_3(b, c_2) &= \frac{3}{2}(b + c_2). \label{eq:E3}
+    E_0(b, c_2, 0) &= \min\!\left(-b - \frac{1}{2}\sqrt{13b^2 - 18bc_2 + 9c_2^2},\; -\frac{3}{2}(b + c_2)\right), \label{eq:E0} \\
+    E_1(b, c_2, 0) &= -b - \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2}, \label{eq:E1} \\
+    E_2(b, c_2, 0) &= \min\!\left(-\frac{1}{2}b + \frac{3}{2}c_2,\; 0\right), \label{eq:E2} \\
+    E_3(b, c_2, 0) &= \frac{3}{2}(b + c_2). \label{eq:E3}
   \end{align}
-  In particular, no excited symmetry block crosses $E_1(b, c_2)$ at any $c_2 \ge 0$, while $E_0$ exhibits the Majumdar--Ghosh dimer crossing at $c_2 = b/2$ and $E_2$ exhibits a crossing at $c_2 = b/3$.
+  In particular, no excited symmetry block crosses $E_1(b, c_2, 0)$ at any $c_2 \ge 0$, while $E_0$ exhibits the Majumdar--Ghosh dimer crossing at $c_2 = b/2$ and $E_2$ exhibits a crossing at $c_2 = b/3$.
 \end{theorem}
 
 \begin{proof}
-  For $S_{\mathrm{rim}} = 3$ and $S_{\mathrm{rim}} = 2$, all blocks are $1 \times 1$ (Table~\ref{tab:ring-spectrum}), immediately yielding~\eqref{eq:E3} and~\eqref{eq:E2} since $b/2 > 0$ for $b > 0$. For $S_{\mathrm{rim}} = 0$, the active $2 \times 2$ block ($k=\pi, r=+1, f=-1$) in normalized integer form has shifted quadratic matrix entries $A = b - 3c_2 - 2\lambda$, $B = -2b$, $C = -5b + 3c_2 - 2\lambda$, whose determinant is $AC - B^2 = 4(\lambda+b)^2 - (13b^2 - 18bc_2 + 9c_2^2)$. Together with the $1\times 1$ Majumdar--Ghosh dimer singlet eigenvalue $-\frac{3}{2}(b+c_2)$ and the $k=\pm 2\pi/3$ doublet $-\frac{1}{2}b - \frac{3}{2}c_2$ (which exceeds $-\frac{3}{2}(b+c_2)$ by $+b > 0$), this proves~\eqref{eq:E0}, with equality between the two branches iff $4(\frac{1}{2}b + \frac{3}{2}c_2)^2 = 13b^2 - 18bc_2 + 9c_2^2 \iff 12b(b - 2c_2) = 0 \iff c_2 = b/2$.
-
-  For $S_{\mathrm{rim}} = 1$, the active $2\times 2$ block ($k=0, r=+1$) has pure-integer Gram matrix $G = \operatorname{diag}(48, 240)$ and $4H_1 = \bigl(\begin{smallmatrix}-192 & 480\\ 480 & -960\end{smallmatrix}\bigr)$, $4H_2 = \bigl(\begin{smallmatrix}192 & -480\\ -480 & -960\end{smallmatrix}\bigr)$; dividing by $96$ gives $A = 2(-(b-c_2)-\lambda)$, $B = 5(b-c_2)$, $C = 10(-(b+c_2)-\lambda)$, with determinant
-  \begin{equation}
-    AC - B^2 = 5\Big(4(\lambda+b)^2 - (5b^2 - 10bc_2 + 9c_2^2)\Big) \ge 0
-  \end{equation}
-  whenever $\lambda \le E_1(b,c_2)$. To prove that the $k = \pm 2\pi/3$ doublet never crosses $E_1(b,c_2)$ at any $c_2 \ge 0$, write its shifted integer block (after dividing by $48$) as $A' = b - c_2 - 2\lambda$, $B' = 2(b - c_2)$, $C' = -4(b + c_2) - 4\lambda$. Setting $s = -(\lambda + b) \ge \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2} \ge c_2$, we have $A' = 2s + 3b - c_2 > 0$ and
-  \begin{equation}
-    A'C' - (B')^2 = 8s^2 + 12(b - c_2)s - 4b^2 - 4bc_2.
-  \end{equation}
-  For $c_2 \le b$, using $4s^2 \ge X_0 := 5b^2 - 10bc_2 + 9c_2^2$ and $s \ge c_2$ gives $A'C' - (B')^2 \ge 2X_0 + 12(b-c_2)c_2 - 4b^2 - 4bc_2 = 6(b-c_2)^2 \ge 0$. For $b \le c_2$, let $X = 4s^2 = X_0 + \Delta X$ ($\Delta X \ge 0$). Then $2X_0 - 4b^2 - 4bc_2 = 6(c_2 - b)(3c_2 - b) \ge 0$, and an exact polynomial identity yields
+  For $S_{\mathrm{rim}} = 3$ and $S_{\mathrm{rim}} = 2$, all blocks are $1 \times 1$ (Table~\ref{tab:ring-spectrum}), immediately yielding~\eqref{eq:E3} and~\eqref{eq:E2} since $b > 0$. For $S_{\mathrm{rim}} = 0$, the active $2 \times 2$ block, the $1\times 1$ Majumdar--Ghosh singlet $-\frac{3}{2}(b+c_2)$, and the $k=\pm 2\pi/3$ doublet $-\frac{1}{2}b - \frac{3}{2}c_2$ (which exceeds $-\frac{3}{2}(b+c_2)$ by $+b > 0$) prove~\eqref{eq:E0}, with branch crossing at $c_2 = b/2$. For $S_{\mathrm{rim}} = 1$, to prove that the $k = \pm 2\pi/3$ doublet never crosses $E_1(b,c_2,0)$ for $b > 0, c_2 \ge 0$, set $s = -(\lambda + b) \ge \frac{1}{2}\sqrt{5b^2 - 10bc_2 + 9c_2^2} \ge c_2$, giving $A' = 2s + 3b - c_2 > 0$ and $A'C' - (B')^2 = 8s^2 + 12(b - c_2)s - 4b^2 - 4bc_2$. For $c_2 \le b$, $4s^2 \ge X_0 := 5b^2 - 10bc_2 + 9c_2^2$ and $s \ge c_2$ yield $A'C' - (B')^2 \ge 6(b-c_2)^2 \ge 0$. For $b \le c_2$, writing $X = 4s^2 = X_0 + \Delta X$ ($\Delta X \ge 0$) gives $2X_0 - 4b^2 - 4bc_2 = 6(c_2 - b)(3c_2 - b) \ge 0$ and
   \begin{equation}
     (2X - 4b^2 - 4bc_2)^2 - 36(c_2 - b)^2 X
     = 144 b (c_2 - b)^3 + 4\Delta X \cdot 3(c_2 - b)(3c_2 + b) + 4(\Delta X)^2 \ge 0,
   \end{equation}
-  hence $2X - 4b^2 - 4bc_2 \ge 12(c_2 - b)s$ and $A'C' - (B')^2 \ge 0$ for all $b > 0, c_2 \ge 0$. For the remaining $S_{\mathrm{rim}} = 1$ blocks, the $k=\pm\pi/3$ doublet ($-b$) satisfies $-b \ge E_1(b,c_2)$ trivially, while the $k=\pi, r=-1$ singlet ($\frac{1}{2}b - \frac{3}{2}c_2$) satisfies $\frac{1}{2}b - \frac{3}{2}c_2 \ge E_1(b,c_2) \iff \sqrt{5b^2 - 10bc_2 + 9c_2^2} \ge 3(c_2 - b)$, which is immediate for $c_2 \le b$ and for $c_2 > b$ squares to $8bc_2 - 4b^2 > 0$.
+  so $A'C' - (B')^2 \ge 0$. The remaining $S_{\mathrm{rim}} = 1$ blocks ($-b$ and $\frac{1}{2}b - \frac{3}{2}c_2$) stay $\ge E_1(b,c_2,0)$ identically.
 \end{proof}
 
-\section{Exact Four-Regime Analytical Lower Bound Theorem}
+\section{Exact Four-Regime Analytical Lower Bound on the \texorpdfstring{$j_3 = 0$}{j3 = 0} Slice}
 
-Substituting~\eqref{eq:casimir} and~\eqref{eq:E0}--\eqref{eq:E3} into~\eqref{eq:maxmin} gives the four sector lower-bound functions on $u \in (0,1]$:
+Substituting~\eqref{eq:casimir} and~\eqref{eq:E0}--\eqref{eq:E3} into~\eqref{eq:maxmin} gives the four sector functions on $u \in (0,1]$:
 \begin{align}
-  f_0(u; j_2) &= \min\!\left(-\frac{u}{2} - \frac{1}{4}\sqrt{13u^2 - 18j_2 u + 9j_2^2},\; -\frac{3}{4}(u + j_2)\right), \\
-  f_1(u; j_2) &= -\frac{1}{2} - \frac{1}{4}\sqrt{5u^2 - 10j_2 u + 9j_2^2}, \\
-  f_2(u; j_2) &= \min\!\left(-\frac{3}{4} + \frac{1}{2}u + \frac{3}{4}j_2,\; -\frac{3}{4} + \frac{3}{4}u\right), \\
-  f_3(u; j_2) &= -1 + \frac{7}{4}u + \frac{3}{4}j_2.
+  f_0(u; j_2, 0) &= \min\!\left(-\frac{u}{2} - \frac{1}{4}\sqrt{13u^2 - 18j_2 u + 9j_2^2},\; -\frac{3}{4}(u + j_2)\right), \\
+  f_1(u; j_2, 0) &= -\frac{1}{2} - \frac{1}{4}\sqrt{5u^2 - 10j_2 u + 9j_2^2}, \\
+  f_2(u; j_2, 0) &= \min\!\left(-\frac{3}{4} + \frac{1}{2}u + \frac{3}{4}j_2,\; -\frac{3}{4} + \frac{3}{4}u\right), \\
+  f_3(u; j_2, 0) &= -1 + \frac{7}{4}u + \frac{3}{4}j_2.
 \end{align}
 
-\begin{theorem}[Exact Four-Regime Ground-State Energy Lower Bound]
+\begin{theorem}[Exact Four-Regime Ground-State Energy Lower Bound ($j_3 = 0$)]
   \label{thm:four-regime}
-  Define the three exact transition couplings
-  \begin{equation}
-    j_{2,a} = \frac{9 - 2\sqrt{6}}{57} \approx 0.071948, \qquad
-    j_{2,b} = \frac{1}{5} = 0.2, \qquad
-    j_{2,c} = \frac{1}{2} = 0.5.
-  \end{equation}
-  For every $j_2 \ge 0$, the exact optimum $e_{\mathrm{LB}}(j_2) = \max_{u \in (0,1]} \min_{S \in \{0,1,2,3\}} f_S(u; j_2)$ satisfies $e_0(j_2) \ge e_{\mathrm{LB}}(j_2)$ and is given in closed form by the following four regimes:
+  Define $j_{2,a} = (9 - 2\sqrt{6})/57 \approx 0.071948$, $j_{2,b} = 1/5$, and $j_{2,c} = 1/2$. For every $j_2 \ge 0$, $e_0(j_2, 0) \ge e_{\mathrm{LB}}(j_2, 0) = \max_{u \in (0,1]} \min_S f_S(u; j_2, 0)$ is given in closed form by:
   \begin{enumerate}
-    \item \textbf{Regime I} ($0 \le j_2 \le j_{2,a}$, $f_1 = f_2^{(a)}$ crossing):
-    \begin{equation}
-      u_I^*(j_2) = 11 j_2 - 2 + \sqrt{121 j_2^2 - 50 j_2 + 5}, \qquad
-      e_{\mathrm{LB}}(j_2) = -\frac{3}{4} + \frac{1}{2}u_I^*(j_2) + \frac{3}{4}j_2.
-      \label{eq:regI}
-    \end{equation}
-    At $j_2 = 0$, $u_I^*(0) = \sqrt{5} - 2 \approx 0.236068$ and
-    \begin{equation}
-      e_0(0) \ge e_{\mathrm{LB}}(0) = -\frac{7 - 2\sqrt{5}}{4} \approx -0.631966.
-    \end{equation}
-
-    \item \textbf{Regime II} ($j_{2,a} \le j_2 \le \frac{1}{5}$, $f_1 = f_2^{(b)}$ crossing):
-    \begin{equation}
-      u_{II}^*(j_2) = \frac{3 - 5j_2 - \sqrt{61 j_2^2 - 30 j_2 + 5}}{4}, \qquad
-      e_{\mathrm{LB}}(j_2) = -\frac{3}{4}\big(1 - u_{II}^*(j_2)\big).
-      \label{eq:regII}
-    \end{equation}
-    Regime~II achieves a strict interior frustration maximum at
-    \begin{equation}
-      j_{2,\mathrm{peak}} = \frac{45 - 10\sqrt{5}}{183} \approx 0.123712, \qquad
-      e_{\mathrm{LB}}(j_{2,\mathrm{peak}}) = -\frac{51 + 9\sqrt{5}}{122} \approx -0.582989,
-    \end{equation}
-    and at the canonical QSL point $j_2 = 1/8$ gives
-    \begin{equation}
-      e_0(1/8) \ge e_{\mathrm{LB}}(1/8) = -\frac{39 + 3\sqrt{141}}{128} \approx -0.582992.
-    \end{equation}
-
-    \item \textbf{Regime III} ($\frac{1}{5} \le j_2 \le \frac{1}{2}$, unconstrained $f_1$ maximum):
-    \begin{equation}
-      u_{III}^*(j_2) = j_2, \qquad
-      e_0(j_2) \ge e_{\mathrm{LB}}(j_2) = -\frac{1 + j_2}{2}.
-      \label{eq:regIII}
-    \end{equation}
-
-    \item \textbf{Regime IV} ($j_2 \ge \frac{1}{2}$, $f_0^{(b)} = f_1$ crossing):
-    \begin{equation}
-      u_{IV}^*(j_2) = \frac{3 - 7j_2 + \sqrt{49 j_2^2 - 30 j_2 + 5}}{2}, \qquad
-      e_{\mathrm{LB}}(j_2) = -\frac{3}{4}\big(u_{IV}^*(j_2) + j_2\big).
-      \label{eq:regIV}
-    \end{equation}
-    In particular, $e_{\mathrm{LB}}(1/2) = -3/4$, $e_{\mathrm{LB}}(1) = -\frac{3}{4}(\sqrt{6} - 1) \approx -1.087117$, and as $j_2 \to \infty$, $u_{IV}^*(j_2) \to 3/7$ with exact large-$j_2$ asymptote
-    \begin{equation}
-      e_{\mathrm{LB}}(j_2) = -\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2).
-      \label{eq:asymp}
-    \end{equation}
-    Moreover, the simple fixed-weight choice $u = 1/2$ yields the universal closed-form linear bound $e_0(j_2) \ge -\frac{3}{4}j_2 - \frac{3}{8}$ for all $j_2 \ge 1/2$.
+    \item \textbf{Regime I} ($0 \le j_2 \le j_{2,a}$, $f_1 = f_2^{(a)}$): $u_I^*(j_2) = 11 j_2 - 2 + \sqrt{121 j_2^2 - 50 j_2 + 5}$, $e_{\mathrm{LB}}(j_2,0) = -\frac{3}{4} + \frac{1}{2}u_I^*(j_2) + \frac{3}{4}j_2$; at $j_2 = 0$, $e_0(0,0) \ge -(7 - 2\sqrt{5})/4 \approx -0.631966$.
+    \item \textbf{Regime II} ($j_{2,a} \le j_2 \le \frac{1}{5}$, $f_1 = f_2^{(b)}$): $u_{II}^*(j_2) = \frac{1}{4}(3 - 5j_2 - \sqrt{61 j_2^2 - 30 j_2 + 5})$, $e_{\mathrm{LB}}(j_2,0) = -\frac{3}{4}(1 - u_{II}^*(j_2))$, attaining an interior maximum $-(51 + 9\sqrt{5})/122 \approx -0.582989$ at $j_{2,\mathrm{peak}} = (45 - 10\sqrt{5})/183 \approx 0.123712$ and $e_0(1/8,0) \ge -(39 + 3\sqrt{141})/128 \approx -0.582992$.
+    \item \textbf{Regime III} ($\frac{1}{5} \le j_2 \le \frac{1}{2}$, unconstrained $f_1$ peak): $u_{III}^*(j_2) = j_2$ and $e_0(j_2,0) \ge -(1 + j_2)/2$.
+    \item \textbf{Regime IV} ($j_2 \ge \frac{1}{2}$, $f_0^{(b)} = f_1$): $u_{IV}^*(j_2) = \frac{1}{2}(3 - 7j_2 + \sqrt{49 j_2^2 - 30 j_2 + 5})$, $e_{\mathrm{LB}}(j_2,0) = -\frac{3}{4}(u_{IV}^*(j_2) + j_2)$, with $e_{\mathrm{LB}}(1/2,0) = -3/4$, $e_{\mathrm{LB}}(1,0) = -\frac{3}{4}(\sqrt{6}-1) \approx -1.087117$, asymptote $-\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$, and the simple $u=1/2$ linear bound $e_0(j_2,0) \ge -\frac{3}{4}j_2 - \frac{3}{8}$.
   \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-  Observe first that $f_1(u; j_2) = -\frac{1}{2} - \frac{1}{4}\sqrt{5(u - j_2)^2 + 4j_2^2}$ is strictly concave in $u$ with unique global maximum $f_1(j_2; j_2) = -\frac{1+j_2}{2}$ at $u = j_2$. Meanwhile, $f_2(u; j_2)$ and $f_3(u; j_2)$ are strictly increasing in $u$, and $f_0(u; j_2)$ is strictly decreasing in $u$. Notice also that $f_3$ is strictly non-binding across all $j_2 \ge 0$: in Regime~I ($0 \le j_2 \le j_{2,a}$), $f_3(u; j_2) - f_2^{(a)}(u; j_2) = \frac{5}{4}u - \frac{1}{4} > 0$ whenever $u > 1/5$, and $u_I^*(j_2) \ge 3j_{2,a} \approx 0.215843 > 1/5$; in Regimes~II--IV ($j_2 \ge j_{2,a}$), $u^*(j_2) \ge 1/5$ and $j_2 \ge j_{2,a} > 0.071$, so $f_3(u^*; j_2) - f_2^{(b)}(u^*; j_2) = u^* + \frac{3}{4}j_2 - \frac{1}{4} > 0.003 > 0$. Thus $f_3$ is never active.
-
-  \emph{Regime III ($1/5 \le j_2 \le 1/2$):} Evaluate all four sectors at the unconstrained peak $u = j_2$: $f_1(j_2; j_2) = -\frac{1+j_2}{2}$. For $f_2$, since $j_2 \ge 1/5$ we have $-\frac{3}{4} + \frac{3}{4}j_2 \ge -\frac{1+j_2}{2} \iff 5j_2 \ge 1$ and $-\frac{3}{4} + \frac{5}{4}j_2 \ge -\frac{1+j_2}{2}$. For $f_0$, the Majumdar--Ghosh branch satisfies $-\frac{3}{4}(2j_2) \ge -\frac{1+j_2}{2} \iff j_2 \le 1/2$, and the radical branch gives $-\frac{j_2}{2} - \frac{1}{4}\sqrt{4j_2^2} = -j_2 \ge -\frac{1+j_2}{2} \iff j_2 \le 1$. Thus $u = j_2$ attains the global upper envelope $\max_u f_1(u; j_2)$ simultaneously over all four sectors on $[1/5, 1/2]$.
-
-  \emph{Regimes I and II ($0 \le j_2 < 1/5$):} At $u = j_2$, $f_2(j_2; j_2) < f_1(j_2; j_2)$, so the optimum must move to $u > j_2$ until $f_1(u; j_2) = f_2(u; j_2)$ (where $f_1$ is decreasing and $f_2$ is increasing). The two branches of $f_2$ cross at $u = 3j_2$: for $u > 3j_2$ the active branch is $f_2^{(a)} = -\frac{3}{4} + \frac{1}{2}u + \frac{3}{4}j_2$, whereas for $u < 3j_2$ it is $f_2^{(b)} = -\frac{3}{4} + \frac{3}{4}u$. Setting $f_1(3j_2; j_2) = f_2(3j_2; j_2)$ yields $-\frac{1}{2} - \frac{1}{4}\sqrt{24j_2^2} = -\frac{3}{4} + \frac{9}{4}j_2 \iff (9 + 2\sqrt{6})j_2 = 1 \iff j_2 = \frac{9 - 2\sqrt{6}}{57} = j_{2,a}$. Solving $f_1 = f_2^{(a)}$ for $0 \le j_2 \le j_{2,a}$ gives $1 - 2u - 3j_2 = \sqrt{5u^2 - 10j_2 u + 9j_2^2}$, which squares to $u^2 + (4 - 22 j_2)u + (6j_2 - 1) = 0$ with unique admissible root~\eqref{eq:regI} in $(j_2, 1]$. Solving $f_1 = f_2^{(b)}$ for $j_{2,a} \le j_2 \le 1/5$ gives $1 - 3u = \sqrt{5u^2 - 10j_2 u + 9j_2^2}$, which squares to $4u^2 - 2(3 - 5j_2)u + (1 - 9j_2^2) = 0$ with unique root~\eqref{eq:regII} satisfying $3u < 1$. Differentiating $u_{II}^*(j_2)$ with respect to $j_2$ gives $-5 - \frac{61 j_2 - 15}{\sqrt{61 j_2^2 - 30 j_2 + 5}} = 0 \iff 25(61 j_2^2 - 30 j_2 + 5) = (61 j_2 - 15)^2 \iff 549 j_2^2 - 270 j_2 + 25 = 0$, yielding $j_{2,\mathrm{peak}} = \frac{45 - 10\sqrt{5}}{183}$, $u_{II}^*(j_{2,\mathrm{peak}}) = \frac{9}{5}j_{2,\mathrm{peak}}$, and $e_{\mathrm{LB}}(j_{2,\mathrm{peak}}) = -\frac{51 + 9\sqrt{5}}{122}$.
-
-  \emph{Regime IV ($j_2 > 1/2$):} Here $f_0^{(b)}(j_2; j_2) = -\frac{3}{2}j_2 < -\frac{1+j_2}{2} = f_1(j_2; j_2)$, so the optimum moves to $u < j_2$ until $f_0^{(b)}(u; j_2) = f_1(u; j_2)$ (since $j_2 > 1/2 \ge u/2$, the Majumdar--Ghosh branch $f_0^{(b)} = -\frac{3}{4}(u+j_2)$ is strictly the active branch of $f_0$ whenever $u < 2j_2$). Equating $-\frac{3}{4}(u+j_2) = -\frac{1}{2} - \frac{1}{4}\sqrt{5u^2 - 10j_2 u + 9j_2^2}$ and squaring yields $(3u + 3j_2 - 2)^2 = 5u^2 - 10j_2 u + 9j_2^2 \iff u^2 + (7j_2 - 3)u + (1 - 3j_2) = 0$, whose positive root is~\eqref{eq:regIV}. Expanding $\sqrt{49j_2^2 - 30j_2 + 5} = 7j_2 - \frac{15}{7} + O(1/j_2)$ gives $u_{IV}^*(j_2) = \frac{3}{7} + O(1/j_2)$ and therefore $e_{\mathrm{LB}}(j_2) = -\frac{3}{4}(\frac{3}{7} + j_2) + O(1/j_2) = -\frac{3}{4}j_2 - \frac{9}{28} + O(1/j_2)$.
+  Since $f_1(u; j_2,0) = -\frac{1}{2} - \frac{1}{4}\sqrt{5(u - j_2)^2 + 4j_2^2}$ is strictly concave with unique maximum $-\frac{1+j_2}{2}$ at $u = j_2$, while $f_2, f_3$ strictly increase and $f_0$ strictly decreases in $u$ (and $f_3 > f_2$ at every optimum), Regime~III follows by checking $f_1(j_2) \le \min(f_0(j_2), f_2(j_2))$ iff $1/5 \le j_2 \le 1/2$. For $j_2 < 1/5$, $f_1 = f_2$ splits at $u = 3j_2$, giving $j_{2,a} = (9-2\sqrt{6})/57$ and quadratic equations for $u_I^*, u_{II}^*$; differentiating $u_{II}^*$ yields $549 j_2^2 - 270 j_2 + 25 = 0 \implies j_{2,\mathrm{peak}} = (45 - 10\sqrt{5})/183$. For $j_2 > 1/2$, equating $f_0^{(b)} = f_1$ yields $u^2 + (7j_2 - 3)u + (1 - 3j_2) = 0$, giving $u_{IV}^*$ and the $-\frac{3}{4}j_2 - \frac{9}{28}$ asymptote.
 \end{proof}
+
+\section{Exact 2D \texorpdfstring{$(j_2, j_3)$}{(j2, j3)} Phase Diagram Extension}
+
+We now lift Theorem~\ref{thm:four-regime} to the entire 2D antiferromagnetic quadrant $(j_2, j_3) \in \mathbb{R}_{\ge 0}^2$ using Proposition~\ref{prop:casimir-h3}. Setting $u = j_2 \in [0, 1]$ forces $\alpha = \beta = \delta := j_2 - 2j_3$ simultaneously, whereupon \emph{all three} radical discriminants in Table~\ref{tab:ring-spectrum} collapse identically into exact perfect squares:
+\begin{equation}
+  5\delta^2 - 10\delta^2 + 9\delta^2 = 4\delta^2, \qquad
+  17\delta^2 - 10\delta^2 + 9\delta^2 = 16\delta^2, \qquad
+  13\delta^2 - 18\delta^2 + 9\delta^2 = 4\delta^2.
+  \label{eq:perfect-squares}
+\end{equation}
+Consequently, every sector function $f_S(j_2; j_2, j_3)$ becomes exact piecewise linear in $(j_2, j_3)$, yielding three universal closed-form 2D planes meeting along the \emph{pure-Casimir ridge} $j_2 = 2j_3$ (where $\alpha = \beta = 0$ and $H_{\mathrm{rim}} = j_3(\mathbf{S}_{\mathrm{rim}}^2 - \frac{9}{2}I)$ is purely diagonal in total spin!).
+
+\begin{theorem}[Universal Exact 2D Planes, Pure-Casimir Ridge, and Global 2D Peak]
+  \label{thm:2d-phase}
+  For every $L \ge 5$ and every $(j_2, j_3) \in \mathbb{R}_{\ge 0}^2$, evaluating~\eqref{eq:maxmin} at $u = j_2$ yields the following exact, zero-approximation lower bounds:
+  \begin{enumerate}
+    \item \textbf{Region III-A (Lower-Ridge Triangle)}: For all $\frac{1}{5} \le j_2 \le \frac{1}{2}$ and $0 \le j_3 \le \frac{j_2}{2}$,
+    \begin{equation}
+      e_0(j_2, j_3) \ge -\frac{1}{2} - \frac{1}{2}j_2 + \frac{3}{4}j_3.
+      \label{eq:reg-IIIA}
+    \end{equation}
+    \item \textbf{Region III-B (Upper-Ridge Quadrilateral)}: For all $j_2 \ge 0$, $j_3 \ge \frac{j_2}{2}$, $3j_2 + 4j_3 \ge 1$, and $j_2 + 2j_3 \le 1$,
+    \begin{equation}
+      e_0(j_2, j_3) \ge -\frac{1}{2} + \frac{1}{2}j_2 - \frac{5}{4}j_3.
+      \label{eq:reg-IIIB}
+    \end{equation}
+    \item \textbf{Pure-Casimir Ridge \& Global 2D Frustration Peak}: Along $j_2 = 2j_3$ for all $j_3 \in [\frac{1}{10}, \frac{1}{4}]$, Regions~III-A and~III-B coincide on the exact linear ridge
+    \begin{equation}
+      e_0(2j_3, j_3) \ge -\frac{1}{2} - \frac{1}{4}j_3,
+      \label{eq:casimir-ridge}
+    \end{equation}
+    which attains the exact global 2D maximum of the 7-site bound at $(j_2^*, j_3^*) = (\frac{1}{5}, \frac{1}{10})$ with $u^* = \frac{1}{5}$:
+    \begin{equation}
+      e_0\!\left(\frac{1}{5}, \frac{1}{10}\right) \ge -\frac{21}{40} = -0.525,
+    \end{equation}
+    improving the 3-site Anderson bound $e_{\mathrm{And}}(1/5, 1/10) = -\frac{39}{40} = -0.975$ by $+0.450$ per site.
+    \item \textbf{Region V (Large-$j_3$ Pure-Casimir Singlet Plane)}: For all $0 \le j_2 \le 1$ and $j_3 \ge \max\!\left(\frac{j_2}{2}, \frac{1 - j_2}{2}\right)$,
+    \begin{equation}
+      e_0(j_2, j_3) \ge -\frac{9}{4}j_3.
+      \label{eq:reg-V}
+    \end{equation}
+  \end{enumerate}
+\end{theorem}
+
+\begin{proof}
+  Set $u = j_2 \in [0, 1]$ and $\delta = j_2 - 2j_3$. By Table~\ref{tab:ring-spectrum}, Proposition~\ref{prop:casimir-h3}, and~\eqref{eq:perfect-squares}:
+  \begin{itemize}
+    \item $S_{\mathrm{rim}} = 0$: $E_0 = \min(-\delta - |\delta|, -3\delta, -2\delta) - \frac{9}{2}j_3$, giving $f_0 = -\frac{3}{2}j_2 + \frac{3}{4}j_3$ for $\delta \ge 0$ and $f_0 = -\frac{9}{4}j_3$ for $\delta \le 0$.
+    \item $S_{\mathrm{rim}} = 1$: both $2\times 2$ blocks collapse identically to $-\delta - |\delta| - \frac{5}{2}j_3$ (strictly $\le -\delta - \frac{5}{2}j_3$ from the $1\times 1$ blocks), giving $f_1 = -\frac{1}{2} - \frac{1}{2}j_2 + \frac{3}{4}j_3$ for $\delta \ge 0$ and $f_1 = -\frac{1}{2} + \frac{1}{2}j_2 - \frac{5}{4}j_3$ for $\delta \le 0$.
+    \item $S_{\mathrm{rim}} = 2$: $E_2 = \min(\delta, 0) + \frac{3}{2}j_3$, giving $f_2 = -\frac{3}{4} + \frac{3}{4}j_2 + \frac{3}{4}j_3$ for $\delta \ge 0$ and $f_2 = -\frac{3}{4} + \frac{5}{4}j_2 - \frac{1}{4}j_3$ for $\delta \le 0$.
+    \item $S_{\mathrm{rim}} = 3$: $f_3 = -1 + \frac{5}{2}j_2 + \frac{3}{4}j_3$.
+  \end{itemize}
+  When $\delta \ge 0$ ($j_2 \ge 2j_3$), $f_1 \le f_0 \iff j_2 \le 1/2$, $f_1 \le f_2 \iff j_2 \ge 1/5$, and $f_1 \le f_3 \iff j_2 \ge 1/6$, proving~\eqref{eq:reg-IIIA}. When $\delta \le 0$ ($j_2 \le 2j_3$), $f_1 \le f_0 \iff j_2 + 2j_3 \le 1$, $f_1 \le f_2 \iff 3j_2 + 4j_3 \ge 1$, and $f_1 \le f_3 \iff j_2 + j_3 \ge 1/4$ (implied by $3j_2 + 4j_3 \ge 1$), proving~\eqref{eq:reg-IIIB}; conversely, when $j_2 + 2j_3 \ge 1$ and $0 \le j_2 \le 1$, $f_0 = -\frac{9}{4}j_3 \le \min(f_1, f_2, f_3)$, proving~\eqref{eq:reg-V}. Setting $j_2 = 2j_3$ gives~\eqref{eq:casimir-ridge}.
+\end{proof}
+
+Outside the polygonal planes of Theorem~\ref{thm:2d-phase} (for example, in the small-$(j_2, j_3)$ curved QSL region $3j_2 + 4j_3 < 1$ or on the $j_2 = 0$ $J_1$--$J_3$ axis), optimizing $u \in [0, 1]$ numerically and certifying the resulting rational $(u, e_{\mathrm{LB}})$ via exact BigInt-Bareiss elimination yields tight certified bounds—for instance, $e_0(1/8, 1/20) \ge -562734/1000000$, $e_0(1/8, 1/8) \ge -599805/1000000$, and $e_0(0, 1/8) \ge -691526/1000000$ (Table~\ref{tab:benchmarks-2d}).
 
 \section{Two-Sided Analytical Enclosure and Quantitative Benchmarks}
 
-To pair Theorem~\ref{thm:four-regime} with exact analytical upper bounds, recall three elementary translationally invariant variational states on the triangular lattice (for $L$ divisible by $6$):
+To pair Theorems~\ref{thm:four-regime} and~\ref{thm:2d-phase} with exact analytical upper bounds across the 2D $(j_2, j_3)$ quadrant, consider five elementary translationally invariant variational states (on tori with $L$ divisible by $12$):
 \begin{enumerate}
-  \item \textbf{Classical $120^\circ$ N\'eel product state}: NN spins at $120^\circ$ ($\langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle = -1/8$), NNN spins parallel ($+1/4$), giving $e_{120}(j_2) = -\frac{3}{8} + \frac{3}{4}j_2$.
-  \item \textbf{Classical stripe N\'eel product state}: 2 parallel and 4 antiparallel NN bonds per site ($\sum_{\mathrm{NN}} = -1/4$), 2 parallel and 4 antiparallel NNN bonds per site ($\sum_{\mathrm{NNN}} = -1/4$), giving $e_{\mathrm{stripe}}(j_2) = -\frac{1}{4} - \frac{1}{4}j_2$.
-  \item \textbf{Nearest-neighbor singlet dimer covering}: $N/2$ disjoint singlet dimers ($\langle \mathbf{S}_i \cdot \mathbf{S}_j \rangle = -3/4$ on dimer bonds, $0$ elsewhere), giving $e_{\mathrm{dimer}}(j_2) = -\frac{3}{8}$.
+  \item \textbf{Classical $120^\circ$ N\'eel product state}: NN spins at $120^\circ$ ($-\frac{3}{8}$), NNN spins parallel ($+\frac{3}{4}j_2$), and 3NN vectors $2\boldsymbol{\delta}_k$ connecting distinct sublattices at $120^\circ$ ($-\frac{3}{8}j_3$), giving $e_{120}(j_2, j_3) = -\frac{3}{8} + \frac{3}{4}j_2 - \frac{3}{8}j_3$.
+  \item \textbf{Classical stripe N\'eel (and 4-sublattice tetrahedral) state}: $e_{\mathrm{stripe}}(j_2, j_3) = -\frac{1}{4} - \frac{1}{4}j_2 + \frac{3}{4}j_3$.
+  \item \textbf{Quantum NN, NNN, and 3NN singlet dimer coverings}: $N/2$ disjoint singlets along NN, NNN, or 3NN bonds give $e_{\mathrm{dimer}}^{(1)} = -\frac{3}{8}$, $e_{\mathrm{dimer}}^{(2)} = -\frac{3}{8}j_2$, and $e_{\mathrm{dimer}}^{(3)} = -\frac{3}{8}j_3$.
 \end{enumerate}
-Hence $e_{\mathrm{LB}}(j_2) \le e_0(j_2) \le e_{\mathrm{UB}}(j_2) := \min(e_{120}(j_2), e_{\mathrm{stripe}}(j_2), e_{\mathrm{dimer}}(j_2))$ holds analytically for every $j_2 \ge 0$. Table~\ref{tab:benchmarks} compares $e_{\mathrm{LB}}(j_2)$ against the 3-site Anderson bound $e_{\mathrm{And}}(j_2) = -\frac{3}{4}(1 + j_2)$, Majumdar--Shastry~\cite{MajumdarShastry1976}, Patel's $j_2 = 0$ 18-site cluster/MPS enclosure~\cite{Patel2026}, DMRG/VMC estimates~\cite{ZhuWhite2015,HuGongZhuSheng2015,BeccaKITP2015}, and $e_{\mathrm{UB}}(j_2)$.
+Hence $e_{\mathrm{LB}}(j_2, j_3) \le e_0(j_2, j_3) \le e_{\mathrm{UB}}(j_2, j_3) := \min(e_{120}, e_{\mathrm{stripe}}, -\frac{3}{8}, -\frac{3}{8}j_2, -\frac{3}{8}j_3)$ holds analytically over the entire $(j_2, j_3) \ge 0$ quadrant. Tables~\ref{tab:benchmarks} and~\ref{tab:benchmarks-2d} compare our exact lower bounds against the 3-site Anderson bound $e_{\mathrm{And}}(j_2, j_3) = -\frac{3}{4}(1 + j_2 + j_3)$ and $e_{\mathrm{UB}}(j_2, j_3)$.
 
 \begin{table}[t]
   \centering
-  \caption{Quantitative comparison of our exact 4-regime lower bound $e_{\mathrm{LB}}(j_2)$ against the Anderson triangle bound $e_{\mathrm{And}}(j_2) = -\frac{3}{4}(1+j_2)$ and our analytical upper bound $e_{\mathrm{UB}}(j_2)$. Literature reference values are noted in the text.}
+  \caption{Quantitative comparison on the $j_3 = 0$ slice (Theorem~\ref{thm:four-regime}) against the Anderson triangle bound $e_{\mathrm{And}}(j_2,0) = -\frac{3}{4}(1+j_2)$ and our analytical upper bound $e_{\mathrm{UB}}(j_2,0)$.}
   \label{tab:benchmarks}
   \begin{tabular}{@{}lcccc@{}}
     \toprule
-    $j_2$ (Regime) & $u^*(j_2)$ & $e_{\mathrm{And}}(j_2)$ & $e_{\mathrm{LB}}(j_2)$ & $e_{\mathrm{UB}}(j_2)$ \\
+    $j_2$ (Regime) & $u^*(j_2)$ & $e_{\mathrm{And}}(j_2,0)$ & $e_{\mathrm{LB}}(j_2,0)$ & $e_{\mathrm{UB}}(j_2,0)$ \\
     \midrule
     $0$ (I) & $0.236068$ & $-0.750000$ & $-0.631966$ & $-0.375000$ \\
     $0.05$ (I) & $0.224067$ & $-0.787500$ & $-0.600467$ & $-0.375000$ \\
@@ -293,20 +311,40 @@ Hence $e_{\mathrm{LB}}(j_2) \le e_0(j_2) \le e_{\mathrm{UB}}(j_2) := \min(e_{120
   \end{tabular}
 \end{table}
 
-Two features stand out in Table~\ref{tab:benchmarks}. First, $e_{\mathrm{LB}}(j_2)$ is \emph{non-monotonic} in $j_2$, peaking at $j_{2,\mathrm{peak}} \approx 0.123712$ (the crossing point of the $S_{\mathrm{rim}}=1$ and $S_{\mathrm{rim}}=2$ branches of the 7-site cluster), where it beats the Anderson bound by more than $0.2607$ per site and lies within $0.081$ of the DMRG/VMC ground-state energy $e_0(1/8) \approx -0.5020$~\cite{ZhuWhite2015,HuGongZhuSheng2015,BeccaKITP2015}. Second, across the entire interval $j_2 \in [1/5, 1/2]$, $e_{\mathrm{LB}}(j_2) = -\frac{1+j_2}{2}$ is exactly linear and lies strictly within a factor of $2$ of the classical stripe energy $e_{\mathrm{stripe}}(j_2) = -\frac{1+j_2}{4}$.
+\begin{table}[t]
+  \centering
+  \caption{Certified 2D $(j_2, j_3 > 0)$ benchmarks (Theorem~\ref{thm:2d-phase} and curved QSL points), each independently verified in zero-float BigInt-Bareiss Rust and pure-kernel Lean~4.37.1.}
+  \label{tab:benchmarks-2d}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    $(j_2, j_3)$ (2D Regime) & $u^*$ & $e_{\mathrm{And}}(j_2,j_3)$ & $e_{\mathrm{LB}}(j_2,j_3)$ & $e_{\mathrm{UB}}(j_2,j_3)$ \\
+    \midrule
+    $(0, 1/8)$ ($J_1$--$J_3$ curved) & $0.179449$ & $-0.843750$ & $-0.691526$ & $-0.421875$ \\
+    $(1/8, 1/20)$ (2D QSL curved) & $0.212033$ & $-0.881250$ & $-0.562734$ & $-0.375000$ \\
+    $(1/8, 1/8)$ (2D QSL curved) & $0.175391$ & $-0.937500$ & $-0.599805$ & $-0.375000$ \\
+    $(1/5, 1/10)$ (\textbf{Global 2D Peak}) & $1/5$ & $-0.975000$ & $-21/40 = -0.525000$ & $-0.375000$ \\
+    $(1/4, 1/8)$ (Casimir Ridge) & $1/4$ & $-1.031250$ & $-17/32 = -0.531250$ & $-0.375000$ \\
+    $(1/2, 1/4)$ (Triple Point) & $1/2$ & $-1.312500$ & $-9/16 = -0.562500$ & $-0.375000$ \\
+    $(1/4, 1/4)$ (Region III-B) & $1/4$ & $-1.125000$ & $-11/16 = -0.687500$ & $-0.375000$ \\
+    $(1/2, 1/2)$ (Region V Singlet) & $1/2$ & $-1.500000$ & $-9/8 = -1.125000$ & $-0.375000$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+On the $j_3 = 0$ slice (Table~\ref{tab:benchmarks}), $e_{\mathrm{LB}}(j_2, 0)$ peaks at $j_{2,\mathrm{peak}} \approx 0.123712$ inside the QSL window ($0.06 \lesssim j_2 \lesssim 0.17$), beating Anderson by $+0.260758$ at $j_2 = 1/8$ and lying within $0.071$ of the DMRG/VMC ground-state energy $e_0(1/8,0) \approx -0.5124$~\cite{IqbalBecca2016,HuGongZhuSheng2015}. Turning on $j_3 > 0$ (Table~\ref{tab:benchmarks-2d}) amplifies the advantage dramatically: at the global 2D frustration peak $(1/5, 1/10)$, $e_{\mathrm{LB}} = -0.525$ beats Anderson ($-0.975$) by $+0.450$ and encloses $e_0(1/5, 1/10) \in [-0.525, -0.375]$ within width $0.150$; at the triple point $(1/2, 1/4)$, $e_{\mathrm{LB}} = -0.5625$ beats Anderson ($-1.3125$) by $+0.750$.
 
 \section{Machine-Checked Verification}
 
-All verification artifacts are publicly available at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}. To guard against algebraic slips, floating-point rounding artifacts, and missed level crossings, we checked the algebraic and finite-point components of our proof using two complementary deterministic checkers:
+All verification artifacts are publicly available at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}. To guard against algebraic slips, floating-point rounding artifacts, and missed sign-change level crossings, we checked the algebraic and finite-point components using two complementary deterministic checkers:
 
 \begin{enumerate}
-  \item \textbf{Pure-Kernel Lean~4.37.1 Formalization} (\texttt{lean/TriangularJ1J2Hex7.lean}): Built strictly over Lean~4 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; \texttt{\#print axioms} confirms only standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} or no axioms at all). Explicitly, Lean~4 proves \emph{integer and rational algebraic statements} rather than operator spectra or real-valued $e_0$ directly: (i) the universal $2\times 2$ integer quadratic-form SOS lemma (\texttt{quadForm2\_nonneg}); (ii) the periodic $L \times L$ torus 7-site distinctness and rim displacement identities for all $L \ge 4$ (\texttt{hex7\_sites\_distinct}, \texttt{rim\_nn\_displacement}, \texttt{rim\_nnn\_displacement}); (iii) the doubled-spin integer Casimir shifts (\texttt{casimir\_min\_S0}--\texttt{S3}); (iv) global PSD certificates for the integer-parameter $S_{\mathrm{rim}} = 1$ ($k=0$ and $k=\pm 2\pi/3$) and $S_{\mathrm{rim}} = 0$ ($k=\pi$) $2\times 2$ blocks for all integers $b > 0, c_2 \ge 0$; and (v) the rational regime/benchmark inequalities including \texttt{regimeI\_j2\_zero\_certified} ($-631967/1000000$), \texttt{regimeII\_j2\_one\_eighth\_certified} ($-582993/1000000$), \texttt{regimeIII\_universal\_linear\_law} ($-(p+q)/(2q)$ for rational $p/q \in [1/5, 1/2]$), \texttt{regimeIV\_j2\_one\_half\_exact}, \texttt{regimeIV\_j2\_one\_certified}, and \texttt{regimeIV\_universal\_asymptotic\_bound} ($-\frac{3}{4}(p/q) - \frac{3}{8}$ for all rational $p/q \ge 1/2$).
-  \item \textbf{Zero-Float Rust Verifier with Negative Tamper Tests} (\texttt{rust/verifier.rs}): Compiled with \texttt{\#![forbid(unsafe\_code)]} and zero \texttt{f32}/\texttt{f64} types. Using exact arbitrary-precision integer arithmetic and fraction-free Bareiss determinants, it independently verifies: (i) explicit periodic torus covering multiplicities on $L = 4, 5, 6, 7, 8$ plus clean rejection of the degenerate $L = 3$ torus; (ii) the 64-dimensional $H_{\mathrm{rim}}$ block reduction against Table~\ref{tab:ring-spectrum} directly from the raw spin-$1/2$ operators at the 8 listed rational parameter points spanning all four regimes (not symbolically over all real $(b, c_2)$); and (iii) 5 adversarial negative tamper tests (inflated bounds by $1.1 \times 10^{-5}$ at $j_2 = 0, 1/8$ and $10^{-4}$ at $j_2 = 1/5, 1/2$, plus a sign-flipped $H_2$ coupling at $j_2 = 1/2$) confirming that every tampered certificate is cleanly rejected (43/43 checks pass).
+  \item \textbf{Pure-Kernel Lean~4.37.1 Formalization} (\texttt{lean/TriangularJ1J2Hex7.lean}): Built strictly over Lean~4 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms; 24 \texttt{\#print axioms} declarations confirm only standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} or no axioms at all). Explicitly, Lean~4 proves \emph{integer and rational algebraic statements} rather than operator spectra or real-valued $e_0$ directly: (i) universal $2\times 2$ integer SOS lemmas (\texttt{quadForm2\_nonneg}, \texttt{quadForm2\_nonneg\_ge}); (ii) periodic torus 7-site distinctness for $L \ge 4$ (\texttt{hex7\_sites\_distinct}), cyclic rim NN/NNN/3NN displacement identities over \texttt{Fin 6}, and the $L \ge 5$ antipodal non-collision theorem (\texttt{shift\_3nn\_no\_wraparound}); (iii) doubled-spin Casimir shifts; (iv) arbitrary-sign global 2D block-PSD certificates (\texttt{block\_Sz0\_k3\_psd\_2D}, \texttt{block\_Sz1\_k0\_psd\_2D}, \texttt{block\_Sz1\_k24\_psd\_2D}) for all integers $\alpha, \beta \in \mathbb{Z}$; and (v) the integer predicates \texttt{isCertifiedLowerBoundInt} ($j_3 = 0$) and \texttt{isCertifiedLowerBound2DInt} (full 2D $(j_2, j_3)$) across all 1D regime theorems plus all four universal 2D theorems (\texttt{regime2D\_IIIA\_universal\_plane}, \texttt{regime2D\_IIIB\_universal\_plane}, \texttt{regime2D\_casimir\_ridge\_corollary}, \texttt{regime2D\_global\_peak\_certified}, \texttt{regime2D\_V\_singlet\_plane}) and curved 2D QSL benchmarks. Reading these Lean theorems as lower bounds on $e_0(j_2, j_3)$ therefore relies on Theorems~\ref{thm:covering}--\ref{thm:ring-minima} and Proposition~\ref{prop:casimir-h3} proved in the text together with the 64-dimensional Rust check.
+  \item \textbf{Zero-Float Rust Verifier with Adversarial Tamper Tests} (\texttt{rust/verifier.rs}): Compiled with \texttt{\#![forbid(unsafe\_code)]}, \texttt{rustc -O --edition 2024 -D warnings}, and zero \texttt{f32}/\texttt{f64} types. Using exact arbitrary-precision integer arithmetic and fraction-free Bareiss determinants, it independently verifies (87/87 checks pass): (i) the exact $64\times 64$ Casimir identity $4H_3 = 2\mathbf{S}_{\mathrm{rim}}^2 - 9I - 4H_1 - 4H_2$ and $[H_3, \mathbf{S}_{\mathrm{rim}}^2] = 0$ entry-by-entry across all 4,096 entries; (ii) explicit periodic torus covering multiplicities for $J_1$--$J_2$ on $L = 4..8$ ($L = 3$ rejected) and for $J_1$--$J_2$--$J_3$ on $L = 5..9$ ($L = 4$ rejected); (iii) full unreduced 64-dimensional $H_{\mathrm{rim}}(u, j_2, j_3)$ BigInt-Bareiss PSD certification across all 16 rational benchmarks (8 on $j_3 = 0$ + 8 on $j_3 > 0$); and (iv) 10 adversarial negative tamper tests (inflated bounds and sign-flipped $H_2$/$H_3$ couplings across both 1D and 2D regimes), every one cleanly rejected.
 \end{enumerate}
 
 \section{Discussion}
 
-We have established the exact analytical four-regime ground-state energy lower bound of the weighted 7-site centered-hexagon covering for the 2D triangular-lattice spin-$1/2$ $J_1$--$J_2$ Heisenberg antiferromagnet. While large-scale computer-assisted cluster decompositions such as Patel~\cite{Patel2026} (18-site paired cluster with interval $LDL^T$ elimination and an MPS strip upper bound) are much tighter at $j_2 = 0$, the closed-form 7-site bound provides an immediate, solver-free analytical baseline across the entire $j_2 \ge 0$ phase diagram, with an exact linear law on $[1/5, 1/2]$. Note that the non-monotonic maximum $j_{2,\mathrm{peak}} \approx 0.123712$ is the crossing point of the $S_{\mathrm{rim}}=1$ and $S_{\mathrm{rim}}=2$ branches of the 7-site cluster; its proximity to the QSL window ($0.06 \lesssim j_2 \lesssim 0.17$) is a cluster-level coincidence rather than evidence for a QSL phase. Natural extensions include incorporating third-neighbor $J_3$ couplings on the same 7-site hexagon (where opposite rim sites form $J_3$ pairs) and generalizing the weighted 7-site covering to higher spins $S \ge 1$ and $XXZ$ anisotropy.
+We have established exact, closed-form analytical ground-state energy lower bounds for the 2D triangular-lattice spin-$1/2$ $J_1$--$J_2$--$J_3$ Heisenberg antiferromagnet across the entire $(j_2, j_3) \ge 0$ quadrant using a single weighted 7-site centered hexagon. While large-scale computer-assisted cluster decompositions such as Patel~\cite{Patel2026} (18-site paired cluster with interval $LDL^T$ elimination and an MPS strip upper bound) are much tighter at the single point $j_2 = j_3 = 0$, the exact rim Casimir identity $4H_3 = 2\mathbf{S}_{\mathrm{rim}}^2 - 9I - 4H_1 - 4H_2$ turns the 7-site hexagon into a solver-free analytical phase-diagram baseline over the full 2D $(j_2, j_3)$ plane, uncovering exact universal planes (III-A, III-B, V), the pure-Casimir ridge $j_2 = 2j_3$, and the global 2D peak $e_0(1/5, 1/10) \ge -21/40$. Note that cluster-level peaks such as $j_{2,\mathrm{peak}} \approx 0.123712$ (at $j_3 = 0$) and $(1/5, 1/10)$ (in 2D) reflect 7-site sector crossings rather than proof of a bulk QSL phase. Natural remaining extensions include generalizing the weighted 7-site Casimir covering to higher spins $S \ge 1$ and $XXZ$ exchange anisotropy.
 
 \begin{thebibliography}{9}
 
@@ -328,9 +366,6 @@ W.-J. Hu, S.-S. Gong, W.~Zhu, and D.~N. Sheng, ``Competing spin-liquid states in
 \bibitem{IqbalBecca2016}
 Y.~Iqbal, W.-J. Hu, R.~Thomale, D.~Poilblanc, and F.~Becca, ``Spin liquid nature in the Heisenberg $J_1$--$J_2$ triangular antiferromagnet,'' \emph{Phys. Rev. B} \textbf{93}, 144411 (2016).
 
-\bibitem{BeccaKITP2015}
-F.~Becca, ``Dirac spin liquids in frustrated Heisenberg models,'' KITP Program on Frustrated Magnetism (2015), \url{https://online.kitp.ucsb.edu/online/lsmatter15/becca/pdf/Becca_LSmatter15_KITP.pdf}.
-
 \bibitem{Kull2024}
 I.~Kull, N.~Schuch, B.~Dive, and M.~Navascu\'es, ``Lower bounds on ground-state energies of local Hamiltonians through the renormalization group,'' \emph{Phys. Rev. X} \textbf{14}, 021008 (2024).
 
@@ -338,7 +373,7 @@ I.~Kull, N.~Schuch, B.~Dive, and M.~Navascu\'es, ``Lower bounds on ground-state 
 P.~Kr\'anitz and K.~Penc, ``Rigorous Anderson-type lower bounds on the ground-state energy of the pyrochlore Heisenberg antiferromagnet,'' arXiv:2601.07800 (2026).
 
 \bibitem{Patel2026}
-R.~Patel, ``A rational energy enclosure for the triangular-lattice spin-$1/2$ Heisenberg antiferromagnet,'' avonlabs (December 9, 2026), \url{https://avonlabs.com/}.
+R.~Patel, ``A rational energy enclosure for the triangular-lattice spin-$1/2$ Heisenberg antiferromagnet,'' Zenodo (December 9, 2026), \url{https://doi.org/10.5281/zenodo.25027063}.
 
 \end{thebibliography}
 
