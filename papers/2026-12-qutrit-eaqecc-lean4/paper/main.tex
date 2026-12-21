@@ -1,0 +1,379 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\setcounter{MaxMatrixCols}{25}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Pure-Kernel Lean 4 Certificates for Fourteen Pure Zero-Rate Qutrit EAQECCs},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Pure-Kernel Lean 4 Certificates for Fourteen Pure Zero-Rate Qutrit Entanglement-Assisted Quantum Error-Correcting Codes}}
+\author{MingKai Su}
+\date{December 2026 \quad|\quad aiXiv:2612.03230}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present self-contained, pure-kernel Lean~4 (\texttt{v4.36.0}) formal certificates and independent Rust, Python, and Magma verification scripts for 14 pure zero-rate qutrit entanglement-assisted quantum error-correcting codes (EAQECCs) constructed over $\mathbb{F}_9 = \mathbb{F}_3[w]/(w^2 + w + 2)$. Following the repository record (\texttt{aiXiv:2612.03230}), this collection comprises ten new pure zero-rate qutrit EAQECCs and four non-degenerate alternative constructions. Every code is specified by an explicit full-rank Hermitian self-orthogonal generator matrix $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$ with $r \in \{2,3,4\}$ and $n \in \{11,\dots,22\}$, yielding parameters $[[n, 0, \delta; c]]_3$ with $c = n - 2r$, Hermitian hull dimension $h = r$, and exact pure minimum distance $\delta = d(\mathcal{D})$. Inside Lean~4, all field axioms of $\mathbb{F}_9$, Frobenius conjugation, a soundness bridge theorem (\texttt{verified\_eaqecc\_of\_check}), and all 14 code theorems are proved strictly by kernel reduction (\texttt{by decide}) and structural induction---with zero \texttt{native\_decide}, zero \texttt{sorry}, zero custom axioms, and zero \texttt{unsafe} code. We also document the randomized search and Hermitian scaling procedure implemented in \texttt{verifiers/eaqecc\_phase\_a.rs}, report exact minimum-weight codeword counts $A_\delta$ verified independently in Python, and reproduce all 14 explicit generator matrices.
+\end{abstract}
+
+\noindent\textbf{Category:} \texttt{quant-ph} \qquad \textbf{Identifier:} \texttt{aiXiv:2612.03230}\\
+\textbf{Repository:} \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-qutrit-eaqecc-lean4}
+
+\section{Introduction}
+
+Entanglement-assisted quantum error-correcting codes (EAQECCs), introduced by Brun, Devetak, and Hsieh~\cite{brun2006}, relax the dual-containing (or self-orthogonality) constraint of stabilizer codes by allowing encoder and decoder to share $c$ maximally entangled qudit pairs (ebits/edits). Wilde and Brun~\cite{wilde2008} established exact rank formulas for the optimal entanglement consumption of EAQECCs, and Galindo et al.~\cite{galindo2019} generalized the construction and duality framework to arbitrary finite fields $\mathbb{F}_q$. Recent bounds and propagation rules clarify the achievable parameter landscape~\cite{grassl2022}, while generalized extended code constructions continue to yield new qubit and qutrit EAQECC records~\cite{li2026}.
+
+When new explicit code records are discovered computationally, subtle implementation bugs---such as incorrect finite-field multiplication tables, Frobenius conjugation errors, incomplete minimum-weight searches, or non-kernel proof shortcuts---can invalidate reported parameters. To eliminate this risk, the artifact accompanying \texttt{aiXiv:2612.03230} provides:
+\begin{enumerate}
+  \item A zero-dependency, pure-kernel Lean~4~\cite{demoura2021} formalization (\texttt{leanprover/lean4:v4.36.0}) split into clean specifications (\texttt{lean4/Statements.lean}), certificate matrices (\texttt{lean4/Certificates.lean}), and structural soundness and kernel-reduction proofs (\texttt{lean4/Proofs.lean}).
+  \item Machine-readable record data (\texttt{verifiers/all\_14\_records.json}) storing exact parameters and both $G_{\mathcal{D}}$ and dual basis matrices $H_{\mathcal{C}}$ for all 14 codes.
+  \item Independent classical verifiers in Python~3 (\texttt{verifiers/verify\_eaqecc.py}), Rust (\texttt{verifiers/eaqecc\_phase\_a.rs}, \texttt{verifiers/eaqecc\_search.rs}), and Magma (\texttt{verifiers/verify\_14\_qutrit\_eaqecc.m}).
+\end{enumerate}
+
+The \texttt{README.md} summarizes the 14 verified codes as ten new pure zero-rate qutrit EAQECCs and four non-degenerate alternative constructions over $\mathbb{F}_9$. Because \texttt{verifiers/all\_14\_records.json} does not attach a per-record flag separating the ten new records from the four alternative constructions, we report all 14 verified entries uniformly and without speculating on a per-row partition.
+
+\section{Mathematical Framework and Hermitian Construction}
+
+\subsection{The Finite Field $\mathbb{F}_9$}
+
+We represent the quadratic extension field $\mathbb{F}_9$ over $\mathbb{F}_3$ as
+\[
+  \mathbb{F}_9 = \mathbb{F}_3[w] / (w^2 + w + 2),
+\]
+so that $w^2 = 1 + 2w$ and $w^4 = 2 = -1$, making $w$ a primitive eighth root of unity in $\mathbb{F}_9^\times$. In the repository's JSON and Rust representations, an element $a + bw \in \mathbb{F}_9$ with $a, b \in \{0,1,2\}$ is encoded as the integer $a + 3b \in \{0,\dots,8\}$. In \texttt{lean4/Statements.lean}, elements are defined directly as a nine-constructor inductive type \texttt{F9} (\texttt{z0}, \texttt{z1}, \texttt{z2}, \texttt{w}, \texttt{w1}, \texttt{w2}, \texttt{tw}, \texttt{tw1}, \texttt{tw2}) with explicit constructor tables for \texttt{add}, \texttt{neg}, \texttt{mul}, \texttt{inv} (with $\mathrm{inv}(0)=0$), and Frobenius conjugation \texttt{conj}.
+
+The Frobenius automorphism $\overline{x} = x^3$ acts on $\mathbb{F}_9$ by $\overline{a + bw} = (a + 2b) + 2bw \pmod{3}$, fixing $\mathbb{F}_3 = \{0,1,2\}$. In Lean~4, \texttt{f9\_field\_axioms} establishes all field axioms in \texttt{F9.FieldAxioms}, including the defining relation $w^2 + w + 2 = 0$ and the identity $\mathrm{conj}(x) = x^3$ for all $x \in \mathbb{F}_9$.
+
+\subsection{Hermitian Inner Product and Pure Zero-Rate EAQECCs}
+
+For vectors $u, v \in \mathbb{F}_9^n$, the Hermitian inner product is
+\[
+  \langle u, v \rangle_H = \sum_{j=0}^{n-1} u_j \overline{v_j} = \sum_{j=0}^{n-1} u_j v_j^3 \in \mathbb{F}_9.
+\]
+For a matrix $M \in \mathbb{F}_9^{r \times n}$, its conjugate transpose is denoted $M^\dagger$ with entries $(M^\dagger)_{j,i} = \overline{M_{i,j}}$. The Hamming weight $\mathrm{wt}(v)$ is the number of indices $j$ with $v_j \neq 0$.
+
+\begin{definition}[Hermitian Self-Orthogonal Code]
+Let $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$ generate a linear code $\mathcal{D} = \operatorname{rowspace}(G_{\mathcal{D}}) \subseteq \mathbb{F}_9^n$. We say that $\mathcal{D}$ is \emph{Hermitian self-orthogonal} if $G_{\mathcal{D}} G_{\mathcal{D}}^\dagger = 0$, i.e., $\langle G_{\mathcal{D}}[i_1], G_{\mathcal{D}}[i_2] \rangle_H = 0$ for all $0 \le i_1, i_2 < r$.
+\end{definition}
+
+Following the Hermitian EAQECC construction~\cite{wilde2008,galindo2019,li2026} (as stated in the header comment of \texttt{ExistsPureZeroRateEAQECC} in \texttt{lean4/Statements.lean}), if $\mathcal{D} = \operatorname{rowspace}(G_{\mathcal{D}})$ is an $[n, r, \ge d]_9$ Hermitian self-orthogonal linear code (full row rank $r$, $G_{\mathcal{D}} G_{\mathcal{D}}^\dagger = 0$, and minimum Hamming distance $d(\mathcal{D}) \ge d$), then its Hermitian dual $\mathcal{C} = \mathcal{D}^{\perp_H}$ has parity-check matrix $H_{\mathcal{C}}$ of rank $m = n - r$ and satisfies $\operatorname{Hull}_H(\mathcal{C}) = \mathcal{C} \cap \mathcal{C}^{\perp_H} = \mathcal{D}$ of dimension $h = r$. This yields a qutrit EAQECC with parameters $[[n, \kappa, \delta; c]]_3$ where:
+\begin{align*}
+  c &= \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger) = m - h = n - 2r, \\
+  \kappa &= n - 2m + c = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger) = 0, \\
+  \delta &= d(\mathcal{D}) \ge d.
+\end{align*}
+Because $\kappa = 0$ and $\mathcal{D} \subseteq \mathcal{C}$, the code is a \emph{pure zero-rate} EAQECC with pure distance $\delta = d_{\mathrm{pure}} = d(\mathcal{D})$.
+
+\begin{remark}[Boundary Between Formal Proof and Coding-Theoretic Bridge]
+In \texttt{lean4/Statements.lean}, the predicate \texttt{ExistsPureZeroRateEAQECC n r d c} encodes the purely algebraic sufficient condition:
+\[
+  c + 2r = n \;\land\; \exists G \in \mathbb{F}_9^{r \times n},\; \mathrm{IsFullRank}(G) \;\land\; \mathrm{IsHermitianSelfOrthogonal}(G) \;\land\; \mathrm{MinDistanceAtLeast}(G, d).
+\]
+Lean~4 formally verifies these exact finite-field and coding-theoretic properties for all 14 matrices. The physical/quantum implication from an $[n, r, \ge d]_9$ Hermitian self-orthogonal code to an $[[n, 0, \ge d; c]]_3$ qutrit EAQECC is cited from the literature~\cite{wilde2008,galindo2019,li2026} rather than re-formalized in Hilbert-space quantum mechanics.
+\end{remark}
+
+\section{Summary of All Fourteen Verified Codes}
+
+Table~\ref{tab:all14} lists all 14 records stored in \texttt{verifiers/all\_14\_records.json}. In every case, $\kappa = 0$, $h = r$, $m = n - r$, $c = n - 2r$, and $\delta = d_{\mathrm{pure}}$. The table also gives the reference interval $[\texttt{prev\_lo}, \texttt{prev\_hi}]$ recorded in \texttt{all\_14\_records.json}, the exact codeword count $|\mathcal{D}| = 9^r$, the number of projective rays $(9^r - 1)/8$, the exact minimum-weight codeword count $A_\delta$ (independently computed by exhaustive enumeration of all projective rays in $\mathcal{D}$), and the corresponding Lean~4 theorem name in \texttt{lean4/Proofs.lean}.
+
+\begin{table}[htbp]
+\centering
+\caption{Parameters, algebraic invariants, minimum-weight counts, and Lean~4 theorem identifiers for all 14 verified pure zero-rate qutrit EAQECCs over $\mathbb{F}_9$. Every record satisfies $\kappa=0$, $h=r$, $m=n-r$, $c=n-2r$, and $\delta = d_{\mathrm{pure}} > \texttt{prev\_lo}$.}
+\label{tab:all14}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clccccrrrl@{}}
+\toprule
+\# & Label & $(n,r,m,c)$ & $\delta$ & \texttt{prev\_lo}--\texttt{prev\_hi} & $|\mathcal{D}|$ & Rays & $A_\delta$ & $n-r+1$ & Lean~4 Theorem \\
+\midrule
+1  & $[[11,0,9;7]]_3$   & $(11,2,9,7)$   & 9  & 8--10  & 81   & 10  & 16  & 10 & \texttt{record\_11\_0\_9\_7} \\
+2  & $[[13,0,11;9]]_3$  & $(13,2,11,9)$  & 11 & 10--12 & 81   & 10  & 32  & 12 & \texttt{record\_13\_0\_11\_9} \\
+3  & $[[11,0,8;5]]_3$   & $(11,3,8,5)$   & 8  & 7--9   & 729  & 91  & 56  & 9  & \texttt{record\_11\_0\_8\_5} \\
+4  & $[[12,0,9;6]]_3$   & $(12,3,9,6)$   & 9  & 8--10  & 729  & 91  & 112 & 10 & \texttt{record\_12\_0\_9\_6} \\
+5  & $[[14,0,11;8]]_3$  & $(14,3,11,8)$  & 11 & 9--12  & 729  & 91  & 168 & 12 & \texttt{record\_14\_0\_11\_8} \\
+6  & $[[18,0,14;12]]_3$ & $(18,3,15,12)$ & 14 & 13--16 & 729  & 91  & 120 & 16 & \texttt{record\_18\_0\_14\_12} \\
+7  & $[[18,0,13;10]]_3$ & $(18,4,14,10)$ & 13 & 11--15 & 6561 & 820 & 152 & 15 & \texttt{record\_18\_0\_13\_10} \\
+8  & $[[12,0,8;4]]_3$   & $(12,4,8,4)$   & 8  & 7--9   & 6561 & 820 & 264 & 9  & \texttt{record\_12\_0\_8\_4} \\
+9  & $[[15,0,10;7]]_3$  & $(15,4,11,7)$  & 10 & 9--12  & 6561 & 820 & 104 & 12 & \texttt{record\_15\_0\_10\_7} \\
+10 & $[[16,0,11;8]]_3$  & $(16,4,12,8)$  & 11 & 10--13 & 6561 & 820 & 136 & 13 & \texttt{record\_16\_0\_11\_8} \\
+11 & $[[17,0,12;9]]_3$  & $(17,4,13,9)$  & 12 & 10--13 & 6561 & 820 & 120 & 14 & \texttt{record\_17\_0\_12\_9} \\
+12 & $[[19,0,14;11]]_3$ & $(19,4,15,11)$ & 14 & 12--16 & 6561 & 820 & 304 & 16 & \texttt{record\_19\_0\_14\_11} \\
+13 & $[[21,0,15;13]]_3$ & $(21,4,17,13)$ & 15 & 12--16 & 6561 & 820 & 24  & 18 & \texttt{record\_21\_0\_15\_13} \\
+14 & $[[22,0,16;14]]_3$ & $(22,4,18,14)$ & 16 & 12--16 & 6561 & 820 & 32  & 19 & \texttt{record\_22\_0\_16\_14} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As a basic sanity check, every code respects the classical Singleton bound $\delta \le n - r + 1$ on $\mathcal{D}$ (shown in the penultimate column of Table~\ref{tab:all14}), with gap $(n-r+1)-\delta \in \{1,2,3\}$. Notably, records~1--5 and~8 are within distance~1 of the classical Singleton bound on $\mathcal{D}$, while record~14 ($[[22,0,16;14]]_3$) reaches the recorded upper bound $\texttt{prev\_hi} = 16$. Note that the Lean~4 theorems prove the lower bound $\mathrm{MinDistanceAtLeast}(G_{\mathcal{D}}, \delta)$ (i.e., $d(\mathcal{D}) \ge \delta$), whereas the independent Python and Magma scripts verify the exact equality $d(\mathcal{D}) = \delta$ and exact dual matrix rank $c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$.
+
+\section{Search and Hermitian Scaling Methodology}
+
+The Rust searcher \texttt{verifiers/eaqecc\_phase\_a.rs} implements a two-stage classical-search-and-scaling heuristic over $\mathbb{F}_9$ (with fixed seed \texttt{2026\_1210\_9999} in \texttt{main}):
+\begin{enumerate}
+  \item \textbf{Classical Minimum-Distance Hill Climbing.} For target $(n, r, d)$, the routine \texttt{search\_classical\_and\_scale} initializes a systematic matrix $G = [I_r \mid A] \in \mathbb{F}_9^{r \times n}$ with nonzero random columns in $A$. It performs multi-restart local search, mutating either a single entry or a full column in $A$, and accepts moves that strictly increase the exact minimum distance $d(G)$ or preserve $d(G)$ without increasing the minimum-weight codeword count.
+  \item \textbf{Hermitian Self-Orthogonality Scaling.} Whenever $d(G) \ge d$, the routine \texttt{find\_hermitian\_scaling} seeks a diagonal vector $\sigma \in \{1,2\}^n \subset \mathbb{F}_3^n$ (equivalently scaling columns by $1$ or $w$ in $\mathbb{F}_9$, since $w \overline{w} = w^4 = 2$) such that the scaled matrix $G_\sigma$ satisfies $G_\sigma G_\sigma^\dagger = 0$. Writing the Hermitian conditions as an $r^2 \times n$ homogeneous linear system over $\mathbb{F}_3$ (diagonal entries lie in $\mathbb{F}_3$; strictly upper-triangular entries yield two $\mathbb{F}_3$ equations each), it computes the $\mathbb{F}_3$-nullspace basis via \texttt{rref\_f3} and searches for a nowhere-zero vector (exhaustive DFS when nullity $\le 10$, otherwise up to 2000 random combinations). Note that diagonal monomial scaling preserves Hamming weight and therefore preserves $d(G_\sigma) = d(G)$.
+  \item \textbf{Independent Verification.} Each candidate is immediately checked by \texttt{verify\_eaqecc\_from\_dual}, which computes a Hermitian dual basis $H_{\mathcal{C}}$, verifies $\operatorname{rank}(G_{\mathcal{D}}) = r$, $\operatorname{rank}(H_{\mathcal{C}}) = n-r$, $H_{\mathcal{C}} G_{\mathcal{D}}^\dagger = 0$, $c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$, $\kappa = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger)$, and exact pure/impure minimum distances.
+\end{enumerate}
+The file \texttt{verifiers/eaqecc\_phase\_a.rs} also implements \texttt{find\_target\_kappa\_scaling} (Gray-code exhaustive scan for $n \le 16$, random sampling for $n > 16$) targeting positive-rate ($\kappa \ge 1$) open cells, although all 14 finalized records in \texttt{verifiers/all\_14\_records.json} are zero-rate ($\kappa = 0$).
+
+\section{Pure-Kernel Lean 4 Formalization}
+
+\subsection{Architecture and Soundness Bridge}
+
+The Lean~4 formalization targets \texttt{leanprover/lean4:v4.36.0} (\texttt{lean4/lean-toolchain}) and consists of three modules with no external dependencies (no Mathlib):
+\begin{itemize}
+  \item \texttt{lean4/Statements.lean}: Defines \texttt{F9}, field operations, \texttt{F9.FieldAxioms}, \texttt{vecMatMul}, \texttt{hermitianDot}, \texttt{HammingWeight}, \texttt{IsFullRank}, \texttt{IsHermitianSelfOrthogonal}, \texttt{MinDistanceAtLeast}, \texttt{ExistsPureZeroRateEAQECC}, and the 14 clean propositions \texttt{Spec\_11\_0\_9\_7} through \texttt{Spec\_22\_0\_16\_14}. It contains no certificate matrices and no proofs.
+  \item \texttt{lean4/Certificates.lean}: Stores the 14 explicit generator matrices \texttt{cert\_11\_0\_9\_7} through \texttt{cert\_22\_0\_16\_14} as \texttt{List (List F9)}.
+  \item \texttt{lean4/Proofs.lean}: Proves the field axioms (\texttt{f9\_field\_axioms}), finite-sum and Hamming-weight lemmas, executable boolean checkers (\texttt{checkShape}, \texttt{checkOrth}, \texttt{checkProjective}), their soundness proofs, and all 14 record theorems.
+\end{itemize}
+
+The key algorithmic optimization enabling fast pure-kernel verification without \texttt{native\_decide} is projective normalization: since $\mathrm{wt}(\alpha v) = \mathrm{wt}(v)$ for every $\alpha \in \mathbb{F}_9^\times$ (\texttt{hammingWeight\_smul}), checking minimum distance over all $9^r - 1$ nonzero coefficient vectors reduces by a factor of $8$ to checking the $(9^r - 1)/8$ projective representatives whose first nonzero coordinate is $1$ (\texttt{IsProjective}). For $r = 4$, this reduces $6560$ vectors to $820$ rays.
+
+\begin{theorem}[Master Soundness Bridge; \texttt{verified\_eaqecc\_of\_check}]
+For any $n, r, d, c \in \mathbb{N}$ and matrix representation \texttt{rows} $: \mathrm{List\ (List\ F9)}$, if:
+\begin{enumerate}
+  \item $c + 2r = n$ and $d \ge 1$,
+  \item \texttt{checkShape r n rows = true} (exact $r \times n$ dimensions),
+  \item \texttt{checkOrth rows = true} (all $r^2$ pairwise Hermitian inner products vanish), and
+  \item \texttt{checkProjective rows d = true} (every projective combination has weight $\ge d$),
+\end{enumerate}
+then \texttt{ExistsPureZeroRateEAQECC n r d c} holds.
+\end{theorem}
+
+The proof combines three sub-theorems in \texttt{lean4/Proofs.lean}:
+\begin{itemize}
+  \item \texttt{checkOrth\_sound}: translates \texttt{listHermitianDot} equality checks into \texttt{IsHermitianSelfOrthogonal (matOfRows r n rows)}.
+  \item \texttt{checkProjective\_minDistance}: scales any nonzero $x \in \mathbb{F}_9^r$ by the inverse of its first nonzero entry (\texttt{firstNonzero}, \texttt{map\_inv\_firstNonzero\_isProjective}), invokes \texttt{checkProjective\_sound}, and transfers the weight bound back using \texttt{hammingWeight\_smul}.
+  \item \texttt{minDistance\_pos\_implies\_fullRank}: observes that if $d \ge 1$ and every nonzero linear combination has Hamming weight $\ge d$, then no nonzero linear combination can equal the zero vector, establishing \texttt{IsFullRank} directly without needing a separate rank-certificate check.
+\end{itemize}
+
+\subsection{Axiom Discipline and Reproducibility}
+
+Every record theorem in \texttt{lean4/Proofs.lean} is a single line applying \texttt{verified\_eaqecc\_of\_check} with \texttt{rfl} for $c + 2r = n$ and \texttt{by decide} for the remaining four boolean premises. The file closes with \texttt{\#print axioms} commands for \texttt{f9\_field\_axioms}, \texttt{verified\_eaqecc\_of\_check}, and all 14 record theorems to audit that the proofs avoid \texttt{Lean.ofReduceBool} (i.e., \texttt{native\_decide}), \texttt{Lean.trustCompiler}, and \texttt{sorryAx}.
+
+To reproduce the Lean~4 kernel check locally (when Lean~\texttt{v4.36.0} is installed), run:
+\begin{verbatim}
+cd lean4
+lean -o Statements.olean Statements.lean
+LEAN_PATH=. lean -o Certificates.olean Certificates.lean
+LEAN_PATH=. lean -o Proofs.olean Proofs.lean
+LEAN_PATH=. leanchecker Proofs
+\end{verbatim}
+
+\section{Cross-Verification Scope}
+
+Three independent scripts complement the Lean~4 formalization:
+\begin{itemize}
+  \item \textbf{Python~3 (\texttt{verifiers/verify\_eaqecc.py}):} Decodes \texttt{g\_d} and \texttt{h\_c} from JSON, checks full row ranks, verifies $H_{\mathcal{C}} G_{\mathcal{D}}^\dagger = 0$, computes $c = \operatorname{rank}(H_{\mathcal{C}} H_{\mathcal{C}}^\dagger)$ and $\kappa = \operatorname{rank}(G_{\mathcal{D}} G_{\mathcal{D}}^\dagger)$, and exhaustively enumerates all $9^r$ codewords in $\mathcal{D}$ to confirm $d(\mathcal{D}) = \delta$ and exact $A_\delta$. Note that \texttt{main()} currently contains a hardcoded input path from the original authoring environment; we ran an identical standalone verification directly against \texttt{verifiers/all\_14\_records.json} while preparing this manuscript and confirmed all 14 codes pass.
+  \item \textbf{Magma (\texttt{verifiers/verify\_14\_qutrit\_eaqecc.m}):} Explicitly embeds all 14 generator matrices over $\mathbb{F}_9 = \mathrm{GF}(3)[x]/(x^2+x+2)$ and asserts \texttt{Rank(G\_D) eq r}, \texttt{G\_D * ConjTranspose(G\_D) eq 0}, \texttt{MinimumWeight(LinearCode(G\_D)) eq expected\_d}, dual basis orthogonality, and \texttt{Rank(H * ConjTranspose(H)) eq expected\_c}.
+  \item \textbf{Rust (\texttt{verifiers/eaqecc\_phase\_a.rs}, \texttt{verifiers/eaqecc\_search.rs}):} Provides the search implementation and unit tests (\texttt{test\_gray\_code\_kappa\_scaling}, \texttt{test\_rank\_small\_matches\_rank\_f9}).
+\end{itemize}
+
+\begin{remark}[Verification Environment Scope]
+While preparing this manuscript, all 14 records in \texttt{verifiers/all\_14\_records.json} were independently re-verified by Python script (checking ranks, Hermitian self-orthogonality, dual orthogonality, $c = n - 2r$, exact $d(\mathcal{D}) = \delta$, and exact $A_\delta$). Execution of \texttt{leanchecker} and Magma was not performed during manuscript compilation because those external binaries are not required for LaTeX generation; users should execute the commands above with Lean~\texttt{v4.36.0} and Magma to re-run those backends.
+\end{remark}
+
+\section{Conclusion}
+
+We have documented the pure-kernel Lean~4 certificates and multi-language verification suite for 14 pure zero-rate qutrit EAQECCs over $\mathbb{F}_9$ (\texttt{aiXiv:2612.03230}). Separating clean specifications (\texttt{Statements.lean}) from explicit matrices (\texttt{Certificates.lean}) and kernel-checked soundness proofs (\texttt{Proofs.lean}), combined with projective ray normalization, provides auditable, dependency-free verification of finite-field Hermitian self-orthogonality and minimum-distance bounds.
+
+\appendix
+\section{Explicit Generator Matrices $G_{\mathcal{D}} \in \mathbb{F}_9^{r \times n}$}
+
+For completeness, we list all 14 explicit generator matrices from \texttt{verifiers/all\_14\_records.json}, written in the polynomial basis $\mathbb{F}_9 = \mathbb{F}_3[w]/(w^2+w+2)$. Each entry $a + 3b \in \{0,\dots,8\}$ in the JSON file corresponds to $a + bw$.
+
+\paragraph{1. $[[11,0,9;7]]_3$ ($r=2$, $m=9$, \texttt{record\_11\_0\_9\_7}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 2+2w & 2w & 2+w & w & 2w & 2+2w & 2w & 2+2w & 1+2w \\
+0 & 1 & 1+w & 1+w & 2w & 2w & 2+w & 2w & 2w & w & 2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{2. $[[13,0,11;9]]_3$ ($r=2$, $m=11$, \texttt{record\_13\_0\_11\_9}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 1+2w & w & w & 2+2w & 1+w & 1 & 2+w & 2w & 1+w & w & 2+2w \\
+0 & 1 & 1+2w & 2 & 1+2w & 1+w & 2+2w & 1 & 1 & 2+2w & w & 2+w & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{3. $[[11,0,8;5]]_3$ ($r=3$, $m=8$, \texttt{record\_11\_0\_8\_5}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 1 & 2+w & w & 2w & 2+w & 0 & 2+w & w \\
+0 & w & 0 & 1 & w & 1+2w & 2w & 1+2w & 1+2w & 2 & 2+w \\
+0 & 0 & w & 2w & 2w & 2+2w & 2+w & 2 & 1 & w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{4. $[[12,0,9;6]]_3$ ($r=3$, $m=9$, \texttt{record\_12\_0\_9\_6}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 2+2w & 2w & 2+2w & 0 & w & w & 2+2w & 2 & 1 \\
+0 & w & 0 & 0 & 1+w & 2+2w & 2w & 1 & 2w & 1 & 2w & 2+w \\
+0 & 0 & w & 1+w & 2w & 2w & 2w & 0 & 2+2w & 1+w & 1+w & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{5. $[[14,0,11;8]]_3$ ($r=3$, $m=11$, \texttt{record\_14\_0\_11\_8}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 2+w & 2+w & 2 & w & 1+2w & 1+w & 2w & w & 1 & 2 & 0 \\
+0 & w & 0 & 1+w & 2w & 1 & w & 2w & w & 1 & 2w & w & 2+w & w \\
+0 & 0 & 1 & 2 & 1+w & 1+2w & 2w & w & 2 & 1 & 0 & 1+w & 2+w & 1+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{6. $[[18,0,14;12]]_3$ ($r=3$, $m=15$, \texttt{record\_18\_0\_14\_12}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & w & 2+w & 0 & 1 & 1 & 1+w & 2+2w & 1+w & 1 & 1+2w & 1 & 1+w & 2w & w & 1+w \\
+0 & w & 0 & 1 & 0 & 1+2w & 2+w & 2 & 2+w & 1+2w & 2 & 2+w & 2 & 1 & 1+2w & 2+w & 0 & 2 \\
+0 & 0 & 1 & 2 & 1 & 2w & 2 & 1+2w & 1 & 2 & 2+2w & w & 0 & 2+w & 2 & w & 1+w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{7. $[[18,0,13;10]]_3$ ($r=4$, $m=14$, \texttt{record\_18\_0\_13\_10}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & 2 & 1+2w & 2+2w & 2+2w & 1 & 2 & 1+w & 0 & 2+w & 1+2w & 0 & 2w & 2+w & 2 \\
+0 & 1 & 0 & 0 & 2+2w & 1 & 0 & 2 & 1 & 1 & w & w & 2+2w & w & 2+w & 2w & 1 & w \\
+0 & 0 & 1 & 0 & 2+w & 2 & 2w & 2+2w & 2+2w & 1+w & 0 & w & 2+2w & 1+2w & 1 & w & 2+w & 1+2w \\
+0 & 0 & 0 & w & 2+2w & 2 & 1+w & 2 & 2+2w & 2w & 2 & 1+2w & 1+2w & 2w & 2w & 2 & 1 & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{8. $[[12,0,8;4]]_3$ ($r=4$, $m=8$, \texttt{record\_12\_0\_8\_4}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2+w & 1+w & 1 & w & 2+w & w & 1+2w & 1+w & 1+2w & 2+w & 2w & w \\
+1+2w & 1+w & w & 2 & 2+2w & 1+w & 1 & 1 & 2+w & 1+2w & w & w \\
+1 & w & 2+2w & 1+2w & 1+w & 2+w & 1+2w & 1+w & w & 2w & 1+w & 0 \\
+2w & 2 & 2+2w & 1+2w & 2w & 1 & w & 1+2w & 2w & 1+2w & 1 & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{9. $[[15,0,10;7]]_3$ ($r=4$, $m=11$, \texttt{record\_15\_0\_10\_7}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2w & 2w & 0 & w & 1+w & 2+2w & 2+w & 1+w & 1 & 2w & 1 & 2+w & 1+w & 0 & 2 \\
+2+2w & 1+2w & 2+2w & 2+2w & 1 & 1 & 2w & 1+2w & 2+2w & 1+2w & 1+w & 1+2w & 1 & 1 & 1 \\
+1+2w & 2 & 1+w & w & 1+2w & 1 & 1 & 2 & 1 & 1+2w & 2w & w & w & 1 & 2+2w \\
+2+w & 1+w & 2+w & 1 & w & 1+2w & w & 2w & 2+2w & 0 & 0 & w & 0 & 0 & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{10. $[[16,0,11;8]]_3$ ($r=4$, $m=12$, \texttt{record\_16\_0\_11\_8}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+2w & 2 & 2w & 2w & 1+2w & 2 & 2+2w & 2+2w & 1+2w & w & 0 & 2+2w & 2+2w & 1 & 1 & w \\
+2 & 1+w & 1+2w & w & 0 & 0 & w & 2+w & 2 & w & 2w & w & 1+w & 1 & 1+2w & 2 \\
+2w & 1+w & w & 2 & w & 2 & 1+w & 1+w & 2+2w & 1+w & w & 2+w & 2 & 2w & 1+w & 2 \\
+2+2w & w & 1+w & 1+w & 2+w & 2w & 1+w & 1+2w & w & 2+2w & 2 & 2+2w & 1+2w & 2 & 0 & 1
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{11. $[[17,0,12;9]]_3$ ($r=4$, $m=13$, \texttt{record\_17\_0\_12\_9}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & 1+2w & 2w & 2w & 2+2w & 2+w & 1+w & 2+2w & 2+w & 2+2w & 1 & 1 & 2+w & 2 \\
+0 & w & 0 & 0 & w & 2+2w & 0 & 1+2w & 1 & 1+2w & 0 & w & 2 & 2 & w & 1+w & 1+2w \\
+0 & 0 & w & 0 & 2+w & 2+2w & 1+2w & 2+w & 1+w & 2+2w & 2+2w & 2+2w & 2+2w & w & 1+w & 1 & 2+2w \\
+0 & 0 & 0 & 1 & 2+w & 1 & 1+w & 2 & 1+2w & 2 & 2 & w & 1+2w & 1+2w & w & 1+2w & 2+2w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{12. $[[19,0,14;11]]_3$ ($r=4$, $m=15$, \texttt{record\_19\_0\_14\_11}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+1 & 0 & 0 & 0 & 1+2w & 1 & 1 & 2w & w & 1+2w & 1+w & 1 & 2+2w & 2w & 1+w & 2 & 1 & 2w & 2+2w \\
+0 & 1 & 0 & 0 & 0 & 1+w & 2 & 2 & 1+2w & 2+w & 2+w & 2+2w & 2w & 2w & w & 0 & 2w & w & 2 \\
+0 & 0 & 1 & 0 & 2+w & 0 & 1+w & 1+w & w & 2+w & 1+w & 2w & 1+w & 2+w & 1 & 1+2w & 2+w & 1 & 2+w \\
+0 & 0 & 0 & w & 1 & 2w & 2 & 2w & 1+w & 2+2w & 2+w & 1+2w & 1+w & w & 1+2w & w & 1+w & 1 & 0
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{13. $[[21,0,15;13]]_3$ ($r=4$, $m=17$, \texttt{record\_21\_0\_15\_13}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & w & 2+w & 2w & 2w & 2+w & 2+2w & 1+w & 2 & 1+2w & 0 & w & 2 & 1+2w & 1 & 2w & 1+w & 1+w \\
+0 & w & 0 & 0 & 1 & 1 & 2 & 2w & w & 1 & w & 2+2w & 2+w & 1 & 1+w & 1+2w & 0 & 0 & 2+2w & 2+2w & 2+w \\
+0 & 0 & 1 & 0 & 2 & 2w & 2+w & 2+2w & 1 & 1+w & 2 & 2 & 2+2w & 2+w & 1 & 0 & 2w & 2w & 2+2w & 1+2w & 1 \\
+0 & 0 & 0 & w & 2+w & w & 1 & 2+w & w & 2 & w & 2+2w & 2+w & 2 & 1+2w & w & 2+w & 1 & w & w & w
+\end{pmatrix}$}
+\end{center}
+
+\paragraph{14. $[[22,0,16;14]]_3$ ($r=4$, $m=18$, \texttt{record\_22\_0\_16\_14}).}
+\begin{center}
+\resizebox{\linewidth}{!}{$G_{\mathcal{D}} = \begin{pmatrix}
+w & 0 & 0 & 0 & w & 2 & 1+w & w & 2w & 2w & 2+2w & 0 & 2 & 2 & w & 1+w & 1+2w & 0 & 1 & 1+2w & 2+w & 2+2w \\
+0 & 1 & 0 & 0 & 2+2w & w & 1+2w & 2+w & 1+w & 2 & 1+2w & 1 & w & 1+w & 0 & 2w & 2w & 1+w & 1 & 1 & 2w & 1 \\
+0 & 0 & 1 & 0 & 2w & 2+w & w & 1 & 2w & w & 2 & 2+w & w & 1+2w & 2+2w & 1 & 1+2w & 1+2w & 1 & 0 & 2+2w & 0 \\
+0 & 0 & 0 & 1 & 2 & 1+w & 2+w & 2+w & 2+w & 0 & 2 & 2w & 2w & 1+2w & 1+w & 0 & 1+2w & 2+w & 1+w & 2 & 2+2w & w
+\end{pmatrix}$}
+\end{center}
+
+
+\begin{thebibliography}{9}
+
+\bibitem{brun2006}
+T.~Brun, I.~Devetak, and M.-H.~Hsieh,
+``Correcting quantum errors with entanglement,''
+\emph{Science} \textbf{314}, 436--439 (2006),
+arXiv:quant-ph/0610092.
+
+\bibitem{wilde2008}
+M.~M.~Wilde and T.~A.~Brun,
+``Optimal entanglement formulas for entanglement-assisted quantum coding,''
+\emph{Phys.\ Rev.\ A} \textbf{77}, 064302 (2008),
+\url{https://doi.org/10.1103/PhysRevA.77.064302}.
+
+\bibitem{galindo2019}
+C.~Galindo, F.~Hernando, R.~Matsumoto, and D.~Ruano,
+``Entanglement-assisted quantum error-correcting codes over arbitrary finite fields,''
+\emph{Quantum Inf.\ Process.} \textbf{18}, 116 (2019),
+arXiv:1812.05312,
+\url{https://doi.org/10.1007/s11128-019-2234-5}.
+
+\bibitem{grassl2022}
+M.~Grassl, F.~Huber, and A.~Winter,
+``Entropic proofs of Singleton bounds for quantum error-correcting codes,''
+\emph{IEEE Trans.\ Inf.\ Theory} \textbf{68}(6), 3942 (2022),
+arXiv:2010.07902.
+
+\bibitem{li2026}
+Y.~Li, M.~F.~Ezerman, S.~Li, S.~Ling, and Z.~Sun,
+``Generalized extended codes with applications in entanglement-assisted qubit and qutrit codes,''
+arXiv:2607.02170v1 [cs.IT] (2026),
+\url{https://doi.org/10.48550/arXiv.2607.02170}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+``The Lean~4 theorem prover and programming language,''
+in \emph{Proc.\ CADE 2021}, Springer, Cham (2021),
+\url{https://lean-lang.org/papers/lean4.pdf}.
+
+\end{thebibliography}
+
+\end{document}
