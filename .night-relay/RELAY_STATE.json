@@ -1,24 +1,18 @@
 {
-  "slug": "2026-12-coloring-channel-sunflower-t4",
-  "branch": "night/2026-12-21-coloring-channel-sunflower-t4",
-  "mode": "CAMPAIGN",
-  "status": "READY_FOR_REVIEW",
+  "slug": "2026-12-mycielskian-alternating-odd-cycles",
+  "branch": "night/2026-12-22-mycielskian-alternating-odd-cycles",
+  "mode": "SINGLE_NIGHT",
+  "status": "WAVE1_DONE",
   "aixiv_auth_ready": true,
-  "formalization_tier": "Tier A (Init/Std)",
-  "topic_summary": "Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels (arXiv:2612.27023v1, Conjecture VII.14) for all c >= 2 via Walsh-Hadamard matching bounds and advancing t=5 (c<=7) and t=6 (c=3) frontiers.",
-  "paper_dir": "papers/2026-12-coloring-channel-sunflower-t4",
-  "discussion_draft_path": "papers/2026-12-coloring-channel-sunflower-t4/DISCUSSION_DRAFT.md",
-  "last_verified_commit": "781e78d",
+  "formalization_tier": "TIER_A_INIT_STD",
+  "topic_summary": "Complete affirmative settlement of Almasi-Simonyi Question 4 (arXiv:2508.18487v1, Sec. 5; aiXiv problem almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel): for all r >= 1 and k >= 1, the universal wedge 2-coloring chi_{r,k} gives every shortest odd cycle of M_r(C_{2k+1}) exactly one monochromatic edge, inducing an orientation where every shortest odd cycle is alternating.",
+  "paper_dir": "papers/2026-12-mycielskian-alternating-odd-cycles",
+  "discussion_draft_path": "papers/2026-12-mycielskian-alternating-odd-cycles/DISCUSSION_DRAFT.md",
+  "last_verified_commit": "4cf44af",
   "gates": {
-    "wave1_dedup_aixiv": "PASS (0 hits in 17,445 indexed results)",
-    "wave1_blind_referee": "PASS",
-    "wave2_rust_pillar4": "PASS (forbid(unsafe_code), zero-float i128, 2D 238 boxes + 5D Walsh-Hadamard 332,777 boxes + |U|=3 3,887 boxes, 0 uncertified, 0 CE, negative tamper tests passed, 170ms)",
-    "wave2_rust_finite_frontiers": "PASS (t=4 c=11..20 35.4s, t=5 c=4..7 3.23s, t=6 c=2,3 11ms, 100% Mobius-Descartes, 0 CE / 0 ties / 0 fallback)",
-    "wave2_lean4_tier_a": "PASS (Lean 4.37.1, Init-only, 20/20 theorems compiled, 0 sorry, 0 native_decide, 0 warnings, #print axioms clean)",
-    "wave2_en_pdf": "PASS (pdflatex, 5 pages, 0 errors, 0 undefined refs, 5/5 live-verified citations)",
-    "wave2_zh_pdf": "PASS (lualatex + Noto Serif CJK SC, 4 pages, 0 errors, 0 undefined refs, 5/5 live-verified citations)"
+    "wave1_dedup_aixiv": "PASS (almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel has no general resolution; aiXiv:2612.07846 only checked 9 finite pairs)",
+    "wave1_rust_probe": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 33 pairs / 38,768 shortest odd cycles certified, 0 bad cycles, 4/4 tamper tests caught)",
+    "wave1_blind_referee": "PASS (Candidate 1 winner, SINGLE_NIGHT, D3 TIER_A_INIT_STD; Candidate 2 deferred to future CAMPAIGN; Candidate 3 FAIL)"
   },
-  "updated_at_utc": "2026-12-20T17:20:00Z",
-  "aixiv_dry_run_passed": true,
-  "wave3_audit_status": "PASSED_AFTER_FIXES"
+  "updated_at_utc": "2026-12-21T16:45:00Z"
 }
