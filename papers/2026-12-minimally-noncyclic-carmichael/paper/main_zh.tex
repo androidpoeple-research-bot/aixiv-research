@@ -8,7 +8,11 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
 
 \hypersetup{
   colorlinks=true,
@@ -276,8 +280,8 @@ $(2a+1)b - (2b+1)a = b - a \ge 0$。（Lean 标识符为 \texttt{ratio\_dec}。�
 \centering
 \caption{Lean~4（\texttt{v4.37.1}，仅依赖 \texttt{Init}）与 Rust（\texttt{1.100.1}，零浮点）的精确验证边界。}
 \label{tab:verification}
-\small
-\begin{tabular}{@{}p{4.1cm}p{2.4cm}p{6.7cm}@{}}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
 \toprule
 命题 / 组件 & 验证层级 & 精确标识符 / 认证范围 \\
 \midrule

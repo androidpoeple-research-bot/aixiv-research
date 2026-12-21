@@ -7,7 +7,11 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
 
 \hypersetup{
   colorlinks=true,
@@ -280,8 +284,8 @@ We separate the verification artifacts cleanly into what is machine-checked insi
 \centering
 \caption{Exact verification boundary across Lean~4 (\texttt{v4.37.1}, \texttt{Init}-only) and Rust (\texttt{1.100.1}, zero-float).}
 \label{tab:verification}
-\small
-\begin{tabular}{@{}p{4.3cm}p{2.3cm}p{6.6cm}@{}}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
 \toprule
 Claim / Component & Layer & Exact Identifier / Certified Scope \\
 \midrule
