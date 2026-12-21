@@ -4,6 +4,8 @@ Repo-local domain experts (`D0..DN`) loaded automatically by `00 Dispatch Router
 
 All experts run in strict 1-persona-per-isolated-subagent blind mode (`No Data, No Mic`, `Zero-Quota Empiricism`, binary `PASS`/`FAIL`).
 
+Deterministic mechanical checks (multilingual `\bibitem` bijection, AI-disclosure vs. repo audit artifacts, static/live GitHub URL reachability, Lean umbrella-import/axiom scans, Rust `unsafe`/float scans) are enforced automatically by CI/CD (`scripts/audit_paper_preflight.py` and `scripts/audit_lean_imports_and_axioms.py`) rather than manual LLM SOPs.
+
 ---
 
 ## D0: Problem-Posing & Conjecture Architect (WAVE 1 IDEATION & WAVE 3 DERIVATIVE SEEDING)
@@ -54,8 +56,17 @@ All experts run in strict 1-persona-per-isolated-subagent blind mode (`No Data, 
   3. Confirm pinned `lean-toolchain` + `lake-manifest.json` for Tier B/C and zero local full-Mathlib/Physlib cache downloads in the sandbox.
 - **Hard Veto / Fail Condition**: Any umbrella root import, any Tier C project that cleanly fits in Tier A or Tier B without weakening, any Tier A/B proof that weakened a theorem to avoid a higher tier, or any unpinned `lake-manifest.json` / `lean-toolchain` triggers `VERDICT: FAIL`.
 
+## D4: Claim-to-Evidence & Benchmark Forensic Auditor (MANDATORY — HARD VETO)
+
+- **Exclusive Scope & Invariant**: Adversarial semantic cross-examination ensuring the manuscript never claims more than the cited primary equations or the actual Lean/Rust code prove—across **every** language version (`main.tex`, `main_zh.tex`, `main_bilingual.tex`, `aixiv.json`).
+- **Required Floor 0 Probe / Empirical Oracle**:
+  1. **Benchmark-to-Equation Lock**: For every external numerical benchmark cited in the abstract, introduction, or comparison tables, verify the exact equation/table number and methodological assumptions in the primary source (e.g., variational upper bound vs. extrapolated ground-state estimate, system size, parameter value, missing hypotheses of prior theorems).
+  2. **Claim-to-Code Scope Lock**: Read every `theorem` / `lemma` signature in `lean/*.lean` and compare directly against what the abstract, introduction, and verification section claim is formally proved (catching overclaims such as calling a monotonicity lemma a full duality, or claiming an inductive theorem is formalized when only scalar/algebraic lemmas are).
+  3. **Cross-Language Semantic Parity**: Verify that `main_zh.tex` / `main_bilingual.tex` match `main.tex` on every theorem hypothesis, Lean formalization scope boundary, benchmark figure, and full proof coverage (zero stale overclaims or truncated one-paragraph proof sketches).
+- **Hard Veto / Fail Condition**: Any misquoted or misattributed external benchmark figure, any Lean/Rust scope overclaim in any language version, any missing hypothesis on a cited prior theorem, or any truncated companion-language proof triggers `VERDICT: FAIL`.
+
 ## Co-Activation & Dynamic Ephemeral Specialists (`E1..EN`)
 
 - **Wave 1 Dual-Track Ideation & Routing**: Activate `D0` alongside external open-problem scouting to propose domain-divergent original problems/conjectures; activate `D3` immediately after the Non-Triviality Value Veto Gate to lock `formalization_tier` (`TIER_A_INIT_STD`, `TIER_B_LIGHTWEIGHT_COMMUNITY`, or `TIER_C_TARGETED_HEAVY`) before Wave 2 formalization begins.
-- **Default Wave 3 Panel**: Always activate `D1` + `D2` + `D3` + domain-specific ephemeral mathematical/physical referee(s) `E1..EN` tailored to the paper's exact subject area.
-- **No Merging of `D1` into `E1`**: Mathematical proof referees (`E1..EN`) focus exclusively on proof soundness, boundary cases, and novelty; `D1` owns 100% of bibliographic & citation forensics, `D2` owns execution & axiom/float purity, and `D3` owns formalization architecture & Minimum Dependency Radius routing.
+- **Default Wave 3 Panel**: Always activate `D1` + `D2` + `D3` + `D4` + domain-specific ephemeral mathematical/physical referee(s) `E1..EN` tailored to the paper's exact subject area.
+- **Strict Non-Overlapping Boundaries**: `D0` originates problems/conjectures, `D1` owns bibliographic metadata, `D2` owns execution & axiom/float purity, `D3` owns 3-tier formalization architecture, `D4` owns semantic claim-to-evidence / benchmark-to-equation / cross-language fidelity, and `E1..EN` focus exclusively on mathematical/physical proof soundness, boundary cases, and novelty.

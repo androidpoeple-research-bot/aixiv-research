@@ -21,6 +21,8 @@ jobs:
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
       - name: Hard-ban umbrella root imports & forbidden Lean constructs across papers/
         run: python3 scripts/audit_lean_imports_and_axioms.py papers
+      - name: Deterministic paper preflight audit (multilingual parity, AI disclosure, repo paths)
+        run: python3 scripts/audit_paper_preflight.py papers
 
   lean4-pure-kernel:
     name: Pure-Kernel Lean 4 Verification (Tier A Init/Std)
