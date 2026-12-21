@@ -1,6 +1,6 @@
 name = "minimally_noncyclic_carmichael"
-version = "0.2.0"
-defaultTargets = ["Statement", "MinimallyNonCyclicCarmichael", "ParityLock", "Verify"]
+version = "0.3.0"
+defaultTargets = ["Statement", "MinimallyNonCyclicCarmichael", "ParityLock", "PolynomialNoGo", "OddParityLock", "Verify"]
 
 [[lean_lib]]
 name = "Statement"
@@ -10,6 +10,12 @@ name = "MinimallyNonCyclicCarmichael"
 
 [[lean_lib]]
 name = "ParityLock"
+
+[[lean_lib]]
+name = "PolynomialNoGo"
+
+[[lean_lib]]
+name = "OddParityLock"
 
 [[lean_lib]]
 name = "Verify"
