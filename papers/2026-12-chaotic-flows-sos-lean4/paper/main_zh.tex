@@ -1,0 +1,222 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{proposition}{命题}
+\newtheorem{theorem}{定理}
+\theoremstyle{remark}
+\newtheorem{remark}{注}
+
+\title{\textbf{混沌流的形式化平方和（SOS）证书：\\
+Lorenz-63 与 Lorenz-84 的全局吸引椭球、时间平均观测值与最大李雅普诺夫指数上界}}
+
+\author{苏铭楷（MingKai Su）\\[4pt]
+\small aiXiv ID: \texttt{2612.03474} \quad|\quad 分类: \texttt{nlin.CD}（交叉分类: \texttt{math-ph}）\\[2pt]
+\small 仓库地址: \href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}{\texttt{aixiv-research/papers/2026-12-chaotic-flows-sos-lean4}}}
+
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文针对两个经典的三维多项式混沌流系统——Lorenz-63 系统（$\sigma=10, \rho=28, \beta=8/3$）与 Lorenz-84 系统（$a=1/4, b=4, F=8, G=1$）——给出 13 份精确有理数平方和（SOS）证书。这些证书分别建立了：（i）两个全局吸引椭球（满足 $V_{\mathrm{abs}} \le R$ 且衰减率 $\alpha > 0$）；（ii）九个无限时间平均观测值的上下界（Lorenz-63 的 $\overline{z}, \overline{x^2}, \overline{z^2}, \overline{y^2}$ 与 Lorenz-84 的 $\overline{x}, \overline{x^2}, \overline{y^2+z^2}$）；以及（iii）两个基于二次多项式黎曼度量 $M(x) \succeq I_3$ 的最大李雅普诺夫指数上界（Lorenz-63 为 $\lambda_1 \le 15$，Lorenz-84 为 $\lambda_1 \le 10$）。在流程上，浮点内点法优化（Python/Clarabel）仅作为不可信的候选解生成器；保存在 \texttt{certificates/all\_certs.json} 中的全部最终证书均由两套完全零浮点（zero-float）工具独立验证：（1）无 \texttt{f32}/\texttt{f64}、无 \texttt{unsafe}、无外部依赖的任意精度 Rust Bareiss $LDL^\top$ 验证器（含负向篡改测试），以及（2）Lean~4.36.0 纯内核证明（\texttt{Statements.lean}、\texttt{Certificates.lean}、\texttt{Proofs.lean}，零外部导入、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。本文同时明确界定了 Lean~4 中已机器验证的 $\mathbb{Q}[x,y,z]$ 代数 SOS 恒等式与将其连接至正向不变性、遍历时间平均及切空间增长率的经典 ODE 分析论证之间的边界。
+\end{abstract}
+
+\section{引言}
+由于轨道对初始条件的指数敏感性会迅速放大舍入与离散化误差，直接数值积分难以给出混沌动力系统的严格定量界。基于平方和（SOS）松弛的多项式优化方法~\cite{parrilo2000}将轨道上的全局非负性约束转化为关于辅助多项式的凸半定规划（SDP）~\cite{goluskin2018,oeri2023}。然而，内点法 SDP 求解器输出的是浮点近似解，其残差与最小特征值仍可能受病态条件与容差伪影影响。
+
+为弥合浮点 SDP 求解与形式化数学证明之间的鸿沟，本文对 Lorenz-63~\cite{lorenz1963} 与 Lorenz-84~\cite{lorenz1984} 采用三层解耦架构：
+\begin{enumerate}
+  \item \textbf{不可信候选解生成：}Python 脚本（\texttt{scripts/generate\_certificates.py}）调用 Clarabel 锥规划求解器~\cite{goulart2024}求解候选辅助多项式 $V(x,y,z)$（或对称多项式矩阵 $M(x,y,z)$）及 Gram 矩阵 $Q$，将其有理化并计算精确 Bareiss $LDL^\top$ 分解~\cite{bareiss1968}。
+  \item \textbf{独立零浮点 Rust 验证：}\texttt{verifiers/rust\_bareiss\_verifier.rs}（882 行，零 \texttt{f32}/\texttt{f64}，零 \texttt{unsafe}，零外部 crate）解析 \texttt{certificates/all\_certs.json}，在任意精度有理数域上重算多项式恒等式，并通过无分式 Bareiss $LDL^\top$ 主元（对所有 $k$ 满足 $D_k > 0$）验证每个 Gram 矩阵的严格正定性。
+  \item \textbf{纯内核 Lean~4.36.0 验证：}\texttt{lean4/Statements.lean}（244 行）定义精确有理数、$\mathbb{Q}$ 上的稀疏多元多项式、李导数、雅可比矩阵及 13 个全称定理陈述（\texttt{stmt\_*}）；\texttt{lean4/Certificates.lean}（292 行）提供去分母后的精确整数见证；\texttt{lean4/Proofs.lean}（1{,}251 行）证明二叉树多项式归约（\texttt{PTree}）的可靠性，并仅通过内核归约（\texttt{by decide}）完成全部 13 条定理的证明~\cite{demoura2021}。
+\end{enumerate}
+
+完整仓库材料见：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}。
+
+\section{动力系统与精确形式化定义}
+本文考虑自治多项式常微分方程 $\dot{\mathbf{x}} = f(\mathbf{x})$，其中状态 $\mathbf{x} = (x,y,z)^\top \in \mathbb{R}^3$，向量场 $f \in \mathbb{Q}[x,y,z]^3$。
+
+\paragraph{Lorenz-63 系统~\cite{lorenz1963}。}
+取经典参数 $\sigma = 10, \rho = 28, \beta = 8/3$（对应 \texttt{Statements.lean} 中的 \texttt{lorenz63VF}）：
+\begin{equation}
+  \dot{x} = -10x + 10y, \qquad
+  \dot{y} = 28x - y - xz, \qquad
+  \dot{z} = xy - \frac{8}{3}z.
+\end{equation}
+
+\paragraph{Lorenz-84 系统~\cite{lorenz1984}。}
+取经典参数 $a = 1/4, b = 4, F = 8, G = 1$（对应 \texttt{Statements.lean} 中的 \texttt{lorenz84VF}）：
+\begin{equation}
+  \dot{x} = -y^2 - z^2 - \frac{1}{4}x + 2, \qquad
+  \dot{y} = xy - 4xz - y + 1, \qquad
+  \dot{z} = 4xy + xz - z.
+\end{equation}
+其中常数项 $aF = (1/4)\cdot 8 = 2$。
+
+\paragraph{算子与 SOS 谓词。}
+多项式 $p \in \mathbb{Q}[x,y,z]$ 沿 $f$ 的形式李导数定义为
+$\mathcal{L}_f p = \frac{\partial p}{\partial x} f_x + \frac{\partial p}{\partial y} f_y + \frac{\partial p}{\partial z} f_z$。
+若存在有限组非负有理权重 $w_k \in \mathbb{Q}_{\ge 0}$ 与多项式 $q_k \in \mathbb{Q}[x,y,z]$ 使 $p \equiv \sum_k w_k q_k^2$ 按系数相等，则称 $p$ 为有理平方和（\texttt{IsSOS}）。同理，若对称 $3\times 3$ 多项式矩阵 $H \in \mathbb{Q}[x,y,z]^{3\times 3}$ 满足 $H_{ij} \equiv \sum_k w_k (\mathbf{q}_k)_i (\mathbf{q}_k)_j$（$w_k \ge 0, \mathbf{q}_k \in \mathbb{Q}[x,y,z]^3$），则称 $H$ 为矩阵 SOS（\texttt{IsMatSOS}）。
+
+\section{证书规范与经典分析桥梁}
+\texttt{lean4/Statements.lean} 中的 13 条定理分为以下三类。
+
+\begin{proposition}[全局吸引椭球：\texttt{IsAbsorbingEllipsoid}]
+设 $\alpha, R \in \mathbb{Q}_{>0}$ 与 $V_{\mathrm{abs}} \in \mathbb{Q}[x,y,z]$ 满足
+\begin{align}
+  \alpha R - \mathcal{L}_f V_{\mathrm{abs}} - \alpha V_{\mathrm{abs}} &\in \mathrm{SOS}, \\
+  V_{\mathrm{abs}} - (x^2 + y^2 + z^2) &\in \mathrm{SOS}.
+\end{align}
+则对任意解 $\mathbf{x}(t)$ 及 $t \ge 0$ 有 $V_{\mathrm{abs}}(\mathbf{x}(t)) \le R + e^{-\alpha t}\bigl(V_{\mathrm{abs}}(\mathbf{x}(0)) - R\bigr)$。又因 $V_{\mathrm{abs}}(\mathbf{x}) \ge \|\mathbf{x}\|_2^2$，令 $g(\mathbf{x}) = R - V_{\mathrm{abs}}(\mathbf{x})$，则子水平集 $\Omega = \{\mathbf{x} \in \mathbb{R}^3 : g(\mathbf{x}) \ge 0\}$ 紧致、正向不变且全局吸引。
+\end{proposition}
+
+\begin{proposition}[时间平均观测值：\texttt{IsTimeAvgUpperBound} / \texttt{LowerBound}]
+设 $\phi, V \in \mathbb{Q}[x,y,z]$，$U, L \in \mathbb{Q}$。若
+\begin{equation}
+  U - \phi - \mathcal{L}_f V \in \mathrm{SOS}
+  \qquad\text{（或 } \phi - L - \mathcal{L}_f V \in \mathrm{SOS}\text{）},
+\end{equation}
+则沿任意有界轨道 $\mathbf{x}(t)$（其有界性由上述全局吸引椭球保证），在 $[0,T]$ 上积分并除以 $T$，由 $\frac{1}{T}(V(\mathbf{x}(T)) - V(\mathbf{x}(0))) \to 0$ 得
+\begin{equation}
+  \limsup_{T \to \infty} \frac{1}{T}\int_0^T \phi(\mathbf{x}(t))\,dt \le U
+  \qquad\text{（或 } \liminf_{T \to \infty} \frac{1}{T}\int_0^T \phi(\mathbf{x}(t))\,dt \ge L\text{）}.
+\end{equation}
+\end{proposition}
+
+\begin{proposition}[最大李雅普诺夫指数：\texttt{IsLyapunovUpperBound}]
+设 $\Omega = \{\mathbf{x} : g(\mathbf{x}) \ge 0\}$（$g = R - V_{\mathrm{abs}}$）为紧致正向不变吸引集，$J_f(\mathbf{x})$ 为 $f$ 的雅可比矩阵，$\Lambda \in \mathbb{Q}$。若存在对称多项式矩阵 $M, S_g \in \mathbb{Q}[x,y,z]^{3\times 3}$ 满足
+\begin{align}
+  M(\mathbf{x}) - I_3 &\in \mathrm{MatSOS}, \\
+  S_g(\mathbf{x}) &\in \mathrm{MatSOS}, \\
+  2\Lambda M(\mathbf{x}) - \bigl(J_f(\mathbf{x})^\top M(\mathbf{x}) + M(\mathbf{x}) J_f(\mathbf{x}) + \mathcal{L}_f M(\mathbf{x})\bigr) - g(\mathbf{x}) S_g(\mathbf{x}) &\in \mathrm{MatSOS},
+\end{align}
+则对 $\Omega$ 内任意轨道 $\mathbf{x}(t)$ 及非零切向量 $\dot{\boldsymbol{\xi}} = J_f(\mathbf{x}(t))\boldsymbol{\xi}$，二次能量 $E(t) = \boldsymbol{\xi}(t)^\top M(\mathbf{x}(t))\boldsymbol{\xi}(t)$ 满足 $\dot{E}(t) \le 2\Lambda E(t)$。由 Gr\"onwall 不等式及 $M(\mathbf{x}) \succeq I_3$ 可得 $\|\boldsymbol{\xi}(t)\|_2^2 \le E(t) \le e^{2\Lambda t}E(0)$，从而 $\lambda_1 = \limsup_{t \to \infty} \frac{1}{t}\ln\|\boldsymbol{\xi}(t)\|_2 \le \Lambda$。
+\end{proposition}
+
+\begin{remark}[形式化边界说明]
+\texttt{lean4/Statements.lean} 与 \texttt{lean4/Proofs.lean} 在零外部导入条件下，严格在 Lean~4 内核中证明了 13 个精确有理数代数谓词（\texttt{IsAbsorbingEllipsoid}、\texttt{IsTimeAvgUpperBound}、\texttt{IsTimeAvgLowerBound}、\texttt{IsLyapunovUpperBound}）。命题~1--3 中涉及连续时间微积分的推导（ODE 解的存在唯一性、沿轨道积分与 Gr\"onwall 不等式）属于本文文字层面的经典分析桥梁，尚未基于 Mathlib 进行形式化。
+\end{remark}
+
+\section{全部 13 项认证结果汇总}
+表~\ref{tab:certs} 汇总了 \texttt{certificates/all\_certs.json} 中的全部 13 份精确有理数证书、\texttt{lean4/Proofs.lean} 中对应的定理名称、辅助函数次数、Gram 矩阵维数 $N$ 以及最小 Bareiss $LDL^\top$ 主元 $D_{\min}$。所有矩阵的全部主元均严格为正（$D_k > 0$）。
+
+\begin{table}[ht]
+\centering
+\caption{Lorenz-63 与 Lorenz-84 的全部 13 份机器验证有理 SOS 证书汇总。Gram 维数 $N$ 对应标量单项式基底（一次基底 $N=4$，二次基底 $N=10$）或张量基底 $\mathbb{R}^3 \otimes b(\mathbf{x})$（$N=12, 30$）。所有最小主元均满足 $D_{\min} > 0$。}
+\label{tab:certs}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllrrl@{}}
+\toprule
+系统 & Lean~4 定理（\texttt{Proofs.lean}） & 精确有理界 & 小数 & $\deg V$ & $N$ & $D_{\min}$（近似） \\
+\midrule
+L63 & \texttt{lorenz63\_absorbing} & $\alpha=1,\; R = 121208/25$ & $4848.32$ & $2$ & $4,4$ & $2.22\times 10^{-2},\; 2.00\times 10^{-2}$ \\
+L84 & \texttt{lorenz84\_absorbing} & $\alpha=2/5,\; R = 3086/25$ & $123.44$ & $2$ & $4,4$ & $2.06\times 10^{-2},\; 2.52\times 10^{-2}$ \\
+\midrule
+L63 & \texttt{lorenz63\_z\_upper} & $\overline{z} \le 541/20$ & $27.05$ & $2$ & $4$ & $4.99\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_x2\_upper} & $\overline{x^2} \le 1441/20$ & $72.05$ & $2$ & $4$ & $5.00\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_z2\_upper} & $\overline{z^2} \le 14581/20$ & $729.05$ & $2$ & $4$ & $5.00\times 10^{-5}$ \\
+L63 & \texttt{lorenz63\_y2\_upper} & $\overline{y^2} \le 454/5$ & $90.80$ & $4$ & $10$ & $1.85\times 10^{-8}$ \\
+L84 & \texttt{lorenz84\_x\_upper} & $\overline{x} \le 811/100$ & $8.11$ & $4$ & $10$ & $2.79\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x\_lower} & $\overline{x} \ge 51/100$ & $0.51$ & $4$ & $10$ & $1.32\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x2\_upper} & $\overline{x^2} \le 3203/50$ & $64.06$ & $4$ & $10$ & $3.06\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_x2\_lower} & $\overline{x^2} \ge 83/100$ & $0.83$ & $4$ & $10$ & $1.20\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_y2z2\_upper} & $\overline{y^2+z^2} \le 189/100$ & $1.89$ & $4$ & $10$ & $1.33\times 10^{-5}$ \\
+\midrule
+L63 & \texttt{lorenz63\_lyapunov\_upper} & $\lambda_1 \le 15$ & $15.00$ & $2^\dagger$ & $12,30,12$ & $5.07\times 10^{-3},\; 7.24\times 10^{-5},\; 6.89\times 10^{-5}$ \\
+L84 & \texttt{lorenz84\_lyapunov\_upper} & $\lambda_1 \le 10$ & $10.00$ & $2^\dagger$ & $12,30,12$ & $3.26\times 10^{-2},\; 4.27\times 10^{-4},\; 9.52\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}%
+}
+\\[3pt]
+{\footnotesize $^\dagger$关于状态的二次 $3\times 3$ 对称度量矩阵 $M(x,y,z)$，其 $M-I_3$、李雅普诺夫算子残差及乘子 $S_g$ 的 Gram 矩阵维数依次为 $(N_M, N_1, N_2) = (12, 30, 12)$。}
+\end{table}
+
+\section{部分精确有理辅助函数}
+以下直接自 \texttt{certificates/all\_certs.json} 摘录两个吸引椭球及 Lorenz-63 的三个二次时间平均证书的精确有理辅助多项式。其余规模较大的四次标量多项式（15--25 项）与 $3\times 3$ 二次度量（含 $30\times 30$ Gram 矩阵）完整保存于 \texttt{certificates/all\_certs.json} 与 \texttt{lean4/Certificates.lean}，亦可通过 \texttt{scripts/gen\_latex\_appendix.py} 导出为 LaTeX。
+
+\paragraph{Lorenz-63 吸引椭球（$\alpha=1,\; R = 121208/25$）。}
+\begin{equation}
+  V_{\mathrm{abs}}(x,y,z) = \frac{917077}{250} - \frac{607997}{5000}z + \frac{51}{50}x^2 + \frac{202991}{100000}y^2 + \frac{202991}{100000}z^2.
+\end{equation}
+
+\paragraph{Lorenz-84 吸引椭球（$\alpha=2/5,\; R = 3086/25$）。}
+\begin{equation}
+  V_{\mathrm{abs}}(x,y,z) = \frac{35107}{4000} - \frac{17311}{10000}x - \frac{111}{20000}y - \frac{57}{2500}z + \frac{111053}{100000}(x^2 + y^2 + z^2).
+\end{equation}
+
+\paragraph{Lorenz-63 二次时间平均证书。}
+\begin{align}
+  V_{z \le 541/20}(x,y,z) &= -\frac{751213007}{2000000000}z + \frac{27835909}{40000000000}x^2 + \frac{278190001}{40000000000}(y^2 + z^2), \\
+  V_{x^2 \le 1441/20}(x,y,z) &= -\frac{500151973}{250000000}z + \frac{207416847}{4000000000}x^2 + \frac{741153989}{40000000000}(y^2 + z^2), \\
+  V_{z^2 \le 14581/20}(x,y,z) &= -\frac{40501199409}{2000000000}z + \frac{1500968719}{40000000000}x^2 + \frac{7500203553}{20000000000}(y^2 + z^2).
+\end{align}
+
+\section{双层零浮点验证架构}
+本项目的核心原则是：\textbf{任何浮点求解器均不在可信计算基（TCB）内}。
+
+\subsection{独立 Rust Bareiss 验证器}
+\texttt{verifiers/rust\_bareiss\_verifier.rs} 实现了一套完全自包含的任意精度整数（\texttt{BigInt}）与有理数（\texttt{BigRat}）算术引擎、JSON 解析器、稀疏多项式代数、李导数与雅可比算子，以及无分式 Bareiss $LDL^\top$ 正定性检验函数（\texttt{verify\_bareiss\_pd}）。全文件零 \texttt{f32}/\texttt{f64} 类型、零 \texttt{unsafe} 代码块、零外部 crate 依赖。除验证 \texttt{certificates/all\_certs.json} 中的全部 13 份证书外，其单元测试还包含三项负向篡改测试：
+\begin{itemize}
+  \item \texttt{test\_reject\_tampered\_time\_avg\_bound}：将 Lorenz-63 的 $\overline{z}$ 上界从 $541/20$ 篡改为 $26/1$ 并断言拒绝；
+  \item \texttt{test\_reject\_tampered\_gram\_matrix\_non\_pd}：将 $Q_{0,0}$ 强制设为 $-1$ 并断言 Bareiss 拒绝非正定矩阵；
+  \item \texttt{test\_reject\_tampered\_lyapunov\_bound}：将 Lorenz-63 的李雅普诺夫上界从 $\lambda_1 \le 15$ 篡改为 $\lambda_1 \le 14$ 并断言多项式恒等式检验失败。
+\end{itemize}
+
+\subsection{纯内核 Lean~4.36.0 验证}
+为进一步消除对 Rust 编译器及大整数实现本身的信任依赖，\texttt{scripts/gen\_lean\_certs.py} 将所有 Bareiss $LDL^\top$ 分解转换为去分母的整数 SOS 见证（\texttt{CertSOSZ} 与 \texttt{CertMatSOSZ}）并写入 \texttt{lean4/Certificates.lean}。
+
+\texttt{lean4/Proofs.lean} 基于单项式指数的单射编码（\texttt{monKey\_inj}，指数上界 $<100$）实现规范二叉搜索树（\texttt{PTree}），证明可靠性引理 \texttt{checkScaledSOSZ\_sound} 与 \texttt{checkScaledMatSOSZ\_sound}，从而将每条有理多项式恒等式归约为可判定的布尔检查 \texttt{checkPTreeEq}。全部 13 条定理均通过纯内核归约 \texttt{by decide} 完成验证，零 \texttt{native\_decide}、零 \texttt{sorry}、零 \texttt{admit}、零 \texttt{unsafe}、零自定义公理，并通过 \texttt{\#print axioms} 进行公理审计。
+
+\section{局限性与后续工作}
+当前各精确有理界刻意保留了适度余量，以确保所有证书能够在不使用 \texttt{native\_decide} 的前提下直接通过 Lean~4 内核验证。其中，李雅普诺夫指数上界（Lorenz-63 为 $\lambda_1 \le 15$，Lorenz-84 为 $\lambda_1 \le 10$）仅使用了关于状态的二次度量矩阵 $M(x)$，而未在单位切球面上采用更高次的辅助函数~\cite{oeri2023}；Lorenz-63 的 $\overline{z} \le 27.05$、$\overline{x^2} \le 72.05$ 与 $\overline{z^2} \le 729.05$ 较经典平衡点值（$27$、$72$、$729$）留有 $0.05$ 的正定安全余量。引入更高次 SDP 松弛、更紧的有理化方案以及基于 Mathlib 的 ODE 形式化桥梁，是下一步的自然方向。
+
+\begin{thebibliography}{9}
+
+\bibitem{lorenz1963}
+E.~N. Lorenz, ``Deterministic Nonperiodic Flow,'' \emph{Journal of the Atmospheric Sciences}, vol.~20, no.~2, pp.~130--141, 1963. \href{https://doi.org/10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}{doi:10.1175/1520-0469(1963)020<0130:DNF>2.0.CO;2}.
+
+\bibitem{lorenz1984}
+E.~N. Lorenz, ``Irregularity: a fundamental property of the atmosphere,'' \emph{Tellus A}, vol.~36, no.~2, pp.~98--110, 1984. \href{https://doi.org/10.3402/tellusa.v36i2.11473}{doi:10.3402/tellusa.v36i2.11473}.
+
+\bibitem{parrilo2000}
+P.~A. Parrilo, \emph{Structured Semidefinite Programs and Semialgebraic Geometry Methods in Robustness and Optimization}, Ph.D. thesis, California Institute of Technology, 2000.
+
+\bibitem{goluskin2018}
+D.~Goluskin, ``Bounding averages rigorously using semidefinite programming: mean moments of the Lorenz system,'' \emph{Journal of Nonlinear Science}, vol.~28, pp.~621--651, 2018.
+
+\bibitem{oeri2023}
+H.~Oeri and D.~Goluskin, ``Convex computation of maximal Lyapunov exponents,'' arXiv:2212.07565v2 [math.DS], 2023. \href{https://doi.org/10.48550/arXiv.2212.07565}{doi:10.48550/arXiv.2212.07565}.
+
+\bibitem{bareiss1968}
+E.~H. Bareiss, ``Sylvester's identity and multistep integer-preserving Gaussian elimination,'' \emph{Mathematics of Computation}, vol.~22, no.~103, pp.~565--578, 1968. \href{https://doi.org/10.1090/S0025-5718-1968-0226829-0}{doi:10.1090/S0025-5718-1968-0226829-0}.
+
+\bibitem{goulart2024}
+P.~J. Goulart and Y.~Chen, ``Clarabel: An interior-point solver for conic programs with quadratic objectives,'' arXiv:2405.12762 [math.OC], 2024.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich, ``The Lean 4 Theorem Prover and Programming Language,'' in \emph{Automated Deduction -- CADE 28}, LNCS vol.~12699, pp.~625--635, Springer, 2021. \href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\end{thebibliography}
+
+\end{document}
