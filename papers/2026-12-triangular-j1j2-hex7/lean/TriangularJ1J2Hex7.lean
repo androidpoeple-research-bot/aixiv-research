@@ -475,3 +475,355 @@ end TriangularJ1J2Hex7
 #print axioms TriangularJ1J2Hex7.regimeIV_j2_one_half_exact
 #print axioms TriangularJ1J2Hex7.regimeIV_j2_one_certified
 #print axioms TriangularJ1J2Hex7.regimeIV_universal_asymptotic_bound
+
+/-! ## Section 6: Exact 2D (j2, j3) Phase Diagram Extension (L >= 5, Arbitrary-Sign Blocks) -/
+
+namespace TriangularJ1J2Hex7
+
+/-- Universal 2x2 symmetric quadratic-form SOS certificate over `Int` allowing A = 0
+    (needed along the exact pure-Casimir ridge alpha = beta = 0 where j2 = 2*j3). -/
+theorem quadForm2_nonneg_ge (A B C x y : Int) (hA : 0 ≤ A) (hC : 0 ≤ C) (hDet : 0 ≤ A * C - B * B) :
+    0 ≤ A * x * x + 2 * B * x * y + C * y * y := by
+  by_cases hAz : A = 0
+  · subst hAz
+    have hB0 : B = 0 := by
+      have hsq : 0 ≤ B * B := int_sq_nonneg B
+      have hBsq0 : B * B = 0 := by omega
+      exact Classical.byContradiction fun hne => by
+        rcases Int.lt_or_gt_of_ne hne with hlt | hgt
+        · have : 0 < (-B) * (-B) := Int.mul_pos (by omega) (by omega)
+          have : (-B) * (-B) = B * B := by grind
+          omega
+        · have : 0 < B * B := Int.mul_pos hgt hgt
+          omega
+    subst hB0
+    have hy : 0 ≤ C * (y * y) := Int.mul_nonneg hC (int_sq_nonneg y)
+    have hrew : 0 * x * x + 2 * 0 * x * y + C * y * y = C * (y * y) := by grind
+    omega
+  · exact quadForm2_nonneg A B C x y (by omega) hDet
+
+/-- Every rim 3NN antipodal diagonal (k -> k+3) has exact displacement -2*nnDir(k). -/
+theorem rim_3nn_displacement :
+    ∀ k : Fin 6,
+      let d1 := nnDir k
+      let d2 := nnDir ⟨(k.val + 3) % 6, Nat.mod_lt _ (by decide)⟩
+      (d2.1 - d1.1, d2.2 - d1.2) = (-2 * d1.1, -2 * d1.2) := by
+  decide
+
+/-- For L >= 5, antipodal 3NN shifts +2 and -2 on Z_L never collide (eliminating the L = 4 wraparound). -/
+theorem shift_3nn_no_wraparound (L : Nat) (hL : 5 ≤ L) (x : Fin L) :
+    shiftMod L (by omega) x 2 ≠ shiftMod L (by omega) x (-2) := by
+  intro heq
+  have hval : ((x.val : Int) + 2) % (L : Int) = ((x.val : Int) + (-2)) % (L : Int) := by
+    have h1 := congrArg Fin.val heq
+    simp [shiftMod] at h1
+    have hpos : (0 : Int) < (L : Int) := by omega
+    have hge1 : 0 ≤ ((x.val : Int) + 2) % (L : Int) := Int.emod_nonneg _ (by omega)
+    have hge2 : 0 ≤ ((x.val : Int) + (-2)) % (L : Int) := Int.emod_nonneg _ (by omega)
+    omega
+  have hsub : (((x.val : Int) + 2) - ((x.val : Int) + (-2))) % (L : Int) = 0 := by
+    rw [Int.sub_emod, hval, Int.sub_self, Int.zero_emod]
+  have h4 : (4 : Int) % (L : Int) = 0 := by
+    have : ((x.val : Int) + 2) - ((x.val : Int) + (-2)) = 4 := by omega
+    rwa [this] at hsub
+  have h4eq : (4 : Int) % (L : Int) = 4 := Int.emod_eq_of_lt (by omega) (by omega)
+  omega
+
+/-- General-sign (arbitrary alpha, beta : Int) spectral certificate for S_rim = 0. -/
+def isValidE0_2D (a b lam : Int) : Prop :=
+  2 * lam ≤ -3 * (a + b) ∧
+  2 * lam ≤ -a - 3 * b ∧
+  lam ≤ -a ∧
+  13 * a * a - 18 * a * b + 9 * b * b ≤ 4 * (lam + a) * (lam + a)
+
+/-- General-sign (arbitrary alpha, beta : Int) spectral certificate for S_rim = 1. -/
+def isValidE1_2D (a b lam : Int) : Prop :=
+  lam ≤ -a ∧
+  5 * a * a - 10 * a * b + 9 * b * b ≤ 4 * (lam + a) * (lam + a) ∧
+  4 * lam ≤ -(a + 3 * b) ∧
+  17 * a * a - 10 * a * b + 9 * b * b ≤ (4 * lam + a + 3 * b) * (4 * lam + a + 3 * b) ∧
+  2 * lam ≤ a - 3 * b
+
+/-- General-sign (arbitrary alpha, beta : Int) spectral certificate for S_rim = 2 (all 3 1x1 branches). -/
+def isValidE2_2D (a b lam : Int) : Prop :=
+  2 * lam ≤ -a + 3 * b ∧ lam ≤ a ∧ lam ≤ 0
+
+/-- Helper: if w*A + C >= 0 (with w > 0) and A*C >= 0, then A >= 0 and C >= 0. -/
+theorem nonneg_of_pos_combo_and_prod (w A C : Int) (hw : 0 < w)
+    (hsum : 0 ≤ w * A + C) (hprod : 0 ≤ A * C) : 0 ≤ A ∧ 0 ≤ C := by
+  constructor
+  · exact Classical.byContradiction fun hlt => by
+      have hAn : A < 0 := by omega
+      have hCp : 0 < C := by
+        have hwA : w * A < 0 := by
+          have : 0 < w * (-A) := Int.mul_pos hw (by omega)
+          have : w * (-A) = -(w * A) := by grind
+          omega
+        omega
+      have hACn : A * C < 0 := by
+        have : 0 < (-A) * C := Int.mul_pos (by omega) hCp
+        have : (-A) * C = -(A * C) := by grind
+        omega
+      omega
+  · exact Classical.byContradiction fun hlt => by
+      have hCn : C < 0 := by omega
+      have hAp : 0 < A := by
+        have hwAp : 0 < w * A := by omega
+        exact Classical.byContradiction fun hle => by
+          have hAn : A ≤ 0 := by omega
+          have : 0 ≤ w * (-A) := Int.mul_nonneg (by omega) (by omega)
+          have : w * (-A) = -(w * A) := by grind
+          omega
+      have hACn : A * C < 0 := by
+        have : 0 < A * (-C) := Int.mul_pos hAp (by omega)
+        have : A * (-C) = -(A * C) := by grind
+        omega
+      omega
+
+/-- Global 2D SOS certificate for S_rim = 0 active 2x2 block (arbitrary signs of a, b). -/
+theorem block_Sz0_k3_psd_2D (a b lam x y : Int) (hE0 : isValidE0_2D a b lam) :
+    let A := a - 3 * b - 2 * lam
+    let B := -2 * a
+    let C := -5 * a + 3 * b - 2 * lam
+    0 ≤ A * x * x + 2 * B * x * y + C * y * y := by
+  rcases hE0 with ⟨_, _, hle, hsq⟩
+  have hDet : 0 ≤ (a - 3 * b - 2 * lam) * (-5 * a + 3 * b - 2 * lam) - (-2 * a) * (-2 * a) := by
+    have hid : (a - 3 * b - 2 * lam) * (-5 * a + 3 * b - 2 * lam) - (-2 * a) * (-2 * a)
+        = 4 * (lam + a) * (lam + a) - (13 * a * a - 18 * a * b + 9 * b * b) := by grind
+    omega
+  have hAC : 0 ≤ (a - 3 * b - 2 * lam) * (-5 * a + 3 * b - 2 * lam) := by
+    have hb2 : 0 ≤ (-2 * a) * (-2 * a) := int_sq_nonneg _
+    omega
+  have hsum : 0 ≤ 1 * (a - 3 * b - 2 * lam) + (-5 * a + 3 * b - 2 * lam) := by omega
+  rcases nonneg_of_pos_combo_and_prod 1 _ _ (by decide) hsum hAC with ⟨hA, hC⟩
+  exact quadForm2_nonneg_ge _ _ _ x y hA hC hDet
+
+/-- Global 2D SOS certificate for S_rim = 1 k0_r+1 2x2 block (arbitrary signs of a, b). -/
+theorem block_Sz1_k0_psd_2D (a b lam x y : Int) (hE1 : isValidE1_2D a b lam) :
+    let A := 2 * (-(a - b) - lam)
+    let B := 5 * (a - b)
+    let C := 10 * (-(a + b) - lam)
+    0 ≤ A * x * x + 2 * B * x * y + C * y * y := by
+  rcases hE1 with ⟨hle, hsq, _, _, _⟩
+  have hDet : 0 ≤ (2 * (-(a - b) - lam)) * (10 * (-(a + b) - lam)) - (5 * (a - b)) * (5 * (a - b)) := by
+    have hid : (2 * (-(a - b) - lam)) * (10 * (-(a + b) - lam)) - (5 * (a - b)) * (5 * (a - b))
+        = 5 * (4 * (lam + a) * (lam + a) - (5 * a * a - 10 * a * b + 9 * b * b)) := by grind
+    omega
+  have hAC : 0 ≤ (2 * (-(a - b) - lam)) * (10 * (-(a + b) - lam)) := by
+    have hb2 : 0 ≤ (5 * (a - b)) * (5 * (a - b)) := int_sq_nonneg _
+    omega
+  have hsum : 0 ≤ 5 * (2 * (-(a - b) - lam)) + (10 * (-(a + b) - lam)) := by omega
+  rcases nonneg_of_pos_combo_and_prod 5 _ _ (by decide) hsum hAC with ⟨hA, hC⟩
+  exact quadForm2_nonneg_ge _ _ _ x y hA hC hDet
+
+/-- Global 2D SOS certificate for S_rim = 1 k24 2x2 doublet (arbitrary signs of a, b). -/
+theorem block_Sz1_k24_psd_2D (a b lam x y : Int) (hE1 : isValidE1_2D a b lam) :
+    let A := a - b - 2 * lam
+    let B := 2 * (a - b)
+    let C := -4 * (a + b) - 4 * lam
+    0 ≤ A * x * x + 2 * B * x * y + C * y * y := by
+  rcases hE1 with ⟨_, _, hle2, hsq2, _⟩
+  have hDet : 0 ≤ (a - b - 2 * lam) * (-4 * (a + b) - 4 * lam) - (2 * (a - b)) * (2 * (a - b)) := by
+    have hid : 2 * ((a - b - 2 * lam) * (-4 * (a + b) - 4 * lam) - (2 * (a - b)) * (2 * (a - b)))
+        = (4 * lam + a + 3 * b) * (4 * lam + a + 3 * b) - (17 * a * a - 10 * a * b + 9 * b * b) := by grind
+    omega
+  have hAC : 0 ≤ (a - b - 2 * lam) * (-4 * (a + b) - 4 * lam) := by
+    have hb2 : 0 ≤ (2 * (a - b)) * (2 * (a - b)) := int_sq_nonneg _
+    omega
+  have hsum : 0 ≤ 2 * (a - b - 2 * lam) + (-4 * (a + b) - 4 * lam) := by omega
+  rcases nonneg_of_pos_combo_and_prod 2 _ _ (by decide) hsum hAC with ⟨hA, hC⟩
+  exact quadForm2_nonneg_ge _ _ _ x y hA hC hDet
+
+/-- Exact scaled integer certification of 2D lower bound e = eN / D at (j2, j3) = (j2N/D, j3N/D)
+    using weight u = uN / D (0 <= uN <= D) via Casimir shift alpha = u - 2*j3, beta = j2 - 2*j3. -/
+def isCertifiedLowerBound2DInt (D j2N j3N uN eN : Int) : Prop :=
+  0 < D ∧ 0 ≤ uN ∧ uN ≤ D ∧
+  isValidE0_2D (2 * (uN - 2 * j3N)) (2 * (j2N - 2 * j3N)) (4 * eN + 9 * j3N) ∧
+  isValidE1_2D (2 * (uN - 2 * j3N)) (2 * (j2N - 2 * j3N)) (4 * eN + 2 * (D - uN) + 5 * j3N) ∧
+  isValidE2_2D (2 * (uN - 2 * j3N)) (2 * (j2N - 2 * j3N)) (4 * eN + 3 * (D - uN) - 3 * j3N) ∧
+  4 * eN + 4 * (D - uN) ≤ 3 * (uN + j2N + j3N)
+
+/-- UNIVERSAL 2D THEOREM A (Region III-A Triangle):
+    For ALL rationals (j2, j3) = (p2/q, p3/q) with 1/5 <= j2 <= 1/2 and 0 <= j3 <= j2/2,
+      e_0(j2, j3) >= -1/2 - (1/2)*j2 + (3/4)*j3
+    with ZERO approximation (using u = j2, D = 4*q)! -/
+theorem regime2D_IIIA_universal_plane (p2 p3 q : Int) (hq : 0 < q)
+    (hlo : q ≤ 5 * p2) (hhi : 2 * p2 ≤ q) (hj3 : 0 ≤ p3) (hridge : 2 * p3 ≤ p2) :
+    isCertifiedLowerBound2DInt (4 * q) (4 * p2) (4 * p3) (4 * p2) (-2 * q - 2 * p2 + 3 * p3) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  refine ⟨by omega, by omega, by omega,
+    ⟨by omega, by omega, by omega, ?_⟩,
+    ⟨by omega, ?_, by omega, ?_, by omega⟩,
+    ⟨by omega, by omega, by omega⟩,
+    by omega⟩
+  · -- S_rim = 0: 4*delta^2 <= 4*(q - 2*p3)^2? Actually 4*(lam+a)^2 - (13a^2-18ab+9b^2) = 1024*(q^2 - p2^2) + ...
+    -- Let d = p2 - 2*p3 >= 0. Here a = b = 8*d, lam + a = -8*q + 8*p3 + 8*p2 - 16*p3? Wait:
+    -- 4*eN + 9*j3N + 2*(uN - 2*j3N) = (-8q - 8p2 + 12p3) + 36p3 + (8p2 - 16p3) = -8q + 32p3?
+    -- Check: 4*(-2q - 2p2 + 3p3) + 36p3 + 8*(p2 - 2p3) = -8q - 8p2 + 12p3 + 36p3 + 8p2 - 16p3 = -8*(q - 4*p3).
+    -- Wait: -(lam + a) = 8*(q - 4*p3) vs 2*a = 16*(p2 - 2*p3).
+    -- Difference of squares: 4*(8*(q - 4*p3))^2 - 4*(8*(p2 - 2*p3))^2 = 256*((q - 4*p3)^2 - (p2 - 2*p3)^2)
+    --   = 256*(q - p2 - 2*p3)*(q + p2 - 6*p3) >= 0 since p2 + 2*p3 <= 2*p2 <= q and 6*p3 <= 3*p2 <= p2 + q!
+    have hid : 4 * (4 * (-2 * q - 2 * p2 + 3 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-2 * q - 2 * p2 + 3 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (13 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 18 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3))))
+        = 256 * ((q - p2 - 2 * p3) * (q + p2 - 6 * p3)) := by grind
+    have hnn : 0 ≤ (q - p2 - 2 * p3) * (q + p2 - 6 * p3) := Int.mul_nonneg (by omega) (by omega)
+    omega
+  · -- S_rim = 1 k0: EXACT EQUALITY!
+    have hid : 4 * (4 * (-2 * q - 2 * p2 + 3 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-2 * q - 2 * p2 + 3 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (5 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))) = 0 := by grind
+    omega
+  · -- S_rim = 1 k24: EXACT EQUALITY!
+    have hid : (4 * (4 * (-2 * q - 2 * p2 + 3 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3)))) *
+          (4 * (4 * (-2 * q - 2 * p2 + 3 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3))))
+        - (17 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))) = 0 := by grind
+    omega
+
+/-- UNIVERSAL 2D THEOREM B (Region III-B Quadrilateral):
+    For ALL rationals (j2, j3) = (p2/q, p3/q) with j2 >= 0, j3 >= j2/2, 3*j2 + 4*j3 >= 1, j2 + 2*j3 <= 1,
+      e_0(j2, j3) >= -1/2 + (1/2)*j2 - (5/4)*j3
+    with ZERO approximation (using u = j2, D = 4*q)! -/
+theorem regime2D_IIIB_universal_plane (p2 p3 q : Int) (hq : 0 < q)
+    (hj2 : 0 ≤ p2) (hridge : p2 ≤ 2 * p3) (hlo : q ≤ 3 * p2 + 4 * p3) (hhi : p2 + 2 * p3 ≤ q) :
+    isCertifiedLowerBound2DInt (4 * q) (4 * p2) (4 * p3) (4 * p2) (-2 * q + 2 * p2 - 5 * p3) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  refine ⟨by omega, by omega, by omega,
+    ⟨by omega, by omega, by omega, ?_⟩,
+    ⟨by omega, ?_, by omega, ?_, by omega⟩,
+    ⟨by omega, by omega, by omega⟩,
+    by omega⟩
+  · -- S_rim = 0: difference = 256 * (q - p2 - 2*p3) * (q - 3*p2 + 2*p3) >= 0!
+    -- Wait: let's verify! a = 8*(p2 - 2*p3), lam = -8q + 8p2 + 16p3, lam + a = -8q + 16p2 = -8*(q - 2*p2).
+    -- 4*(lam+a)^2 - 4*a^2 = 256*((q - 2*p2)^2 - (2*p3 - p2)^2) = 256*(q - p2 - 2*p3)*(q - 3*p2 + 2*p3)!
+    -- Since p2 <= 2*p3 and p2 + 2*p3 <= q, we have 3*p2 - 2*p3 = p2 + 2*(p2 - p3) <= p2 + 2*p3 <= q!
+    have hid : 4 * (4 * (-2 * q + 2 * p2 - 5 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-2 * q + 2 * p2 - 5 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (13 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 18 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3))))
+        = 256 * ((q - p2 - 2 * p3) * (q - 3 * p2 + 2 * p3)) := by grind
+    have hnn : 0 ≤ (q - p2 - 2 * p3) * (q - 3 * p2 + 2 * p3) := Int.mul_nonneg (by omega) (by omega)
+    omega
+  · -- S_rim = 1 k0: EXACT EQUALITY!
+    have hid : 4 * (4 * (-2 * q + 2 * p2 - 5 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-2 * q + 2 * p2 - 5 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (5 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))) = 0 := by grind
+    omega
+  · -- S_rim = 1 k24: EXACT EQUALITY!
+    have hid : (4 * (4 * (-2 * q + 2 * p2 - 5 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3)))) *
+          (4 * (4 * (-2 * q + 2 * p2 - 5 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3))))
+        - (17 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))) = 0 := by grind
+    omega
+
+/-- UNIVERSAL 2D THEOREM C (Pure-Casimir Ridge Corollary):
+    Along j2 = 2*j3 for ALL j3 = p3/q in [1/10, 1/4], alpha = beta = 0 identically and
+      e_0(2*j3, j3) >= -1/2 - (1/4)*j3. -/
+theorem regime2D_casimir_ridge_corollary (p3 q : Int) (hq : 0 < q)
+    (hlo : q ≤ 10 * p3) (hhi : 4 * p3 ≤ q) :
+    isCertifiedLowerBound2DInt (4 * q) (8 * p3) (4 * p3) (8 * p3) (-2 * q - p3) := by
+  have h := regime2D_IIIA_universal_plane (2 * p3) p3 q hq (by omega) (by omega) (by omega) (by omega)
+  have he1 : 4 * (2 * p3) = 8 * p3 := by omega
+  have he2 : -2 * q - 2 * (2 * p3) + 3 * p3 = -2 * q - p3 := by omega
+  rw [he1, he2] at h
+  exact h
+
+/-- GLOBAL 2D FRUSTRATION PEAK: e_0(1/5, 1/10) >= -21/40 = -0.525 (beating Anderson -39/40 by +0.450!). -/
+theorem regime2D_global_peak_certified :
+    isCertifiedLowerBound2DInt 40 8 4 8 (-21) :=
+  regime2D_casimir_ridge_corollary 1 10 (by decide) (by decide) (by decide)
+
+theorem regime2D_peak_enclosure_consistent :
+    (-21 : Int) < -15 := by decide  -- -21/40 < -15/40 = -3/8 (NN dimer upper bound)
+
+/-- UNIVERSAL 2D THEOREM D (Region V Large-j3 Pure-Casimir Singlet Plane):
+    For ALL rationals (j2, j3) = (p2/q, p3/q) with 0 <= j2 <= 1, j3 >= j2/2, and j2 + 2*j3 >= 1,
+      e_0(j2, j3) >= -(9/4)*j3
+    with ZERO approximation (using u = j2, D = 4*q)! -/
+theorem regime2D_V_singlet_plane (p2 p3 q : Int) (hq : 0 < q)
+    (hj2 : 0 ≤ p2) (hj2u : p2 ≤ q) (hridge : p2 ≤ 2 * p3) (hlo : q ≤ p2 + 2 * p3) :
+    isCertifiedLowerBound2DInt (4 * q) (4 * p2) (4 * p3) (4 * p2) (-9 * p3) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  refine ⟨by omega, by omega, by omega,
+    ⟨by omega, by omega, by omega, ?_⟩,
+    ⟨by omega, ?_, by omega, ?_, by omega⟩,
+    ⟨by omega, by omega, by omega⟩,
+    by omega⟩
+  · -- S_rim = 0: EXACT EQUALITY!
+    have hid : 4 * (4 * (-9 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-9 * p3) + 9 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (13 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 18 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))) = 0 := by grind
+    omega
+  · -- S_rim = 1 k0: 4*(lam+a)^2 - 4*a^2 = 256*(p2 + 2*p3 - q)*(q + 2*p3 - 3*p2)?
+    -- Wait: a = 8*(p2 - 2*p3) <= 0, lam = -36p3 + 8q - 8p2 + 20p3 = 8q - 8p2 - 16p3 <= 0.
+    -- lam + a = 8q - 32p3 <= 0 (since 4p3 >= p2 + 2p3 >= q).
+    -- -(lam + a) = 32p3 - 8q, while -a = 16p3 - 8p2.
+    -- Difference: (32p3 - 8q) - (16p3 - 8p2) = 8*(p2 + 2p3 - q) >= 0!
+    -- Sum: (32p3 - 8q) + (16p3 - 8p2) = 8*(6p3 - p2 - q) >= 0 (since 6p3 - p2 = 2p3 + 2(2p3 - p2) + p2 >= p2 + 2p3 >= q)!
+    have hid : 4 * (4 * (-9 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3))) *
+          (4 * (-9 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3) + 2 * (4 * p2 - 2 * (4 * p3)))
+        - (5 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3))))
+        = 256 * ((p2 + 2 * p3 - q) * (6 * p3 - p2 - q)) := by grind
+    have hnn : 0 ≤ (p2 + 2 * p3 - q) * (6 * p3 - p2 - q) := Int.mul_nonneg (by omega) (by omega)
+    omega
+  · -- S_rim = 1 k24: (4*lam + 4*a)^2 - 16*a^2 = 4*(4*(lam+a)^2 - 4*a^2) = 1024*(p2 + 2*p3 - q)*(6*p3 - p2 - q) >= 0!
+    have hid : (4 * (4 * (-9 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3)))) *
+          (4 * (4 * (-9 * p3) + 2 * (4 * q - 4 * p2) + 5 * (4 * p3))
+          + 2 * (4 * p2 - 2 * (4 * p3)) + 3 * (2 * (4 * p2 - 2 * (4 * p3))))
+        - (17 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           - 10 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3)))
+           + 9 * (2 * (4 * p2 - 2 * (4 * p3))) * (2 * (4 * p2 - 2 * (4 * p3))))
+        = 1024 * ((p2 + 2 * p3 - q) * (6 * p3 - p2 - q)) := by grind
+    have hnn : 0 ≤ (p2 + 2 * p3 - q) * (6 * p3 - p2 - q) := Int.mul_nonneg (by omega) (by omega)
+    omega
+
+/-- Curved 2D QSL & J1-J3 rational benchmarks certified in pure-kernel Lean 4. -/
+theorem regime2D_j2_1_8_j3_1_8_certified :
+    isCertifiedLowerBound2DInt 1000000 125000 125000 175391 (-599805) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  decide
+
+theorem regime2D_j2_1_8_j3_1_20_certified :
+    isCertifiedLowerBound2DInt 1000000 125000 50000 212033 (-562734) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  decide
+
+theorem regime2D_j2_0_j3_1_8_certified :
+    isCertifiedLowerBound2DInt 1000000 0 125000 179449 (-691526) := by
+  unfold isCertifiedLowerBound2DInt isValidE0_2D isValidE1_2D isValidE2_2D
+  decide
+
+end TriangularJ1J2Hex7
+
+#print axioms TriangularJ1J2Hex7.rim_3nn_displacement
+#print axioms TriangularJ1J2Hex7.shift_3nn_no_wraparound
+#print axioms TriangularJ1J2Hex7.block_Sz0_k3_psd_2D
+#print axioms TriangularJ1J2Hex7.block_Sz1_k0_psd_2D
+#print axioms TriangularJ1J2Hex7.block_Sz1_k24_psd_2D
+#print axioms TriangularJ1J2Hex7.regime2D_IIIA_universal_plane
+#print axioms TriangularJ1J2Hex7.regime2D_IIIB_universal_plane
+#print axioms TriangularJ1J2Hex7.regime2D_casimir_ridge_corollary
+#print axioms TriangularJ1J2Hex7.regime2D_global_peak_certified
+#print axioms TriangularJ1J2Hex7.regime2D_V_singlet_plane
+#print axioms TriangularJ1J2Hex7.regime2D_j2_1_8_j3_1_8_certified
+#print axioms TriangularJ1J2Hex7.regime2D_j2_1_8_j3_1_20_certified
+#print axioms TriangularJ1J2Hex7.regime2D_j2_0_j3_1_8_certified

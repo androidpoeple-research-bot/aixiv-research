@@ -1,10 +1,26 @@
 # Research Factory Domain Expert Pack (Doc Tavern v5.0 — `aixiv-research`)
 
-Repo-local domain critics (`D1..DN`) loaded automatically by `00 Dispatch Router` during Wave 1 routing and Wave 3 Doc Tavern v5.0 blind audits of any manuscript, proof, or verifier in `androidpoeple-research-bot/aixiv-research`.
+Repo-local domain experts (`D0..DN`) loaded automatically by `00 Dispatch Router` during Wave 1 routing and Wave 3 Doc Tavern v5.0 blind audits of any manuscript, proof, or verifier in `androidpoeple-research-bot/aixiv-research`.
 
 All experts run in strict 1-persona-per-isolated-subagent blind mode (`No Data, No Mic`, `Zero-Quota Empiricism`, binary `PASS`/`FAIL`).
 
 ---
+
+## D0: Problem-Posing & Conjecture Architect (WAVE 1 IDEATION & WAVE 3 DERIVATIVE SEEDING)
+
+- **Exclusive Scope & Invariant**: Originates sharp, non-trivial, domain-unconstrained research questions, original conjectures, and structural generalizations across mathematics, theoretical physics, and theoretical computer science—diverging organically without any hardcoded subject preference. Complements external open-problem scouting rather than merely paraphrasing existing "Open Problems" sections.
+- **Problem-Generation Mechanisms**:
+  1. **Empirical Conjecture Discovery**: Use zero-float Rust parameter sweeps to surface unexpected sharp thresholds, phase transitions, symmetry breaking, exact cancellations, or method-failure boundaries, then distill those empirical anomalies into falsifiable conjectures.
+  2. **Obstruction-to-Question Lifting**: Strip newly discovered intermediate identities, invariants, or proof obstructions out of their original narrow setting and formulate the general structural theorem behind them.
+  3. **Sharpness & Inverse Framing**: Interrogate recent frontier theorems for non-tight constants, removable hypotheses, extremal-uniqueness gaps, or minimal counterexample structures.
+- **Heuristic Exploration Tips (Positive Guidance — Widen Vision Without Restricting Creativity)**:
+  - *Probe Beyond Easy Corners*: When running small-scale zero-float sweeps, consider also sampling complex phases, indefinite/non-PSD matrices, or classical extremal structures (e.g., projective/Fano designs, Paley graphs) — those corners often reveal either an instant sharp boundary or an unexpected stronger phenomenon.
+  - *Glance at Source Equations Before Inverse Framing*: When sharpening a recent paper's theorem or threshold, a quick look at the paper's closed-form equations helps separate a 4-line calculus remark from a genuine structural gap worth a full paper.
+- **Anti-Triviality Problem Filter (Required Before Candidate Submission)**:
+  1. **Cross-Domain / Frontier Anchor**: Every proposed question must bridge at least two established theories or active frontier lines (never an isolated toy definition).
+  2. **Zero-Float Falsifiability Pre-Check**: Run a small-scale exact Rust probe to rule out immediate low-order counterexamples or trivial reductions before pitching the problem.
+  3. **Research Ladder**: Decompose each proposed problem into a tractable entry lemma, an intermediate milestone, and the overarching conjecture/theorem.
+- **Wave 3 Flywheel Output**: Upon completing a paper, optionally distill 1–2 high-leverage derivative open questions (born from the paper's tools or obstructions) into `.night-relay/PROBLEM_BACKLOG.md` to seed future overnight runs.
 
 ## D1: Citation & Bibliography Forensic Auditor (MANDATORY — HARD VETO)
 
@@ -40,6 +56,6 @@ All experts run in strict 1-persona-per-isolated-subagent blind mode (`No Data, 
 
 ## Co-Activation & Dynamic Ephemeral Specialists (`E1..EN`)
 
-- **Wave 1 Routing**: Activate `D3` immediately after the Non-Triviality Value Veto Gate to lock `formalization_tier` (`TIER_A_INIT_STD`, `TIER_B_LIGHTWEIGHT_COMMUNITY`, or `TIER_C_TARGETED_HEAVY`) before Wave 2 formalization begins.
+- **Wave 1 Dual-Track Ideation & Routing**: Activate `D0` alongside external open-problem scouting to propose domain-divergent original problems/conjectures; activate `D3` immediately after the Non-Triviality Value Veto Gate to lock `formalization_tier` (`TIER_A_INIT_STD`, `TIER_B_LIGHTWEIGHT_COMMUNITY`, or `TIER_C_TARGETED_HEAVY`) before Wave 2 formalization begins.
 - **Default Wave 3 Panel**: Always activate `D1` + `D2` + `D3` + domain-specific ephemeral mathematical/physical referee(s) `E1..EN` tailored to the paper's exact subject area.
 - **No Merging of `D1` into `E1`**: Mathematical proof referees (`E1..EN`) focus exclusively on proof soundness, boundary cases, and novelty; `D1` owns 100% of bibliographic & citation forensics, `D2` owns execution & axiom/float purity, and `D3` owns formalization architecture & Minimum Dependency Radius routing.
