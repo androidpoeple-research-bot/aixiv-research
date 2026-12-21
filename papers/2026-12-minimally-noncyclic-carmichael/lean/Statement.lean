@@ -1,7 +1,8 @@
 /-
   Statement.lean — Pure specification for minimally non-cyclic Carmichael numbers.
   Zero external dependencies (Init-only), zero tactics, zero sorry, zero axioms.
-  Proofs live in `MinimallyNonCyclicCarmichael.lean` and are bound in `Verify.lean`.
+  Proofs live in `MinimallyNonCyclicCarmichael.lean` and `ParityLock.lean`
+  and are bound in `Verify.lean`.
 -/
 
 namespace MinimallyNonCyclicStatement
@@ -9,6 +10,10 @@ namespace MinimallyNonCyclicStatement
 /-- Standard primality over `Nat`. -/
 def NatPrime (p : Nat) : Prop :=
   2 ≤ p ∧ ∀ d, d ∣ p → d = 1 ∨ d = p
+
+/-- Product of `2 * d + 1` over a list `ds`. -/
+def oddProd (ds : List Nat) : Nat :=
+  (ds.map (fun d => 2 * d + 1)).prod
 
 /-- Complete classification for `k = 3`: the only minimally non-cyclic
     3-factor Carmichael numbers are `561 = 3·11·17` (`d = (1, 5, 8)`)
@@ -31,6 +36,79 @@ def K4PrimalityFreeEmpty : Prop :=
     2 * d1 * d2 * d3 * d4 ∣
       (2 * d1 + 1) * (2 * d2 + 1) * (2 * d3 + 1) * (2 * d4 + 1) - 1 →
     False
+
+/-- Zero-search algebraic emptiness for `k = 4` (prime-factor Carmichael case). -/
+def K4CarmichaelEmptyZeroSearch : Prop :=
+  ∀ (d1 d2 d3 d4 : Nat),
+    1 ≤ d1 → d1 < d2 → d2 < d3 → d3 < d4 →
+    Nat.gcd d1 d2 = 1 → Nat.gcd d1 d3 = 1 → Nat.gcd d1 d4 = 1 →
+    Nat.gcd d2 d3 = 1 → Nat.gcd d2 d4 = 1 → Nat.gcd d3 d4 = 1 →
+    NatPrime (2 * d1 + 1) → NatPrime (2 * d2 + 1) →
+    NatPrime (2 * d3 + 1) → NatPrime (2 * d4 + 1) →
+    2 * d1 * d2 * d3 * d4 ∣
+      (2 * d1 + 1) * (2 * d2 + 1) * (2 * d3 + 1) * (2 * d4 + 1) - 1 →
+    False
+
+/-- Mod-4 Parity Lock (primality-free): for any even `k`, every `d ∈ ds` is odd. -/
+def EvenKAllOdd : Prop :=
+  ∀ (ds : List Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (2 * ds.prod) ∣ (oddProd ds - 1) →
+    ∀ d ∈ ds, d % 2 = 1
+
+/-- Mod-3 Parity Lock (primality-free): for any even `k`, no `d ∈ ds` is divisible by 3. -/
+def EvenKNoMod3Zero : Prop :=
+  ∀ (ds : List Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (2 * ds.prod) ∣ (oddProd ds - 1) →
+    ∀ d ∈ ds, d % 3 ≠ 0
+
+/-- Combined Mod-6 Coprimality Lock (primality-free): for any even `k`, `gcd(d, 6) = 1`. -/
+def EvenKGcdSixEqOne : Prop :=
+  ∀ (ds : List Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (2 * ds.prod) ∣ (oddProd ds - 1) →
+    ∀ d ∈ ds, Nat.gcd d 6 = 1
+
+/-- Quotient Parity (primality-free): for any even `k`, `m` is even. -/
+def EvenKQuotientEven : Prop :=
+  ∀ (ds : List Nat) (m : Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    oddProd ds - 1 = 2 * m * ds.prod →
+    m % 2 = 0
+
+/-- Prime-factor Mod-6 Lock: for any even `k` with `2*d + 1` prime, `d > 1 → d ≡ 5 (mod 6)`. -/
+def EvenKPrimeMod6Five : Prop :=
+  ∀ (ds : List Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (∀ d ∈ ds, NatPrime (2 * d + 1)) →
+    (2 * ds.prod) ∣ (oddProd ds - 1) →
+    ∀ d ∈ ds, 1 < d → d % 6 = 5
+
+/-- Quotient Mod-6 Lock (`d_1 > 1`): for even `k` with `2*d + 1` prime and all `d > 1`, `6 ∣ m`. -/
+def EvenKQuotientMod6Gt1 : Prop :=
+  ∀ (ds : List Nat) (m : Nat),
+    ds.length % 2 = 0 →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (∀ d ∈ ds, NatPrime (2 * d + 1)) →
+    (∀ d ∈ ds, 1 < d) →
+    oddProd ds - 1 = 2 * m * ds.prod →
+    m % 6 = 0
+
+/-- Quotient Mod-6 Lock (`d_1 = 1`): for even `k` with `ds = 1 :: rest` and `2*d + 1` prime, `m ≡ 2 (mod 6)`. -/
+def EvenKQuotientMod6Eq1 : Prop :=
+  ∀ (rest : List Nat) (m : Nat),
+    (1 :: rest).length % 2 = 0 →
+    (1 :: rest).Pairwise (fun a b => Nat.gcd a b = 1) →
+    (∀ d ∈ (1 :: rest), NatPrime (2 * d + 1)) →
+    (∀ d ∈ rest, 1 < d) →
+    oddProd (1 :: rest) - 1 = 2 * m * (1 :: rest).prod →
+    m % 6 = 2
 
 def Witness561 : Prop :=
   NatPrime 3 ∧ NatPrime 11 ∧ NatPrime 17 ∧

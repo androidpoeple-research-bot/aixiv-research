@@ -1,12 +1,15 @@
 name = "minimally_noncyclic_carmichael"
-version = "0.1.0"
-defaultTargets = ["Statement", "MinimallyNonCyclicCarmichael", "Verify"]
+version = "0.2.0"
+defaultTargets = ["Statement", "MinimallyNonCyclicCarmichael", "ParityLock", "Verify"]
 
 [[lean_lib]]
 name = "Statement"
 
 [[lean_lib]]
 name = "MinimallyNonCyclicCarmichael"
+
+[[lean_lib]]
+name = "ParityLock"
 
 [[lean_lib]]
 name = "Verify"
