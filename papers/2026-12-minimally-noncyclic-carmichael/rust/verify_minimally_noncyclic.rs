@@ -378,6 +378,74 @@ fn certify_k5_carmichael_empty() -> (u64, u64) {
     (sols, d4_nodes)
 }
 
+fn certify_k3_lucas_carmichael() -> (Vec<u128>, u64) {
+    // Dual parameters: p_i = 2*e_i - 1, e_i >= 2, pairwise coprime,
+    // 2*e1*e2*e3 | (p1*p2*p3 + 1), m = (p1*p2*p3 + 1) / (2*e1*e2*e3).
+    // Since (2e1-1)(2e2-1)(2e3-1) + 1 < 8*e1*e2*e3 for all 2 <= e1 < e2 < e3,
+    // we have m in {1, 2, 3}.
+    let mut sols = Vec::new();
+    let mut coprime_e2_nodes = 0u64;
+    let mut e1 = 2u128;
+    loop {
+        let f_lb_num = (2 * e1 - 1)
+            .checked_mul(2 * e1 + 1).unwrap()
+            .checked_mul(2 * e1 + 3).unwrap();
+        let f_lb_den = 6u128
+            .checked_mul(e1).unwrap()
+            .checked_mul(e1 + 1).unwrap()
+            .checked_mul(e1 + 2).unwrap();
+        if f_lb_num >= f_lb_den {
+            break;
+        }
+        let p1 = 2 * e1 - 1;
+        if is_prime(p1) {
+            for m in 1u128..=3u128 {
+                if m * e1 >= 2 * p1 {
+                    continue;
+                }
+                let mut e2 = e1 + 1;
+                loop {
+                    let lhs = (2 * m * e1)
+                        .checked_mul(e2).unwrap()
+                        .checked_mul(e2 + 1).unwrap();
+                    let rhs = p1
+                        .checked_mul(2 * e2 - 1).unwrap()
+                        .checked_mul(2 * e2 + 1).unwrap();
+                    if lhs <= rhs {
+                        break;
+                    }
+                    if gcd(e1, e2) == 1 {
+                        let p2 = 2 * e2 - 1;
+                        if is_prime(p2) {
+                            coprime_e2_nodes += 1;
+                            let p12 = p1.checked_mul(p2).unwrap();
+                            let me12 = (m * e1).checked_mul(e2).unwrap();
+                            if p12 > me12 {
+                                let diff = p12 - me12;
+                                let num = p12 - 1;
+                                if num % (2 * diff) == 0 {
+                                    let e3 = num / (2 * diff);
+                                    if e3 > e2 && gcd(e1 * e2, e3) == 1 {
+                                        let p3 = 2 * e3 - 1;
+                                        if is_prime(p3) {
+                                            assert!(verify_lucas_carmichael_delta1(&[p1, p2, p3]));
+                                            sols.push(p1 * p2 * p3);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    e2 += 1;
+                }
+            }
+        }
+        e1 += 1;
+    }
+    sols.sort();
+    (sols, coprime_e2_nodes)
+}
+
 fn main() {
     // 1. Complete k=3 classification
     let k3 = certify_k3_carmichael();
@@ -394,7 +462,10 @@ fn main() {
     assert_eq!(k5_sols, 0, "k=5 Carmichael should be empty");
     println!("[PASS] k=5 Carmichael (delta=1): 0 solutions ({} prime d4-nodes checked)", k5_nodes);
 
-    // 4. Dual Lucas-Carmichael symmetry-breaking witnesses
+    // 4. Complete k=3 Lucas-Carmichael uniqueness + k=4 witnesses
+    let (k3_lucas, k3_lucas_nodes) = certify_k3_lucas_carmichael();
+    assert_eq!(k3_lucas, vec![2015], "k=3 Lucas-Carmichael uniqueness mismatch");
+    println!("[PASS] k=3 Lucas-Carmichael (delta=1): exact solutions = {:?} ({} prime coprime e2-nodes checked)", k3_lucas, k3_lucas_nodes);
     assert!(verify_lucas_carmichael_delta1(&[5, 13, 31]));
     assert!(verify_lucas_carmichael_delta1(&[13, 23, 61, 1657]));
     assert!(verify_lucas_carmichael_delta1(&[13, 17, 661, 1327]));
