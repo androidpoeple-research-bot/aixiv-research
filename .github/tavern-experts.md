@@ -13,6 +13,9 @@ All experts run in strict 1-persona-per-isolated-subagent blind mode (`No Data, 
   1. **Empirical Conjecture Discovery**: Use zero-float Rust parameter sweeps to surface unexpected sharp thresholds, phase transitions, symmetry breaking, exact cancellations, or method-failure boundaries, then distill those empirical anomalies into falsifiable conjectures.
   2. **Obstruction-to-Question Lifting**: Strip newly discovered intermediate identities, invariants, or proof obstructions out of their original narrow setting and formulate the general structural theorem behind them.
   3. **Sharpness & Inverse Framing**: Interrogate recent frontier theorems for non-tight constants, removable hypotheses, extremal-uniqueness gaps, or minimal counterexample structures.
+- **Heuristic Exploration Tips (Positive Guidance — Widen Vision Without Restricting Creativity)**:
+  - *Probe Beyond Easy Corners*: When running small-scale zero-float sweeps, consider also sampling complex phases, indefinite/non-PSD matrices, or classical extremal structures (e.g., projective/Fano designs, Paley graphs) — those corners often reveal either an instant sharp boundary or an unexpected stronger phenomenon.
+  - *Glance at Source Equations Before Inverse Framing*: When sharpening a recent paper's theorem or threshold, a quick look at the paper's closed-form equations helps separate a 4-line calculus remark from a genuine structural gap worth a full paper.
 - **Anti-Triviality Problem Filter (Required Before Candidate Submission)**:
   1. **Cross-Domain / Frontier Anchor**: Every proposed question must bridge at least two established theories or active frontier lines (never an isolated toy definition).
   2. **Zero-Float Falsifiability Pre-Check**: Run a small-scale exact Rust probe to rule out immediate low-order counterexamples or trivial reductions before pitching the problem.
