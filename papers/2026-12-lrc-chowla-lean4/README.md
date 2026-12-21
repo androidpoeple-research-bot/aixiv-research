@@ -3,6 +3,10 @@
 Lean 4 (`leanprover/lean4:v4.36.0`) / Mathlib4 (`v4.36.0`) formalization accompanying **aiXiv:2612.03227**:
 *Sparse-Pair Dilation Spillover in the Lonely Runner Conjecture and a Schur-Triple Dichotomy for Chowla's Cosine Problem* (Su MingKai).
 
+## Manuscripts
+- English: [`paper/main.pdf`](paper/main.pdf) ([source](paper/main.tex))
+- Chinese: [`paper/main_zh.pdf`](paper/main_zh.pdf) ([source](paper/main_zh.tex))
+
 ## Contents (18 Lean 4 files)
 - `LrcMathlib.lean`: root module (`distToInt`, `narrow_span_lonely_real`, `exp_spillover_identity`).
 - `LrcMathlib/SparsePairTheorem.lean`: `sparse_pair_spillover_master`, `sparse_pair_baseline_beats_hujing`, `sparse_pair_loneliness_114`.
