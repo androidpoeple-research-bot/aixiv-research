@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Pure-Kernel Lean 4 and Zero-Float Rational SOS Certificates for 2D Classical Frustrated Magnets},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Pure-Kernel Lean 4 and Zero-Float Rational SOS Certificates for Two-Dimensional Classical Frustrated Magnets}}
+\author{MingKai Su\\
+\small Repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}\\
+\small aiXiv:2612.03473 \quad (\texttt{cond-mat.str-el})}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We present a self-contained, zero-floating-point formal certification pipeline for rigorous thermodynamic-limit ground-state energy density bounds of two-dimensional classical frustrated Heisenberg models, following the bootstrap formulation of Paul and Refael~\cite{paul2026}. Rather than trusting floating-point interior-point semidefinite programming (SDP) solvers directly, we separate \emph{candidate generation} from \emph{proof verification}: numerical Clarabel~\cite{clarabel2024} SDP scripts in Python generate candidate dual sum-of-squares (SOS) Gram matrices, which are then projected onto exact integer-scaled rational $LDL^\mathsf{T}$ certificates. These certificates are independently verified with zero floating-point arithmetic by standalone Rust (\texttt{i128}) Bareiss verifiers and formally proved in pure-kernel Lean~4 (\texttt{v4.36.0})~\cite{demoura2021} with zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms. Across two benchmark models---the 2D centered-square antiferromagnetic Heisenberg model (quadratic $r=1$ SOS, 9 Rust-verified certificates, 9 Lean~4 theorems) and the 2D triangular bilinear-biquadratic Heisenberg model (quartic $r=2$ SOS, 10 Rust-verified certificates, 11 Lean~4 theorems)---we obtain 19 exact rational certificates and 20 machine-checked Lean~4 theorems valid over every linearly ordered commutative ring (and ordered field for variational upper-bound witnesses) and every periodic $L_x \times L_y$ torus ($L_x, L_y \ge 1$).
+\end{abstract}
+
+\section{Introduction and Trust Architecture}
+
+Classical frustrated spin systems pose a non-convex global optimization problem over products of unit spheres $(S^2)^N$ in the thermodynamic limit $N \to \infty$. The classical Luttinger--Tisza method~\cite{luttinger1946} yields exact ground-state lower bounds on Bravais lattices with uniform coordination and quadratic interactions, but can fail when sublattices have non-uniform coordination or when interactions contain higher-order (e.g., biquadratic) terms. The moment-SOS (Lasserre) hierarchy~\cite{lasserre2001,parrilo2003} provides a systematic convex SDP framework whose dual certificates directly prove thermodynamic-limit lower bounds without finite-size extrapolation, as applied to classical frustrated magnets by Paul and Refael~\cite{paul2026}.
+
+However, standard numerical SDP solvers operate in IEEE-754 floating-point arithmetic and can produce slightly infeasible Gram matrices, small negative eigenvalues, or unverified dual-gap rounding. To achieve mathematical certainty, our repository enforces a strict separation between untrusted search and trusted verification:
+\begin{enumerate}
+  \item \textbf{Untrusted candidate generation (floating point):} Python scripts using Clarabel~\cite{clarabel2024} (\texttt{centered\_square/solve\_csq\_sdp.py} and \texttt{triangular\_bbq/solve\_tri\_bbq\_sdp.py}) solve dual SOS SDPs in floating point, project the resulting Gram matrices onto exact rational matrices satisfying the polynomial identity, and emit integer-scaled $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$ JSON certificates. Likewise, the floating-point multi-start minimization routines inside \texttt{csq\_var.rs} and \texttt{tri\_bbq\_var.rs} serve solely to discover candidate spin configurations for upper-bound checking.
+  \item \textbf{Independent zero-float audit (Rust \texttt{i128}):} Standalone verifiers (\texttt{csq\_verifier.rs} and \texttt{tri\_bbq\_verifier.rs}) use pure \texttt{i128} integer arithmetic (zero \texttt{f32}/\texttt{f64}) to verify (a) $D_k \ge 0$ and $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$, (b) independent fraction-free pivoted Bareiss $LDL^\mathsf{T}$ positive semidefiniteness, (c) exact translation-invariant bond-class conservation, and (d) exact trace bounds matching $\lambda = \lambda_{\mathrm{num}} / \lambda_{\mathrm{den}}$. Both verifiers include tamper-rejection unit tests.
+  \item \textbf{Pure-kernel formal proof (Lean~4 \texttt{v4.36.0}):} Each model has a standalone Lean~4 package (\texttt{CenteredSquare} and \texttt{TriangularBBQ}) with zero external dependencies (no Mathlib), defining minimal \texttt{OrderedCommRing} and \texttt{OrderedField} typeclasses satisfied by $\mathbb{R}$ and $\mathbb{Q}$. All 20 main theorems are discharged via pure-kernel evaluation (\texttt{by decide}) backed by general soundness theorems, avoiding \texttt{native\_decide}, \texttt{sorry}, and custom axioms.
+\end{enumerate}
+
+\section{Model I: 2D Centered-Square Antiferromagnetic Heisenberg Model}
+
+\subsection{Hamiltonian and Formal Specification}
+The 2D centered-square lattice has $n_s = 2$ sites per unit cell on a periodic $L_x \times L_y$ torus ($L_x, L_y \ge 1$): corner spins $A_{x,y} \in S^2$ (coordination 8) and center spins $B_{x,y} \in S^2$ (coordination 4), where $\|S\|^2 = S_x^2 + S_y^2 + S_z^2 = 1$. Following Paul and Refael~\cite{paul2026} (Sec.~III.1), the denominator-cleared per-unit-cell energy encoded in \texttt{CenteredSquare/Statements.lean} (\texttt{cellEnergyScaled}) is
+\begin{equation}
+  h^{\mathrm{scaled}}_{x,y}
+  = (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr)
+  + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+\end{equation}
+with indices wrapped modulo $L_x, L_y$. Dividing the total sum over all $L_x L_y$ unit cells by $2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}$ gives the per-site energy density $\mathcal{E}$. The formal predicate \texttt{EnergyDensityLowerBound} states that for every linearly ordered commutative ring $R$, every $L_x, L_y \ge 1$, and every valid configuration (\texttt{IsValidConfig}),
+\begin{equation}
+  \lambda_{\mathrm{den}}\,\sum_{x=0}^{L_x-1}\sum_{y=0}^{L_y-1} h^{\mathrm{scaled}}_{x,y}
+  \;\ge\; 2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}\,\lambda_{\mathrm{num}}\,L_x L_y.
+\end{equation}
+The matching upper-bound predicate \texttt{EnergyDensityUpperBoundAttained} asserts that over every linearly ordered field $R$, there exists an explicit $2\times 2$-periodic valid unit-vector spin configuration attaining exact equality $\mathcal{E} = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ (which tiles to any $(2m)\times(2n)$ torus).
+
+\subsection{Quadratic ($r=1$) Plaquette SOS Certificates}
+The dual $r=1$ relaxation operates on the 5-spin unit plaquette
+\begin{equation}
+  v = (A_{0,0},\, A_{1,0},\, A_{0,1},\, A_{1,1},\, B_{0,0}) \in (R^3)^5,
+\end{equation}
+with a symmetric $5\times 5$ integer-scaled Gram matrix $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$ satisfying:
+\begin{enumerate}
+  \item $D_k \ge 0$ for all $k \in \{0,\dots,4\}$ (proving $v^\mathsf{T} Q_{\mathrm{int}} v = \sum_{k=0}^4 D_k \|(L_{\mathrm{int}}^\mathsf{T} v)_k\|^2 \ge 0$ over any ordered commutative ring $R$);
+  \item horizontal and vertical $A$--$A$ bond sums each equal $(J_1 / 2)\cdot\text{scale\_den}$, each of the four diagonal $A$--$B$ bonds equals $(J_2 / 2)\cdot\text{scale\_den}$, and the two corner-corner diagonal bonds ($A_{0,0}\!\cdot\!A_{1,1}$ and $A_{1,0}\!\cdot\!A_{0,1}$) sum to $0$;
+  \item exact trace bound $\operatorname{Tr}(Q_{\mathrm{int}}) / \text{scale\_den} = -\lambda_{\mathrm{num}} / \lambda_{\mathrm{den}}$.
+\end{enumerate}
+
+Table~\ref{tab:csq-certs} summarizes all 9 Rust-verified JSON certificates in \texttt{centered\_square/certs/} and their corresponding Lean~4 theorems in \texttt{CenteredSquare/Proofs.lean}. As documented in \texttt{Statements.lean}, exact upper-bound attainment is formally proved at the Pythagorean canted points $J_2 = 6/5$ (3-4-5), $J_2 = 8/5$ (4-3-5), and the collinear ferrimagnetic point $J_2 = 5/2$.
+
+\begin{table}[htbp]
+\centering
+\caption{Model I (2D centered-square lattice, $J_1 = 1$, $r=1$ SOS): all 9 exact rational JSON certificates and 9 pure-kernel Lean~4 theorems. Every certificate satisfies exact $Q_{\mathrm{int}} = L_{\mathrm{int}}\operatorname{diag}(D_{\mathrm{int}})L_{\mathrm{int}}^\mathsf{T}$, $D_k \ge 0$, and $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda$.}
+\label{tab:csq-certs}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Certificate JSON & $J_2$ & Exact $\lambda$ & Decimal & \texttt{scale\_den} & Rank & Lean~4 Theorem(s) \\
+\midrule
+\texttt{csq\_J2\_0p00.json} & $0$   & $-1$      & $-1.000000$ & $32$     & $3$ & (Rust-verified only) \\
+\texttt{csq\_J2\_0p50.json} & $1/2$ & $-9/8$    & $-1.125000$ & $32$     & $3$ & \texttt{thm\_J2\_1\_2\_lower} \\
+\texttt{csq\_J2\_0p75.json} & $3/4$ & $-41/32$  & $-1.281250$ & $288$    & $3$ & (Rust-verified only) \\
+\texttt{csq\_J2\_1p00.json} & $1$   & $-3/2$    & $-1.500000$ & $32$     & $3$ & \texttt{thm\_J2\_1\_lower} \\
+\texttt{csq\_J2\_1p20.json} & $6/5$ & $-43/25$  & $-1.720000$ & $28800$  & $3$ & \texttt{thm\_J2\_6\_5\_lower}, \texttt{thm\_J2\_6\_5\_upper} \\
+\texttt{csq\_J2\_1p50.json} & $3/2$ & $-17/8$   & $-2.125000$ & $72$     & $3$ & \texttt{thm\_J2\_3\_2\_lower} \\
+\texttt{csq\_J2\_1p60.json} & $8/5$ & $-57/25$  & $-2.280000$ & $51200$  & $3$ & \texttt{thm\_J2\_8\_5\_lower}, \texttt{thm\_J2\_8\_5\_upper} \\
+\texttt{csq\_J2\_2p00.json} & $2$   & $-3$      & $-3.000000$ & $128$    & $3$ & (Rust-verified only) \\
+\texttt{csq\_J2\_2p50.json} & $5/2$ & $-4$      & $-4.000000$ & $175616$ & $4$ & \texttt{thm\_J2\_5\_2\_lower}, \texttt{thm\_J2\_5\_2\_upper} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model II: 2D Triangular Bilinear-Biquadratic Heisenberg Model}
+
+\subsection{Hamiltonian and Formal Specification}
+The 2D triangular lattice ($n_s = 1$ site per unit cell) has every undirected nearest-neighbor bond assigned uniquely to an up-triangle $\Delta(x,y) = \{(x,y), (x+1,y), (x,y+1)\}$ on a periodic $L_x \times L_y$ torus ($L_x, L_y \ge 1$). Following Paul and Refael~\cite{paul2026} (Sec.~III.2, Eq.~23), the Hamiltonian is
+\begin{equation}
+  H = \sum_{\langle ij\rangle} \bigl[ J\,(S_i\cdot S_j) + K\,(S_i\cdot S_j)^2 \bigr], \qquad \|S_i\|^2 = 1.
+\end{equation}
+Defining $g_{01} = S_0\cdot S_1$, $g_{12} = S_1\cdot S_2$, and $g_{20} = S_2\cdot S_0$ on an up-triangle, the denominator-cleared local energy in \texttt{TriangularBBQ/Statements.lean} (\texttt{triangleEnergyScaled}) is
+\begin{equation}
+  h^{\mathrm{scaled}}_\Delta(x,y)
+  = (J_{\mathrm{num}} K_{\mathrm{den}})(g_{01} + g_{12} + g_{20})
+  + (K_{\mathrm{num}} J_{\mathrm{den}})(g_{01}^2 + g_{12}^2 + g_{20}^2).
+\end{equation}
+The formal lower-bound predicate \texttt{BBQEnergyLowerBound} states that for every ordered commutative ring $R$, every $L_x, L_y \ge 1$, and every valid configuration on $S^2$,
+\begin{equation}
+  \lambda_{\mathrm{den}}\,\sum_{x=0}^{L_x-1}\sum_{y=0}^{L_y-1} h^{\mathrm{scaled}}_\Delta(x,y)
+  \;\ge\; J_{\mathrm{den}} K_{\mathrm{den}}\,\lambda_{\mathrm{num}}\,L_x L_y.
+\end{equation}
+The matching upper-bound predicate \texttt{BBQEnergyUpperBoundAttained} asserts the existence of a valid periodic configuration over every ordered field $R$ achieving exact equality.
+
+\subsection{Quartic ($r=2$) $O(3)$-Reduced SOS Certificates}
+Using $O(3)$ rotational symmetry, the dual $r=2$ (quartic) SOS certificate decomposes the shifted up-triangle energy into a degree-2 vector block and a degree-4 scalar block:
+\begin{equation}
+  h_\Delta(S_0, S_1, S_2) - \lambda
+  = v_{\mathrm{vec}}^\mathsf{T} Q_1 v_{\mathrm{vec}}
+  + v_{\mathrm{sca}}^\mathsf{T} Q_2 v_{\mathrm{sca}}
+  \qquad \bigl(\text{mod } \|S_a\|^2 - 1\bigr),
+\end{equation}
+where $v_{\mathrm{vec}} = (S_0, S_1, S_2) \in (R^3)^3$ with $Q_1 \in \mathbb{S}^3_+$ and $v_{\mathrm{sca}} = (1, g_{01}, g_{12}, g_{20}) \in R^4$ with $Q_2 \in \mathbb{S}^4_+$. Both matrices are stored in integer-scaled $LDL^\mathsf{T}$ form ($Q_{1,\mathrm{int}} = L_1\operatorname{diag}(D_1)L_1^\mathsf{T}$, $Q_{2,\mathrm{int}} = L_2\operatorname{diag}(D_2)L_2^\mathsf{T}$), satisfying exact coefficient matching across all 10 monomials in $\{1, g_{01}, g_{12}, g_{20}, g_{01}^2, g_{12}^2, g_{20}^2, g_{01}g_{12}, g_{12}g_{20}, g_{20}g_{01}\}$ and the trace condition $(\operatorname{Tr}(Q_{1,\mathrm{int}}) + Q_{2,\mathrm{int}}[0,0])/\text{scale\_den} = -\lambda$.
+
+Table~\ref{tab:bbq-certs} lists all 10 Rust-verified JSON certificates in \texttt{triangular\_bbq/certs/} and all 11 Lean~4 theorems in \texttt{TriangularBBQ/Proofs.lean}. Notice that for \texttt{tri\_bbq\_th\_0p2866pi\_umb.json} with $(J,K)=(96,121)$, the exact angle is $\operatorname{atan2}(121,96)/\pi \approx 0.2865$ (rounded to $0.2866\pi$ in the filename and source comment).
+
+\begin{table}[htbp]
+\centering
+\caption{Model II (2D triangular BBQ lattice, $r=2$ quartic SOS): all 10 exact rational JSON certificates and 11 pure-kernel Lean~4 theorems. Ranks are reported as $(\operatorname{rank} Q_1, \operatorname{rank} Q_2)$.}
+\label{tab:bbq-certs}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Certificate JSON & $(J, K)$ & $\theta/\pi$ & Exact $\lambda$ & \texttt{scale\_den} & Rank & Lean~4 Theorem(s) \\
+\midrule
+\texttt{tri\_bbq\_th\_0p0000pi.json}     & $(1, 0)$         & $0.0000$ & $-3/2$       & $2$   & $(1,0)$ & (Rust-verified only) \\
+\texttt{tri\_bbq\_th\_0p2048pi.json}     & $(4/5, 3/5)$     & $0.2048$ & $-3/4$       & $20$  & $(1,3)$ & \texttt{thm\_bbq\_120\_lower} \\
+\texttt{tri\_bbq\_th\_0p2866pi\_umb.json}& $(96, 121)$      & $0.2865$ & $-6912/121$  & $726$ & $(0,3)$ & \texttt{thm\_bbq\_afm\_umb\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p2952pi.json}     & $(3/5, 4/5)$     & $0.2952$ & $-27/80$     & $240$ & $(0,3)$ & \texttt{thm\_bbq\_frust\_afm\_lower} \\
+\texttt{tri\_bbq\_th\_0p5000pi.json}     & $(0, 1)$         & $0.5000$ & $0$          & $1$   & $(0,3)$ & \texttt{thm\_bbq\_orth\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p7048pi.json}     & $(-3/5, 4/5)$    & $0.7048$ & $-27/80$     & $240$ & $(0,3)$ & (Rust-verified only) \\
+\texttt{tri\_bbq\_th\_0p7952pi.json}     & $(-4/5, 3/5)$    & $0.7952$ & $-4/5$       & $10$  & $(0,3)$ & \texttt{thm\_bbq\_frust\_fm\_lower} \\
+\texttt{tri\_bbq\_th\_0p8369pi\_umb.json}& $(-16, 9)$       & $0.8369$ & $-64/3$      & $6$   & $(0,3)$ & \texttt{thm\_bbq\_fm\_umb\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p8743pi.json}     & $(-12/13, 5/13)$ & $0.8743$ & $-21/13$     & $78$  & $(2,3)$ & \texttt{thm\_bbq\_ferro\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_1p0000pi.json}     & $(-1, 0)$        & $1.0000$ & $-3$         & $4$   & $(2,0)$ & (Rust-verified only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\emph{Note on theorem names:} In Table~\ref{tab:bbq-certs}, ``\texttt{upper}'' abbreviates \texttt{thm\_bbq\_afm\_umb\_upper}, \texttt{thm\_bbq\_orth\_upper}, \texttt{thm\_bbq\_fm\_umb\_upper}, and \texttt{thm\_bbq\_ferro\_upper}, respectively.
+
+\section{Formal Soundness and Verification Scope}
+
+\begin{remark}[Scope and Limitations]
+The formal proofs certify exact rational energy density bounds at the 19 listed coupling points (13 lower-bound theorems and 7 upper-bound attainment theorems across 20 Lean~4 theorems total; the remaining 6 JSON certificates are verified zero-float in Rust only). All Lean~4 proofs rely solely on the Lean~4 kernel (\texttt{v4.36.0}) with zero external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms, as documented by the \texttt{\#print axioms} check in \texttt{Proofs.lean}. By contrast, the Python SDP solvers (\texttt{solve\_csq\_sdp.py}, \texttt{solve\_tri\_bbq\_sdp.py}) and the floating-point search routines in \texttt{csq\_var.rs} and \texttt{tri\_bbq\_var.rs} are heuristic candidate generators and are excluded from the trusted computing base.
+\end{remark}
+
+\section{Reproducibility}
+
+From the paper directory \texttt{papers/2026-12-frustrated-magnets-sos-lean4}, the Lean~4 packages and standalone zero-float Rust verifiers (including tamper-rejection unit tests) are built and executed via:
+\begin{verbatim}
+(cd centered_square/lean && lake build)
+(cd triangular_bbq/lean && lake build)
+
+rustc --edition 2024 -C opt-level=3 -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier
+rustc --edition 2024 --test -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier_test && /tmp/csq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
+rustc --edition 2024 --test -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test && /tmp/tri_bbq_verifier_test
+\end{verbatim}
+
+\begin{thebibliography}{9}
+
+\bibitem{paul2026}
+N.~Paul and G.~Refael,
+``Bootstrapping ground state properties of classical frustrated magnets,''
+arXiv:2605.06784v2 [cond-mat.stat-mech] (2026),
+\url{https://arxiv.org/abs/2605.06784}.
+
+\bibitem{lasserre2001}
+J.~B.~Lasserre,
+``Global Optimization with Polynomials and the Problem of Moments,''
+\emph{SIAM J.\ Optim.} \textbf{11}(3), 796--817 (2001).
+
+\bibitem{parrilo2003}
+P.~A.~Parrilo,
+``Semidefinite programming relaxations for semialgebraic problems,''
+\emph{Math.\ Program.\ Ser.\ B} \textbf{96}(2), 293--320 (2003).
+
+\bibitem{luttinger1946}
+J.~M.~Luttinger and L.~Tisza,
+``Theory of Dipole Interaction in Crystals,''
+\emph{Phys.\ Rev.} \textbf{70}, 954 (1946).
+
+\bibitem{clarabel2024}
+P.~J.~Goulart and Y.~Chen,
+``Clarabel: An interior-point solver for conic programs with quadratic objectives,''
+arXiv:2405.12762 [math.OC] (2024),
+\url{https://arxiv.org/abs/2405.12762}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Proc.\ CADE-28}, Lecture Notes in Computer Science, pp.~625--635 (Springer, 2021).
+
+\end{thebibliography}
+
+\end{document}

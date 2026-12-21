@@ -1,0 +1,216 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={二维经典阻挫磁体的纯内核 Lean 4 与零浮点有理 SOS 证书},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{theorem}{定理}
+\newtheorem{definition}{定义}
+\newtheorem{remark}{注}
+
+\title{\textbf{二维经典阻挫磁体的纯内核 Lean 4 与零浮点有理 SOS 证书}}
+\author{苏铭楷（MingKai Su）\\
+\small 代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}\\
+\small aiXiv:2612.03473 \quad (\texttt{cond-mat.str-el})}
+\date{2026年12月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文介绍了一套自包含、零浮点运算的形式化认证流程，用于严格证明二维经典阻挫海森堡模型在热力学极限下的基态能量密度界（遵循 Paul 与 Refael~\cite{paul2026} 的自助法框架）。为避免直接信任浮点内点法半正定规划（SDP）求解器，我们将\emph{候选生成}与\emph{证明验证}彻底分离：Python 中的 Clarabel~\cite{clarabel2024} 浮点 SDP 脚本仅用于生成候选对偶平方和（SOS）Gram 矩阵，随后投影为精确整数缩放的有理 $LDL^\mathsf{T}$ 证书。这些证书再由独立的 Rust（\texttt{i128}）Bareiss 验证器在零浮点算术下进行复核，并在纯内核 Lean~4（\texttt{v4.36.0}）~\cite{demoura2021} 中完成形式化证明（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。我们在两个基准模型上——二维中心方格反铁磁海森堡模型（二次 $r=1$ SOS，9 份 Rust 验证证书，9 条 Lean~4 定理）与二维三角晶格双线性-双二次海森堡模型（四次 $r=2$ SOS，10 份 Rust 验证证书，11 条 Lean~4 定理）——共得到 19 份精确有理证书和 20 条机器检查的 Lean~4 定理，对任意线序交换环（上界构造为任意线序域）以及任意周期 $L_x \times L_y$ 环面（$L_x, L_y \ge 1$）普遍成立。
+\end{abstract}
+
+\section{引言与信任架构}
+
+经典阻挫自旋系统的基态问题是热力学极限 $N \to \infty$ 下单位球面乘积 $(S^2)^N$ 上的非凸全局优化问题。经典的 Luttinger--Tisza 方法~\cite{luttinger1946} 在配位数均匀且相互作用为二次的布拉伐晶格上能给出精确下界，但在配位数不均匀的亚晶格或存在高阶（如双二次）相互作用时可能失效。矩-SOS（Lasserre）层次结构~\cite{lasserre2001,parrilo2003} 提供了一个系统的凸 SDP 框架，其对偶证书无需有限尺寸外推即可直接给出热力学极限下的严格下界~\cite{paul2026}。
+
+然而，常规数值 SDP 求解器运行于 IEEE-754 浮点算术，可能引入轻微不可行的 Gram 矩阵、微小负特征值或舍入误差。为实现严格数学可信性，本仓库严格区分不受信任的搜索步骤与受信任的验证步骤：
+\begin{enumerate}
+  \item \textbf{不受信任的候选生成（浮点）：} Python 脚本（\texttt{centered\_square/solve\_csq\_sdp.py} 与 \texttt{triangular\_bbq/solve\_tri\_bbq\_sdp.py}）调用 Clarabel~\cite{clarabel2024} 在浮点算术下求解对偶 SOS SDP，将所得 Gram 矩阵投影为满足多项式恒等式的精确有理矩阵，并导出整数缩放的 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$ JSON 证书。同样，\texttt{csq\_var.rs} 与 \texttt{tri\_bbq\_var.rs} 中的浮点多起点变分搜索仅用于寻找候选上界自旋构型。
+  \item \textbf{独立零浮点审计（Rust \texttt{i128}）：} 独立验证器（\texttt{csq\_verifier.rs} 与 \texttt{tri\_bbq\_verifier.rs}）仅使用纯 \texttt{i128} 整数算术（零 \texttt{f32}/\texttt{f64}）验证：(a) $D_k \ge 0$ 且 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$；(b) 独立的无分数主元 Bareiss $LDL^\mathsf{T}$ 半正定检验；(c) 精确平移不变键类守恒；(d) 与 $\lambda = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ 一致的精确迹界。两个验证器均包含防篡改单元测试。
+  \item \textbf{纯内核形式化证明（Lean~4 \texttt{v4.36.0}）：} 每个模型对应一个独立的 Lean~4 包（\texttt{CenteredSquare} 与 \texttt{TriangularBBQ}），零外部依赖（不依赖 Mathlib），自行定义了满足 $\mathbb{R}$ 与 $\mathbb{Q}$ 的最小 \texttt{OrderedCommRing} 与 \texttt{OrderedField} 类型类。全部 20 条主定理均通过纯内核求值（\texttt{by decide}）与一般可靠性定理完成，不包含 \texttt{native\_decide}、\texttt{sorry} 或自定义公理。
+\end{enumerate}
+
+\section{模型一：二维中心方格反铁磁海森堡模型}
+
+\subsection{哈密顿量与形式化规范}
+二维中心方格晶格在周期 $L_x \times L_y$ 环面（$L_x, L_y \ge 1$）上每个原胞含 $n_s = 2$ 个格点：角点自旋 $A_{x,y} \in S^2$（配位数 8）与中心自旋 $B_{x,y} \in S^2$（配位数 4），满足 $\|S\|^2 = S_x^2 + S_y^2 + S_z^2 = 1$。根据 Paul 与 Refael~\cite{paul2026}（第 III.1 节），\texttt{CenteredSquare/Statements.lean}（\texttt{cellEnergyScaled}）中去分母后的单原胞能量为
+\begin{equation}
+  h^{\mathrm{scaled}}_{x,y}
+  = (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr)
+  + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+\end{equation}
+坐标按 $L_x, L_y$ 取模回卷。将全部 $L_x L_y$ 个原胞之和除以 $2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}$ 即得单格点能量密度 $\mathcal{E}$。形式化下界谓词 \texttt{EnergyDensityLowerBound} 断言，对任意线序交换环 $R$、任意 $L_x, L_y \ge 1$ 以及任意合法自旋构型（\texttt{IsValidConfig}），有
+\begin{equation}
+  \lambda_{\mathrm{den}}\,\sum_{x=0}^{L_x-1}\sum_{y=0}^{L_y-1} h^{\mathrm{scaled}}_{x,y}
+  \;\ge\; 2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}\,\lambda_{\mathrm{num}}\,L_x L_y.
+\end{equation}
+对应的上界达成谓词 \texttt{EnergyDensityUpperBoundAttained} 断言，在任意线序域 $R$ 上均存在显式的 $2\times 2$ 周期合法单位矢量自旋构型精确达到 $\mathcal{E} = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$（可平铺至任意 $(2m)\times(2n)$ 环面）。
+
+\subsection{二次（$r=1$）元胞 SOS 证书}
+对偶 $r=1$ 松弛作用于 5 自旋元胞
+\begin{equation}
+  v = (A_{0,0},\, A_{1,0},\, A_{0,1},\, A_{1,1},\, B_{0,0}) \in (R^3)^5,
+\end{equation}
+其对称 $5\times 5$ 整数缩放 Gram 矩阵 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$ 满足：
+\begin{enumerate}
+  \item 对所有 $k \in \{0,\dots,4\}$ 有 $D_k \ge 0$（从而在任意线序交换环 $R$ 上 $v^\mathsf{T} Q_{\mathrm{int}} v = \sum_{k=0}^4 D_k \|(L_{\mathrm{int}}^\mathsf{T} v)_k\|^2 \ge 0$）；
+  \item 水平与垂直 $A$--$A$ 键之和各自等于 $(J_1/2)\cdot\text{scale\_den}$，四条对角 $A$--$B$ 键各等于 $(J_2/2)\cdot\text{scale\_den}$，两条角-角对角键（$A_{0,0}\!\cdot\!A_{1,1}$ 与 $A_{1,0}\!\cdot\!A_{0,1}$）之和为 $0$；
+  \item 精确迹界 $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$。
+\end{enumerate}
+
+表~\ref{tab:csq-certs} 汇总了 \texttt{centered\_square/certs/} 中的全部 9 份 Rust 验证证书及 \texttt{CenteredSquare/Proofs.lean} 中的 9 条 Lean~4 定理。在毕达哥拉斯倾斜相点 $J_2 = 6/5$（3-4-5）、$J_2 = 8/5$（4-3-5）以及共线亚铁磁相点 $J_2 = 5/2$ 处，代码还形式化证明了精确上界达成定理。
+
+\begin{table}[htbp]
+\centering
+\caption{模型一（二维中心方格晶格，$J_1 = 1$，$r=1$ SOS）：全部 9 份精确有理 JSON 证书与 9 条纯内核 Lean~4 定理。每份证书均满足精确 $Q_{\mathrm{int}} = L_{\mathrm{int}}\operatorname{diag}(D_{\mathrm{int}})L_{\mathrm{int}}^\mathsf{T}$、$D_k \ge 0$ 且 $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda$。}
+\label{tab:csq-certs}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+证书 JSON & $J_2$ & 精确 $\lambda$ & 小数值 & \texttt{scale\_den} & 秩 & Lean~4 定理 \\
+\midrule
+\texttt{csq\_J2\_0p00.json} & $0$   & $-1$      & $-1.000000$ & $32$     & $3$ & （仅 Rust 验证） \\
+\texttt{csq\_J2\_0p50.json} & $1/2$ & $-9/8$    & $-1.125000$ & $32$     & $3$ & \texttt{thm\_J2\_1\_2\_lower} \\
+\texttt{csq\_J2\_0p75.json} & $3/4$ & $-41/32$  & $-1.281250$ & $288$    & $3$ & （仅 Rust 验证） \\
+\texttt{csq\_J2\_1p00.json} & $1$   & $-3/2$    & $-1.500000$ & $32$     & $3$ & \texttt{thm\_J2\_1\_lower} \\
+\texttt{csq\_J2\_1p20.json} & $6/5$ & $-43/25$  & $-1.720000$ & $28800$  & $3$ & \texttt{thm\_J2\_6\_5\_lower}, \texttt{thm\_J2\_6\_5\_upper} \\
+\texttt{csq\_J2\_1p50.json} & $3/2$ & $-17/8$   & $-2.125000$ & $72$     & $3$ & \texttt{thm\_J2\_3\_2\_lower} \\
+\texttt{csq\_J2\_1p60.json} & $8/5$ & $-57/25$  & $-2.280000$ & $51200$  & $3$ & \texttt{thm\_J2\_8\_5\_lower}, \texttt{thm\_J2\_8\_5\_upper} \\
+\texttt{csq\_J2\_2p00.json} & $2$   & $-3$      & $-3.000000$ & $128$    & $3$ & （仅 Rust 验证） \\
+\texttt{csq\_J2\_2p50.json} & $5/2$ & $-4$      & $-4.000000$ & $175616$ & $4$ & \texttt{thm\_J2\_5\_2\_lower}, \texttt{thm\_J2\_5\_2\_upper} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{模型二：二维三角晶格双线性-双二次海森堡模型}
+
+\subsection{哈密顿量与形式化规范}
+在二维三角晶格（$n_s = 1$ 格点/原胞）的周期 $L_x \times L_y$ 环面（$L_x, L_y \ge 1$）上，每条无向最近邻键唯一归属于一个上三角形 $\Delta(x,y) = \{(x,y), (x+1,y), (x,y+1)\}$。根据 Paul 与 Refael~\cite{paul2026}（第 III.2 节，式 23），哈密顿量为
+\begin{equation}
+  H = \sum_{\langle ij\rangle} \bigl[ J\,(S_i\cdot S_j) + K\,(S_i\cdot S_j)^2 \bigr], \qquad \|S_i\|^2 = 1.
+\end{equation}
+记上三角形内积为 $g_{01} = S_0\cdot S_1$、$g_{12} = S_1\cdot S_2$、$g_{20} = S_2\cdot S_0$，则 \texttt{TriangularBBQ/Statements.lean}（\texttt{triangleEnergyScaled}）中去分母后的局域能量为
+\begin{equation}
+  h^{\mathrm{scaled}}_\Delta(x,y)
+  = (J_{\mathrm{num}} K_{\mathrm{den}})(g_{01} + g_{12} + g_{20})
+  + (K_{\mathrm{num}} J_{\mathrm{den}})(g_{01}^2 + g_{12}^2 + g_{20}^2).
+\end{equation}
+形式化下界谓词 \texttt{BBQEnergyLowerBound} 断言，对任意线序交换环 $R$、任意 $L_x, L_y \ge 1$ 及任意 $S^2$ 上的合法构型，有
+\begin{equation}
+  \lambda_{\mathrm{den}}\,\sum_{x=0}^{L_x-1}\sum_{y=0}^{L_y-1} h^{\mathrm{scaled}}_\Delta(x,y)
+  \;\ge\; J_{\mathrm{den}} K_{\mathrm{den}}\,\lambda_{\mathrm{num}}\,L_x L_y.
+\end{equation}
+对应的上界谓词 \texttt{BBQEnergyUpperBoundAttained} 断言在任意线序域 $R$ 上存在精确达到该能量密度的周期合法构型。
+
+\subsection{四次（$r=2$）$O(3)$ 约化 SOS 证书}
+利用 $O(3)$ 旋转对称性，对偶 $r=2$（四次）SOS 证书将平移后的上三角形能量分解为二次矢量块与四次标量块：
+\begin{equation}
+  h_\Delta(S_0, S_1, S_2) - \lambda
+  = v_{\mathrm{vec}}^\mathsf{T} Q_1 v_{\mathrm{vec}}
+  + v_{\mathrm{sca}}^\mathsf{T} Q_2 v_{\mathrm{sca}}
+  \qquad \bigl(\text{mod } \|S_a\|^2 - 1\bigr),
+\end{equation}
+其中 $v_{\mathrm{vec}} = (S_0, S_1, S_2) \in (R^3)^3$，$Q_1 \in \mathbb{S}^3_+$，$v_{\mathrm{sca}} = (1, g_{01}, g_{12}, g_{20}) \in R^4$，$Q_2 \in \mathbb{S}^4_+$。两个矩阵均以整数缩放 $LDL^\mathsf{T}$ 形式存储，精确匹配 $\{1, g_{01}, g_{12}, g_{20}, g_{01}^2, g_{12}^2, g_{20}^2, g_{01}g_{12}, g_{12}g_{20}, g_{20}g_{01}\}$ 全部 10 个单项式的系数，并满足迹条件 $(\operatorname{Tr}(Q_{1,\mathrm{int}}) + Q_{2,\mathrm{int}}[0,0])/\text{scale\_den} = -\lambda$。
+
+表~\ref{tab:bbq-certs} 列出了 \texttt{triangular\_bbq/certs/} 中的全部 10 份 Rust 验证证书及 \texttt{TriangularBBQ/Proofs.lean} 中的全部 11 条 Lean~4 定理。需要说明的是，对于 \texttt{tri\_bbq\_th\_0p2866pi\_umb.json}（$(J,K)=(96,121)$），精确角度为 $\operatorname{atan2}(121,96)/\pi \approx 0.2865$（文件名与源码注释中简写为 $0.2866\pi$）。
+
+\begin{table}[htbp]
+\centering
+\caption{模型二（二维三角晶格 BBQ 模型，$r=2$ 四次 SOS）：全部 10 份精确有理 JSON 证书与 11 条纯内核 Lean~4 定理。秩写作 $(\operatorname{rank} Q_1, \operatorname{rank} Q_2)$。}
+\label{tab:bbq-certs}
+\footnotesize
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+证书 JSON & $(J, K)$ & $\theta/\pi$ & 精确 $\lambda$ & \texttt{scale\_den} & 秩 & Lean~4 定理 \\
+\midrule
+\texttt{tri\_bbq\_th\_0p0000pi.json}     & $(1, 0)$         & $0.0000$ & $-3/2$       & $2$   & $(1,0)$ & （仅 Rust 验证） \\
+\texttt{tri\_bbq\_th\_0p2048pi.json}     & $(4/5, 3/5)$     & $0.2048$ & $-3/4$       & $20$  & $(1,3)$ & \texttt{thm\_bbq\_120\_lower} \\
+\texttt{tri\_bbq\_th\_0p2866pi\_umb.json}& $(96, 121)$      & $0.2865$ & $-6912/121$  & $726$ & $(0,3)$ & \texttt{thm\_bbq\_afm\_umb\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p2952pi.json}     & $(3/5, 4/5)$     & $0.2952$ & $-27/80$     & $240$ & $(0,3)$ & \texttt{thm\_bbq\_frust\_afm\_lower} \\
+\texttt{tri\_bbq\_th\_0p5000pi.json}     & $(0, 1)$         & $0.5000$ & $0$          & $1$   & $(0,3)$ & \texttt{thm\_bbq\_orth\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p7048pi.json}     & $(-3/5, 4/5)$    & $0.7048$ & $-27/80$     & $240$ & $(0,3)$ & （仅 Rust 验证） \\
+\texttt{tri\_bbq\_th\_0p7952pi.json}     & $(-4/5, 3/5)$    & $0.7952$ & $-4/5$       & $10$  & $(0,3)$ & \texttt{thm\_bbq\_frust\_fm\_lower} \\
+\texttt{tri\_bbq\_th\_0p8369pi\_umb.json}& $(-16, 9)$       & $0.8369$ & $-64/3$      & $6$   & $(0,3)$ & \texttt{thm\_bbq\_fm\_umb\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_0p8743pi.json}     & $(-12/13, 5/13)$ & $0.8743$ & $-21/13$     & $78$  & $(2,3)$ & \texttt{thm\_bbq\_ferro\_lower}, \texttt{upper} \\
+\texttt{tri\_bbq\_th\_1p0000pi.json}     & $(-1, 0)$        & $1.0000$ & $-3$         & $4$   & $(2,0)$ & （仅 Rust 验证） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\emph{定理名缩写说明：} 表~\ref{tab:bbq-certs} 中的``\texttt{upper}''依次对应 \texttt{thm\_bbq\_afm\_umb\_upper}、\texttt{thm\_bbq\_orth\_upper}、\texttt{thm\_bbq\_fm\_umb\_upper} 与 \texttt{thm\_bbq\_ferro\_upper}。
+
+\section{验证范围与局限性}
+
+\begin{remark}[验证范围说明]
+本工作的形式化证明覆盖上述 19 个耦合点处的精确有理能量密度界（共 20 条 Lean~4 定理：13 条下界定理与 7 条上界达成定理；其余 6 份 JSON 证书仅完成零浮点 Rust 验证）。全部 Lean~4 证明均仅依赖 Lean~4 内核（\texttt{v4.36.0}），零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理（参见 \texttt{Proofs.lean} 中的 \texttt{\#print axioms} 检查）。相比之下，Python SDP 脚本（\texttt{solve\_csq\_sdp.py}、\texttt{solve\_tri\_bbq\_sdp.py}）以及 \texttt{csq\_var.rs}、\texttt{tri\_bbq\_var.rs} 中的浮点搜索仅作为启发式候选生成器，不属于受信任计算基。
+\end{remark}
+
+\section{复现方法}
+
+在论文目录 \texttt{papers/2026-12-frustrated-magnets-sos-lean4} 下，可通过以下命令编译与验证 Lean~4 包及独立零浮点 Rust 验证器（含防篡改单元测试）：
+\begin{verbatim}
+(cd centered_square/lean && lake build)
+(cd triangular_bbq/lean && lake build)
+
+rustc --edition 2024 -C opt-level=3 -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier
+rustc --edition 2024 --test -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier_test && /tmp/csq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
+rustc --edition 2024 --test -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test && /tmp/tri_bbq_verifier_test
+\end{verbatim}
+
+\begin{thebibliography}{9}
+
+\bibitem{paul2026}
+N.~Paul and G.~Refael,
+``Bootstrapping ground state properties of classical frustrated magnets,''
+arXiv:2605.06784v2 [cond-mat.stat-mech] (2026),
+\url{https://arxiv.org/abs/2605.06784}.
+
+\bibitem{lasserre2001}
+J.~B.~Lasserre,
+``Global Optimization with Polynomials and the Problem of Moments,''
+\emph{SIAM J.\ Optim.} \textbf{11}(3), 796--817 (2001).
+
+\bibitem{parrilo2003}
+P.~A.~Parrilo,
+``Semidefinite programming relaxations for semialgebraic problems,''
+\emph{Math.\ Program.\ Ser.\ B} \textbf{96}(2), 293--320 (2003).
+
+\bibitem{luttinger1946}
+J.~M.~Luttinger and L.~Tisza,
+``Theory of Dipole Interaction in Crystals,''
+\emph{Phys.\ Rev.} \textbf{70}, 954 (1946).
+
+\bibitem{clarabel2024}
+P.~J.~Goulart and Y.~Chen,
+``Clarabel: An interior-point solver for conic programs with quadratic objectives,''
+arXiv:2405.12762 [math.OC] (2024),
+\url{https://arxiv.org/abs/2405.12762}.
+
+\bibitem{demoura2021}
+L.~de~Moura and S.~Ullrich,
+``The Lean 4 Theorem Prover and Programming Language,''
+in \emph{Proc.\ CADE-28}, Lecture Notes in Computer Science, pp.~625--635 (Springer, 2021).
+
+\end{thebibliography}
+
+\end{document}
