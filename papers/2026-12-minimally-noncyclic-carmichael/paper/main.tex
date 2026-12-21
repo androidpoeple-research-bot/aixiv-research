@@ -18,7 +18,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 5, Pure-Kernel Lean 4 Verification, and Lucas-Carmichael Symmetry Breaking},
+  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 6, Even-k Parity Lock, and Pure-Kernel Lean 4 Verification},
   pdfauthor={MingKai Su}
 }
 
@@ -36,8 +36,8 @@
 \newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
 
 \title{Minimally Non-Cyclic Carmichael Numbers:\\
-Complete Classification for $k \le 5$, Pure-Kernel Lean 4 Verification,\\
-and Lucas--Carmichael Symmetry Breaking}
+Complete Classification for $k \le 6$, Even-$k$ Parity Lock,\\
+and Pure-Kernel Lean 4 Verification}
 
 \author{MingKai Su\\
 \small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
@@ -53,7 +53,7 @@ Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree c
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We classify all minimally non-cyclic Carmichael numbers for $k \le 5$: for $k = 3$ the only solutions are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; for $k = 4$ there are no solutions in $\mathbb{Z}_{\ge 1}$ even without primality; and for $k = 5$ there are no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}); $k = 5$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by a standalone zero-float Rust verifier.
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We further establish an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock}: for every even $k \ge 2$, any pairwise-coprime solution satisfies $\gcd(d_i, 6) = 1$ and $2 \mid m$ (primality-free); when every $2d_i+1$ is prime, every $d_i > 1$ satisfies $d_i \equiv 5 \pmod{6}$ ($p_i \equiv 11 \pmod{12}$), with $6 \mid m$ for $d_1 > 1$ and $m \equiv 2 \pmod{6}$ for $d_1 = 1$. This collapses $k = 4$ Carmichael emptiness to a zero-search algebraic proof and collapses $k = 6$ to $d_1 \in \{1, 5, 11\}$. Combining these locks with branch-and-bound, we classify all minimally non-cyclic Carmichael numbers for $k \le 6$: $k = 3$ yields only $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; $k = 4$ has no solutions in $\mathbb{Z}_{\ge 1}$ even without primality; $k = 5$ has no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified); and $k = 6$ has no Carmichael solutions ($3{,}942{,}982$ prime nodes and $1{,}970{,}668{,}299$ mod-6-locked nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the all-even-$k$ Mod-4 + Mod-3 Parity Lock, the zero-search $k = 4$ algebraic proof, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, with pure-\texttt{Prop} specifications in \texttt{Statement.lean} bound via \texttt{Verify.lean}); $k = 5$ and $k = 6$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by standalone zero-float Rust verifiers.
 \end{abstract}
 
 \section{Introduction}
@@ -111,6 +111,18 @@ For $k = 4$, equation \eqref{eq:main} has no solutions in positive integers. In 
 
 \begin{theorem}[Complete $k = 5$ Carmichael emptiness]\label{thm:k5}
 There are no minimally non-cyclic $5$-factor Carmichael numbers. Exhaustive certification over the exact prefix bounds ($d_1 \le 39$) inspects $422{,}673$ prime $d_4$-nodes and finds zero solutions.
+\end{theorem}
+
+\begin{theorem}[All-even-$k$ Mod-4 + Mod-3 Parity Lock]\label{thm:parity-lock}
+Let $k \ge 2$ be even and let $(d_1,\dots,d_k,m)$ solve \eqref{eq:main}.
+\begin{enumerate}
+\item \emph{(Primality-free)} Every $d_i$ satisfies $\gcd(d_i, 6) = 1$, and the multiplier $m$ is even ($2 \mid m$).
+\item \emph{(Prime-factor case)} If every $p_i = 2d_i + 1$ is prime, then every $d_i > 1$ satisfies $d_i \equiv 5 \pmod{6}$ (equivalently $p_i \equiv 11 \pmod{12}$). Moreover, $6 \mid m$ whenever $d_1 > 1$, and $m \equiv 2 \pmod{6}$ whenever $d_1 = 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Complete $k = 6$ Carmichael emptiness]\label{thm:k6}
+There are no minimally non-cyclic $6$-factor Carmichael numbers. Under Theorem~\ref{thm:parity-lock}, the entire search collapses to $d_1 = 1$ ($m \in \{50, 56\}$) and $d_1 \in \{5, 11\}$ ($m = 36$), yielding zero solutions across $3{,}942{,}982$ prime nodes (and zero solutions across $1{,}970{,}668{,}299$ mod-6-locked nodes without primality filtering).
 \end{theorem}
 
 We also examine the dual family of \emph{Lucas--Carmichael numbers} \cite{Williams1977} (see also \cite{Wright2018} for broader Carmichael analogues), namely odd squarefree composites $n = p_1 \cdots p_k$ satisfying $(p_i + 1) \mid (n + 1)$ for all $i$. Writing $p_i + 1 = 2e_i$ ($e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and $2e_1 \cdots e_k \mid (n + 1)$.
@@ -183,7 +195,7 @@ Canceling $1$ and dividing by $2 \prod_{i=j+1}^k d_i$ yields \eqref{eq:prefix}.
 For (b), setting $j = k - 1$ gives $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$. Rearranging produces $2(m D_{k-1} - P_{k-1}) d_k = P_{k-1} - 1$, and part (a) ensures $m D_{k-1} - P_{k-1} \ge 1$.
 \end{proof}
 
-Lemma~\ref{lem:prefix} is formalized in \texttt{MinimallyNonCyclicCarmichael.lean} as \texttt{prefix\_strict\_bound} and \texttt{terminal\_linear\_identity}.
+Lemma~\ref{lem:prefix} is formalized in \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean} as \texttt{prefix\_strict\_bound} and \texttt{terminal\_linear\_identity}.
 
 \begin{lemma}[Monotonicity]\label{lem:mono}
 The function $f(d) = (2d+1)/d = 2 + 1/d$ is strictly decreasing on $\mathbb{Z}_{\ge 1}$. Equivalently, for integers $1 \le a \le b$, we have $(2b+1)a \le (2a+1)b$.
@@ -248,6 +260,29 @@ Over $d_1 \in \{1,\dots,15\}$ and all admissible $(m, d_2, d_3)$ with $\gcd(d_1,
 \textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).}
 With primality filters applied to $p_1, p_2, p_3, p_4, p_5$ (using deterministic Miller--Rabin bases $\{2,3,5,7,11,13,17,19,23,29,31,37\}$, exact for all $n < 3.317 \times 10^{24}$), the zero-float Rust verifier traverses all admissible branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes, and finds zero solutions. Note that unlike $k = 4$, our $k = 5$ certificate is for Carmichael numbers (with primality enforced) and is certified by Rust rather than Lean~4.
 
+\subsection{All-Even-$k$ Parity Lock, Zero-Search $k = 4$, and $k = 6$ Emptiness}
+
+\begin{proof}[Proof of Theorem~\ref{thm:parity-lock}]
+Let $P = \prod_{i=1}^k (2d_i + 1)$ and $D = \prod_{i=1}^k d_i$ with $P - 1 = 2mD$ and $k$ even.
+
+\emph{Mod-4 lock.} Suppose some $d_j$ is even. By pairwise coprimality, all other $k-1$ entries $d_i$ ($i \ne j$) are odd, so $2d_j + 1 \equiv 1 \pmod{4}$ and $2d_i + 1 \equiv 3 \pmod{4}$ for $i \ne j$. Since $k-1$ is odd, $P \equiv 3^{k-1} \equiv 3 \pmod{4}$, giving $P - 1 \equiv 2 \pmod{4}$. Yet $2 \mid d_j$ implies $4 \mid 2D \mid (P - 1)$, a contradiction. Hence every $d_i$ is odd, so $P \equiv 3^k \equiv 1 \pmod{4}$, $4 \mid 2mD$, and $2 \mid m$ since $D$ is odd.
+
+\emph{Mod-3 lock.} Suppose some $d_j \equiv 0 \pmod{3}$. Then $3 \mid D \mid (P - 1)$, so $P \equiv 1 \pmod{3}$, which forbids any $d_i \equiv 1 \pmod{3}$ (otherwise $3 \mid 2d_i + 1 \mid P$). By pairwise coprimality, all $k-1$ remaining $d_i$ ($i \ne j$) must satisfy $d_i \equiv 2 \pmod{3}$, so $2d_i + 1 \equiv 2 \pmod{3}$. Since $k-1$ is odd, $P \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$, contradicting $P \equiv 1 \pmod{3}$. Thus $3 \nmid d_i$ for all $i$, giving $\gcd(d_i, 6) = 1$.
+
+\emph{Prime-factor consequences.} If $2d_i + 1$ is prime and $d_i > 1$, then $d_i \equiv 1 \pmod{6}$ is impossible because $3 \mid (2d_i + 1)$ and $2d_i + 1 \ge 15$; hence $d_i \equiv 5 \pmod{6}$. If $d_1 > 1$, then $P \equiv 2^k \equiv 1 \pmod{3}$ and $D \equiv 2^k \equiv 1 \pmod{3}$, so $3 \mid 2mD$ and thus $6 \mid m$. If $d_1 = 1$, then $3 \mid P$, $P - 1 \equiv 2 \pmod{3}$, and $D \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$, so $2m \cdot 2 \equiv m \equiv 2 \pmod{3}$, giving $m \equiv 2 \pmod{6}$.
+\end{proof}
+
+\paragraph{Zero-search $k = 4$ proof.}
+For $k = 4$ with $p_i = 2d_i + 1$ prime, Theorem~\ref{thm:parity-lock} eliminates the $3{,}145$-node search tree completely. If $d_1 > 1$, then $m \ge 9$ and $6 \mid m$ force $m \ge 12$, whereas $d_1 \ge 5, d_2 \ge 11, d_3 \ge 17, d_4 \ge 23$ yield $P/D \le \frac{11}{5}\cdot\frac{23}{11}\cdot\frac{35}{17}\cdot\frac{47}{23} < 19.36 < 24 \le 2m$, an immediate contradiction. If $d_1 = 1$, then $m > 12$ and $m \equiv 2 \pmod{6}$ force $m \ge 14$; the ratio bound with $d_2 \ge 11$ gives $P/D < 26.4 < 28$, forcing $d_2 = 5$ and $m = 14$, which reduces \eqref{eq:main} to $4d_3 d_4 = 33(d_3 + d_4) + 16$. Then $d_3 \ge 17$ gives $4d_3 d_4 \ge 68 d_4 > 33(d_3 + d_4) + 16$, forcing $d_3 = 11$ and $11 d_4 = 379$, impossible. Both Theorem~\ref{thm:parity-lock} and this zero-search proof are formalized in \texttt{lean/ParityLock.lean}.
+
+\paragraph{Theorem~\ref{thm:k6} ($k = 6$, Carmichael).}
+For $k = 6$ ($2^{k-1} = 32$), Theorem~\ref{thm:parity-lock} collapses the parameter space drastically:
+\begin{itemize}
+\item \emph{Case $d_1 > 1$:} $6 \mid m$ and $m \ge 33$ force $m \ge 36$, while $d_i \ge 5, 11, 17, 23, 29, 35$ yields $P/D \le \frac{47 \cdot 59 \cdot 71}{5 \cdot 17 \cdot 29} < 79.88$, forcing $m = 36$. For $d_1 \ge 17$, $P/D < 71.04 < 72 = 2m$, leaving only $d_1 \in \{5, 11\}$.
+\item \emph{Case $d_1 = 1$:} $P > 3 \cdot 2^5 D = 96 D$ forces $m \ge 49$, while $P/D \le 3 \cdot \frac{11}{5}\cdot\frac{23}{11}\cdot\frac{35}{17}\cdot\frac{47}{23}\cdot\frac{59}{29} < 118.13$ forces $m \le 59$. Combined with $m \equiv 2 \pmod{6}$, only $m \in \{50, 56\}$ survive.
+\end{itemize}
+Running the zero-float Rust verifier \texttt{rust/verify\_k6\_parity\_lock.rs} (\texttt{u128} with \texttt{checked\_mul}) over these exact branches visits $3{,}942{,}982$ prime nodes ($d_1=1$: $1, 1, 3{,}046, 45$ for $m=38,44,50,56$; $d_1=5, m=36$: $3{,}939{,}884$; $d_1=11, m=36$: $5$) and finds zero solutions. Even without primality filtering (enforcing only $d_i \equiv 5 \pmod{6}$ for $d_i > 1$), all $1{,}970{,}668{,}299$ nodes yield zero solutions.
+
 \section{Dual Lucas--Carmichael Symmetry Breaking}
 
 An odd squarefree composite $n = p_1 \cdots p_k$ is a \emph{Lucas--Carmichael number} \cite{Williams1977} if $(p_i + 1) \mid (n + 1)$ for every $i$. Writing $p_i + 1 = 2e_i$ (so $p_i = 2e_i - 1$ and $e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and
@@ -293,7 +328,9 @@ Trial-division primality soundness & Lean~4 kernel & \texttt{isPrimeBool\_sound}
 General algebraic reductions & Lean~4 kernel & \texttt{terminal\_linear\_identity}, \texttt{prefix\_strict\_bound}, \texttt{m\_gt\_two\_pow\_k\_sub\_one}, \texttt{ratio\_dec} \\
 $k=3$ Carmichael classification ($\{561, 6601\}$) & Lean~4 kernel + Rust & \texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}; Rust confirms \texttt{[561, 6601]} \\
 $k=4$ primality-free emptiness & Lean~4 kernel + Rust & \texttt{k4\_primality\_free\_empty} (no solution in $\mathbb{Z}_{\ge 1}$); Rust checks $3{,}145$ coprime $d_3$-nodes \\
+All-even-$k$ Parity Lock \& zero-search $k=4$ & Lean~4 kernel & \texttt{even\_k\_all\_odd}, \texttt{even\_k\_no\_mod3\_zero}, \texttt{even\_k\_gcd\_six\_eq\_one}, \texttt{even\_k\_quotient\_even}, \texttt{even\_k\_prime\_mod6\_five}, \texttt{even\_k\_quotient\_mod6\_gt1}, \texttt{even\_k\_quotient\_mod6\_eq1}, \texttt{k4\_carmichael\_empty\_zero\_search} \\
 $k=5$ Carmichael emptiness & Rust verifier only & $0$ solutions across $422{,}673$ prime $d_4$-nodes ($d_1 \le 39$, $m \ge 17$) \\
+$k=6$ Carmichael emptiness & Rust verifier + Lean~4 Parity Lock & $0$ solutions across $3{,}942{,}982$ prime nodes ($1{,}970{,}668{,}299$ mod-6-locked nodes without primality) \\
 $k=3$ Lucas--Carmichael uniqueness ($\{2015\}$) & Rust + Lean~4 witness & Rust certifies uniqueness ($2$ prime coprime $e_2$-nodes); Lean~4 proves \texttt{witness\_lucas\_2015} \\
 $k=4$ Lucas--Carmichael witnesses & Lean~4 kernel + Rust & \texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487} \\
 Negative tamper tests (4/4 rejected) & Rust verifier & Rejects $1105$ ($\delta=4$), $1729$ ($\delta=9$), $627$ (non-Carmichael), $561$ (non-Lucas--Carmichael) \\
@@ -302,16 +339,16 @@ Negative tamper tests (4/4 rejected) & Rust verifier & Rejects $1105$ ($\delta=4
 \end{table}
 
 \paragraph{Lean~4 audit.}
-The file \texttt{lean/MinimallyNonCyclicCarmichael.lean} imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and compiles in Lean~4.37.1 in approximately $8.4\,\mathrm{s}$. All ten audited theorems depend only on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+The Lake package under \texttt{lean/} (\texttt{Statement.lean}, \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}, \texttt{ParityLock.lean}, \texttt{Verify.lean}) imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and builds cleanly via \texttt{lake build} in Lean~4.37.1. Pure-\texttt{Prop} specifications in \texttt{Statement.lean} are bound to proofs in \texttt{Verify.lean}, and all audited theorems depend only on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \paragraph{Rust audit.}
-The verifier \texttt{rust/verify\_minimally\_noncyclic.rs} uses \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, and checked \texttt{u128} integer operations. It compiles cleanly under \texttt{rustc -O --edition 2024 -D warnings}.
+The verifiers \texttt{rust/verify\_minimally\_noncyclic.rs} ($k \le 5$ and Lucas--Carmichael) and \texttt{rust/verify\_k6\_parity\_lock.rs} ($k = 6$) both use \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, and checked \texttt{u128} integer operations, compiling cleanly under \texttt{rustc -O --edition 2024 -D warnings}.
 
-All source files and verification scripts are archived at \url{\RepoURL}.
+{\sloppy All source files and verification scripts are archived at \url{\RepoURL}.\par}
 
 \section{Open Conjecture}
 
-The complete emptiness at $k = 4$ (even without primality) and $k = 5$ suggests that the positive increments $\sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-1-|S|}/\prod_{i \in S} d_i$ in \eqref{eq:egyptian} are almost never simultaneously integral and compatible with pairwise coprimality of $d_1,\dots,d_k$.
+The complete emptiness at $k = 4$ (even without primality), $k = 5$, and $k = 6$ suggests that the positive increments $\sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-1-|S|}/\prod_{i \in S} d_i$ in \eqref{eq:egyptian} are almost never simultaneously integral and compatible with pairwise coprimality of $d_1,\dots,d_k$.
 
 \begin{conjecture}[Minimally non-cyclic Carmichael numbers]\label{conj:main}
 The integers $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$ are the only minimally non-cyclic Carmichael numbers across all $k \ge 3$.
