@@ -1,0 +1,360 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 5, Pure-Kernel Lean 4 Verification, and Lucas-Carmichael Symmetry Breaking},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
+
+\title{Minimally Non-Cyclic Carmichael Numbers:\\
+Complete Classification for $k \le 5$, Pure-Kernel Lean 4 Verification,\\
+and Lucas--Carmichael Symmetry Breaking}
+
+\author{MingKai Su\\
+\small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree composite integer, and write $p_i - 1 = 2d_i$. Because every multiplicative group $(\mathbb{Z}/p_i\mathbb{Z})^\times$ has even order, the Carmichael function $\lambda(n) = \lcm(p_1-1,\dots,p_k-1)$ always satisfies $2^{k-1} \mid \varphi(n)/\lambda(n)$. We define the \emph{reduced non-cyclicity defect}
+\[
+\delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
+\]
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We classify all minimally non-cyclic Carmichael numbers for $k \le 5$: for $k = 3$ the only solutions are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; for $k = 4$ there are no solutions in $\mathbb{Z}_{\ge 1}$ even without primality; and for $k = 5$ there are no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}); $k = 5$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by a standalone zero-float Rust verifier.
+\end{abstract}
+
+\section{Introduction}
+
+By Korselt's criterion \cite{Korselt1899}, an odd composite integer $n$ is a Carmichael number \cite{Carmichael1910} if and only if $n = p_1 \cdots p_k$ is squarefree and $(p_i - 1) \mid (n - 1)$ for every $i$, or equivalently $\lambda(n) \mid (n - 1)$, where $\lambda(n) = \lcm(p_1 - 1, \dots, p_k - 1)$ is the Carmichael function. Alford, Granville, and Pomerance \cite{AGP1994} proved that infinitely many Carmichael numbers exist, and Larsen \cite{Larsen2025} recently established their existence in all admissible arithmetic progressions. On the computational side, Pinch \cite{Pinch2005} tabulated all Carmichael numbers up to $10^{17}$ (also introducing the Lehmer index $\ell(N) = (N-1)/\varphi(N)$ to study near-totient behavior), and Shallue and Webster \cite{ShallueWebster2026} developed modern algorithms for constructing and tabulating Carmichael numbers.
+
+In the classical construction of Carmichael numbers, one searches for a modulus $L$ with many shifted primes $p_i = d_i + 1$ dividing $L$, so that the prime factors $p_i - 1$ share large common divisors. In group-theoretic terms, the unit group
+\[
+(\mathbb{Z}/n\mathbb{Z})^\times \cong \prod_{i=1}^k (\mathbb{Z}/p_i\mathbb{Z})^\times \cong \prod_{i=1}^k C_{2d_i}
+\]
+is then far from cyclic, because $\varphi(n)/\lambda(n)$ is heavily divisible by odd primes and powers of $2$. This motivates asking the opposite structural question: \emph{how close to cyclic can $(\mathbb{Z}/n\mathbb{Z})^\times$ be when $n$ is a Carmichael number?}
+
+Since every odd prime satisfies $2 \mid (p_i - 1)$, the quotient $\varphi(n)/\lambda(n)$ is always divisible by $2^{k-1}$. Stripping away this unavoidable $2$-power leads to the reduced non-cyclicity defect.
+
+\begin{definition}[Reduced non-cyclicity defect]
+For an odd squarefree integer $n = p_1 \cdots p_k$ with $k = \omega(n) \ge 2$ and $p_1 < \dots < p_k$, write $p_i - 1 = 2d_i$. The \emph{reduced non-cyclicity defect} of $n$ is
+\[
+\delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1, \dots, d_k)} \in \mathbb{Z}_{\ge 1}.
+\]
+We say that $n$ is \emph{minimally non-cyclic} if $\delta(n) = 1$, i.e., if $\gcd(d_i, d_j) = 1$ for all $1 \le i < j \le k$.
+\end{definition}
+
+Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the two smallest \emph{minimally non-cyclic} Carmichael numbers, $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$), are minimally non-cyclic, whereas the second Carmichael number $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and the Hardy--Ramanujan number $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
+
+Throughout this paper, we use the multiplier
+\[
+m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\ge 1}.
+\]
+Note that $m$ divides by $\lambda(n)$, not $\varphi(n)$; it should not be confused with the Lehmer index $\ell(N) = (N-1)/\varphi(N)$ studied in \cite{Pinch2005}, which differs from $m$ by the factor $\varphi(n)/\lambda(n) = 2^{k-1}\delta(n)$.
+
+\subsection{Main Results}
+
+We consider the Diophantine equation
+\begin{equation}\label{eq:main}
+\prod_{i=1}^k (2d_i + 1) = 2m \prod_{i=1}^k d_i + 1, \qquad 1 \le d_1 < \dots < d_k, \quad \gcd(d_i, d_j) = 1\ (i \ne j),
+\end{equation}
+in positive integers $d_1,\dots,d_k, m$. A minimally non-cyclic Carmichael number with $k$ prime factors is precisely a solution to \eqref{eq:main} in which every $p_i = 2d_i + 1$ is prime.
+
+\begin{theorem}[Fixed-$k$ finiteness]\label{thm:finiteness}
+For every fixed integer $k \ge 3$, equation \eqref{eq:main} has only finitely many solutions $(d_1,\dots,d_k,m)$ in positive integers, even without requiring $2d_i + 1$ to be prime. In particular, there are only finitely many minimally non-cyclic Carmichael numbers with $\omega(n) = k$.
+\end{theorem}
+
+\begin{theorem}[Complete $k = 3$ classification]\label{thm:k3}
+The only minimally non-cyclic $3$-factor Carmichael numbers are
+\[
+561 = 3 \cdot 11 \cdot 17 \quad (d = (1,5,8),\ m = 7)
+\qquad\text{and}\qquad
+6601 = 7 \cdot 23 \cdot 41 \quad (d = (3,11,20),\ m = 5).
+\]
+\end{theorem}
+
+\begin{theorem}[Complete $k = 4$ primality-free emptiness]\label{thm:k4}
+For $k = 4$, equation \eqref{eq:main} has no solutions in positive integers. In particular, no minimally non-cyclic $4$-factor Carmichael number exists.
+\end{theorem}
+
+\begin{theorem}[Complete $k = 5$ Carmichael emptiness]\label{thm:k5}
+There are no minimally non-cyclic $5$-factor Carmichael numbers. Exhaustive certification over the exact prefix bounds ($d_1 \le 39$) inspects $422{,}673$ prime $d_4$-nodes and finds zero solutions.
+\end{theorem}
+
+We also examine the dual family of \emph{Lucas--Carmichael numbers} \cite{Williams1977} (see also \cite{Wright2018} for broader Carmichael analogues), namely odd squarefree composites $n = p_1 \cdots p_k$ satisfying $(p_i + 1) \mid (n + 1)$ for all $i$. Writing $p_i + 1 = 2e_i$ ($e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and $2e_1 \cdots e_k \mid (n + 1)$.
+
+\begin{theorem}[Lucas--Carmichael symmetry breaking]\label{thm:lucas}
+Among minimally non-cyclic Lucas--Carmichael numbers:
+\begin{enumerate}
+\item For $k = 3$, the unique solution is $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$).
+\item For $k = 4$, at least two solutions exist:
+\begin{align*}
+30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657 && (e = (7,12,31,829),\ m = 7),\\
+193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\section{Egyptian-Fraction Reduction and Prefix Bounds}
+
+Expanding the left-hand side of \eqref{eq:main} and dividing both sides by $2 d_1 \cdots d_k$ produces an exact Egyptian-fraction equation.
+
+\begin{lemma}[Egyptian-fraction identity]\label{lem:egyptian}
+Let $d_1,\dots,d_k \ge 1$ and $m \ge 1$. Equation \eqref{eq:main} holds if and only if
+\begin{equation}\label{eq:egyptian}
+m - 2^{k-1} = \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} \frac{2^{k-1-|S|}}{\prod_{i \in S} d_i}.
+\end{equation}
+In particular, whenever $k \ge 2$, we have the strict lower bound $m > 2^{k-1}$, i.e., $m \ge 2^{k-1} + 1$.
+\end{lemma}
+
+\begin{proof}
+Expanding the product gives
+\[
+\prod_{i=1}^k (2d_i + 1) - 1 = 2^k \prod_{i=1}^k d_i + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-|S|} \prod_{j \notin S} d_j,
+\]
+where the $S = \{1,\dots,k\}$ term $+1$ cancels with $-1$. Dividing by $2 \prod_{i=1}^k d_i$ yields
+\[
+\frac{\prod_{i=1}^k (2d_i + 1) - 1}{2 \prod_{i=1}^k d_i} = 2^{k-1} + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} \frac{2^{k-1-|S|}}{\prod_{i \in S} d_i}.
+\]
+Setting this equal to $m$ gives \eqref{eq:egyptian}. For $k \ge 2$, the sum contains at least one strictly positive term (e.g., $S = \{1\}$), so $m > 2^{k-1}$.
+\end{proof}
+
+In Lean~4, the lower bound $m > 2^{k-1}$ is proved directly in integer form without rationals as \texttt{m\_gt\_two\_pow\_k\_sub\_one}, via \texttt{primeProd\_ge\_plus\_two}: $\prod_{i=1}^k (2d_i+1) \ge 2^k \prod_{i=1}^k d_i + 2$ for $k \ge 2$.
+
+For any prefix $(d_1,\dots,d_j)$ with $1 \le j < k$, set
+\[
+D_j := \prod_{i=1}^j d_i, \qquad P_j := \prod_{i=1}^j (2d_i + 1).
+\]
+
+\begin{lemma}[Strict prefix asymptote and linear terminal identity]\label{lem:prefix}
+Suppose $(d_1,\dots,d_k,m)$ satisfies \eqref{eq:main} with $k \ge 2$.
+\begin{enumerate}
+\item[(a)] For every prefix length $1 \le j < k$,
+\begin{equation}\label{eq:prefix}
+2^{k-1-j} P_j < m D_j, \qquad\text{equivalently}\qquad m > 2^{k-1-j} \prod_{i=1}^j \frac{2d_i + 1}{d_i}.
+\end{equation}
+\item[(b)] At $j = k - 1$, the terminal variable $d_k$ is uniquely determined by
+\begin{equation}\label{eq:terminal}
+2\bigl(m D_{k-1} - P_{k-1}\bigr) d_k = P_{k-1} - 1,
+\end{equation}
+with $m D_{k-1} - P_{k-1} \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), write \eqref{eq:main} as $P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1$. Since $j < k$ and every $d_i \ge 1$, we have $\prod_{i=j+1}^k (2d_i+1) > 2^{k-j} \prod_{i=j+1}^k d_i$ (as integers, at least $2^{k-j} \prod_{i=j+1}^k d_i + 1$). Multiplying by $P_j \ge 3$ gives
+\[
+2^{k-j} P_j \prod_{i=j+1}^k d_i + 1 < P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1.
+\]
+Canceling $1$ and dividing by $2 \prod_{i=j+1}^k d_i$ yields \eqref{eq:prefix}.
+
+For (b), setting $j = k - 1$ gives $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$. Rearranging produces $2(m D_{k-1} - P_{k-1}) d_k = P_{k-1} - 1$, and part (a) ensures $m D_{k-1} - P_{k-1} \ge 1$.
+\end{proof}
+
+Lemma~\ref{lem:prefix} is formalized in \texttt{MinimallyNonCyclicCarmichael.lean} as \texttt{prefix\_strict\_bound} and \texttt{terminal\_linear\_identity}.
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+The function $f(d) = (2d+1)/d = 2 + 1/d$ is strictly decreasing on $\mathbb{Z}_{\ge 1}$. Equivalently, for integers $1 \le a \le b$, we have $(2b+1)a \le (2a+1)b$.
+\end{lemma}
+
+\begin{proof}
+$(2a+1)b - (2b+1)a = b - a \ge 0$. (Formalized as \texttt{ratio\_dec}.)
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finiteness}]
+Fix $k \ge 3$. We proceed by induction on the prefix length $j \in \{0, 1, \dots, k-1\}$, showing that each prefix $(d_1,\dots,d_j,m)$ takes only finitely many values.
+
+At $j = 0$, Lemma~\ref{lem:egyptian} gives $m \ge 2^{k-1} + 1$. Since $d_i \ge d_1 + (i-1)$ for $1 \le i \le k$, Lemma~\ref{lem:mono} and \eqref{eq:main} yield
+\[
+2m < \prod_{i=1}^k \frac{2d_i + 1}{d_i} \le \prod_{i=0}^{k-1} \left(2 + \frac{1}{d_1 + i}\right).
+\]
+As $d_1 \to \infty$, the right-hand side decreases strictly to $2^k$, whereas $2m \ge 2^k + 2$. Hence $d_1$ is bounded above by an explicit constant depending only on $k$. For each such $d_1$, the same inequality bounds $m$ from above (since $2m < \prod_{i=0}^{k-1} (2 + 1/(1+i))$).
+
+Now assume $m$ and $(d_1,\dots,d_j)$ have been fixed for some $1 \le j < k - 1$, and let $r = k - j \ge 2$ be the number of remaining variables. Since $d_{j+t} \ge d_{j+1} + (t-1)$ for $1 \le t \le r$, Lemma~\ref{lem:mono} and \eqref{eq:main} give
+\[
+\frac{2m D_j}{P_j} < \prod_{t=1}^r \frac{2d_{j+t}+1}{d_{j+t}} \le \prod_{t=0}^{r-1} \left(2 + \frac{1}{d_{j+1} + t}\right).
+\]
+By Lemma~\ref{lem:prefix}(a), the integer gap $\Delta_j := m D_j - 2^{r-1} P_j$ satisfies $\Delta_j \ge 1$, so $2m D_j / P_j = 2^r + 2\Delta_j / P_j > 2^r$. As $d_{j+1} \to \infty$, the product on the right decreases strictly to $2^r$, so $d_{j+1}$ is bounded above by a finite constant depending only on $(k, m, d_1, \dots, d_j)$.
+
+Finally, at $j = k - 1$, Lemma~\ref{lem:prefix}(b) determines $d_k$ uniquely as $d_k = (P_{k-1} - 1)/(2(m D_{k-1} - P_{k-1}))$. Thus only finitely many tuples $(d_1,\dots,d_k,m)$ exist.
+\end{proof}
+
+Note that the proof of Theorem~\ref{thm:finiteness} makes no use of primality of $2d_i + 1$ and no use of pairwise coprimality; it holds in full generality for all ordered integer tuples $1 \le d_1 < \dots < d_k$.
+
+\section{Complete Classification for $k = 3, 4, 5$}
+
+The monotonicity bounds in the proof of Theorem~\ref{thm:finiteness} turn \eqref{eq:main} into a finite, exact integer branch-and-bound tree with no floating-point arithmetic.
+
+\subsection{Exact Branch-and-Bound Bounds}
+
+At depth $j$ with $r = k - j$ remaining variables and fixed $(m, d_1, \dots, d_j)$, any valid continuation must satisfy the integer inequality
+\begin{equation}\label{eq:bb}
+2m D_j \prod_{t=0}^{r-1} (d_{j+1} + t) < P_j \prod_{t=0}^{r-1} (2d_{j+1} + 2t + 1).
+\end{equation}
+By Lemma~\ref{lem:mono}, the ratio of the right-hand side to the left-hand side is strictly decreasing in $d_{j+1}$. Consequently, the moment \eqref{eq:bb} fails for a candidate value $d_{j+1} = a$, it fails for all $d_{j+1} \ge a$, providing a sound loop-termination criterion.
+
+In the Lean~4 proof of Theorems~\ref{thm:k3} and~\ref{thm:k4}, we also establish explicit closed-form fuel bounds so that the checked Boolean search loops terminate unconditionally:
+\begin{itemize}
+\item For $k = 3$ ($m \ge 5$): since $13 \cdot 15 \cdot 17 = 3{,}315 \le 3{,}360 = 10 \cdot (6 \cdot 7 \cdot 8)$, \eqref{eq:bb} fails for all $d_1 \ge 6$, giving $d_1 \le 5$. The resulting upper bounds on $m = \lfloor ((2d_1+1)(2d_1+3)(2d_1+5)-1)/(2d_1(d_1+1)(d_1+2)) \rfloor$ are $m \le 8$ for $d_1 = 1$, $m \le 6$ for $d_1 = 2$, and $m = 5$ for $d_1 \in \{3,4,5\}$. At depth $j = 1$ ($r = 2$), expanding \eqref{eq:bb} yields $2(m d_1 - 2p_1) d_2 < 7p_1$ (\texttt{k3\_d2\_upper}), giving a finite fuel bound for $d_2$.
+\item For $k = 4$ ($m \ge 9$): since $33 \cdot 35 \cdot 37 \cdot 39 = 1{,}666{,}665 \le 1{,}674{,}432 = 18 \cdot (16 \cdot 17 \cdot 18 \cdot 19)$, \eqref{eq:bb} fails for all $d_1 \ge 16$, giving $d_1 \le 15$ (\texttt{k4\_d1\_bound}). At depth $j = 1$ ($r = 3$), expanding \eqref{eq:bb} gives $2(m d_1 - 4p_1) d_2 < 57 p_1$ (\texttt{k4\_d2\_upper}); at depth $j = 2$ ($r = 2$), it gives $2(m D_2 - 2P_2) d_3 < 7 P_2$ (\texttt{k4\_d3\_upper}).
+\item For $k = 5$ ($m \ge 17$): evaluating \eqref{eq:bb} at $d_1 = 39$ vs.\ $d_1 = 40$ gives $d_1 \le 39$ (certified by the Rust verifier).
+\end{itemize}
+
+\subsection{Results for $k = 3, 4, 5$}
+
+\textbf{Theorem~\ref{thm:k3} ($k = 3$).}
+Over $d_1 \in \{1,\dots,5\}$ and the corresponding admissible $m$ values, checking pairwise coprimality of $(d_1, d_2, d_3)$, integrality of the terminal parameter $d_3$ from \eqref{eq:terminal}, $d_3 > d_2$, and primality of $p_i = 2d_i + 1$ yields exactly two solutions:
+\begin{itemize}
+\item $(d_1, d_2, d_3) = (1, 5, 8)$, $m = 7$: $p = (3, 11, 17)$, $n = 561$, $\lambda(561) = 80$, $560 = 7 \cdot 80$.
+\item $(d_1, d_2, d_3) = (3, 11, 20)$, $m = 5$: $p = (7, 23, 41)$, $n = 6601$, $\lambda(6601) = 1320$, $6600 = 5 \cdot 1320$.
+\end{itemize}
+Both the forward classification (\texttt{k3\_carmichael\_classification}) and the converse witnesses (\texttt{witness\_561}, \texttt{witness\_6601}) are proved in pure-kernel Lean~4.
+
+\textbf{Theorem~\ref{thm:k4} ($k = 4$, primality-free).}
+Over $d_1 \in \{1,\dots,15\}$ and all admissible $(m, d_2, d_3)$ with $\gcd(d_1, d_2) = \gcd(d_1, d_3) = \gcd(d_2, d_3) = 1$, there are exactly $3{,}145$ coprime $d_3$-nodes (counted by the Rust verifier). At every single node, either the linear terminal identity \eqref{eq:terminal} fails to yield an integer $d_4$, or $d_4 \le d_3$, or $\gcd(d_1 d_2 d_3, d_4) > 1$. No primality test is ever invoked. The complete emptiness theorem (\texttt{k4\_primality\_free\_empty}) is proved in pure-kernel Lean~4.
+
+\textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).}
+With primality filters applied to $p_1, p_2, p_3, p_4, p_5$ (using deterministic Miller--Rabin bases $\{2,3,5,7,11,13,17,19,23,29,31,37\}$, exact for all $n < 3.317 \times 10^{24}$), the zero-float Rust verifier traverses all admissible branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes, and finds zero solutions. Note that unlike $k = 4$, our $k = 5$ certificate is for Carmichael numbers (with primality enforced) and is certified by Rust rather than Lean~4.
+
+\section{Dual Lucas--Carmichael Symmetry Breaking}
+
+An odd squarefree composite $n = p_1 \cdots p_k$ is a \emph{Lucas--Carmichael number} \cite{Williams1977} if $(p_i + 1) \mid (n + 1)$ for every $i$. Writing $p_i + 1 = 2e_i$ (so $p_i = 2e_i - 1$ and $e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and
+\begin{equation}\label{eq:lucas}
+\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
+\end{equation}
+
+The sign flip from $+1$ to $-1$ breaks the symmetry between the two problems. For Carmichael numbers, each factor satisfies $(2d_i+1)/d_i > 2$, forcing the exponential lower bound $m > 2^{k-1}$. For Lucas--Carmichael numbers, each factor satisfies $(2e_i - 1)/e_i < 2$, which flips the inequality to
+\[
+1 \le m \le 2^{k-1} - 1,
+\]
+and reverses the monotonicity: $g(e) = (2e - 1)/e = 2 - 1/e$ is strictly \emph{increasing} on $\mathbb{Z}_{\ge 2}$.
+
+For any prefix $(e_1,\dots,e_j)$ with $E_j = \prod_{i=1}^j e_i$ and $P_j = \prod_{i=1}^j (2e_i - 1)$, the strict prefix bound becomes $m E_j < 2^{k-1-j} P_j$, and at $j = k - 1$ the terminal variable is uniquely determined by
+\[
+2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
+\]
+For $k = 3$, $m \in \{1, 2, 3\}$ and $g(e_1) g(e_1+1) g(e_1+2) < 2m \le 6$ forces $e_1 \le 4$ (at $e_1 = 5$, $9 \cdot 11 \cdot 13 = 1287 \ge 1260 = 6 \cdot 5 \cdot 6 \cdot 7$). Exhaustive search in Rust checks just $2$ prime coprime $e_2$-nodes and certifies that $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$) is the unique minimally non-cyclic $3$-factor Lucas--Carmichael number.
+
+At $k = 4$, however, the dual family does \emph{not} vanish. Two explicit solutions exist:
+\begin{align*}
+30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657, & e &= (7, 12, 31, 829), & 2\prod e_i &= 4{,}317{,}432, & m &= 7,\\
+193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327, & e &= (7, 9, 331, 664), & 2\prod e_i &= 27{,}692{,}784, & m &= 7.
+\end{align*}
+Both witnesses are machine-checked in pure-kernel Lean~4 (\texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487}) and independently verified in Rust.
+
+Intuitively, the asymmetry arises because $m$ is bounded \emph{above} by $2^{k-1}-1$ in the Lucas--Carmichael case, leaving a fixed-size cushion below $2^{k-1}$ where the smaller factors $e_i$ can absorb the deficit, whereas in the Carmichael case $m \ge 2^{k-1}+1$ must exceed $2^{k-1}$ using only the rapidly decaying increments $1/d_i$ of pairwise-coprime integers $d_i$.
+
+\section{Formalization and Verification Boundary}
+
+We separate the verification artifacts cleanly into what is machine-checked inside the Lean~4 kernel \cite{deMouraUllrich2021} (contrasting with the \texttt{Mathlib4}-based formalization of Carmichael numbers and $561$ in \cite{Su2026}) and what is certified by the compiled Rust verifier. Table~\ref{tab:verification} summarizes the exact boundary.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact verification boundary across Lean~4 (\texttt{v4.37.1}, \texttt{Init}-only) and Rust (\texttt{1.100.1}, zero-float).}
+\label{tab:verification}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+Claim / Component & Layer & Exact Identifier / Certified Scope \\
+\midrule
+Trial-division primality soundness & Lean~4 kernel & \texttt{isPrimeBool\_sound} \\
+General algebraic reductions & Lean~4 kernel & \texttt{terminal\_linear\_identity}, \texttt{prefix\_strict\_bound}, \texttt{m\_gt\_two\_pow\_k\_sub\_one}, \texttt{ratio\_dec} \\
+$k=3$ Carmichael classification ($\{561, 6601\}$) & Lean~4 kernel + Rust & \texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}; Rust confirms \texttt{[561, 6601]} \\
+$k=4$ primality-free emptiness & Lean~4 kernel + Rust & \texttt{k4\_primality\_free\_empty} (no solution in $\mathbb{Z}_{\ge 1}$); Rust checks $3{,}145$ coprime $d_3$-nodes \\
+$k=5$ Carmichael emptiness & Rust verifier only & $0$ solutions across $422{,}673$ prime $d_4$-nodes ($d_1 \le 39$, $m \ge 17$) \\
+$k=3$ Lucas--Carmichael uniqueness ($\{2015\}$) & Rust + Lean~4 witness & Rust certifies uniqueness ($2$ prime coprime $e_2$-nodes); Lean~4 proves \texttt{witness\_lucas\_2015} \\
+$k=4$ Lucas--Carmichael witnesses & Lean~4 kernel + Rust & \texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487} \\
+Negative tamper tests (4/4 rejected) & Rust verifier & Rejects $1105$ ($\delta=4$), $1729$ ($\delta=9$), $627$ (non-Carmichael), $561$ (non-Lucas--Carmichael) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lean~4 audit.}
+The file \texttt{lean/MinimallyNonCyclicCarmichael.lean} imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and compiles in Lean~4.37.1 in approximately $8.4\,\mathrm{s}$. All ten audited theorems depend only on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\paragraph{Rust audit.}
+The verifier \texttt{rust/verify\_minimally\_noncyclic.rs} uses \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, and checked \texttt{u128} integer operations. It compiles cleanly under \texttt{rustc -O --edition 2024 -D warnings}.
+
+All source files and verification scripts are archived at \url{\RepoURL}.
+
+\section{Open Conjecture}
+
+The complete emptiness at $k = 4$ (even without primality) and $k = 5$ suggests that the positive increments $\sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-1-|S|}/\prod_{i \in S} d_i$ in \eqref{eq:egyptian} are almost never simultaneously integral and compatible with pairwise coprimality of $d_1,\dots,d_k$.
+
+\begin{conjecture}[Minimally non-cyclic Carmichael numbers]\label{conj:main}
+The integers $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$ are the only minimally non-cyclic Carmichael numbers across all $k \ge 3$.
+\end{conjecture}
+
+A weaker asymptotic form asks whether the minimum reduced non-cyclicity defect diverges with the number of prime factors:
+\[
+\lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
+\]
+Resolving either statement requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond the fixed-$k$ branch-and-bound regime.
+
+\begin{thebibliography}{10}
+
+\bibitem{Korselt1899}
+A. Korselt, \emph{Probl\`eme chinois}, L'Interm\'ediaire des Math\'ematiciens \textbf{6} (1899), 142--143.
+
+\bibitem{Carmichael1910}
+R. D. Carmichael, \emph{Note on a new number theory function}, Bull. Amer. Math. Soc. \textbf{16} (1910), no.~5, 232--238.
+
+\bibitem{Williams1977}
+H. C. Williams, \emph{On numbers analogous to the Carmichael numbers}, Canad. Math. Bull. \textbf{20} (1977), no.~1, 133--143.
+
+\bibitem{AGP1994}
+W. R. Alford, A. Granville, and C. Pomerance, \emph{There are infinitely many Carmichael numbers}, Ann. of Math. (2) \textbf{139} (1994), no.~3, 703--722.
+
+\bibitem{Pinch2005}
+R. G. E. Pinch, \emph{The Carmichael numbers up to $10^{17}$}, arXiv:math/0504119v1 (2005).
+
+\bibitem{Wright2018}
+T. Wright, \emph{There are infinitely many elliptic Carmichael numbers}, Bull. London Math. Soc. \textbf{50} (2018), no.~5, 791--800 (arXiv:1609.00231).
+
+\bibitem{deMouraUllrich2021}
+L. de Moura and S. Ullrich, \emph{The Lean 4 Theorem Prover and Programming Language}, in CADE 28, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Larsen2025}
+D. Larsen, \emph{Carmichael Numbers in All Possible Arithmetic Progressions}, arXiv:2504.09056v2 (2025).
+
+\bibitem{ShallueWebster2026}
+A. Shallue and J. Webster, \emph{Algorithms for Carmichael numbers}, arXiv:2506.09903v3 (2025--2026).
+
+\bibitem{Su2026}
+M. Su, \emph{Formalization of Carmichael Numbers and 561 in Lean 4}, Zenodo (Sep.~10, 2026), DOI: \href{https://doi.org/10.5281/zenodo.22683622}{10.5281/zenodo.22683622}.
+
+\end{thebibliography}
+
+\end{document}

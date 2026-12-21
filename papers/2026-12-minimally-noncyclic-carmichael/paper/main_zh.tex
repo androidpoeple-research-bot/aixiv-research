@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={极小非循环 Carmichael 数：k <= 5 完全分类、纯内核 Lean 4 验证与 Lucas-Carmichael 对称性破缺},
+  pdfauthor={苏铭楷 (MingKai Su)}
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
+
+\title{极小非循环 Carmichael 数：\\
+$k \le 5$ 完全分类、纯内核 Lean 4 验证与 Lucas--Carmichael 对称性破缺}
+
+\author{苏铭楷（MingKai Su）\\
+\small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
+
+\date{2026年12月}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+设 $n = p_1 \cdots p_k$（$k \ge 2$，$p_1 < \dots < p_k$）为奇无平方因子合数，并记 $p_i - 1 = 2d_i$。由于每个乘法群 $(\mathbb{Z}/p_i\mathbb{Z})^\times$ 的阶均为偶数，Carmichael 函数 $\lambda(n) = \lcm(p_1-1,\dots,p_k-1)$ 恒满足 $2^{k-1} \mid \varphi(n)/\lambda(n)$。我们定义\emph{约化非循环亏格}
+\[
+\delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
+\]
+并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格有理前缀渐近界以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明：对任意固定的 $k \ge 3$，即使不要求 $2d_i+1$ 为素数，方程也仅有有限个整数解。我们对 $k \le 5$ 完成完全分类：$k = 3$ 仅存在 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$；$k = 4$ 即使去掉素性条件在 $\mathbb{Z}_{\ge 1}$ 中也无解；$k = 5$ 不存在 Carmichael 解（零浮点 Rust 认证器遍历 $422{,}673$ 个素 $d_4$ 节点）。作为对比，在对偶的 Lucas--Carmichael 条件 $(p_i+1) \mid (n+1)$（要求 $e_i = (p_i+1)/2$ 两两互素）下，符号翻转打破了 $m > 2^{k-1}$ 的下界：$k = 3$ 存在唯一解 $2015 = 5 \cdot 13 \cdot 31$，而 $k = 4$ 至少存在两个解 $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ 与 $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$。核心代数定理、$k = 3$ 完全分类、$k = 4$ 无素性空集定理及 Lucas--Carmichael 见证解均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}）中完成机器检验；$k = 5$ 空集、$k = 3$ Lucas--Carmichael 唯一性以及 4 项负向篡改测试由独立零浮点 Rust 验证器认证。
+\end{abstract}
+
+\section{引言}
+
+根据 Korselt 判别法 \cite{Korselt1899}，奇合数 $n$ 是 Carmichael 数 \cite{Carmichael1910} 当且仅当 $n = p_1 \cdots p_k$ 无平方因子且对每个 $i$ 有 $(p_i - 1) \mid (n - 1)$，等价地 $\lambda(n) \mid (n - 1)$，其中 $\lambda(n) = \lcm(p_1 - 1, \dots, p_k - 1)$ 为 Carmichael 函数。Alford、Granville 和 Pomerance \cite{AGP1994} 证明了 Carmichael 数有无穷多个，Larsen \cite{Larsen2025} 近来又证明了其在所有允许的算术级数中均存在。在计算方面，Pinch \cite{Pinch2005} 列举了不超过 $10^{17}$ 的全部 Carmichael 数（并在研究近欧拉函数性质时引入了 Lehmer 指标 $\ell(N) = (N-1)/\varphi(N)$），Shallue 和 Webster \cite{ShallueWebster2026} 系统发展了 Carmichael 数的现代构造与检索算法。
+
+经典的 Carmichael 数构造方法通常选取含有大量平移素因子 $p_i = d_i + 1$ 的合数模 $L$，因此各 $p_i - 1$ 之间存在大量公因子。从群论视角看，此时单位群
+\[
+(\mathbb{Z}/n\mathbb{Z})^\times \cong \prod_{i=1}^k (\mathbb{Z}/p_i\mathbb{Z})^\times \cong \prod_{i=1}^k C_{2d_i}
+\]
+高度非循环，因为 $\varphi(n)/\lambda(n)$ 含有许多奇素因子和高次 $2$ 幂。本文反过来提出一个结构性问题：\emph{当 $n$ 是 Carmichael 数时，$(\mathbb{Z}/n\mathbb{Z})^\times$ 能够有多接近循环群？}
+
+由于每个奇素数满足 $2 \mid (p_i - 1)$，商 $\varphi(n)/\lambda(n)$ 恒被 $2^{k-1}$ 整除。剥离这一必然存在的 $2$ 幂后，即得约化非循环亏格。
+
+\begin{definition}[约化非循环亏格]
+设奇无平方因子合数 $n = p_1 \cdots p_k$，$k = \omega(n) \ge 2$，$p_1 < \dots < p_k$，记 $p_i - 1 = 2d_i$。定义 $n$ 的\emph{约化非循环亏格}为
+\[
+\delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1, \dots, d_k)} \in \mathbb{Z}_{\ge 1}.
+\]
+若 $\delta(n) = 1$（即对所有 $1 \le i < j \le k$ 有 $\gcd(d_i, d_j) = 1$），则称 $n$ 为\emph{极小非循环}的。
+\end{definition}
+
+等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的两个\emph{极小非循环} Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）都是极小非循环的，而第二小的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）和 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）都不是。
+
+全文采用乘子记号
+\[
+m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\ge 1}.
+\]
+需要特别区分：$m$ 的分母是 $\lambda(n)$ 而非 $\varphi(n)$，不应与 \cite{Pinch2005} 中的 Lehmer 指标 $\ell(N) = (N-1)/\varphi(N)$ 混淆；二者相差因子 $\varphi(n)/\lambda(n) = 2^{k-1}\delta(n)$。
+
+\subsection{主要结果}
+
+考虑如下正整数丢番图方程：
+\begin{equation}\label{eq:main}
+\prod_{i=1}^k (2d_i + 1) = 2m \prod_{i=1}^k d_i + 1, \qquad 1 \le d_1 < \dots < d_k, \quad \gcd(d_i, d_j) = 1\ (i \ne j).
+\end{equation}
+具有 $k$ 个素因子的极小非循环 Carmichael 数恰好对应于 \eqref{eq:main} 中每个 $p_i = 2d_i + 1$ 均为素数的解。
+
+\begin{theorem}[固定 $k$ 有限性]\label{thm:finiteness}
+对任意固定整数 $k \ge 3$，方程 \eqref{eq:main} 即使不要求 $2d_i + 1$ 为素数，也仅有有限个正整数解 $(d_1,\dots,d_k,m)$。特别地，具有 $\omega(n) = k$ 的极小非循环 Carmichael 数仅有有限个。
+\end{theorem}
+
+\begin{theorem}[$k = 3$ 完全分类]\label{thm:k3}
+极小非循环 3 因子 Carmichael 数仅有两个：
+\[
+561 = 3 \cdot 11 \cdot 17 \quad (d = (1,5,8),\ m = 7)
+\qquad\text{和}\qquad
+6601 = 7 \cdot 23 \cdot 41 \quad (d = (3,11,20),\ m = 5).
+\]
+\end{theorem}
+
+\begin{theorem}[$k = 4$ 无素性空集定理]\label{thm:k4}
+当 $k = 4$ 时，方程 \eqref{eq:main} 无正整数解。特别地，不存在极小非循环 4 因子 Carmichael 数。
+\end{theorem}
+
+\begin{theorem}[$k = 5$ Carmichael 空集定理]\label{thm:k5}
+不存在极小非循环 5 因子 Carmichael 数。在精确前缀界（$d_1 \le 39$）下，零浮点 Rust 验证器共检验 $422{,}673$ 个素 $d_4$ 节点，发现零个解。
+\end{theorem}
+
+我们同时研究对偶的 \emph{Lucas--Carmichael 数} \cite{Williams1977}（关于更一般的 Carmichael 类比数亦可见 \cite{Wright2018}），即满足对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$ 的奇无平方因子合数 $n = p_1 \cdots p_k$。记 $p_i + 1 = 2e_i$（$e_i \ge 2$），则极小非循环对偶条件为 $e_i$ 两两互素且 $2e_1 \cdots e_k \mid (n + 1)$。
+
+\begin{theorem}[Lucas--Carmichael 对称性破缺]\label{thm:lucas}
+在极小非循环 Lucas--Carmichael 数中：
+\begin{enumerate}
+\item 当 $k = 3$ 时，唯一解为 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$）。
+\item 当 $k = 4$ 时，至少存在两个解：
+\begin{align*}
+30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657 && (e = (7,12,31,829),\ m = 7),\\
+193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
+\end{align*}
+\end{enumerate}
+\end{theorem}
+
+\section{埃及分数约化与前缀界}
+
+展开 \eqref{eq:main} 左端并同除以 $2 d_1 \cdots d_k$，即得精确的埃及分数恒等式。
+
+\begin{lemma}[埃及分数恒等式]\label{lem:egyptian}
+设 $d_1,\dots,d_k \ge 1$，$m \ge 1$。方程 \eqref{eq:main} 成立当且仅当
+\begin{equation}\label{eq:egyptian}
+m - 2^{k-1} = \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} \frac{2^{k-1-|S|}}{\prod_{i \in S} d_i}.
+\end{equation}
+特别地，只要 $k \ge 2$，就有严格下界 $m > 2^{k-1}$，即 $m \ge 2^{k-1} + 1$。
+\end{lemma}
+
+\begin{proof}
+展开乘积得
+\[
+\prod_{i=1}^k (2d_i + 1) - 1 = 2^k \prod_{i=1}^k d_i + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-|S|} \prod_{j \notin S} d_j,
+\]
+其中 $S = \{1,\dots,k\}$ 对应的常数项 $+1$ 与 $-1$ 相消。同除以 $2 \prod_{i=1}^k d_i$ 即得 \eqref{eq:egyptian}。当 $k \ge 2$ 时右端至少含有一项严格正项（如 $S = \{1\}$），故 $m > 2^{k-1}$。
+\end{proof}
+
+在 Lean~4 中，下界 $m > 2^{k-1}$ 通过无有理数的整数形式 \texttt{primeProd\_ge\_plus\_two}（即 $k \ge 2$ 时 $\prod_{i=1}^k (2d_i+1) \ge 2^k \prod_{i=1}^k d_i + 2$）直接证明为 \texttt{m\_gt\_two\_pow\_k\_sub\_one}。
+
+对任意前缀 $(d_1,\dots,d_j)$（$1 \le j < k$），记
+\[
+D_j := \prod_{i=1}^j d_i, \qquad P_j := \prod_{i=1}^j (2d_i + 1).
+\]
+
+\begin{lemma}[严格前缀渐近界与线性终端恒等式]\label{lem:prefix}
+设 $(d_1,\dots,d_k,m)$ 满足 \eqref{eq:main} 且 $k \ge 2$。
+\begin{enumerate}
+\item[(a)] 对每个前缀长度 $1 \le j < k$，有
+\begin{equation}\label{eq:prefix}
+2^{k-1-j} P_j < m D_j, \qquad\text{等价地}\qquad m > 2^{k-1-j} \prod_{i=1}^j \frac{2d_i + 1}{d_i}.
+\end{equation}
+\item[(b)] 在 $j = k - 1$ 处，末项 $d_k$ 由下式唯一确定：
+\begin{equation}\label{eq:terminal}
+2\bigl(m D_{k-1} - P_{k-1}\bigr) d_k = P_{k-1} - 1,
+\end{equation}
+且 $m D_{k-1} - P_{k-1} \ge 1$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+对 (a)，将 \eqref{eq:main} 改写为 $P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1$。因 $j < k$ 且各 $d_i \ge 1$，有整数不等式 $\prod_{i=j+1}^k (2d_i+1) \ge 2^{k-j} \prod_{i=j+1}^k d_i + 1$。乘以 $P_j \ge 3$ 得
+\[
+2^{k-j} P_j \prod_{i=j+1}^k d_i + 1 < P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1.
+\]
+消去 $1$ 并除以 $2 \prod_{i=j+1}^k d_i$ 即得 \eqref{eq:prefix}。
+
+对 (b)，取 $j = k - 1$ 得 $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$，移项整理即得 \eqref{eq:terminal}；(a) 保证 $m D_{k-1} - P_{k-1} \ge 1$。
+\end{proof}
+
+引理~\ref{lem:prefix} 在 \texttt{MinimallyNonCyclicCarmichael.lean} 中形式化为 \texttt{prefix\_strict\_bound} 与 \texttt{terminal\_linear\_identity}。
+
+\begin{lemma}[单调性]\label{lem:mono}
+函数 $f(d) = (2d+1)/d = 2 + 1/d$ 在 $\mathbb{Z}_{\ge 1}$ 上严格递减。等价地，对整数 $1 \le a \le b$ 有 $(2b+1)a \le (2a+1)b$。
+\end{lemma}
+
+\begin{proof}
+$(2a+1)b - (2b+1)a = b - a \ge 0$。（Lean 标识符为 \texttt{ratio\_dec}。）
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:finiteness} 的证明]
+固定 $k \ge 3$，对前缀长度 $j \in \{0, 1, \dots, k-1\}$ 归纳，证明每层前缀 $(d_1,\dots,d_j,m)$ 仅能取有限个值。
+
+在 $j = 0$ 处，引理~\ref{lem:egyptian} 给出 $m \ge 2^{k-1} + 1$。利用 $d_i \ge d_1 + (i-1)$、引理~\ref{lem:mono} 及 \eqref{eq:main}，得
+\[
+2m < \prod_{i=1}^k \frac{2d_i + 1}{d_i} \le \prod_{i=0}^{k-1} \left(2 + \frac{1}{d_1 + i}\right).
+\]
+当 $d_1 \to \infty$ 时右端严格递减趋于 $2^k$，而左端 $2m \ge 2^k + 2$，故 $d_1$ 有仅依赖于 $k$ 的显式上界。对每个固定的 $d_1$，同一不等式又给出 $m$ 的有限上界。
+
+设对某个 $1 \le j < k - 1$ 已固定 $m$ 与 $(d_1,\dots,d_j)$，记剩余变量个数为 $r = k - j \ge 2$。由 $d_{j+t} \ge d_{j+1} + (t-1)$ 及引理~\ref{lem:mono} 得
+\[
+\frac{2m D_j}{P_j} < \prod_{t=1}^r \frac{2d_{j+t}+1}{d_{j+t}} \le \prod_{t=0}^{r-1} \left(2 + \frac{1}{d_{j+1} + t}\right).
+\]
+由引理~\ref{lem:prefix}(a)，整数间隔 $\Delta_j := m D_j - 2^{r-1} P_j \ge 1$，故 $2m D_j / P_j = 2^r + 2\Delta_j / P_j > 2^r$。当 $d_{j+1} \to \infty$ 时右端严格递减趋于 $2^r$，从而 $d_{j+1}$ 有仅依赖于 $(k, m, d_1, \dots, d_j)$ 的有限上界。
+
+最后在 $j = k - 1$ 处，引理~\ref{lem:prefix}(b) 唯一确定 $d_k = (P_{k-1} - 1)/(2(m D_{k-1} - P_{k-1}))$。因此仅有有限个解。
+\end{proof}
+
+值得注意的是，定理~\ref{thm:finiteness} 的证明完全不使用 $2d_i+1$ 的素性或两两互素性，对所有有序正整数组均成立。
+
+\section{$k = 3, 4, 5$ 的完全分类}
+
+上述单调性上界将方程 \eqref{eq:main} 转化为完全精确、无浮点运算的整数分支定界搜索树。
+
+\subsection{精确分支定界边界}
+
+在深度 $j$ 处，设剩余变量数为 $r = k - j$，$(m, d_1, \dots, d_j)$ 已固定，则任意可行延拓必满足整数不等式
+\begin{equation}\label{eq:bb}
+2m D_j \prod_{t=0}^{r-1} (d_{j+1} + t) < P_j \prod_{t=0}^{r-1} (2d_{j+1} + 2t + 1).
+\end{equation}
+由引理~\ref{lem:mono}，右端与左端之比随 $d_{j+1}$ 严格递减。一旦 \eqref{eq:bb} 在某个 $d_{j+1} = a$ 处失效，它对一切 $d_{j+1} \ge a$ 均失效，从而给出可靠的循环终止条件。
+
+在 Lean~4 证明中，我们进一步给出显式闭式燃料（fuel）上界以保证布尔检查循环无条件终止：
+\begin{itemize}
+\item $k = 3$（$m \ge 5$）：由于 $13 \cdot 15 \cdot 17 = 3{,}315 \le 3{,}360 = 10 \cdot (6 \cdot 7 \cdot 8)$，对一切 $d_1 \ge 6$ 式 \eqref{eq:bb} 失效，故 $d_1 \le 5$。对应的 $m$ 上界为：$d_1 = 1$ 时 $m \le 8$，$d_1 = 2$ 时 $m \le 6$，$d_1 \in \{3,4,5\}$ 时 $m = 5$。在深度 $j = 1$（$r = 2$），展开 \eqref{eq:bb} 得 $2(m d_1 - 2p_1) d_2 < 7p_1$（\texttt{k3\_d2\_upper}）。
+\item $k = 4$（$m \ge 9$）：由于 $33 \cdot 35 \cdot 37 \cdot 39 = 1{,}666{,}665 \le 1{,}674{,}432 = 18 \cdot (16 \cdot 17 \cdot 18 \cdot 19)$，对一切 $d_1 \ge 16$ 式 \eqref{eq:bb} 失效，故 $d_1 \le 15$（\texttt{k4\_d1\_bound}）。深度 $j = 1$ 得 $2(m d_1 - 4p_1) d_2 < 57 p_1$（\texttt{k4\_d2\_upper}）；深度 $j = 2$ 得 $2(m D_2 - 2P_2) d_3 < 7 P_2$（\texttt{k4\_d3\_upper}）。
+\item $k = 5$（$m \ge 17$）：比较 $d_1 = 39$ 与 $d_1 = 40$ 可得 $d_1 \le 39$（由 Rust 验证器认证）。
+\end{itemize}
+
+\subsection{$k = 3, 4, 5$ 的计算与证明结果}
+
+\textbf{定理~\ref{thm:k3}（$k = 3$）。}
+遍历 $d_1 \in \{1,\dots,5\}$ 及全部允许的 $m$ 值，检验 $(d_1, d_2, d_3)$ 两两互素、线性终端式 \eqref{eq:terminal} 整除性、$d_3 > d_2$ 及 $p_i = 2d_i + 1$ 的素性，恰好得到两个解：
+\begin{itemize}
+\item $(d_1, d_2, d_3) = (1, 5, 8)$，$m = 7$：$p = (3, 11, 17)$，$n = 561$，$\lambda(561) = 80$，$560 = 7 \cdot 80$。
+\item $(d_1, d_2, d_3) = (3, 11, 20)$，$m = 5$：$p = (7, 23, 41)$，$n = 6601$，$\lambda(6601) = 1320$，$6600 = 5 \cdot 1320$。
+\end{itemize}
+正向分类（\texttt{k3\_carmichael\_classification}）与逆向见证（\texttt{witness\_561}、\texttt{witness\_6601}）均已在纯内核 Lean~4 中完成证明。
+
+\textbf{定理~\ref{thm:k4}（$k = 4$，无素性）。}
+遍历 $d_1 \in \{1,\dots,15\}$ 及满足 $\gcd(d_1, d_2) = \gcd(d_1, d_3) = \gcd(d_2, d_3) = 1$ 的全部允许节点，共检查 $3{,}145$ 个互素 $d_3$ 节点（由 Rust 统计）。每个节点均满足以下失效情形之一：\eqref{eq:terminal} 无法整除给出整数 $d_4$、$d_4 \le d_3$，或 $\gcd(d_1 d_2 d_3, d_4) > 1$。全程未调用任何素性判定。该空集定理（\texttt{k4\_primality\_free\_empty}）已在纯内核 Lean~4 中完整证明。
+
+\textbf{定理~\ref{thm:k5}（$k = 5$，Carmichael）。}
+在对 $p_1,\dots,p_5$ 施加素性筛选（采用对所有 $n < 3.317 \times 10^{24}$ 确定性的 Miller--Rabin 底集 $\{2,3,5,7,11,13,17,19,23,29,31,37\}$）后，零浮点 Rust 验证器遍历 $d_1 \le 39$、$m \ge 17$ 的全部分支，共检查 $422{,}673$ 个素 $d_4$ 节点，未发现任何解。与 $k = 4$ 不同，$k = 5$ 的结论要求素性条件且由 Rust 验证器认证（而非 Lean~4）。
+
+\section{对偶 Lucas--Carmichael 对称性破缺}
+
+奇无平方因子合数 $n = p_1 \cdots p_k$ 称为 \emph{Lucas--Carmichael 数} \cite{Williams1977}，如果对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$。记 $p_i + 1 = 2e_i$（$p_i = 2e_i - 1$，$e_i \ge 2$），则极小非循环对偶条件要求 $e_i$ 两两互素且
+\begin{equation}\label{eq:lucas}
+\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
+\end{equation}
+
+从 $+1$ 到 $-1$ 的符号翻转打破了两类问题的对称性。在 Carmichael 情形下，$(2d_i+1)/d_i > 2$ 迫使 $m > 2^{k-1}$ 指数增长；而在 Lucas--Carmichael 情形下，$(2e_i - 1)/e_i < 2$ 将不等式反转为
+\[
+1 \le m \le 2^{k-1} - 1,
+\]
+且单调性反转：$g(e) = (2e - 1)/e = 2 - 1/e$ 在 $\mathbb{Z}_{\ge 2}$ 上严格\emph{递增}。
+
+对任意前缀 $(e_1,\dots,e_j)$，记 $E_j = \prod_{i=1}^j e_i$、$P_j = \prod_{i=1}^j (2e_i - 1)$，则严格前缀界变为 $m E_j < 2^{k-1-j} P_j$，在 $j = k - 1$ 处末项唯一确定为
+\[
+2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
+\]
+当 $k = 3$ 时，$m \in \{1, 2, 3\}$，且 $g(e_1) g(e_1+1) g(e_1+2) < 2m \le 6$ 迫使 $e_1 \le 4$（在 $e_1 = 5$ 处 $9 \cdot 11 \cdot 13 = 1287 \ge 1260 = 6 \cdot 5 \cdot 6 \cdot 7$）。Rust 穷举仅需检查 $2$ 个素且互素的 $e_2$ 节点，即认证 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$）是唯一的极小非循环 3 因子 Lucas--Carmichael 数。
+
+然而当 $k = 4$ 时，对偶族并不为空，至少存在如下两个解：
+\begin{align*}
+30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657, & e &= (7, 12, 31, 829), & 2\prod e_i &= 4{,}317{,}432, & m &= 7,\\
+193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327, & e &= (7, 9, 331, 664), & 2\prod e_i &= 27{,}692{,}784, & m &= 7.
+\end{align*}
+两个见证解均已在纯内核 Lean~4 中完成机器验证（\texttt{witness\_lucas\_30222023}、\texttt{witness\_lucas\_193849487}），并由 Rust 独立复核。
+
+直觉上，这种不对称性源于乘子 $m$ 在 Lucas--Carmichael 情形下受限于 $2^{k-1}-1$ 以下的固定余量窗口，小因子 $e_i$ 容易吸收亏缺；而在 Carmichael 情形下，$m \ge 2^{k-1}+1$ 必须仅依靠两两互素整数的快速衰减增量 $1/d_i$ 跨越 $2^{k-1}$。
+
+\section{形式化与验证边界}
+
+我们严格区分由 Lean~4 内核 \cite{deMouraUllrich2021}（与 \cite{Su2026} 中基于 \texttt{Mathlib4} 的 Carmichael 数与 $561$ 形式化工作形成对比）机器检验的内容与由独立编译的 Rust 验证器认证的内容。表~\ref{tab:verification} 给出了精确边界。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4（\texttt{v4.37.1}，仅依赖 \texttt{Init}）与 Rust（\texttt{1.100.1}，零浮点）的精确验证边界。}
+\label{tab:verification}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
+\toprule
+命题 / 组件 & 验证层级 & 精确标识符 / 认证范围 \\
+\midrule
+试除法素性可靠性 & Lean~4 内核 & \texttt{isPrimeBool\_sound} \\
+一般代数约化引理 & Lean~4 内核 & \texttt{terminal\_linear\_identity}、\texttt{prefix\_strict\_bound}、\texttt{m\_gt\_two\_pow\_k\_sub\_one}、\texttt{ratio\_dec} \\
+$k=3$ Carmichael 分类（$\{561, 6601\}$） & Lean~4 内核 + Rust & \texttt{k3\_carmichael\_classification}、\texttt{witness\_561}、\texttt{witness\_6601}；Rust 复核 \texttt{[561, 6601]} \\
+$k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k4\_primality\_free\_empty}（$\mathbb{Z}_{\ge 1}$ 中无解）；Rust 检查 $3{,}145$ 个互素 $d_3$ 节点 \\
+$k=5$ Carmichael 空集 & 仅 Rust 验证器 & $422{,}673$ 个素 $d_4$ 节点下零解（$d_1 \le 39$，$m \ge 17$） \\
+$k=3$ Lucas--Carmichael 唯一性（$\{2015\}$） & Rust + Lean~4 见证 & Rust 认证唯一性（$2$ 个素互素 $e_2$ 节点）；Lean~4 证明 \texttt{witness\_lucas\_2015} \\
+$k=4$ Lucas--Carmichael 见证解 & Lean~4 内核 + Rust & \texttt{witness\_lucas\_30222023}、\texttt{witness\_lucas\_193849487} \\
+负向篡改测试（4/4 拒绝） & Rust 验证器 & 拒绝 $1105$（$\delta=4$）、$1729$（$\delta=9$）、$627$（非 Carmichael）、$561$（非 Lucas--Carmichael） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Lean~4 审计。}
+文件 \texttt{lean/MinimallyNonCyclicCarmichael.lean} 仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下约 $8.4\,\mathrm{s}$ 编译通过。全部十个审计定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\paragraph{Rust 审计。}
+验证器 \texttt{rust/verify\_minimally\_noncyclic.rs} 启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，全部采用带溢出检查的 \texttt{u128} 整数算术，在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。
+
+所有源码与验证脚本归档于 \url{\RepoURL}。
+
+\section{开放猜想}
+
+$k = 4$（无素性）与 $k = 5$ 的完全空集结果表明，埃及分数和式 \eqref{eq:egyptian} 很难在整数性与两两互素性约束下同时成立。
+
+\begin{conjecture}[极小非循环 Carmichael 数]\label{conj:main}
+在所有 $k \ge 3$ 中，$561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 是仅有的极小非循环 Carmichael 数。
+\end{conjecture}
+
+其较弱的渐近形式询问最小约化非循环亏格是否随素因子个数发散：
+\[
+\lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
+\]
+解决上述任一问题均需在固定 $k$ 分支定界之外建立针对两两互素 $d_i$ 的新整除障碍。
+
+\begin{thebibliography}{10}
+
+\bibitem{Korselt1899}
+A. Korselt, \emph{Probl\`eme chinois}, L'Interm\'ediaire des Math\'ematiciens \textbf{6} (1899), 142--143.
+
+\bibitem{Carmichael1910}
+R. D. Carmichael, \emph{Note on a new number theory function}, Bull. Amer. Math. Soc. \textbf{16} (1910), no.~5, 232--238.
+
+\bibitem{Williams1977}
+H. C. Williams, \emph{On numbers analogous to the Carmichael numbers}, Canad. Math. Bull. \textbf{20} (1977), no.~1, 133--143.
+
+\bibitem{AGP1994}
+W. R. Alford, A. Granville, and C. Pomerance, \emph{There are infinitely many Carmichael numbers}, Ann. of Math. (2) \textbf{139} (1994), no.~3, 703--722.
+
+\bibitem{Pinch2005}
+R. G. E. Pinch, \emph{The Carmichael numbers up to $10^{17}$}, arXiv:math/0504119v1 (2005).
+
+\bibitem{Wright2018}
+T. Wright, \emph{There are infinitely many elliptic Carmichael numbers}, Bull. London Math. Soc. \textbf{50} (2018), no.~5, 791--800 (arXiv:1609.00231).
+
+\bibitem{deMouraUllrich2021}
+L. de Moura and S. Ullrich, \emph{The Lean 4 Theorem Prover and Programming Language}, in CADE 28, LNCS 12699, Springer, 2021, pp.~625--635.
+
+\bibitem{Larsen2025}
+D. Larsen, \emph{Carmichael Numbers in All Possible Arithmetic Progressions}, arXiv:2504.09056v2 (2025).
+
+\bibitem{ShallueWebster2026}
+A. Shallue and J. Webster, \emph{Algorithms for Carmichael numbers}, arXiv:2506.09903v3 (2025--2026).
+
+\bibitem{Su2026}
+M. Su, \emph{Formalization of Carmichael Numbers and 561 in Lean 4}, Zenodo (Sep.~10, 2026), DOI: \href{https://doi.org/10.5281/zenodo.22683622}{10.5281/zenodo.22683622}.
+
+\end{thebibliography}
+
+\end{document}
