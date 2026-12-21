@@ -1,0 +1,73 @@
+/-
+  Statement.lean — Pure specification for minimally non-cyclic Carmichael numbers.
+  Zero external dependencies (Init-only), zero tactics, zero sorry, zero axioms.
+  Proofs live in `MinimallyNonCyclicCarmichael.lean` and are bound in `Verify.lean`.
+-/
+
+namespace MinimallyNonCyclicStatement
+
+/-- Standard primality over `Nat`. -/
+def NatPrime (p : Nat) : Prop :=
+  2 ≤ p ∧ ∀ d, d ∣ p → d = 1 ∨ d = p
+
+/-- Complete classification for `k = 3`: the only minimally non-cyclic
+    3-factor Carmichael numbers are `561 = 3·11·17` (`d = (1, 5, 8)`)
+    and `6601 = 7·23·41` (`d = (3, 11, 20)`). -/
+def K3CarmichaelClassification : Prop :=
+  ∀ (d1 d2 d3 : Nat),
+    1 ≤ d1 → d1 < d2 → d2 < d3 →
+    Nat.gcd d1 d2 = 1 → Nat.gcd d1 d3 = 1 → Nat.gcd d2 d3 = 1 →
+    NatPrime (2 * d1 + 1) → NatPrime (2 * d2 + 1) → NatPrime (2 * d3 + 1) →
+    2 * d1 * d2 * d3 ∣ (2 * d1 + 1) * (2 * d2 + 1) * (2 * d3 + 1) - 1 →
+    (d1, d2, d3) = (1, 5, 8) ∨ (d1, d2, d3) = (3, 11, 20)
+
+/-- Primality-free emptiness for `k = 4`: no pairwise-coprime positive integers
+    `1 ≤ d1 < d2 < d3 < d4` satisfy the divisibility condition. -/
+def K4PrimalityFreeEmpty : Prop :=
+  ∀ (d1 d2 d3 d4 : Nat),
+    1 ≤ d1 → d1 < d2 → d2 < d3 → d3 < d4 →
+    Nat.gcd d1 d2 = 1 → Nat.gcd d1 d3 = 1 → Nat.gcd d1 d4 = 1 →
+    Nat.gcd d2 d3 = 1 → Nat.gcd d2 d4 = 1 → Nat.gcd d3 d4 = 1 →
+    2 * d1 * d2 * d3 * d4 ∣
+      (2 * d1 + 1) * (2 * d2 + 1) * (2 * d3 + 1) * (2 * d4 + 1) - 1 →
+    False
+
+def Witness561 : Prop :=
+  NatPrime 3 ∧ NatPrime 11 ∧ NatPrime 17 ∧
+  Nat.gcd 1 5 = 1 ∧ Nat.gcd 1 8 = 1 ∧ Nat.gcd 5 8 = 1 ∧
+  (2 * 1 * 5 * 8) ∣ (3 * 11 * 17 - 1)
+
+def Witness6601 : Prop :=
+  NatPrime 7 ∧ NatPrime 23 ∧ NatPrime 41 ∧
+  Nat.gcd 3 11 = 1 ∧ Nat.gcd 3 20 = 1 ∧ Nat.gcd 11 20 = 1 ∧
+  (2 * 3 * 11 * 20) ∣ (7 * 23 * 41 - 1)
+
+def WitnessLucas2015 : Prop :=
+  NatPrime 5 ∧ NatPrime 13 ∧ NatPrime 31 ∧
+  Nat.gcd 3 7 = 1 ∧ Nat.gcd 3 16 = 1 ∧ Nat.gcd 7 16 = 1 ∧
+  (2 * 3 * 7 * 16) ∣ (5 * 13 * 31 + 1)
+
+def WitnessLucas30222023 : Prop :=
+  NatPrime 13 ∧ NatPrime 23 ∧ NatPrime 61 ∧ NatPrime 1657 ∧
+  Nat.gcd 7 12 = 1 ∧ Nat.gcd 7 31 = 1 ∧ Nat.gcd 7 829 = 1 ∧
+  Nat.gcd 12 31 = 1 ∧ Nat.gcd 12 829 = 1 ∧ Nat.gcd 31 829 = 1 ∧
+  (2 * 7 * 12 * 31 * 829) ∣ (13 * 23 * 61 * 1657 + 1)
+
+def WitnessLucas193849487 : Prop :=
+  NatPrime 13 ∧ NatPrime 17 ∧ NatPrime 661 ∧ NatPrime 1327 ∧
+  Nat.gcd 7 9 = 1 ∧ Nat.gcd 7 331 = 1 ∧ Nat.gcd 7 664 = 1 ∧
+  Nat.gcd 9 331 = 1 ∧ Nat.gcd 9 664 = 1 ∧ Nat.gcd 331 664 = 1 ∧
+  (2 * 7 * 9 * 331 * 664) ∣ (13 * 17 * 661 * 1327 + 1)
+
+/-- Open Conjecture: for all `k ≥ 3`, `561` and `6601` are the only
+    minimally non-cyclic Carmichael numbers. (Pure `Prop` definition; unproved.) -/
+def OpenConjecture : Prop :=
+  ∀ (ds : List Nat),
+    3 ≤ ds.length →
+    ds.Pairwise (· < ·) →
+    ds.Pairwise (fun a b => Nat.gcd a b = 1) →
+    (∀ d ∈ ds, 1 ≤ d ∧ NatPrime (2 * d + 1)) →
+    (2 * ds.prod) ∣ ((ds.map (fun d => 2 * d + 1)).prod - 1) →
+    ds = [1, 5, 8] ∨ ds = [3, 11, 20]
+
+end MinimallyNonCyclicStatement
