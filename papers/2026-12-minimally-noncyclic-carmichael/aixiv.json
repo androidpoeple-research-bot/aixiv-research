@@ -1,0 +1,18 @@
+{
+  "title": "Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 5, Pure-Kernel Lean 4 Verification, and Lucas-Carmichael Symmetry Breaking",
+  "authors": [
+    "MingKai Su"
+  ],
+  "categories": [
+    "math.NT"
+  ],
+  "problem": "minimally-noncyclic-carmichael-numbers",
+  "license": "CC-BY-4.0",
+  "abstract": "For an odd squarefree composite integer n = p_1 ... p_k (k >= 2, p_1 < ... < p_k) with p_i - 1 = 2 d_i, the Carmichael function lambda(n) always satisfies 2^{k-1} | phi(n)/lambda(n). We define the reduced non-cyclicity defect delta(n) = phi(n)/(2^{omega(n)-1} lambda(n)) = (d_1 ... d_k)/lcm(d_1, ..., d_k) and call a Carmichael number minimally non-cyclic if delta(n) = 1, i.e., the halved totients d_i are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity eliminating d_k without search, we prove fixed-k finiteness (even without primality of 2 d_i + 1) and classify all solutions for k <= 5: k = 3 yields only {561, 6601}, k = 4 has zero solutions in Z even without primality, and k = 5 has zero Carmichael solutions (422,673 prime d_4-nodes certified). For dual minimally non-cyclic Lucas-Carmichael numbers ((p_i+1) | (n+1), pairwise-coprime e_i = (p_i+1)/2), the sign flip breaks the bound m > 2^{k-1}: k = 3 has the unique solution 2015, whereas k = 4 admits at least two solutions (30,222,023 and 193,849,487). Pure-kernel Lean 4 (Init-only, zero Mathlib, zero sorry, zero native_decide) verifies isPrimeBool_sound, terminal_linear_identity, prefix_strict_bound, k3_carmichael_classification, witness_561, witness_6601, k4_primality_free_empty, witness_lucas_2015, witness_lucas_30222023, and witness_lucas_193849487. A zero-float Rust verifier (#![forbid(unsafe_code)], checked u128 arithmetic) certifies k = 5 emptiness (422,673 prime d_4-nodes), k = 3 Lucas-Carmichael uniqueness (2 prime coprime e_2-nodes), k = 4 primality-free node count (3,145 coprime d_3-nodes), and 4/4 negative tamper tests.",
+  "category": "math.NT",
+  "short_title": "2026-12: Minimally Non-Cyclic Carmichael Numbers (k <= 5)",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust 1.100.1",
+  "ai_statement": "AI systems assisted with mathematical derivation, drafting the English and Chinese LaTeX preprints, authoring the pure-kernel Lean 4.37.1 proof (Init-only, zero sorry, zero native_decide), and implementing the zero-float Rust 1.100.1 verifier. Every theorem statement, node count, and bibliography entry was checked directly against the compiled artifacts and primary sources."
+}
