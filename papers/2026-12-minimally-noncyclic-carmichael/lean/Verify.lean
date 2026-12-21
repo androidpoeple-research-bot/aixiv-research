@@ -1,10 +1,13 @@
 /-
-  Verify.lean — Checks that `MinimallyNonCyclicCarmichael.lean` and `ParityLock.lean`
-  prove every verified specification in `Statement.lean` using only standard Lean 4 axioms.
+  Verify.lean — Checks that `MinimallyNonCyclicCarmichael.lean`, `ParityLock.lean`,
+  `PolynomialNoGo.lean`, and `OddParityLock.lean` prove every verified specification
+  in `Statement.lean` using only standard Lean 4 axioms.
 -/
 import Statement
 import MinimallyNonCyclicCarmichael
 import ParityLock
+import PolynomialNoGo
+import OddParityLock
 
 namespace MinimallyNonCyclicVerify
 
@@ -61,6 +64,51 @@ theorem witness_lucas_30222023_verified : WitnessLucas30222023 :=
 theorem witness_lucas_193849487_verified : WitnessLucas193849487 :=
   MinimallyNonCyclicCarmichael.witness_lucas_193849487
 
+theorem prefix_tail_gap_gt_one_verified : PrefixTailGapGtOne :=
+  MinimallyNonCyclicPolynomialNoGo.prefix_tail_gap_gt_one
+
+theorem strict_prefix_gap_verified : StrictPrefixGap :=
+  MinimallyNonCyclicPolynomialNoGo.strict_prefix_gap
+
+theorem fixed_k_prefix_upper_bound_verified : FixedKPrefixUpperBound :=
+  MinimallyNonCyclicPolynomialNoGo.fixed_k_prefix_upper_bound
+
+theorem asymptotic_family_no_go_verified : AsymptoticFamilyNoGo :=
+  MinimallyNonCyclicPolynomialNoGo.asymptotic_family_no_go
+
+theorem odd_k_all_odd_m_mod4_one_verified : OddKAllOddMMod4One :=
+  MinimallyNonCyclicOddParityLock.odd_k_all_odd_m_mod4_one
+
+theorem odd_k_one_mod4_two_m_parity_verified : OddKOneMod4TwoMParity :=
+  MinimallyNonCyclicOddParityLock.odd_k_one_mod4_two_m_parity
+
+theorem odd_k_one_mod4_zero_count_even_verified : OddKOneMod4ZeroCountEven :=
+  MinimallyNonCyclicOddParityLock.odd_k_one_mod4_zero_count_even
+
+theorem odd_k_mod3_lock_all_mod2_verified : OddKMod3LockAllMod2 :=
+  MinimallyNonCyclicOddParityLock.odd_k_mod3_lock_all_mod2
+
+theorem odd_k_mod3_lock_d1_eq_1_verified : OddKMod3LockD1Eq1 :=
+  MinimallyNonCyclicOddParityLock.odd_k_mod3_lock_d1_eq_1
+
+theorem odd_k_mod12_lock_all_mod2_verified : OddKMod12LockAllMod2 :=
+  MinimallyNonCyclicOddParityLock.odd_k_mod12_lock_all_mod2
+
+theorem odd_k_mod12_lock_d1_eq_1_verified : OddKMod12LockD1Eq1 :=
+  MinimallyNonCyclicOddParityLock.odd_k_mod12_lock_d1_eq_1
+
+theorem k7_collapse_d1_ge_17_empty_verified : K7CollapseD1Ge17Empty :=
+  MinimallyNonCyclicOddParityLock.k7_collapse_d1_ge_17_empty
+
+theorem k7_collapse_d1_ge_11_prime_empty_verified : K7CollapseD1Ge11PrimeEmpty :=
+  MinimallyNonCyclicOddParityLock.k7_collapse_d1_ge_11_prime_empty
+
+theorem k7_collapse_d1_eq_5_forces_m_73_verified : K7CollapseD1Eq5ForcesM73 :=
+  MinimallyNonCyclicOddParityLock.k7_collapse_d1_eq_5_forces_m_73
+
+theorem k7_collapse_d1_eq_1_forces_m_in_verified : K7CollapseD1Eq1ForcesMIn :=
+  MinimallyNonCyclicOddParityLock.k7_collapse_d1_eq_1_forces_m_in
+
 #print axioms k3_carmichael_classification_verified
 #print axioms k4_primality_free_empty_verified
 #print axioms k4_carmichael_empty_zero_search_verified
@@ -76,5 +124,20 @@ theorem witness_lucas_193849487_verified : WitnessLucas193849487 :=
 #print axioms witness_lucas_2015_verified
 #print axioms witness_lucas_30222023_verified
 #print axioms witness_lucas_193849487_verified
+#print axioms prefix_tail_gap_gt_one_verified
+#print axioms strict_prefix_gap_verified
+#print axioms fixed_k_prefix_upper_bound_verified
+#print axioms asymptotic_family_no_go_verified
+#print axioms odd_k_all_odd_m_mod4_one_verified
+#print axioms odd_k_one_mod4_two_m_parity_verified
+#print axioms odd_k_one_mod4_zero_count_even_verified
+#print axioms odd_k_mod3_lock_all_mod2_verified
+#print axioms odd_k_mod3_lock_d1_eq_1_verified
+#print axioms odd_k_mod12_lock_all_mod2_verified
+#print axioms odd_k_mod12_lock_d1_eq_1_verified
+#print axioms k7_collapse_d1_ge_17_empty_verified
+#print axioms k7_collapse_d1_ge_11_prime_empty_verified
+#print axioms k7_collapse_d1_eq_5_forces_m_73_verified
+#print axioms k7_collapse_d1_eq_1_forces_m_in_verified
 
 end MinimallyNonCyclicVerify

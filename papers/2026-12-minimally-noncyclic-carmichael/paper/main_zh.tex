@@ -19,7 +19,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={极小非循环 Carmichael 数：k <= 6 完全分类、全偶数 k 奇偶锁定与纯内核 Lean 4 验证},
+  pdftitle={极小非循环 Carmichael 数：k <= 6 完全分类、奇偶锁定、多项式族无解与纯内核 Lean 4 验证},
   pdfauthor={苏铭楷 (MingKai Su)}
 }
 
@@ -37,7 +37,8 @@
 \newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
 
 \title{极小非循环 Carmichael 数：\\
-$k \le 6$ 完全分类、全偶数 $k$ 奇偶锁定与纯内核 Lean 4 验证}
+$k \le 6$ 完全分类、奇偶锁定、\\
+多项式族无解与纯内核 Lean 4 验证}
 
 \author{苏铭楷（MingKai Su）\\
 \small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
@@ -53,7 +54,7 @@ $k \le 6$ 完全分类、全偶数 $k$ 奇偶锁定与纯内核 Lean 4 验证}
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格有理前缀渐近界以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明：对任意固定的 $k \ge 3$，即使不要求 $2d_i+1$ 为素数，方程也仅有有限个整数解。我们进一步建立了适用于任意偶数 $k \ge 2$ 的\emph{模 4 与模 3 奇偶锁定定理}：即使不依赖素性，任意两两互素解必满足 $\gcd(d_i, 6) = 1$ 与 $2 \mid m$；在 $2d_i+1$ 均为素数时，每个 $d_i > 1$ 必满足 $d_i \equiv 5 \pmod{6}$（即 $p_i \equiv 11 \pmod{12}$），且 $d_1 > 1$ 时 $6 \mid m$、$d_1 = 1$ 时 $m \equiv 2 \pmod{6}$。该定理将 $k = 4$ 素因子情形坍缩为零搜索纯代数证明，并将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$。据此我们将极小非循环 Carmichael 数的完全分类推进至 $k \le 6$：$k = 3$ 仅存在 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$；$k = 4$ 无素性空集；$k = 5$ 不存在 Carmichael 解（$422{,}673$ 个素 $d_4$ 节点）；$k = 6$ 不存在 Carmichael 解（认证 $3{,}942{,}982$ 个素节点与 $1{,}970{,}668{,}299$ 个模 6 锁定节点，均为零解）。作为对比，在对偶的 Lucas--Carmichael 条件 $(p_i+1) \mid (n+1)$（要求 $e_i = (p_i+1)/2$ 两两互素）下，符号翻转打破了 $m > 2^{k-1}$ 的下界：$k = 3$ 存在唯一解 $2015 = 5 \cdot 13 \cdot 31$，而 $k = 4$ 至少存在两个解 $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ 与 $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$。核心代数定理、全偶数 $k$ 模 4 与模 3 奇偶锁定定理、零搜索 $k = 4$ 代数证明、$k = 3$ 完全分类、$k = 4$ 无素性空集定理及 Lucas--Carmichael 见证解均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，采用 \texttt{Statement.lean} 纯命题规范与 \texttt{Verify.lean} 绑定分离架构）中完成机器检验；$k = 5$ 与 $k = 6$ 空集、$k = 3$ Lucas--Carmichael 唯一性以及 4 项负向篡改测试由独立零浮点 Rust 验证器认证。
+并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格整数前缀间隔 $m D_r \ge 2^{k-1-r} P_r + 1$ 以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明了固定 $k$ 有限性（不依赖素性）与无条件的\emph{渐近/多项式族无解定理}：任意固定前 $r$ 个奇素数与 $k-r \ge 1$ 个一致发散序列（特别地，任意次数的 Dickson/Schinzel/Chernick 多项式族）均不可能给出无穷多个解。我们进一步建立了覆盖全部奇偶性的模锁定定理：全偶数 $k$ \emph{模 4 与模 3 奇偶锁定定理}将 $k = 4$ 坍缩为零搜索代数证明、将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$；全奇数 $k$ \emph{模 8、模 3 与模 12 奇偶锁定定理}证明全奇且 $3 \nmid D$ 必迫使 $m \equiv 1 \pmod{12}$。在 $k = 7$ 处，该奇数锁无条件排除一切 $d_1 \ge 11$，将 $d_1 = 5$ 唯一锁死至 $m = 73$（零浮点 Rust 检验 $3{,}192{,}596$ 个节点为零解），并将 $d_1 = 1$ 收紧至 $m \in \{97, 109\}$（其中 $m = 109$ 经 $6{,}851$ 个节点认证为空，使 $(d_1, m) = (1, 97)$ 成为全奇且 $3 \nmid D$ 子族的唯一开放单点）。综上，在 $k \le 6$ 范围内仅存 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 两组极小非循环 Carmichael 数。作为对比，对偶的 Lucas--Carmichael 情形（$e_i = (p_i+1)/2$ 两两互素）在 $k \le 5$ 完成穷举分类：$k = 3$ 仅有 $2015$，$k = 4$ 恰有两组解（$30{,}222{,}023$ 与 $193{,}849{,}487$），$k = 5$ 为空（$157{,}876$ 节点）。全部 $30$ 条核心代数、奇偶锁定、多项式族无解、$k \le 4$ 分类/空集、$k = 7$ 坍缩与见证解定理均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，\texttt{Statement.lean}/\texttt{Verify.lean} 分离）中完成机器检验；$k = 5, 6$、$k = 7$ 模 12 分支、$k \le 5$ Lucas--Carmichael 分类及负向篡改测试由独立零浮点 Rust 验证器认证。
 \end{abstract}
 
 \section{引言}
@@ -92,8 +93,20 @@ m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\g
 \end{equation}
 具有 $k$ 个素因子的极小非循环 Carmichael 数恰好对应于 \eqref{eq:main} 中每个 $p_i = 2d_i + 1$ 均为素数的解。
 
-\begin{theorem}[固定 $k$ 有限性]\label{thm:finiteness}
-对任意固定整数 $k \ge 3$，方程 \eqref{eq:main} 即使不要求 $2d_i + 1$ 为素数，也仅有有限个正整数解 $(d_1,\dots,d_k,m)$。特别地，具有 $\omega(n) = k$ 的极小非循环 Carmichael 数仅有有限个。
+\begin{theorem}[固定 $k$ 有限性与渐近/多项式族无解]\label{thm:finiteness}
+固定整数 $k \ge 2$。
+\begin{enumerate}
+\item 对任意前缀 $d_1,\dots,d_r \ge 1$（$0 \le r < k$），记 $P_r = \prod_{i=1}^r (2d_i+1)$、$D_r = \prod_{i=1}^r d_i$，则 \eqref{eq:main} 的任意正整数解（不依赖素性与互素性）均满足严格整数间隔
+\begin{equation}\label{eq:strict-gap}
+m D_r \ge 2^{k-1-r} P_r + 1,
+\end{equation}
+且若记 $d_{\min} = \min_{r < j \le k} d_j$，则有
+\begin{equation}\label{eq:prefix-ub}
+(2d_{\min} + 1)^{k-r} \cdot (2^{k-1-r} P_r) > (2d_{\min})^{k-r} \cdot (2^{k-1-r} P_r + 1).
+\end{equation}
+\item \emph{（固定 $k$ 有限性）} 对任意 $k \ge 3$，方程 \eqref{eq:main} 即使不要求 $2d_i + 1$ 为素数，也仅有有限个正整数解。
+\item \emph{（无条件多项式/渐近族无解）} 固定 $0 \le r < k$、常奇整数 $p_1,\dots,p_r \ge 3$ 及任意满足 $\min_{r < j \le k} d_j(s) \to \infty$ 的序列族，存在 $S_0$ 使得对一切 $s \ge S_0$ 不存在整数 $m$ 满足 \eqref{eq:main}。特别地，任意含 $r$ 个常数与 $k-r \ge 1$ 个非常数多项式的多项式族 $p_1(t),\dots,p_k(t) \in \mathbb{Q}[t]$ 均不可能给出无穷多解。
+\end{enumerate}
 \end{theorem}
 
 \begin{theorem}[$k = 3$ 完全分类]\label{thm:k3}
@@ -125,21 +138,41 @@ m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\g
 不存在极小非循环 6 因子 Carmichael 数。结合定理~\ref{thm:parity-lock}，全部搜索空间压缩至 $d_1 = 1$（$m \in \{50, 56\}$）与 $d_1 \in \{5, 11\}$（$m = 36$），在 $3{,}942{,}982$ 个素节点（以及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）中均为零解。
 \end{theorem}
 
+\begin{theorem}[全奇数 $k$ 模 8 / 模 3 / 模 12 奇偶锁定与 $k = 7$ 坍缩]\label{thm:odd-lock}
+设 $k \ge 3$ 为奇数，$(d_1,\dots,d_k,m)$ 满足 \eqref{eq:main}，记 $c := \#\{i : d_i \equiv 3 \pmod{4}\}$。
+\begin{enumerate}
+\item \emph{（2-adic 锁定）}
+\begin{enumerate}
+\item[(A)] 若所有 $d_i$ 均为奇数，则 $m \equiv 1 \pmod{4}$。
+\item[(B1)] 若恰有一个 $d_e \equiv 2 \pmod{4}$ 且其余 $d_i$ 为奇数，则 $m \equiv c + 1 \pmod{2}$（即 $m$ 为奇当且仅当 $c$ 为偶）。
+\item[(B2)] 若恰有一个 $d_e \equiv 0 \pmod{4}$ 且其余 $d_i$ 为奇数，则 $c$ 必为偶数。
+\end{enumerate}
+\item \emph{（3-adic 与模 12 锁定）} 若对所有 $i$ 有 $d_i \equiv 2 \pmod{3}$，或 $d_1 = 1$ 且对 $i \ge 2$ 有 $d_i \equiv 2 \pmod{3}$（对所有 $3 \nmid D$ 的素因子解恒成立），则 $m \equiv 1 \pmod{3}$。结合情形~(A)，全奇且 $3 \nmid D$ 迫使 $m \equiv 1 \pmod{12}$。
+\item \emph{（$k = 7$ 全奇且 $3 \nmid D$ 坍缩与认证）} 对 $k = 7$、全奇 $d_i$、$3 \nmid D$ 且 $2d_i+1$ 为素数：
+\begin{itemize}
+\item 对一切 $d_1 \ge 11$ 无解（且 $d_1 \ge 17$ 时连素性都不需要）。
+\item 当 $d_1 = 5$（$p_1 = 11$）时必有 $m = 73$，零浮点 Rust 验证器穷举 $3{,}192{,}596$ 个节点（$3{,}189{,}623$ 次叶检验）确认零解。由此，$k = 7$ 全奇且 $3 \nmid D$ 下全部 $d_1 > 1$（$p_1 \ge 5$）分支无条件为空。
+\item 当 $d_1 = 1$（$p_1 = 3$）时，定理~\ref{thm:finiteness} 给出 $m > 96$，将 $m$ 压缩至 $\{97, 109\}$。Rust 穷举排除 $m = 109$（$6{,}851$ 个节点，零解），使边界余量点 $(d_1, m) = (1, 97)$（$m d_1 - 32 p_1 = 1$）成为该子族的唯一开放单点。
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
 我们同时研究对偶的 \emph{Lucas--Carmichael 数} \cite{Williams1977}（关于更一般的 Carmichael 类比数亦可见 \cite{Wright2018}），即满足对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$ 的奇无平方因子合数 $n = p_1 \cdots p_k$。记 $p_i + 1 = 2e_i$（$e_i \ge 2$），则极小非循环对偶条件为 $e_i$ 两两互素且 $2e_1 \cdots e_k \mid (n + 1)$。
 
-\begin{theorem}[Lucas--Carmichael 对称性破缺]\label{thm:lucas}
+\begin{theorem}[Lucas--Carmichael 对称性破缺与 $k \le 5$ 完全分类]\label{thm:lucas}
 在极小非循环 Lucas--Carmichael 数中：
 \begin{enumerate}
-\item 当 $k = 3$ 时，唯一解为 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$）。
-\item 当 $k = 4$ 时，至少存在两个解：
+\item 当 $k = 3$ 时，唯一解为 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$；$8$ 节点）。
+\item 当 $k = 4$ 时，\emph{恰有}两个解（$146$ 节点，$59$ 次叶检验）：
 \begin{align*}
 30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657 && (e = (7,12,31,829),\ m = 7),\\
 193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
 \end{align*}
+\item 当 $k = 5$ 时，不存在任何解（$157{,}876$ 节点，$91{,}592$ 次叶检验）。
 \end{enumerate}
 \end{theorem}
 
-\section{埃及分数约化与前缀界}
+\section{埃及分数约化、前缀间隔与多项式族无解}
 
 展开 \eqref{eq:main} 左端并同除以 $2 d_1 \cdots d_k$，即得精确的埃及分数恒等式。
 
@@ -151,29 +184,19 @@ m - 2^{k-1} = \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} \frac{2^{k-1-|S|}}
 特别地，只要 $k \ge 2$，就有严格下界 $m > 2^{k-1}$，即 $m \ge 2^{k-1} + 1$。
 \end{lemma}
 
-\begin{proof}
-展开乘积得
+对任意前缀 $(d_1,\dots,d_r)$（$0 \le r < k$）与长度为 $t = k - r \ge 1$ 的尾段 $(d_{r+1},\dots,d_k)$，记
 \[
-\prod_{i=1}^k (2d_i + 1) - 1 = 2^k \prod_{i=1}^k d_i + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-|S|} \prod_{j \notin S} d_j,
-\]
-其中 $S = \{1,\dots,k\}$ 对应的常数项 $+1$ 与 $-1$ 相消。同除以 $2 \prod_{i=1}^k d_i$ 即得 \eqref{eq:egyptian}。当 $k \ge 2$ 时右端至少含有一项严格正项（如 $S = \{1\}$），故 $m > 2^{k-1}$。
-\end{proof}
-
-在 Lean~4 中，下界 $m > 2^{k-1}$ 通过无有理数的整数形式 \texttt{primeProd\_ge\_plus\_two}（即 $k \ge 2$ 时 $\prod_{i=1}^k (2d_i+1) \ge 2^k \prod_{i=1}^k d_i + 2$）直接证明为 \texttt{m\_gt\_two\_pow\_k\_sub\_one}。
-
-对任意前缀 $(d_1,\dots,d_j)$（$1 \le j < k$），记
-\[
-D_j := \prod_{i=1}^j d_i, \qquad P_j := \prod_{i=1}^j (2d_i + 1).
+D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathrm{tail}} := \prod_{i=r+1}^k d_i, \quad P_{\mathrm{tail}} := \prod_{i=r+1}^k (2d_i + 1).
 \]
 
-\begin{lemma}[严格前缀渐近界与线性终端恒等式]\label{lem:prefix}
+\begin{lemma}[严格前缀间隔与线性终端恒等式]\label{lem:prefix}
 设 $(d_1,\dots,d_k,m)$ 满足 \eqref{eq:main} 且 $k \ge 2$。
 \begin{enumerate}
-\item[(a)] 对每个前缀长度 $1 \le j < k$，有
+\item[(a)] 对每个 $0 \le r < k$，有 $P_r (P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}}) > 1$，从而
 \begin{equation}\label{eq:prefix}
-2^{k-1-j} P_j < m D_j, \qquad\text{等价地}\qquad m > 2^{k-1-j} \prod_{i=1}^j \frac{2d_i + 1}{d_i}.
+2^{k-1-r} P_r < m D_r \qquad\text{（即 } m D_r \ge 2^{k-1-r} P_r + 1\text{）}.
 \end{equation}
-\item[(b)] 在 $j = k - 1$ 处，末项 $d_k$ 由下式唯一确定：
+\item[(b)] 在 $r = k - 1$ 处，末项 $d_k$ 由下式唯一确定：
 \begin{equation}\label{eq:terminal}
 2\bigl(m D_{k-1} - P_{k-1}\bigr) d_k = P_{k-1} - 1,
 \end{equation}
@@ -182,169 +205,134 @@ D_j := \prod_{i=1}^j d_i, \qquad P_j := \prod_{i=1}^j (2d_i + 1).
 \end{lemma}
 
 \begin{proof}
-对 (a)，将 \eqref{eq:main} 改写为 $P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1$。因 $j < k$ 且各 $d_i \ge 1$，有整数不等式 $\prod_{i=j+1}^k (2d_i+1) \ge 2^{k-j} \prod_{i=j+1}^k d_i + 1$。乘以 $P_j \ge 3$ 得
-\[
-2^{k-j} P_j \prod_{i=j+1}^k d_i + 1 < P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1.
-\]
-消去 $1$ 并除以 $2 \prod_{i=j+1}^k d_i$ 即得 \eqref{eq:prefix}。
-
-对 (b)，取 $j = k - 1$ 得 $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$，移项整理即得 \eqref{eq:terminal}；(a) 保证 $m D_{k-1} - P_{k-1} \ge 1$。
+对 (a)，$P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}} = \prod_{i=r+1}^k (2d_i+1) - \prod_{i=r+1}^k (2d_i) \ge 1$。当 $r = 0$ 时 $t = k \ge 2$，故差值至少为 $3^2 - 2^2 = 5 > 1$；当 $r \ge 1$ 时 $P_r \ge 3$，故 $P_r(P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}}) \ge 3 > 1$。结合 $2m D_r D_{\mathrm{tail}} = P_r P_{\mathrm{tail}} - 1$ 即得 $2m D_r D_{\mathrm{tail}} - 2^t P_r D_{\mathrm{tail}} > 0$，同除以 $2D_{\mathrm{tail}}$ 得 \eqref{eq:prefix}。(b) 由 $r = k-1$ 移项即得。
 \end{proof}
-
-引理~\ref{lem:prefix} 在 \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean} 中形式化为 \texttt{prefix\_strict\_bound} 与 \texttt{terminal\_linear\_identity}。
 
 \begin{lemma}[单调性]\label{lem:mono}
 函数 $f(d) = (2d+1)/d = 2 + 1/d$ 在 $\mathbb{Z}_{\ge 1}$ 上严格递减。等价地，对整数 $1 \le a \le b$ 有 $(2b+1)a \le (2a+1)b$。
 \end{lemma}
 
-\begin{proof}
-$(2a+1)b - (2b+1)a = b - a \ge 0$。（Lean 标识符为 \texttt{ratio\_dec}。）
-\end{proof}
-
 \begin{proof}[定理~\ref{thm:finiteness} 的证明]
-固定 $k \ge 3$，对前缀长度 $j \in \{0, 1, \dots, k-1\}$ 归纳，证明每层前缀 $(d_1,\dots,d_j,m)$ 仅能取有限个值。
-
-在 $j = 0$ 处，引理~\ref{lem:egyptian} 给出 $m \ge 2^{k-1} + 1$。利用 $d_i \ge d_1 + (i-1)$、引理~\ref{lem:mono} 及 \eqref{eq:main}，得
-\[
-2m < \prod_{i=1}^k \frac{2d_i + 1}{d_i} \le \prod_{i=0}^{k-1} \left(2 + \frac{1}{d_1 + i}\right).
-\]
-当 $d_1 \to \infty$ 时右端严格递减趋于 $2^k$，而左端 $2m \ge 2^k + 2$，故 $d_1$ 有仅依赖于 $k$ 的显式上界。对每个固定的 $d_1$，同一不等式又给出 $m$ 的有限上界。
-
-设对某个 $1 \le j < k - 1$ 已固定 $m$ 与 $(d_1,\dots,d_j)$，记剩余变量个数为 $r = k - j \ge 2$。由 $d_{j+t} \ge d_{j+1} + (t-1)$ 及引理~\ref{lem:mono} 得
-\[
-\frac{2m D_j}{P_j} < \prod_{t=1}^r \frac{2d_{j+t}+1}{d_{j+t}} \le \prod_{t=0}^{r-1} \left(2 + \frac{1}{d_{j+1} + t}\right).
-\]
-由引理~\ref{lem:prefix}(a)，整数间隔 $\Delta_j := m D_j - 2^{r-1} P_j \ge 1$，故 $2m D_j / P_j = 2^r + 2\Delta_j / P_j > 2^r$。当 $d_{j+1} \to \infty$ 时右端严格递减趋于 $2^r$，从而 $d_{j+1}$ 有仅依赖于 $(k, m, d_1, \dots, d_j)$ 的有限上界。
-
-最后在 $j = k - 1$ 处，引理~\ref{lem:prefix}(b) 唯一确定 $d_k = (P_{k-1} - 1)/(2(m D_{k-1} - P_{k-1}))$。因此仅有有限个解。
+第~(1) 项中 \eqref{eq:strict-gap} 即引理~\ref{lem:prefix}(a)；结合 $2m D_r D_{\mathrm{tail}} < P_r P_{\mathrm{tail}}$ 与引理~\ref{lem:mono} 对尾段每项放缩 $d_j \ge d_{\min}$，立得 \eqref{eq:prefix-ub}。第~(2) 项对 $r = 0,1,\dots,k-1$ 归纳：每层由 \eqref{eq:prefix-ub} 限制 $d_{r+1}$ 为有限范围，末层由 \eqref{eq:terminal} 唯一确定 $d_k$。第~(3) 项取充分大的 $B$ 使 $(1+1/(2B))^t \le 1 + 1/(2^{t-1} P_r)$，则一旦 $\min_{j>r} d_j(s) \ge B$，式 \eqref{eq:prefix-ub} 立即失效。
 \end{proof}
 
-值得注意的是，定理~\ref{thm:finiteness} 的证明完全不使用 $2d_i+1$ 的素性或两两互素性，对所有有序正整数组均成立。
+{\sloppy 定理~\ref{thm:finiteness} 的全部四个步骤均已在纯内核 Lean~4 文件 \texttt{lean/PolynomialNoGo.lean} 中完成形式化（\texttt{prefix\_tail\_gap\_gt\_one}、\texttt{strict\_prefix\_gap}、\texttt{fixed\_k\_prefix\_upper\_bound} 与 \texttt{asymptotic\_family\_no\_go}），从而在不依赖任何素数组猜想的前提下无条件排除了所有 Dickson/Schinzel/Chernick 型多项式构造。\par}
 
-\section{$k = 3, 4, 5$ 的完全分类}
+\section{$k = 3, 4, 5, 6$ 的完全分类}
 
-上述单调性上界将方程 \eqref{eq:main} 转化为完全精确、无浮点运算的整数分支定界搜索树。
+\subsection{精确分支定界与 $k = 3, 4, 5$}
 
-\subsection{精确分支定界边界}
-
-在深度 $j$ 处，设剩余变量数为 $r = k - j$，$(m, d_1, \dots, d_j)$ 已固定，则任意可行延拓必满足整数不等式
+在深度 $j$ 处，设剩余变量数为 $r = k - j$，任意可行延拓必满足
 \begin{equation}\label{eq:bb}
 2m D_j \prod_{t=0}^{r-1} (d_{j+1} + t) < P_j \prod_{t=0}^{r-1} (2d_{j+1} + 2t + 1).
 \end{equation}
-由引理~\ref{lem:mono}，右端与左端之比随 $d_{j+1}$ 严格递减。一旦 \eqref{eq:bb} 在某个 $d_{j+1} = a$ 处失效，它对一切 $d_{j+1} \ge a$ 均失效，从而给出可靠的循环终止条件。
-
-在 Lean~4 证明中，我们进一步给出显式闭式燃料（fuel）上界以保证布尔检查循环无条件终止：
+由引理~\ref{lem:mono}，一旦 \eqref{eq:bb} 在 $d_{j+1} = a$ 处失效，对一切 $d_{j+1} \ge a$ 均失效。
 \begin{itemize}
-\item $k = 3$（$m \ge 5$）：由于 $13 \cdot 15 \cdot 17 = 3{,}315 \le 3{,}360 = 10 \cdot (6 \cdot 7 \cdot 8)$，对一切 $d_1 \ge 6$ 式 \eqref{eq:bb} 失效，故 $d_1 \le 5$。对应的 $m$ 上界为：$d_1 = 1$ 时 $m \le 8$，$d_1 = 2$ 时 $m \le 6$，$d_1 \in \{3,4,5\}$ 时 $m = 5$。在深度 $j = 1$（$r = 2$），展开 \eqref{eq:bb} 得 $2(m d_1 - 2p_1) d_2 < 7p_1$（\texttt{k3\_d2\_upper}）。
-\item $k = 4$（$m \ge 9$）：由于 $33 \cdot 35 \cdot 37 \cdot 39 = 1{,}666{,}665 \le 1{,}674{,}432 = 18 \cdot (16 \cdot 17 \cdot 18 \cdot 19)$，对一切 $d_1 \ge 16$ 式 \eqref{eq:bb} 失效，故 $d_1 \le 15$（\texttt{k4\_d1\_bound}）。深度 $j = 1$ 得 $2(m d_1 - 4p_1) d_2 < 57 p_1$（\texttt{k4\_d2\_upper}）；深度 $j = 2$ 得 $2(m D_2 - 2P_2) d_3 < 7 P_2$（\texttt{k4\_d3\_upper}）。
-\item $k = 5$（$m \ge 17$）：比较 $d_1 = 39$ 与 $d_1 = 40$ 可得 $d_1 \le 39$（由 Rust 验证器认证）。
+\item \textbf{定理~\ref{thm:k3}（$k = 3$）：} $m \ge 5$ 与 $d_1 \le 5$ 穷举恰得 $561 = 3 \cdot 11 \cdot 17$（$d=(1,5,8), m=7$）与 $6601 = 7 \cdot 23 \cdot 41$（$d=(3,11,20), m=5$），双向均由 Lean~4 证明。
+\item \textbf{定理~\ref{thm:k4}（$k = 4$，无素性）：} $d_1 \le 15$，共 $3{,}145$ 个互素 $d_3$ 节点，全程不调用素性判定即无解（Lean~4 定理 \texttt{k4\_primality\_free\_empty}）。
+\item \textbf{定理~\ref{thm:k5}（$k = 5$，Carmichael）：} 零浮点 Rust 验证器在确定性 12 基 Miller--Rabin（$n < 3.317 \times 10^{24}$）下检验 $422{,}673$ 个素 $d_4$ 节点，发现零个解。
 \end{itemize}
-
-\subsection{$k = 3, 4, 5$ 的计算与证明结果}
-
-\textbf{定理~\ref{thm:k3}（$k = 3$）。}
-遍历 $d_1 \in \{1,\dots,5\}$ 及全部允许的 $m$ 值，检验 $(d_1, d_2, d_3)$ 两两互素、线性终端式 \eqref{eq:terminal} 整除性、$d_3 > d_2$ 及 $p_i = 2d_i + 1$ 的素性，恰好得到两个解：
-\begin{itemize}
-\item $(d_1, d_2, d_3) = (1, 5, 8)$，$m = 7$：$p = (3, 11, 17)$，$n = 561$，$\lambda(561) = 80$，$560 = 7 \cdot 80$。
-\item $(d_1, d_2, d_3) = (3, 11, 20)$，$m = 5$：$p = (7, 23, 41)$，$n = 6601$，$\lambda(6601) = 1320$，$6600 = 5 \cdot 1320$。
-\end{itemize}
-正向分类（\texttt{k3\_carmichael\_classification}）与逆向见证（\texttt{witness\_561}、\texttt{witness\_6601}）均已在纯内核 Lean~4 中完成证明。
-
-\textbf{定理~\ref{thm:k4}（$k = 4$，无素性）。}
-遍历 $d_1 \in \{1,\dots,15\}$ 及满足 $\gcd(d_1, d_2) = \gcd(d_1, d_3) = \gcd(d_2, d_3) = 1$ 的全部允许节点，共检查 $3{,}145$ 个互素 $d_3$ 节点（由 Rust 统计）。每个节点均满足以下失效情形之一：\eqref{eq:terminal} 无法整除给出整数 $d_4$、$d_4 \le d_3$，或 $\gcd(d_1 d_2 d_3, d_4) > 1$。全程未调用任何素性判定。该空集定理（\texttt{k4\_primality\_free\_empty}）已在纯内核 Lean~4 中完整证明。
-
-\textbf{定理~\ref{thm:k5}（$k = 5$，Carmichael）。}
-在对 $p_1,\dots,p_5$ 施加素性筛选（采用对所有 $n < 3.317 \times 10^{24}$ 确定性的 Miller--Rabin 底集 $\{2,3,5,7,11,13,17,19,23,29,31,37\}$）后，零浮点 Rust 验证器遍历 $d_1 \le 39$、$m \ge 17$ 的全部分支，共检查 $422{,}673$ 个素 $d_4$ 节点，未发现任何解。与 $k = 4$ 不同，$k = 5$ 的结论要求素性条件且由 Rust 验证器认证（而非 Lean~4）。
 
 \subsection{全偶数 $k$ 奇偶锁定、零搜索 $k = 4$ 与 $k = 6$ 空集}
 
 \begin{proof}[定理~\ref{thm:parity-lock} 的证明]
-记 $P = \prod_{i=1}^k (2d_i + 1)$、$D = \prod_{i=1}^k d_i$，满足 $P - 1 = 2mD$ 且 $k$ 为偶数。
-
-\emph{模 4 锁定。} 若存在某个偶数 $d_j$，由两两互素性其余 $k-1$ 个 $d_i$ 均为奇数，故 $2d_j+1 \equiv 1 \pmod{4}$ 且对其余 $i \ne j$ 有 $2d_i+1 \equiv 3 \pmod{4}$。因 $k-1$ 为奇数，有 $P \equiv 3^{k-1} \equiv 3 \pmod{4}$，即 $P - 1 \equiv 2 \pmod{4}$，与 $4 \mid 2D \mid (P-1)$ 矛盾。故所有 $d_i$ 均为奇数，从而 $P \equiv 3^k \equiv 1 \pmod{4}$，结合 $D$ 为奇数即得 $2 \mid m$。
-
-\emph{模 3 锁定。} 若存在 $d_j \equiv 0 \pmod{3}$，则 $3 \mid D \mid (P-1)$，即 $P \equiv 1 \pmod{3}$，从而不可能存在 $d_i \equiv 1 \pmod{3}$（否则 $3 \mid 2d_i+1 \mid P$）。由两两互素性，其余 $k-1$ 个 $d_i$ 必满足 $d_i \equiv 2 \pmod{3}$，于是 $2d_i+1 \equiv 2 \pmod{3}$，故 $P \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$，矛盾。因此对所有 $i$ 有 $3 \nmid d_i$，即 $\gcd(d_i, 6) = 1$。
-
-\emph{素因子推论。} 当 $2d_i+1$ 为素数且 $d_i > 1$ 时，$d_i \equiv 1 \pmod{6}$ 会导出 $3 \mid (2d_i+1)$ 且 $2d_i+1 \ge 15$，矛盾，故必有 $d_i \equiv 5 \pmod{6}$。当 $d_1 > 1$ 时，$P \equiv D \equiv 2^k \equiv 1 \pmod{3}$，故 $3 \mid 2mD$，结合 $2 \mid m$ 得 $6 \mid m$；当 $d_1 = 1$ 时，$3 \mid P$ 且 $D \equiv 2^{k-1} \equiv 2 \pmod{3}$，由 $2mD \equiv 2 \pmod{3}$ 得 $m \equiv 2 \pmod{3}$，故 $m \equiv 2 \pmod{6}$。
+记 $P = \prod_{i=1}^k (2d_i + 1)$、$D = \prod_{i=1}^k d_i$，满足 $P - 1 = 2mD$ 且 $k$ 为偶数。若存在偶数 $d_j$，其余 $k-1$ 个奇数导出 $P \equiv 3^{k-1} \equiv 3 \pmod{4}$，与 $4 \mid 2D \mid (P-1)$ 矛盾，故所有 $d_i$ 为奇且 $2 \mid m$。若存在 $d_j \equiv 0 \pmod{3}$，则 $P \equiv 1 \pmod{3}$ 禁止 $d_i \equiv 1 \pmod{3}$，其余 $k-1$ 个 $d_i \equiv 2 \pmod{3}$ 导出 $P \equiv 2^{k-1} \equiv 2 \pmod{3}$，矛盾，故 $\gcd(d_i, 6) = 1$。在素因子情形下，每个 $d_i > 1$ 必有 $d_i \equiv 5 \pmod{6}$，从而 $d_1 > 1$ 时 $6 \mid m$，$d_1 = 1$ 时 $m \equiv 2 \pmod{6}$。
 \end{proof}
 
-\paragraph{零搜索 $k = 4$ 代数证明。}
-对素因子情形的 $k = 4$，定理~\ref{thm:parity-lock} 完全消除了 $3{,}145$ 节点的搜索树。若 $d_1 > 1$，则 $m \ge 9$ 与 $6 \mid m$ 迫使 $m \ge 12$，但 $d_i \ge 5, 11, 17, 23$ 给出 $P/D \le \frac{11}{5}\cdot\frac{23}{11}\cdot\frac{35}{17}\cdot\frac{47}{23} < 19.36 < 24 \le 2m$，立即矛盾。若 $d_1 = 1$，则 $m > 12$ 与 $m \equiv 2 \pmod{6}$ 迫使 $m \ge 14$；当 $d_2 \ge 11$ 时 $P/D < 26.4 < 28$，迫使 $d_2 = 5$ 且 $m = 14$，此时方程化简为 $4d_3 d_4 = 33(d_3+d_4)+16$。若 $d_3 \ge 17$ 则 $4d_3 d_4 \ge 68d_4 > 33(d_3+d_4)+16$，迫使 $d_3 = 11$ 并导出 $11d_4 = 379$，无整数解。定理~\ref{thm:parity-lock} 与上述零搜索证明均已在 \texttt{lean/ParityLock.lean} 中形式化。
+\paragraph{零搜索 $k = 4$ 与 $k = 6$ 空集。}
+对素因子 $k = 4$，定理~\ref{thm:parity-lock} 完全消除搜索树（\texttt{lean/ParityLock.lean} 中的 \texttt{k4\_carmichael\_empty\_zero\_search}）。对 $k = 6$，搜索空间坍缩至 $d_1 \in \{5, 11\}, m = 36$ 与 $d_1 = 1, m \in \{50, 56\}$；\texttt{rust/verify\_k6\_parity\_lock.rs} 认证全部 $3{,}942{,}982$ 个素节点（及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）均为零解。
 
-\paragraph{定理~\ref{thm:k6}（$k = 6$，Carmichael）。}
-当 $k = 6$（$2^{k-1} = 32$）时，定理~\ref{thm:parity-lock} 将搜索空间急剧压缩：
-\begin{itemize}
-\item \emph{$d_1 > 1$ 情形：} $6 \mid m$ 与 $m \ge 33$ 迫使 $m \ge 36$，而 $d_i \ge 5,11,17,23,29,35$ 给出 $P/D < 79.88$，故唯一可能为 $m = 36$；且 $d_1 \ge 17$ 时 $P/D < 71.04 < 72 = 2m$，仅余 $d_1 \in \{5, 11\}$。
-\item \emph{$d_1 = 1$ 情形：} $P > 3 \cdot 2^5 D = 96D$ 迫使 $m \ge 49$，而 $P/D < 118.13$ 迫使 $m \le 59$，结合 $m \equiv 2 \pmod{6}$ 仅余 $m \in \{50, 56\}$。
-\end{itemize}
-运行零浮点 Rust 验证器 \texttt{rust/verify\_k6\_parity\_lock.rs}（带溢出检查的 \texttt{u128} 算术），在全部允许分支上共遍历 $3{,}942{,}982$ 个素节点（$d_1=1$ 对应 $m=38,44,50,56$ 分别为 $1,1,3{,}046,45$；$d_1=5, m=36$ 为 $3{,}939{,}884$；$d_1=11, m=36$ 为 $5$），发现零个解；即使去掉素性过滤（仅保留 $d_i \equiv 5 \pmod{6}$），全部 $1{,}970{,}668{,}299$ 个节点依然为零解。
+\section{全奇数 $k$ 奇偶锁定与 $k = 7$ 前沿}
 
-\section{对偶 Lucas--Carmichael 对称性破缺}
+尽管奇数 $k$ 允许出现偶数 $d_i$（如 $561$ 与 $6601$），但在模 $8$ 与模 $3$ 下依然存在强结构约束。
 
-奇无平方因子合数 $n = p_1 \cdots p_k$ 称为 \emph{Lucas--Carmichael 数} \cite{Williams1977}，如果对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$。记 $p_i + 1 = 2e_i$（$p_i = 2e_i - 1$，$e_i \ge 2$），则极小非循环对偶条件要求 $e_i$ 两两互素且
-\begin{equation}\label{eq:lucas}
-\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
-\end{equation}
+\begin{proof}[定理~\ref{thm:odd-lock} 的证明]
+设 $k \ge 3$ 为奇数，$c = \#\{i : d_i \equiv 3 \pmod{4}\}$。
 
-从 $+1$ 到 $-1$ 的符号翻转打破了两类问题的对称性。在 Carmichael 情形下，$(2d_i+1)/d_i > 2$ 迫使 $m > 2^{k-1}$ 指数增长；而在 Lucas--Carmichael 情形下，$(2e_i - 1)/e_i < 2$ 将不等式反转为
-\[
-1 \le m \le 2^{k-1} - 1,
-\]
-且单调性反转：$g(e) = (2e - 1)/e = 2 - 1/e$ 在 $\mathbb{Z}_{\ge 2}$ 上严格\emph{递增}。
+\emph{情形~(A)（全奇 $d_i$）：} 对奇数 $d$，当 $d \equiv 1 \pmod{4}$ 时 $2d+1 \equiv 3 \pmod{8}$，当 $d \equiv 3 \pmod{4}$ 时 $2d+1 \equiv -1 \pmod{8}$。于是 $D \equiv 3^c \pmod{4}$ 且 $P \equiv 3^{k-c}(-1)^c \pmod{8}$。因 $k$ 为奇数，$c$ 为偶时 $P-1 \equiv 2 \pmod{8}$、$D \equiv 1 \pmod{4}$；$c$ 为奇时 $P-1 \equiv 6 \pmod{8}$、$D \equiv 3 \pmod{4}$。两种情形同除以 $2$ 均给出 $m \equiv 1 \pmod{4}$。
 
-对任意前缀 $(e_1,\dots,e_j)$，记 $E_j = \prod_{i=1}^j e_i$、$P_j = \prod_{i=1}^j (2e_i - 1)$，则严格前缀界变为 $m E_j < 2^{k-1-j} P_j$，在 $j = k - 1$ 处末项唯一确定为
-\[
-2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
-\]
-当 $k = 3$ 时，$m \in \{1, 2, 3\}$，且 $g(e_1) g(e_1+1) g(e_1+2) < 2m \le 6$ 迫使 $e_1 \le 4$（在 $e_1 = 5$ 处 $9 \cdot 11 \cdot 13 = 1287 \ge 1260 = 6 \cdot 5 \cdot 6 \cdot 7$）。Rust 穷举仅需检查 $2$ 个素且互素的 $e_2$ 节点，即认证 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$）是唯一的极小非循环 3 因子 Lucas--Carmichael 数。
+\emph{情形~(B1) 与 (B2)（恰一个偶数 $d_e$）：} 其余 $k-1$ 个奇数之积满足 $\prod_{i \ne e}(2d_i+1) \equiv 1 + 4(c \bmod 2) \pmod{8}$。当 $d_e \equiv 2 \pmod{4}$ 时 $2d_e+1 \equiv 5 \pmod{8}$，故 $4m \equiv P-1 \equiv 4(1+c) \pmod{8}$，即 $m \equiv c+1 \pmod{2}$；当 $d_e \equiv 0 \pmod{4}$ 时 $8 \mid 2mD$ 而 $P-1 \equiv 4(c \bmod 2) \pmod{8}$，迫使 $c$ 为偶数。
 
-然而当 $k = 4$ 时，对偶族并不为空，至少存在如下两个解：
-\begin{align*}
-30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657, & e &= (7, 12, 31, 829), & 2\prod e_i &= 4{,}317{,}432, & m &= 7,\\
-193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327, & e &= (7, 9, 331, 664), & 2\prod e_i &= 27{,}692{,}784, & m &= 7.
-\end{align*}
-两个见证解均已在纯内核 Lean~4 中完成机器验证（\texttt{witness\_lucas\_30222023}、\texttt{witness\_lucas\_193849487}），并由 Rust 独立复核。
+\emph{模 3 与模 12 锁定：} 当所有 $d_i \equiv 2 \pmod{3}$ 时，$P \equiv 2^k \equiv 2 \pmod{3}$ 且 $2D \equiv 1 \pmod{3}$，得 $m \equiv 1 \pmod{3}$；当 $d_1 = 1$ 且 $d_i \equiv 2 \pmod{3}$（$i \ge 2$）时，$P-1 \equiv 2 \pmod{3}$ 且 $2D \equiv 2 \pmod{3}$，同样得 $m \equiv 1 \pmod{3}$。结合情形~(A) 即得 $m \equiv 1 \pmod{12}$。
 
-直觉上，这种不对称性源于乘子 $m$ 在 Lucas--Carmichael 情形下受限于 $2^{k-1}-1$ 以下的固定余量窗口，小因子 $e_i$ 容易吸收亏缺；而在 Carmichael 情形下，$m \ge 2^{k-1}+1$ 必须仅依靠两两互素整数的快速衰减增量 $1/d_i$ 跨越 $2^{k-1}$。
+\emph{$k = 7$ 坍缩：} 由 $m > 64$ 与 $m \equiv 1 \pmod{12}$ 得 $m \ge 73$。对 $d_1 \ge 17$，$(17,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 71.72 < 73$（不依赖素性）；对 $d_1 \ge 11$，由 $2 \cdot 17 + 1 = 35$ 非素数排除 $d_2 = 17$，$(11,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 72.84 < 73$；对 $d_1 = 5$，$(5,11,17,23,29,35,41)$ 给出 $P/(2D) \approx 80.85 < 85$，锁死 $m = 73$；对 $d_1 = 1$，引理~\ref{lem:prefix}(a) 给出 $m > 2^5 \cdot 3 = 96$，结合 $P/(2D) < 121$ 锁死 $m \in \{97, 109\}$。
+\end{proof}
 
-\section{形式化与验证边界}
-
-我们严格区分由 Lean~4 内核 \cite{deMouraUllrich2021}（与 \cite{Su2026} 中基于 \texttt{Mathlib4} 的 Carmichael 数与 $561$ 形式化工作形成对比）机器检验的内容与由独立编译的 Rust 验证器认证的内容。表~\ref{tab:verification} 给出了精确边界。
+上述全部锁定与坍缩定理已在 \texttt{lean/OddParityLock.lean} 中机器证明。零浮点 Rust 验证器 \texttt{rust/verify\_k7\_mod12\_lock.rs}（精确 \texttt{U256} 边界，$7/7$ 负向篡改拒绝）的认证结果见表~\ref{tab:k7}。
 
 \begin{table}[htbp]
 \centering
-\caption{Lean~4（\texttt{v4.37.1}，仅依赖 \texttt{Init}）与 Rust（\texttt{1.100.1}，零浮点）的精确验证边界。}
+\caption{$k = 7$ 全奇且 $3 \nmid D$ 子族（$m \equiv 1 \pmod{12}$）的零浮点 Rust 认证结果。}
+\label{tab:k7}
+\footnotesize
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$d_1$ & $m$ & 节点数 & 叶检验数 & 耗时 & 状态 \\
+\midrule
+$5$ & $73$ & $3{,}192{,}596$ & $3{,}189{,}623$ & $5.55\,\mathrm{s}$ & 穷举完毕（零解） \\
+$1$ & $73, 85$ & 各 $1$ & $0$ & $< 1\,\mathrm{ms}$ & 穷举完毕 / 已由 $m > 96$ 排除 \\
+$1$ & $109$ & $6{,}851$ & $6{,}677$ & $< 1\,\mathrm{ms}$ & 穷举完毕（零解） \\
+$1$ & $97$ & $5$ & $0$ & $< 1\,\mathrm{ms}$ & 开放（\texttt{u128} 溢出；余量 $97-96=1$） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{$k = 7$ 开放前沿的诚实界定。}
+Lean~4 与 Rust 结合已无条件证空 $k = 7$ 全奇且 $3 \nmid D$ 下全部 $p_1 \ge 5$（$d_1 > 1$）分支，并将 $p_1 = 3$ 压缩至唯一开放单点 $(d_1, m) = (1, 97)$（边界余量 $1$ 诱发双指数增长，5 节点即超出 \texttt{u128}）。在全奇且 $3 \nmid D$ 子族之外，一般 $k = 7$ 包含 $327$ 组允许的 $(d_1, m)$（$p_1 \in [3, 419], m \in [65, 167]$），其低 $m$ 分支（$m \in [65, 75]$）的二元双曲分解规模达 $143$--$284$ 比特，需要高精度 ECM/SIQS 与分布式算力，而非单核 \texttt{u128} 穷举。
+
+\section{对偶 Lucas--Carmichael 对称性破缺（$k \le 5$）}
+
+奇无平方因子合数 $n = p_1 \cdots p_k$ 称为 \emph{Lucas--Carmichael 数} \cite{Williams1977}，若对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$。记 $p_i + 1 = 2e_i$（$e_i \ge 2$），则极小非循环对偶条件要求 $e_i$ 两两互素且
+\begin{equation}\label{eq:lucas}
+\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
+\end{equation}
+符号翻转使乘子界反转为 $1 \le m \le 2^{k-1} - 1$，单调性反转为 $g(e) = 2 - 1/e$ 严格递增，前缀界与终端式分别为 $m E_j < 2^{k-1-j} P_j$ 与 $2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1$。
+
+独立零浮点 Rust 验证器 \texttt{rust/verify\_lucas\_carmichael\_sibling.rs}（$9/9$ 负向篡改拒绝、$3/3$ 见证解复核）完成了定理~\ref{thm:lucas} 的 $k \le 5$ 穷举分类：
+\begin{itemize}
+\item $k = 3$（$1 \le m \le 3$）：$8$ 节点，$1$ 次叶检验，耗时 $< 1\,\mathrm{ms}$ $\implies$ 唯一解 $2015 = 5 \cdot 13 \cdot 31$（$m = 3$）。
+\item $k = 4$（$1 \le m \le 7$）：$146$ 节点，$59$ 次叶检验，耗时 $< 1\,\mathrm{ms}$ $\implies$ \emph{精确}解集 $\{30{,}222{,}023,\; 193{,}849{,}487\}$（均为 $m = 7$）。
+\item $k = 5$（$1 \le m \le 15$）：$157{,}876$ 节点，$91{,}592$ 次叶检验，耗时 $312\,\mathrm{ms}$ $\implies$ 零解。
+\end{itemize}
+全部三个见证解均已在 Lean~4 中机器证明。由于 $a = -1$ 不存在模 $6$ 奇偶锁定，$k = 6$ 仍为开放情形。
+
+\section{形式化与验证边界}
+
+我们严格区分由 Lean~4 内核 \cite{deMouraUllrich2021}（与 \cite{Su2026} 中基于 \texttt{Mathlib4} 的 Carmichael 数与 $561$ 形式化形成对比）机器检验的定理与由独立零浮点 Rust 验证器认证的计算结果。表~\ref{tab:verification} 给出了精确边界。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4（\texttt{v4.37.1}，仅依赖 \texttt{Init}，$30$ 条定理）与 Rust（\texttt{1.100.1}，零浮点）的精确验证边界。}
 \label{tab:verification}
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.26\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
 \toprule
 命题 / 组件 & 验证层级 & 精确标识符 / 认证范围 \\
 \midrule
-试除法素性可靠性 & Lean~4 内核 & \texttt{isPrimeBool\_sound} \\
-一般代数约化引理 & Lean~4 内核 & \texttt{terminal\_linear\_identity}、\texttt{prefix\_strict\_bound}、\texttt{m\_gt\_two\_pow\_k\_sub\_one}、\texttt{ratio\_dec} \\
-$k=3$ Carmichael 分类（$\{561, 6601\}$） & Lean~4 内核 + Rust & \texttt{k3\_carmichael\_classification}、\texttt{witness\_561}、\texttt{witness\_6601}；Rust 复核 \texttt{[561, 6601]} \\
-$k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k4\_primality\_free\_empty}（$\mathbb{Z}_{\ge 1}$ 中无解）；Rust 检查 $3{,}145$ 个互素 $d_3$ 节点 \\
-全偶数 $k$ 奇偶锁定与零搜索 $k=4$ & Lean~4 内核 & \texttt{even\_k\_all\_odd}、\texttt{even\_k\_no\_mod3\_zero}、\texttt{even\_k\_gcd\_six\_eq\_one}、\texttt{even\_k\_quotient\_even}、\texttt{even\_k\_prime\_mod6\_five}、\texttt{even\_k\_quotient\_mod6\_gt1}、\texttt{even\_k\_quotient\_mod6\_eq1}、\texttt{k4\_carmichael\_empty\_zero\_search} \\
-$k=5$ Carmichael 空集 & 仅 Rust 验证器 & $422{,}673$ 个素 $d_4$ 节点下零解（$d_1 \le 39$，$m \ge 17$） \\
-$k=6$ Carmichael 空集 & Rust 验证器 + Lean~4 奇偶锁定 & $3{,}942{,}982$ 个素节点零解（无素性模 6 锁定 $1{,}970{,}668{,}299$ 节点零解） \\
-$k=3$ Lucas--Carmichael 唯一性（$\{2015\}$） & Rust + Lean~4 见证 & Rust 认证唯一性（$2$ 个素互素 $e_2$ 节点）；Lean~4 证明 \texttt{witness\_lucas\_2015} \\
-$k=4$ Lucas--Carmichael 见证解 & Lean~4 内核 + Rust & \texttt{witness\_lucas\_30222023}、\texttt{witness\_lucas\_193849487} \\
-负向篡改测试（4/4 拒绝） & Rust 验证器 & 拒绝 $1105$（$\delta=4$）、$1729$（$\delta=9$）、$627$（非 Carmichael）、$561$（非 Lucas--Carmichael） \\
+核心约化与试除素性可靠性 & Lean~4 内核 & \texttt{isPrimeBool\_sound}、\texttt{terminal\_linear\_identity}、\texttt{prefix\_strict\_bound}、\texttt{m\_gt\_two\_pow\_k\_sub\_one}、\texttt{ratio\_dec} \\
+前缀 $Q$-间隔与多项式族无解 & Lean~4 内核 & \texttt{prefix\_tail\_gap\_gt\_one}、\texttt{strict\_prefix\_gap}、\texttt{fixed\_k\_prefix\_upper\_bound}、\texttt{asymptotic\_family\_no\_go}（\texttt{PolynomialNoGo.lean}） \\
+$k=3$ 分类与 $k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k3\_carmichael\_classification}、\texttt{witness\_561}、\texttt{witness\_6601}、\texttt{k4\_primality\_free\_empty}（$3{,}145$ 节点） \\
+全偶数 $k$ 奇偶锁定与零搜索 $k=4$ & Lean~4 内核 & $7$ 条偶 $k$ 锁定定理 + \texttt{k4\_carmichael\_empty\_zero\_search}（\texttt{ParityLock.lean}） \\
+全奇数 $k$ 模 8/3/12 锁与 $k=7$ 坍缩 & Lean~4 内核 & $7$ 条奇 $k$ 锁定定理 + $4$ 条 $k=7$ 坍缩定理（\texttt{OddParityLock.lean}，$d_1=1$ 收紧至 $m \in \{97, 109\}$） \\
+$k=5, 6$ Carmichael 空集 & Rust + Lean~4 锁定 & $k=5$：$422{,}673$ 素节点；$k=6$：$3{,}942{,}982$ 素节点（$1{,}970{,}668{,}299$ 模 6 节点），零解 \\
+$k=7$ 全奇且 $3 \nmid D$ 分支 & Rust + Lean~4 锁定 & $(5,73)$：$3{,}192{,}596$ 节点零解；$(1,109)$：$6{,}851$ 节点零解；$(1,97)$ 开放（\texttt{u128} 溢出） \\
+$k \le 5$ Lucas--Carmichael 分类 & Rust + Lean~4 见证 & $k=3$：$\{2015\}$；$k=4$：$\{30{,}222{,}023, 193{,}849{,}487\}$；$k=5$：空（$157{,}876$ 节点）；Lean~4 证全 $3$ 见证解 \\
+负向篡改测试 & Rust 验证器 & $4/4$（$k \le 5$）、$7/7$（$k=7$ 模 12）与 $9/9$（$a=-1$）非法扰动全部拦截 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Lean~4 审计。}
-\texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\texttt{ParityLock.lean}、\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build} 零警告构建。\texttt{Statement.lean} 中的纯命题规范由 \texttt{Verify.lean} 绑定校验，全部审计定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+\texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\texttt{ParityLock.lean}、\texttt{PolynomialNoGo.lean}、\texttt{OddParityLock.lean}、\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build}（$25$ 任务）零警告构建，全部 $30$ 条定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
 \paragraph{Rust 审计。}
-验证器 \texttt{rust/\allowbreak{}verify\_minimally\_noncyclic.rs}（$k \le 5$ 与 Lucas--Carmichael）与 \texttt{rust/\allowbreak{}verify\_k6\_parity\_lock.rs}（$k = 6$）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，全部采用带溢出检查的 \texttt{u128} 整数算术，在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。
+{\sloppy 四个独立验证器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256} 算术并显式断言确定性 12 基 Miller--Rabin 上界（$n < 3.317 \times 10^{24}$），在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。\par}
 
 所有源码与验证脚本归档于 \url{\RepoURL}。
 
 \section{开放猜想}
 
-$k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果表明，埃及分数和式 \eqref{eq:egyptian} 很难在整数性与两两互素性约束下同时成立。
+$k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果，连同无条件多项式族无解定理及 $k = 7$ 全奇且 $3 \nmid D$ 子族的坍缩，支持如下猜想。
 
 \begin{conjecture}[极小非循环 Carmichael 数]\label{conj:main}
 在所有 $k \ge 3$ 中，$561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 是仅有的极小非循环 Carmichael 数。
@@ -354,7 +342,7 @@ $k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果表明，埃�
 \[
 \lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
 \]
-解决上述任一问题均需在固定 $k$ 分支定界之外建立针对两两互素 $d_i$ 的新整除障碍。
+解决上述任一问题均需在固定 $k$ 分支定界与模奇偶锁定之外建立新的整除障碍。
 
 \begin{thebibliography}{10}
 

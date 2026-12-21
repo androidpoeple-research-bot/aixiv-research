@@ -18,7 +18,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 6, Even-k Parity Lock, and Pure-Kernel Lean 4 Verification},
+  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 6, Parity Locks, Polynomial Family No-Go, and Pure-Kernel Lean 4 Verification},
   pdfauthor={MingKai Su}
 }
 
@@ -36,8 +36,8 @@
 \newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
 
 \title{Minimally Non-Cyclic Carmichael Numbers:\\
-Complete Classification for $k \le 6$, Even-$k$ Parity Lock,\\
-and Pure-Kernel Lean 4 Verification}
+Complete Classification for $k \le 6$, Parity Locks,\\
+Polynomial Family No-Go, and Pure-Kernel Lean 4 Verification}
 
 \author{MingKai Su\\
 \small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
@@ -53,7 +53,7 @@ Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree c
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We further establish an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock}: for every even $k \ge 2$, any pairwise-coprime solution satisfies $\gcd(d_i, 6) = 1$ and $2 \mid m$ (primality-free); when every $2d_i+1$ is prime, every $d_i > 1$ satisfies $d_i \equiv 5 \pmod{6}$ ($p_i \equiv 11 \pmod{12}$), with $6 \mid m$ for $d_1 > 1$ and $m \equiv 2 \pmod{6}$ for $d_1 = 1$. This collapses $k = 4$ Carmichael emptiness to a zero-search algebraic proof and collapses $k = 6$ to $d_1 \in \{1, 5, 11\}$. Combining these locks with branch-and-bound, we classify all minimally non-cyclic Carmichael numbers for $k \le 6$: $k = 3$ yields only $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; $k = 4$ has no solutions in $\mathbb{Z}_{\ge 1}$ even without primality; $k = 5$ has no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified); and $k = 6$ has no Carmichael solutions ($3{,}942{,}982$ prime nodes and $1{,}970{,}668{,}299$ mod-6-locked nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the all-even-$k$ Mod-4 + Mod-3 Parity Lock, the zero-search $k = 4$ algebraic proof, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, with pure-\texttt{Prop} specifications in \texttt{Statement.lean} bound via \texttt{Verify.lean}); $k = 5$ and $k = 6$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by standalone zero-float Rust verifiers.
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix gap $m D_r \ge 2^{k-1-r} P_r + 1$, and a linear terminal identity that eliminates $d_k$ without search, we prove both fixed-$k$ finiteness (even without primality) and an unconditional \emph{Asymptotic / Polynomial Family No-Go Theorem}: no fixed prefix $p_1,\dots,p_r$ combined with $k-r \ge 1$ uniformly growing sequences (in particular, no Dickson/Schinzel/Chernick polynomial family of any degree) can produce infinitely many solutions. We establish modular parity locks for both parities of $k$: an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock} collapsing $k = 4$ Carmichael emptiness to a zero-search algebraic proof and $k = 6$ to $d_1 \in \{1, 5, 11\}$, and an all-odd-$k$ \emph{Mod-8, Mod-3, and Mod-12 Parity Lock} showing that all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$. At $k = 7$, this odd-$k$ lock unconditionally rules out all $d_1 \ge 11$, collapses $d_1 = 5$ to $m = 73$ (certified empty across $3{,}192{,}596$ nodes), and collapses $d_1 = 1$ to $m \in \{97, 109\}$ (with $m = 109$ certified empty across $6{,}851$ nodes, leaving $(d_1, m) = (1, 97)$ as the sole open boundary-margin point in the all-odd, $3 \nmid D$ subfamily). Overall, for $k \le 6$, the only minimally non-cyclic Carmichael numbers are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$. For the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, we exhaustively classify $k \le 5$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, $k = 4$ has exactly two solutions ($30{,}222{,}023$ and $193{,}849{,}487$), and $k = 5$ has zero solutions ($157{,}876$ nodes). All $30$ core algebraic, parity-lock, polynomial no-go, $k \le 4$ classification/emptiness, $k = 7$ collapse, and witness theorems are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, \texttt{Statement.lean}/\texttt{Verify.lean} separation); $k = 5, 6$, $k = 7$ mod-12 branches, $k \le 5$ Lucas--Carmichael classification, and negative tamper tests are certified by standalone zero-float Rust verifiers.
 \end{abstract}
 
 \section{Introduction}
@@ -92,8 +92,20 @@ We consider the Diophantine equation
 \end{equation}
 in positive integers $d_1,\dots,d_k, m$. A minimally non-cyclic Carmichael number with $k$ prime factors is precisely a solution to \eqref{eq:main} in which every $p_i = 2d_i + 1$ is prime.
 
-\begin{theorem}[Fixed-$k$ finiteness]\label{thm:finiteness}
-For every fixed integer $k \ge 3$, equation \eqref{eq:main} has only finitely many solutions $(d_1,\dots,d_k,m)$ in positive integers, even without requiring $2d_i + 1$ to be prime. In particular, there are only finitely many minimally non-cyclic Carmichael numbers with $\omega(n) = k$.
+\begin{theorem}[Fixed-$k$ finiteness and asymptotic / polynomial family no-go]\label{thm:finiteness}
+Let $k \ge 2$ be fixed.
+\begin{enumerate}
+\item For every prefix $d_1,\dots,d_r \ge 1$ ($0 \le r < k$) with $P_r = \prod_{i=1}^r (2d_i+1)$ and $D_r = \prod_{i=1}^r d_i$, any integer solution to \eqref{eq:main} (even without primality or coprimality) satisfies the strict integer gap
+\begin{equation}\label{eq:strict-gap}
+m D_r \ge 2^{k-1-r} P_r + 1,
+\end{equation}
+and if $d_{\min} = \min_{r < j \le k} d_j$, then
+\begin{equation}\label{eq:prefix-ub}
+(2d_{\min} + 1)^{k-r} \cdot (2^{k-1-r} P_r) > (2d_{\min})^{k-r} \cdot (2^{k-1-r} P_r + 1).
+\end{equation}
+\item \emph{(Fixed-$k$ finiteness)} For every $k \ge 3$, equation \eqref{eq:main} has only finitely many positive integer solutions, even without requiring $2d_i + 1$ to be prime.
+\item \emph{(Unconditional polynomial / asymptotic family no-go)} Fix $0 \le r < k$, constant odd integers $p_1,\dots,p_r \ge 3$, and any family of sequences $d_{r+1}(s),\dots,d_k(s) \ge 1$ such that $\min_{r < j \le k} d_j(s) \to \infty$ as $s \to \infty$. Then there exists $S_0$ such that for all $s \ge S_0$, no integer $m$ solves \eqref{eq:main}. In particular, no tuple of polynomials $p_1(t),\dots,p_k(t) \in \mathbb{Q}[t]$ with $r$ constants and $k-r \ge 1$ nonconstant polynomials (of any degrees) can yield infinitely many solutions.
+\end{enumerate}
 \end{theorem}
 
 \begin{theorem}[Complete $k = 3$ classification]\label{thm:k3}
@@ -125,21 +137,41 @@ Let $k \ge 2$ be even and let $(d_1,\dots,d_k,m)$ solve \eqref{eq:main}.
 There are no minimally non-cyclic $6$-factor Carmichael numbers. Under Theorem~\ref{thm:parity-lock}, the entire search collapses to $d_1 = 1$ ($m \in \{50, 56\}$) and $d_1 \in \{5, 11\}$ ($m = 36$), yielding zero solutions across $3{,}942{,}982$ prime nodes (and zero solutions across $1{,}970{,}668{,}299$ mod-6-locked nodes without primality filtering).
 \end{theorem}
 
+\begin{theorem}[Odd-$k$ Mod-8, Mod-3, and Mod-12 Parity Locks and $k = 7$ Collapse]\label{thm:odd-lock}
+Let $k \ge 3$ be odd and let $(d_1,\dots,d_k,m)$ solve \eqref{eq:main}. Write $c := \#\{i : d_i \equiv 3 \pmod{4}\}$.
+\begin{enumerate}
+\item \emph{(2-adic locks)}
+\begin{enumerate}
+\item[(A)] If all $d_i$ are odd, then $m \equiv 1 \pmod{4}$.
+\item[(B1)] If one $d_e \equiv 2 \pmod{4}$ and all other $d_i$ are odd, then $m \equiv c + 1 \pmod{2}$ (i.e., $m$ is odd iff $c$ is even).
+\item[(B2)] If one $d_e \equiv 0 \pmod{4}$ and all other $d_i$ are odd, then $c$ must be even.
+\end{enumerate}
+\item \emph{(3-adic and Mod-12 locks)} If either $d_i \equiv 2 \pmod{3}$ for all $i$, or $d_1 = 1$ and $d_i \equiv 2 \pmod{3}$ for all $i \ge 2$ (which holds for all prime-factor solutions with $3 \nmid D$), then $m \equiv 1 \pmod{3}$. Combined with Case~(A), all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$.
+\item \emph{($k = 7$ all-odd, $3 \nmid D$ collapse and certification)} For $k = 7$ with all $d_i$ odd, $3 \nmid D$, and $p_i = 2d_i + 1$ prime:
+\begin{itemize}
+\item No solution exists with $d_1 \ge 11$ (and for $d_1 \ge 17$, emptiness holds without primality).
+\item For $d_1 = 5$ ($p_1 = 11$), necessarily $m = 73$, and exhaustive zero-float Rust certification inspects $3{,}192{,}596$ nodes ($3{,}189{,}623$ leaf checks) with zero solutions. Hence the entire $d_1 > 1$ ($p_1 \ge 5$) all-odd, $3 \nmid D$ subfamily at $k = 7$ is empty.
+\item For $d_1 = 1$ ($p_1 = 3$), Theorem~\ref{thm:finiteness} forces $m > 96$, collapsing $m$ to $\{97, 109\}$. Exhaustive Rust certification rules out $m = 109$ ($6{,}851$ nodes, zero solutions), leaving $(d_1, m) = (1, 97)$ (boundary margin $m d_1 - 32 p_1 = 1$) as the sole open point in the all-odd, $3 \nmid D$ subfamily.
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
 We also examine the dual family of \emph{Lucas--Carmichael numbers} \cite{Williams1977} (see also \cite{Wright2018} for broader Carmichael analogues), namely odd squarefree composites $n = p_1 \cdots p_k$ satisfying $(p_i + 1) \mid (n + 1)$ for all $i$. Writing $p_i + 1 = 2e_i$ ($e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and $2e_1 \cdots e_k \mid (n + 1)$.
 
-\begin{theorem}[Lucas--Carmichael symmetry breaking]\label{thm:lucas}
+\begin{theorem}[Lucas--Carmichael symmetry breaking and complete $k \le 5$ classification]\label{thm:lucas}
 Among minimally non-cyclic Lucas--Carmichael numbers:
 \begin{enumerate}
-\item For $k = 3$, the unique solution is $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$).
-\item For $k = 4$, at least two solutions exist:
+\item For $k = 3$, the unique solution is $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$; $8$ search nodes).
+\item For $k = 4$, there are \emph{exactly} two solutions ($146$ search nodes, $59$ leaf checks):
 \begin{align*}
 30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657 && (e = (7,12,31,829),\ m = 7),\\
 193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
 \end{align*}
+\item For $k = 5$, there are zero solutions ($157{,}876$ search nodes, $91{,}592$ leaf checks).
 \end{enumerate}
 \end{theorem}
 
-\section{Egyptian-Fraction Reduction and Prefix Bounds}
+\section{Egyptian-Fraction Reduction, Prefix Gap, and Polynomial No-Go}
 
 Expanding the left-hand side of \eqref{eq:main} and dividing both sides by $2 d_1 \cdots d_k$ produces an exact Egyptian-fraction equation.
 
@@ -156,28 +188,22 @@ Expanding the product gives
 \[
 \prod_{i=1}^k (2d_i + 1) - 1 = 2^k \prod_{i=1}^k d_i + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-|S|} \prod_{j \notin S} d_j,
 \]
-where the $S = \{1,\dots,k\}$ term $+1$ cancels with $-1$. Dividing by $2 \prod_{i=1}^k d_i$ yields
-\[
-\frac{\prod_{i=1}^k (2d_i + 1) - 1}{2 \prod_{i=1}^k d_i} = 2^{k-1} + \sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} \frac{2^{k-1-|S|}}{\prod_{i \in S} d_i}.
-\]
-Setting this equal to $m$ gives \eqref{eq:egyptian}. For $k \ge 2$, the sum contains at least one strictly positive term (e.g., $S = \{1\}$), so $m > 2^{k-1}$.
+where the $S = \{1,\dots,k\}$ term $+1$ cancels with $-1$. Dividing by $2 \prod_{i=1}^k d_i$ yields \eqref{eq:egyptian}. For $k \ge 2$, the sum contains at least one strictly positive term, so $m > 2^{k-1}$.
 \end{proof}
 
-In Lean~4, the lower bound $m > 2^{k-1}$ is proved directly in integer form without rationals as \texttt{m\_gt\_two\_pow\_k\_sub\_one}, via \texttt{primeProd\_ge\_plus\_two}: $\prod_{i=1}^k (2d_i+1) \ge 2^k \prod_{i=1}^k d_i + 2$ for $k \ge 2$.
-
-For any prefix $(d_1,\dots,d_j)$ with $1 \le j < k$, set
+For any prefix $(d_1,\dots,d_r)$ with $0 \le r < k$ and tail $(d_{r+1},\dots,d_k)$ of length $t = k - r \ge 1$, set
 \[
-D_j := \prod_{i=1}^j d_i, \qquad P_j := \prod_{i=1}^j (2d_i + 1).
+D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathrm{tail}} := \prod_{i=r+1}^k d_i, \quad P_{\mathrm{tail}} := \prod_{i=r+1}^k (2d_i + 1).
 \]
 
-\begin{lemma}[Strict prefix asymptote and linear terminal identity]\label{lem:prefix}
+\begin{lemma}[Strict prefix gap and linear terminal identity]\label{lem:prefix}
 Suppose $(d_1,\dots,d_k,m)$ satisfies \eqref{eq:main} with $k \ge 2$.
 \begin{enumerate}
-\item[(a)] For every prefix length $1 \le j < k$,
+\item[(a)] For every $0 \le r < k$, we have $P_r (P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}}) > 1$, and consequently
 \begin{equation}\label{eq:prefix}
-2^{k-1-j} P_j < m D_j, \qquad\text{equivalently}\qquad m > 2^{k-1-j} \prod_{i=1}^j \frac{2d_i + 1}{d_i}.
+2^{k-1-r} P_r < m D_r \qquad\text{(i.e., } m D_r \ge 2^{k-1-r} P_r + 1\text{)}.
 \end{equation}
-\item[(b)] At $j = k - 1$, the terminal variable $d_k$ is uniquely determined by
+\item[(b)] At $r = k - 1$, the terminal variable $d_k$ is uniquely determined by
 \begin{equation}\label{eq:terminal}
 2\bigl(m D_{k-1} - P_{k-1}\bigr) d_k = P_{k-1} - 1,
 \end{equation}
@@ -186,169 +212,165 @@ with $m D_{k-1} - P_{k-1} \ge 1$.
 \end{lemma}
 
 \begin{proof}
-For (a), write \eqref{eq:main} as $P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1$. Since $j < k$ and every $d_i \ge 1$, we have $\prod_{i=j+1}^k (2d_i+1) > 2^{k-j} \prod_{i=j+1}^k d_i$ (as integers, at least $2^{k-j} \prod_{i=j+1}^k d_i + 1$). Multiplying by $P_j \ge 3$ gives
+For (a), observe that $P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}} = \prod_{i=r+1}^k (2d_i+1) - \prod_{i=r+1}^k (2d_i) \ge 1$. If $r = 0$, then $t = k \ge 2$ and $P_{\mathrm{tail}} - 2^k D_{\mathrm{tail}} \ge 3^2 - 2^2 = 5 > 1$; if $r \ge 1$, then $P_r \ge 3$, so $P_r (P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}}) \ge 3 > 1$. Since $2m D_r D_{\mathrm{tail}} = P_r P_{\mathrm{tail}} - 1$, it follows that
 \[
-2^{k-j} P_j \prod_{i=j+1}^k d_i + 1 < P_j \prod_{i=j+1}^k (2d_i+1) = 2m D_j \prod_{i=j+1}^k d_i + 1.
+2m D_r D_{\mathrm{tail}} - 2^t P_r D_{\mathrm{tail}} = P_r (P_{\mathrm{tail}} - 2^t D_{\mathrm{tail}}) - 1 > 0.
 \]
-Canceling $1$ and dividing by $2 \prod_{i=j+1}^k d_i$ yields \eqref{eq:prefix}.
-
-For (b), setting $j = k - 1$ gives $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$. Rearranging produces $2(m D_{k-1} - P_{k-1}) d_k = P_{k-1} - 1$, and part (a) ensures $m D_{k-1} - P_{k-1} \ge 1$.
+Dividing by $2 D_{\mathrm{tail}} > 0$ yields $m D_r > 2^{t-1} P_r$. Part (b) follows immediately by setting $r = k - 1$ in $P_{k-1}(2d_k + 1) = 2m D_{k-1} d_k + 1$.
 \end{proof}
-
-Lemma~\ref{lem:prefix} is formalized in \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean} as \texttt{prefix\_strict\_bound} and \texttt{terminal\_linear\_identity}.
 
 \begin{lemma}[Monotonicity]\label{lem:mono}
 The function $f(d) = (2d+1)/d = 2 + 1/d$ is strictly decreasing on $\mathbb{Z}_{\ge 1}$. Equivalently, for integers $1 \le a \le b$, we have $(2b+1)a \le (2a+1)b$.
 \end{lemma}
 
-\begin{proof}
-$(2a+1)b - (2b+1)a = b - a \ge 0$. (Formalized as \texttt{ratio\_dec}.)
-\end{proof}
-
 \begin{proof}[Proof of Theorem~\ref{thm:finiteness}]
-Fix $k \ge 3$. We proceed by induction on the prefix length $j \in \{0, 1, \dots, k-1\}$, showing that each prefix $(d_1,\dots,d_j,m)$ takes only finitely many values.
-
-At $j = 0$, Lemma~\ref{lem:egyptian} gives $m \ge 2^{k-1} + 1$. Since $d_i \ge d_1 + (i-1)$ for $1 \le i \le k$, Lemma~\ref{lem:mono} and \eqref{eq:main} yield
+Part~(1): Equation \eqref{eq:strict-gap} is Lemma~\ref{lem:prefix}(a). Writing $2m D_r D_{\mathrm{tail}} = P_r P_{\mathrm{tail}} - 1 < P_r P_{\mathrm{tail}}$ and applying Lemma~\ref{lem:mono} to each tail factor $d_j \ge d_{\min}$ gives
 \[
-2m < \prod_{i=1}^k \frac{2d_i + 1}{d_i} \le \prod_{i=0}^{k-1} \left(2 + \frac{1}{d_1 + i}\right).
+(2^{t-1} P_r + 1) \cdot (2d_{\min})^t \le m D_r \cdot (2d_{\min})^t < P_r \cdot 2^{t-1} (2d_{\min} + 1)^t,
 \]
-As $d_1 \to \infty$, the right-hand side decreases strictly to $2^k$, whereas $2m \ge 2^k + 2$. Hence $d_1$ is bounded above by an explicit constant depending only on $k$. For each such $d_1$, the same inequality bounds $m$ from above (since $2m < \prod_{i=0}^{k-1} (2 + 1/(1+i))$).
+which is \eqref{eq:prefix-ub}.
 
-Now assume $m$ and $(d_1,\dots,d_j)$ have been fixed for some $1 \le j < k - 1$, and let $r = k - j \ge 2$ be the number of remaining variables. Since $d_{j+t} \ge d_{j+1} + (t-1)$ for $1 \le t \le r$, Lemma~\ref{lem:mono} and \eqref{eq:main} give
-\[
-\frac{2m D_j}{P_j} < \prod_{t=1}^r \frac{2d_{j+t}+1}{d_{j+t}} \le \prod_{t=0}^{r-1} \left(2 + \frac{1}{d_{j+1} + t}\right).
-\]
-By Lemma~\ref{lem:prefix}(a), the integer gap $\Delta_j := m D_j - 2^{r-1} P_j$ satisfies $\Delta_j \ge 1$, so $2m D_j / P_j = 2^r + 2\Delta_j / P_j > 2^r$. As $d_{j+1} \to \infty$, the product on the right decreases strictly to $2^r$, so $d_{j+1}$ is bounded above by a finite constant depending only on $(k, m, d_1, \dots, d_j)$.
+Part~(2): Induct on $r = 0, 1, \dots, k-1$. At each step $r < k-1$, \eqref{eq:prefix-ub} forces $(1 + 1/(2d_{r+1}))^{k-r} > 1 + 1/(2^{k-1-r} P_r)$, bounding $d_{r+1}$ above in terms of $(k, r, P_r)$ since the left-hand side tends to $1$ as $d_{r+1} \to \infty$. At $r = k-1$, Lemma~\ref{lem:prefix}(b) determines $d_k$ uniquely.
 
-Finally, at $j = k - 1$, Lemma~\ref{lem:prefix}(b) determines $d_k$ uniquely as $d_k = (P_{k-1} - 1)/(2(m D_{k-1} - P_{k-1}))$. Thus only finitely many tuples $(d_1,\dots,d_k,m)$ exist.
+Part~(3): For fixed $k, r, P_r$, choose $B$ large enough that $(2B+1)^t (2^{t-1} P_r) \le (2B)^t (2^{t-1} P_r + 1)$ (such $B$ exists since $(1 + 1/(2B))^t \to 1$). Whenever $s \ge S_0$ satisfies $\min_{j > r} d_j(s) \ge B$, inequality \eqref{eq:prefix-ub} fails, so no integer $m$ can satisfy \eqref{eq:main}. In particular, any polynomial family $p_i(t) \in \mathbb{Q}[t]$ with positive leading coefficients has its nonconstant factors diverging uniformly, so at most finitely many parameter values $t$ can yield solutions.
 \end{proof}
 
-Note that the proof of Theorem~\ref{thm:finiteness} makes no use of primality of $2d_i + 1$ and no use of pairwise coprimality; it holds in full generality for all ordered integer tuples $1 \le d_1 < \dots < d_k$.
+{\sloppy All four steps of Theorem~\ref{thm:finiteness} are formalized in pure-kernel Lean~4 in \texttt{lean/PolynomialNoGo.lean} (\texttt{prefix\_tail\_gap\_gt\_one}, \texttt{strict\_prefix\_gap}, \texttt{fixed\_k\_prefix\_upper\_bound}, and \texttt{asymptotic\_family\_no\_go}). Note that this rules out all Dickson/Schinzel/Chernick-style polynomial constructions unconditionally, without assuming any prime-tuple hypothesis.\par}
 
-\section{Complete Classification for $k = 3, 4, 5$}
+\section{Complete Classification for $k = 3, 4, 5, 6$}
 
-The monotonicity bounds in the proof of Theorem~\ref{thm:finiteness} turn \eqref{eq:main} into a finite, exact integer branch-and-bound tree with no floating-point arithmetic.
+The monotonicity bounds in Theorem~\ref{thm:finiteness} turn \eqref{eq:main} into a finite, exact integer branch-and-bound tree with no floating-point arithmetic.
 
-\subsection{Exact Branch-and-Bound Bounds}
+\subsection{Exact Branch-and-Bound and $k = 3, 4, 5$}
 
 At depth $j$ with $r = k - j$ remaining variables and fixed $(m, d_1, \dots, d_j)$, any valid continuation must satisfy the integer inequality
 \begin{equation}\label{eq:bb}
 2m D_j \prod_{t=0}^{r-1} (d_{j+1} + t) < P_j \prod_{t=0}^{r-1} (2d_{j+1} + 2t + 1).
 \end{equation}
-By Lemma~\ref{lem:mono}, the ratio of the right-hand side to the left-hand side is strictly decreasing in $d_{j+1}$. Consequently, the moment \eqref{eq:bb} fails for a candidate value $d_{j+1} = a$, it fails for all $d_{j+1} \ge a$, providing a sound loop-termination criterion.
+By Lemma~\ref{lem:mono}, once \eqref{eq:bb} fails for $d_{j+1} = a$, it fails for all $d_{j+1} \ge a$.
 
-In the Lean~4 proof of Theorems~\ref{thm:k3} and~\ref{thm:k4}, we also establish explicit closed-form fuel bounds so that the checked Boolean search loops terminate unconditionally:
 \begin{itemize}
-\item For $k = 3$ ($m \ge 5$): since $13 \cdot 15 \cdot 17 = 3{,}315 \le 3{,}360 = 10 \cdot (6 \cdot 7 \cdot 8)$, \eqref{eq:bb} fails for all $d_1 \ge 6$, giving $d_1 \le 5$. The resulting upper bounds on $m = \lfloor ((2d_1+1)(2d_1+3)(2d_1+5)-1)/(2d_1(d_1+1)(d_1+2)) \rfloor$ are $m \le 8$ for $d_1 = 1$, $m \le 6$ for $d_1 = 2$, and $m = 5$ for $d_1 \in \{3,4,5\}$. At depth $j = 1$ ($r = 2$), expanding \eqref{eq:bb} yields $2(m d_1 - 2p_1) d_2 < 7p_1$ (\texttt{k3\_d2\_upper}), giving a finite fuel bound for $d_2$.
-\item For $k = 4$ ($m \ge 9$): since $33 \cdot 35 \cdot 37 \cdot 39 = 1{,}666{,}665 \le 1{,}674{,}432 = 18 \cdot (16 \cdot 17 \cdot 18 \cdot 19)$, \eqref{eq:bb} fails for all $d_1 \ge 16$, giving $d_1 \le 15$ (\texttt{k4\_d1\_bound}). At depth $j = 1$ ($r = 3$), expanding \eqref{eq:bb} gives $2(m d_1 - 4p_1) d_2 < 57 p_1$ (\texttt{k4\_d2\_upper}); at depth $j = 2$ ($r = 2$), it gives $2(m D_2 - 2P_2) d_3 < 7 P_2$ (\texttt{k4\_d3\_upper}).
-\item For $k = 5$ ($m \ge 17$): evaluating \eqref{eq:bb} at $d_1 = 39$ vs.\ $d_1 = 40$ gives $d_1 \le 39$ (certified by the Rust verifier).
+\item \textbf{Theorem~\ref{thm:k3} ($k = 3$).} Here $m \ge 5$ and \eqref{eq:bb} forces $d_1 \le 5$. Checking pairwise coprimality, integrality of $d_3$ from \eqref{eq:terminal}, $d_3 > d_2$, and primality of $2d_i+1$ yields exactly $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8), m = 7$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20), m = 5$). Both directions are machine-checked in Lean~4 (\texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}).
+\item \textbf{Theorem~\ref{thm:k4} ($k = 4$, primality-free).} Here $m \ge 9$ and \eqref{eq:bb} forces $d_1 \le 15$. Across all $3{,}145$ coprime $d_3$-nodes, no integer solution exists even without primality testing (\texttt{k4\_primality\_free\_empty} in Lean~4).
+\item \textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).} With primality enforced via deterministic $12$-base Miller--Rabin (exact for $n < 3.317 \times 10^{24}$), the zero-float Rust verifier traverses all branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes and finding zero solutions.
 \end{itemize}
-
-\subsection{Results for $k = 3, 4, 5$}
-
-\textbf{Theorem~\ref{thm:k3} ($k = 3$).}
-Over $d_1 \in \{1,\dots,5\}$ and the corresponding admissible $m$ values, checking pairwise coprimality of $(d_1, d_2, d_3)$, integrality of the terminal parameter $d_3$ from \eqref{eq:terminal}, $d_3 > d_2$, and primality of $p_i = 2d_i + 1$ yields exactly two solutions:
-\begin{itemize}
-\item $(d_1, d_2, d_3) = (1, 5, 8)$, $m = 7$: $p = (3, 11, 17)$, $n = 561$, $\lambda(561) = 80$, $560 = 7 \cdot 80$.
-\item $(d_1, d_2, d_3) = (3, 11, 20)$, $m = 5$: $p = (7, 23, 41)$, $n = 6601$, $\lambda(6601) = 1320$, $6600 = 5 \cdot 1320$.
-\end{itemize}
-Both the forward classification (\texttt{k3\_carmichael\_classification}) and the converse witnesses (\texttt{witness\_561}, \texttt{witness\_6601}) are proved in pure-kernel Lean~4.
-
-\textbf{Theorem~\ref{thm:k4} ($k = 4$, primality-free).}
-Over $d_1 \in \{1,\dots,15\}$ and all admissible $(m, d_2, d_3)$ with $\gcd(d_1, d_2) = \gcd(d_1, d_3) = \gcd(d_2, d_3) = 1$, there are exactly $3{,}145$ coprime $d_3$-nodes (counted by the Rust verifier). At every single node, either the linear terminal identity \eqref{eq:terminal} fails to yield an integer $d_4$, or $d_4 \le d_3$, or $\gcd(d_1 d_2 d_3, d_4) > 1$. No primality test is ever invoked. The complete emptiness theorem (\texttt{k4\_primality\_free\_empty}) is proved in pure-kernel Lean~4.
-
-\textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).}
-With primality filters applied to $p_1, p_2, p_3, p_4, p_5$ (using deterministic Miller--Rabin bases $\{2,3,5,7,11,13,17,19,23,29,31,37\}$, exact for all $n < 3.317 \times 10^{24}$), the zero-float Rust verifier traverses all admissible branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes, and finds zero solutions. Note that unlike $k = 4$, our $k = 5$ certificate is for Carmichael numbers (with primality enforced) and is certified by Rust rather than Lean~4.
 
 \subsection{All-Even-$k$ Parity Lock, Zero-Search $k = 4$, and $k = 6$ Emptiness}
 
 \begin{proof}[Proof of Theorem~\ref{thm:parity-lock}]
 Let $P = \prod_{i=1}^k (2d_i + 1)$ and $D = \prod_{i=1}^k d_i$ with $P - 1 = 2mD$ and $k$ even.
 
-\emph{Mod-4 lock.} Suppose some $d_j$ is even. By pairwise coprimality, all other $k-1$ entries $d_i$ ($i \ne j$) are odd, so $2d_j + 1 \equiv 1 \pmod{4}$ and $2d_i + 1 \equiv 3 \pmod{4}$ for $i \ne j$. Since $k-1$ is odd, $P \equiv 3^{k-1} \equiv 3 \pmod{4}$, giving $P - 1 \equiv 2 \pmod{4}$. Yet $2 \mid d_j$ implies $4 \mid 2D \mid (P - 1)$, a contradiction. Hence every $d_i$ is odd, so $P \equiv 3^k \equiv 1 \pmod{4}$, $4 \mid 2mD$, and $2 \mid m$ since $D$ is odd.
+\emph{Mod-4 lock.} If some $d_j$ is even, pairwise coprimality forces all other $k-1$ entries $d_i$ to be odd, so $2d_j+1 \equiv 1 \pmod{4}$ and $2d_i+1 \equiv 3 \pmod{4}$ ($i \ne j$). Since $k-1$ is odd, $P \equiv 3^{k-1} \equiv 3 \pmod{4}$, giving $P - 1 \equiv 2 \pmod{4}$, contradicting $4 \mid 2D \mid (P-1)$. Thus every $d_i$ is odd, $P \equiv 3^k \equiv 1 \pmod{4}$, and $2 \mid m$.
 
-\emph{Mod-3 lock.} Suppose some $d_j \equiv 0 \pmod{3}$. Then $3 \mid D \mid (P - 1)$, so $P \equiv 1 \pmod{3}$, which forbids any $d_i \equiv 1 \pmod{3}$ (otherwise $3 \mid 2d_i + 1 \mid P$). By pairwise coprimality, all $k-1$ remaining $d_i$ ($i \ne j$) must satisfy $d_i \equiv 2 \pmod{3}$, so $2d_i + 1 \equiv 2 \pmod{3}$. Since $k-1$ is odd, $P \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$, contradicting $P \equiv 1 \pmod{3}$. Thus $3 \nmid d_i$ for all $i$, giving $\gcd(d_i, 6) = 1$.
+\emph{Mod-3 lock.} If some $d_j \equiv 0 \pmod{3}$, then $3 \mid D \mid (P-1)$ gives $P \equiv 1 \pmod{3}$, forbidding any $d_i \equiv 1 \pmod{3}$ (which would make $3 \mid P$). Pairwise coprimality forces all remaining $k-1$ entries to satisfy $d_i \equiv 2 \pmod{3}$, so $P \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$, contradiction. Hence $\gcd(d_i, 6) = 1$ for all $i$.
 
-\emph{Prime-factor consequences.} If $2d_i + 1$ is prime and $d_i > 1$, then $d_i \equiv 1 \pmod{6}$ is impossible because $3 \mid (2d_i + 1)$ and $2d_i + 1 \ge 15$; hence $d_i \equiv 5 \pmod{6}$. If $d_1 > 1$, then $P \equiv 2^k \equiv 1 \pmod{3}$ and $D \equiv 2^k \equiv 1 \pmod{3}$, so $3 \mid 2mD$ and thus $6 \mid m$. If $d_1 = 1$, then $3 \mid P$, $P - 1 \equiv 2 \pmod{3}$, and $D \equiv 1 \cdot 2^{k-1} \equiv 2 \pmod{3}$, so $2m \cdot 2 \equiv m \equiv 2 \pmod{3}$, giving $m \equiv 2 \pmod{6}$.
+\emph{Prime-factor consequences.} If $2d_i+1$ is prime and $d_i > 1$, then $d_i \equiv 1 \pmod{6}$ is impossible since $3 \mid (2d_i+1) \ge 15$, so $d_i \equiv 5 \pmod{6}$. For $d_1 > 1$, $P \equiv D \equiv 2^k \equiv 1 \pmod{3}$ forces $6 \mid m$; for $d_1 = 1$, $3 \mid P$ and $D \equiv 2^{k-1} \equiv 2 \pmod{3}$ force $m \equiv 2 \pmod{6}$.
 \end{proof}
 
 \paragraph{Zero-search $k = 4$ proof.}
-For $k = 4$ with $p_i = 2d_i + 1$ prime, Theorem~\ref{thm:parity-lock} eliminates the $3{,}145$-node search tree completely. If $d_1 > 1$, then $m \ge 9$ and $6 \mid m$ force $m \ge 12$, whereas $d_1 \ge 5, d_2 \ge 11, d_3 \ge 17, d_4 \ge 23$ yield $P/D \le \frac{11}{5}\cdot\frac{23}{11}\cdot\frac{35}{17}\cdot\frac{47}{23} < 19.36 < 24 \le 2m$, an immediate contradiction. If $d_1 = 1$, then $m > 12$ and $m \equiv 2 \pmod{6}$ force $m \ge 14$; the ratio bound with $d_2 \ge 11$ gives $P/D < 26.4 < 28$, forcing $d_2 = 5$ and $m = 14$, which reduces \eqref{eq:main} to $4d_3 d_4 = 33(d_3 + d_4) + 16$. Then $d_3 \ge 17$ gives $4d_3 d_4 \ge 68 d_4 > 33(d_3 + d_4) + 16$, forcing $d_3 = 11$ and $11 d_4 = 379$, impossible. Both Theorem~\ref{thm:parity-lock} and this zero-search proof are formalized in \texttt{lean/ParityLock.lean}.
+For $k = 4$ with prime $2d_i+1$, Theorem~\ref{thm:parity-lock} eliminates the $3{,}145$-node tree completely: $d_1 > 1$ forces $m \ge 12$ while $P/D < 19.36 < 24$; $d_1 = 1$ forces $m \ge 14$, $d_2 = 5$, $m = 14$, $d_3 = 11$, and $11d_4 = 379$, impossible (formalized as \texttt{k4\_carmichael\_empty\_zero\_search} in \texttt{lean/ParityLock.lean}).
 
 \paragraph{Theorem~\ref{thm:k6} ($k = 6$, Carmichael).}
-For $k = 6$ ($2^{k-1} = 32$), Theorem~\ref{thm:parity-lock} collapses the parameter space drastically:
-\begin{itemize}
-\item \emph{Case $d_1 > 1$:} $6 \mid m$ and $m \ge 33$ force $m \ge 36$, while $d_i \ge 5, 11, 17, 23, 29, 35$ yields $P/D \le \frac{47 \cdot 59 \cdot 71}{5 \cdot 17 \cdot 29} < 79.88$, forcing $m = 36$. For $d_1 \ge 17$, $P/D < 71.04 < 72 = 2m$, leaving only $d_1 \in \{5, 11\}$.
-\item \emph{Case $d_1 = 1$:} $P > 3 \cdot 2^5 D = 96 D$ forces $m \ge 49$, while $P/D \le 3 \cdot \frac{11}{5}\cdot\frac{23}{11}\cdot\frac{35}{17}\cdot\frac{47}{23}\cdot\frac{59}{29} < 118.13$ forces $m \le 59$. Combined with $m \equiv 2 \pmod{6}$, only $m \in \{50, 56\}$ survive.
-\end{itemize}
-Running the zero-float Rust verifier \texttt{rust/verify\_k6\_parity\_lock.rs} (\texttt{u128} with \texttt{checked\_mul}) over these exact branches visits $3{,}942{,}982$ prime nodes ($d_1=1$: $1, 1, 3{,}046, 45$ for $m=38,44,50,56$; $d_1=5, m=36$: $3{,}939{,}884$; $d_1=11, m=36$: $5$) and finds zero solutions. Even without primality filtering (enforcing only $d_i \equiv 5 \pmod{6}$ for $d_i > 1$), all $1{,}970{,}668{,}299$ nodes yield zero solutions.
+For $k = 6$, Theorem~\ref{thm:parity-lock} collapses $d_1 > 1$ to $m = 36, d_1 \in \{5, 11\}$ and $d_1 = 1$ to $m \in \{50, 56\}$. Running \texttt{rust/verify\_k6\_parity\_lock.rs} visits $3{,}942{,}982$ prime nodes ($d_1=1$: $1, 1, 3{,}046, 45$ for $m=38,44,50,56$; $d_1=5, m=36$: $3{,}939{,}884$; $d_1=11, m=36$: $5$) with zero solutions, and $1{,}970{,}668{,}299$ mod-6-locked nodes without primality filtering with zero solutions.
 
-\section{Dual Lucas--Carmichael Symmetry Breaking}
+\section{Odd-$k$ Parity Locks and the $k = 7$ Frontier}
 
-An odd squarefree composite $n = p_1 \cdots p_k$ is a \emph{Lucas--Carmichael number} \cite{Williams1977} if $(p_i + 1) \mid (n + 1)$ for every $i$. Writing $p_i + 1 = 2e_i$ (so $p_i = 2e_i - 1$ and $e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and
-\begin{equation}\label{eq:lucas}
-\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
-\end{equation}
+Although even-$k$ parity locks eliminate every even $d_i$ and every multiple of $3$, odd $k$ admits solutions with even $d_i$ (e.g., $561$ has $d_3 = 8$; $6601$ has $d_1 = 3, d_3 = 20$). Nevertheless, working modulo $8$ and modulo $3$ yields sharp structural locks for every odd $k \ge 3$.
 
-The sign flip from $+1$ to $-1$ breaks the symmetry between the two problems. For Carmichael numbers, each factor satisfies $(2d_i+1)/d_i > 2$, forcing the exponential lower bound $m > 2^{k-1}$. For Lucas--Carmichael numbers, each factor satisfies $(2e_i - 1)/e_i < 2$, which flips the inequality to
+\begin{proof}[Proof of Theorem~\ref{thm:odd-lock}]
+Let $k \ge 3$ be odd, $P = \prod_{i=1}^k (2d_i+1)$, $D = \prod_{i=1}^k d_i$, $P - 1 = 2mD$, and $c = \#\{i : d_i \equiv 3 \pmod{4}\}$.
+
+\emph{Case~(A): all $d_i$ odd.} For any odd $d$, writing $d = 2q+1$ gives $2d+1 \equiv 3 \pmod{4}$ and more precisely:
 \[
-1 \le m \le 2^{k-1} - 1,
+d \equiv 1 \pmod{4} \implies 2d+1 \equiv 3 \pmod{8}, \qquad d \equiv 3 \pmod{4} \implies 2d+1 \equiv 7 \equiv -1 \pmod{8}.
 \]
-and reverses the monotonicity: $g(e) = (2e - 1)/e = 2 - 1/e$ is strictly \emph{increasing} on $\mathbb{Z}_{\ge 2}$.
+Hence $D \equiv 3^c \pmod{4}$ and $P \equiv 3^{k-c} \cdot (-1)^c \equiv 3^{k-c} \cdot 7^c \pmod{8}$. Since $k$ is odd, checking $c$ even vs.\ odd mod $8$ gives $P - 1 \equiv 2 \pmod{8}$ when $c$ is even ($D \equiv 1 \pmod{4}$) and $P - 1 \equiv 6 \pmod{8}$ when $c$ is odd ($D \equiv 3 \pmod{4}$). In both parities of $c$, dividing $2mD \equiv P - 1 \pmod{8}$ by $2$ yields $m \equiv 1 \pmod{4}$.
 
-For any prefix $(e_1,\dots,e_j)$ with $E_j = \prod_{i=1}^j e_i$ and $P_j = \prod_{i=1}^j (2e_i - 1)$, the strict prefix bound becomes $m E_j < 2^{k-1-j} P_j$, and at $j = k - 1$ the terminal variable is uniquely determined by
-\[
-2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
-\]
-For $k = 3$, $m \in \{1, 2, 3\}$ and $g(e_1) g(e_1+1) g(e_1+2) < 2m \le 6$ forces $e_1 \le 4$ (at $e_1 = 5$, $9 \cdot 11 \cdot 13 = 1287 \ge 1260 = 6 \cdot 5 \cdot 6 \cdot 7$). Exhaustive search in Rust checks just $2$ prime coprime $e_2$-nodes and certifies that $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$) is the unique minimally non-cyclic $3$-factor Lucas--Carmichael number.
+\emph{Cases~(B1) and (B2): one even $d_e$.} By pairwise coprimality, all $k-1$ remaining $d_i$ are odd, and $k-1$ is even. Thus $\prod_{i \ne e} (2d_i+1) \equiv 3^{k-1-c} (-1)^c \equiv 1 + 4(c \bmod 2) \pmod{8}$ (since $3^2 \equiv 1 \pmod{8}$). If $d_e \equiv 2 \pmod{4}$, then $2d_e + 1 \equiv 5 \pmod{8}$, so $P - 1 \equiv 4(1 + c) \pmod{8}$ while $2mD \equiv 4m \pmod{8}$, giving $m \equiv c + 1 \pmod{2}$. If $d_e \equiv 0 \pmod{4}$, then $2d_e + 1 \equiv 1 \pmod{8}$, so $P - 1 \equiv 4(c \bmod 2) \pmod{8}$ while $8 \mid 2mD$, forcing $c$ to be even.
 
-At $k = 4$, however, the dual family does \emph{not} vanish. Two explicit solutions exist:
-\begin{align*}
-30{,}222{,}023 &= 13 \cdot 23 \cdot 61 \cdot 1657, & e &= (7, 12, 31, 829), & 2\prod e_i &= 4{,}317{,}432, & m &= 7,\\
-193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327, & e &= (7, 9, 331, 664), & 2\prod e_i &= 27{,}692{,}784, & m &= 7.
-\end{align*}
-Both witnesses are machine-checked in pure-kernel Lean~4 (\texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487}) and independently verified in Rust.
+\emph{3-adic and Mod-12 locks.} If $d_i \equiv 2 \pmod{3}$ for all $i$, then $2d_i+1 \equiv 2 \pmod{3}$, so for odd $k$ we have $P \equiv 2^k \equiv 2 \pmod{3}$, $P - 1 \equiv 1 \pmod{3}$, and $2D \equiv 2 \cdot 2^k \equiv 1 \pmod{3}$, forcing $m \equiv 1 \pmod{3}$. If $d_1 = 1$ and $d_i \equiv 2 \pmod{3}$ for $i \ge 2$, then $3 \mid P$ gives $P - 1 \equiv 2 \pmod{3}$ while $D \equiv 2^{k-1} \equiv 1 \pmod{3}$ gives $2D \equiv 2 \pmod{3}$, again forcing $m \equiv 1 \pmod{3}$. Combining with Case~(A) gives $m \equiv 1 \pmod{12}$.
 
-Intuitively, the asymmetry arises because $m$ is bounded \emph{above} by $2^{k-1}-1$ in the Lucas--Carmichael case, leaving a fixed-size cushion below $2^{k-1}$ where the smaller factors $e_i$ can absorb the deficit, whereas in the Carmichael case $m \ge 2^{k-1}+1$ must exceed $2^{k-1}$ using only the rapidly decaying increments $1/d_i$ of pairwise-coprime integers $d_i$.
+\emph{$k = 7$ collapse.} Since $m > 2^6 = 64$ and $m \equiv 1 \pmod{12}$, we have $m \ge 73$. Every $d_i > 1$ that is odd with $d_i \equiv 2 \pmod{3}$ satisfies $d_i \equiv 5 \pmod{6}$. For $d_1 \ge 17$, the minimum $7$-tuple $(17,23,29,35,41,47,53)$ has $P/(2D) \approx 71.72 < 73$ (primality-free contradiction). For $d_1 \ge 11$ with $2d_2+1$ prime, $d_2 = 17$ is ruled out since $35 = 5 \cdot 7$ is composite, so $d_2 \ge 23$ and $(11,23,29,35,41,47,53)$ has $P/(2D) \approx 72.84 < 73$, contradiction. For $d_1 = 5$, $(5,11,17,23,29,35,41)$ has $P/(2D) \approx 80.85 < 85$, forcing $m = 73$. For $d_1 = 1$, Lemma~\ref{lem:prefix}(a) with $r = 1, P_1 = 3, D_1 = 1$ gives $m > 2^5 \cdot 3 = 96$, while $(1,5,11,17,23,29,35)$ gives $P/(2D) \approx 119.81 < 121$; combined with $m \equiv 1 \pmod{12}$, this forces $m \in \{97, 109\}$.
+\end{proof}
 
-\section{Formalization and Verification Boundary}
-
-We separate the verification artifacts cleanly into what is machine-checked inside the Lean~4 kernel \cite{deMouraUllrich2021} (contrasting with the \texttt{Mathlib4}-based formalization of Carmichael numbers and $561$ in \cite{Su2026}) and what is certified by the compiled Rust verifier. Table~\ref{tab:verification} summarizes the exact boundary.
+All modular locks and $k = 7$ collapse bounds in Theorem~\ref{thm:odd-lock} are machine-checked in \texttt{lean/OddParityLock.lean}. Running the zero-float Rust verifier \texttt{rust/verify\_k7\_mod12\_lock.rs} (exact \texttt{U256} upper bounds, $7/7$ negative tamper tests) yields Table~\ref{tab:k7}.
 
 \begin{table}[htbp]
 \centering
-\caption{Exact verification boundary across Lean~4 (\texttt{v4.37.1}, \texttt{Init}-only) and Rust (\texttt{1.100.1}, zero-float).}
+\caption{Zero-float Rust certification of the $k = 7$ all-odd, $3 \nmid D$ subfamily ($m \equiv 1 \pmod{12}$).}
+\label{tab:k7}
+\footnotesize
+\begin{tabular}{@{}rrrrrl@{}}
+\toprule
+$d_1$ & $m$ & Nodes & Leaf checks & Time & Status \\
+\midrule
+$5$ & $73$ & $3{,}192{,}596$ & $3{,}189{,}623$ & $5.55\,\mathrm{s}$ & Exhaustive ($0$ solutions) \\
+$1$ & $73, 85$ & $1$ each & $0$ & $< 1\,\mathrm{ms}$ & Exhaustive / ruled out by $m > 96$ \\
+$1$ & $109$ & $6{,}851$ & $6{,}677$ & $< 1\,\mathrm{ms}$ & Exhaustive ($0$ solutions) \\
+$1$ & $97$ & $5$ & $0$ & $< 1\,\mathrm{ms}$ & Open (\texttt{u128} overflow; margin $97-96=1$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Honest scope of the $k = 7$ frontier.}
+Combining Lean~4 and Rust unconditionally eliminates the entire $p_1 \ge 5$ ($d_1 > 1$) all-odd, $3 \nmid D$ subfamily at $k = 7$, and leaves $(d_1, m) = (1, 97)$ as the sole open point for $p_1 = 3$ in that subfamily (because the unit margin $m d_1 - 32 p_1 = 1$ induces Sylvester-type double-exponential growth whose prefix products exceed $2^{128}$ within 5 nodes). Outside the all-odd, $3 \nmid D$ subfamily, full $k = 7$ allows $327$ feasible $(d_1, m)$ pairs ($p_1 \in [3, 419]$, $m \in [65, 167]$); in low-$m$ branches ($m \in [65, 75]$), two-variable hyperbola factoring reaches $143$--$284$-bit integers, requiring multi-precision ECM/SIQS and distributed search rather than single-core \texttt{u128} enumeration.
+
+\section{Dual Lucas--Carmichael Symmetry Breaking ($k \le 5$)}
+
+An odd squarefree composite $n = p_1 \cdots p_k$ is a \emph{Lucas--Carmichael number} \cite{Williams1977} if $(p_i + 1) \mid (n + 1)$ for every $i$. Writing $p_i + 1 = 2e_i$ ($p_i = 2e_i - 1$, $e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and
+\begin{equation}\label{eq:lucas}
+\prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
+\end{equation}
+The sign flip from $+1$ to $-1$ reverses both the multiplier bound and the monotonicity: $1 \le m \le 2^{k-1} - 1$, $g(e) = (2e - 1)/e = 2 - 1/e$ is strictly \emph{increasing} on $\mathbb{Z}_{\ge 2}$, the strict prefix bound flips to $m E_j < 2^{k-1-j} P_j$, and the terminal identity becomes
+\[
+2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
+\]
+
+Running the standalone zero-float Rust verifier \texttt{rust/verify\_lucas\_carmichael\_sibling.rs} ($9/9$ negative tamper tests rejected, $3/3$ witnesses verified, checked \texttt{u128} arithmetic) exhaustively certifies Theorem~\ref{thm:lucas}:
+\begin{itemize}
+\item $k = 3$ ($1 \le m \le 3$): $8$ nodes, $1$ leaf check, $< 1\,\mathrm{ms}$ $\implies$ unique solution $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$).
+\item $k = 4$ ($1 \le m \le 7$): $146$ nodes, $59$ leaf checks, $< 1\,\mathrm{ms}$ $\implies$ \emph{exact} solution set $\{30{,}222{,}023,\; 193{,}849{,}487\}$, both with $m = 7$.
+\item $k = 5$ ($1 \le m \le 15$): $157{,}876$ nodes, $91{,}592$ leaf checks, $312\,\mathrm{ms}$ $\implies$ zero solutions.
+\end{itemize}
+All three witnesses ($2015$, $30{,}222{,}023$, $193{,}849{,}487$) are machine-checked in Lean~4. Unlike the $a = +1$ Carmichael case, no mod-$6$ parity lock holds for $a = -1$, so $k = 6$ ($1 \le m \le 31$) remains open.
+
+\section{Formalization and Verification Boundary}
+
+We separate the verification artifacts cleanly into what is machine-checked inside the Lean~4 kernel \cite{deMouraUllrich2021} (contrasting with the \texttt{Mathlib4}-based formalization of Carmichael numbers and $561$ in \cite{Su2026}) and what is certified by compiled zero-float Rust verifiers. Table~\ref{tab:verification} summarizes the exact boundary.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact verification boundary across Lean~4 (\texttt{v4.37.1}, \texttt{Init}-only, $30$ theorems) and Rust (\texttt{1.100.1}, zero-float).}
 \label{tab:verification}
 \footnotesize
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.17\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}@{}}
 \toprule
 Claim / Component & Layer & Exact Identifier / Certified Scope \\
 \midrule
-Trial-division primality soundness & Lean~4 kernel & \texttt{isPrimeBool\_sound} \\
-General algebraic reductions & Lean~4 kernel & \texttt{terminal\_linear\_identity}, \texttt{prefix\_strict\_bound}, \texttt{m\_gt\_two\_pow\_k\_sub\_one}, \texttt{ratio\_dec} \\
-$k=3$ Carmichael classification ($\{561, 6601\}$) & Lean~4 kernel + Rust & \texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}; Rust confirms \texttt{[561, 6601]} \\
-$k=4$ primality-free emptiness & Lean~4 kernel + Rust & \texttt{k4\_primality\_free\_empty} (no solution in $\mathbb{Z}_{\ge 1}$); Rust checks $3{,}145$ coprime $d_3$-nodes \\
-All-even-$k$ Parity Lock \& zero-search $k=4$ & Lean~4 kernel & \texttt{even\_k\_all\_odd}, \texttt{even\_k\_no\_mod3\_zero}, \texttt{even\_k\_gcd\_six\_eq\_one}, \texttt{even\_k\_quotient\_even}, \texttt{even\_k\_prime\_mod6\_five}, \texttt{even\_k\_quotient\_mod6\_gt1}, \texttt{even\_k\_quotient\_mod6\_eq1}, \texttt{k4\_carmichael\_empty\_zero\_search} \\
-$k=5$ Carmichael emptiness & Rust verifier only & $0$ solutions across $422{,}673$ prime $d_4$-nodes ($d_1 \le 39$, $m \ge 17$) \\
-$k=6$ Carmichael emptiness & Rust verifier + Lean~4 Parity Lock & $0$ solutions across $3{,}942{,}982$ prime nodes ($1{,}970{,}668{,}299$ mod-6-locked nodes without primality) \\
-$k=3$ Lucas--Carmichael uniqueness ($\{2015\}$) & Rust + Lean~4 witness & Rust certifies uniqueness ($2$ prime coprime $e_2$-nodes); Lean~4 proves \texttt{witness\_lucas\_2015} \\
-$k=4$ Lucas--Carmichael witnesses & Lean~4 kernel + Rust & \texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487} \\
-Negative tamper tests (4/4 rejected) & Rust verifier & Rejects $1105$ ($\delta=4$), $1729$ ($\delta=9$), $627$ (non-Carmichael), $561$ (non-Lucas--Carmichael) \\
+Core reductions \& primality soundness & Lean~4 kernel & \texttt{isPrimeBool\_sound}, \texttt{terminal\_linear\_identity}, \texttt{prefix\_strict\_bound}, \texttt{m\_gt\_two\_pow\_k\_sub\_one}, \texttt{ratio\_dec} \\
+Prefix $Q$-gap \& Polynomial No-Go & Lean~4 kernel & \texttt{prefix\_tail\_gap\_gt\_one}, \texttt{strict\_prefix\_gap}, \texttt{fixed\_k\_prefix\_upper\_bound}, \texttt{asymptotic\_family\_no\_go} (\texttt{PolynomialNoGo.lean}) \\
+$k=3$ classification \& $k=4$ primality-free & Lean~4 kernel + Rust & \texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}, \texttt{k4\_primality\_free\_empty} ($3{,}145$ coprime $d_3$-nodes) \\
+All-even-$k$ Parity Lock \& zero-search $k=4$ & Lean~4 kernel & $7$ parity-lock theorems + \texttt{k4\_carmichael\_empty\_zero\_search} (\texttt{ParityLock.lean}) \\
+Odd-$k$ Mod-8/3/12 Locks \& $k=7$ collapse & Lean~4 kernel & $7$ odd-$k$ lock theorems + $4$ $k=7$ collapse theorems (\texttt{OddParityLock.lean}, tightening $d_1=1$ to $m \in \{97, 109\}$) \\
+$k=5, 6$ Carmichael emptiness & Rust + Lean~4 lock & $k=5$: $422{,}673$ prime nodes; $k=6$: $3{,}942{,}982$ prime ($1{,}970{,}668{,}299$ mod-6) nodes, $0$ solutions \\
+$k=7$ all-odd, $3 \nmid D$ branches & Rust + Lean~4 lock & $(5,73)$: $3{,}192{,}596$ nodes, $0$ sols; $(1,109)$: $6{,}851$ nodes, $0$ sols; $(1,97)$ open (\texttt{u128} overflow) \\
+$k \le 5$ Lucas--Carmichael classification & Rust + Lean~4 witnesses & $k=3$: $\{2015\}$; $k=4$: $\{30{,}222{,}023, 193{,}849{,}487\}$; $k=5$: empty ($157{,}876$ nodes); Lean~4 proves all $3$ witnesses \\
+Negative tamper tests & Rust verifiers & $4/4$ ($k \le 5$), $7/7$ ($k = 7$ mod-12), and $9/9$ ($a = -1$) invalid perturbations rejected \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \paragraph{Lean~4 audit.}
-The Lake package under \texttt{lean/} (\texttt{Statement.lean}, \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}, \texttt{ParityLock.lean}, \texttt{Verify.lean}) imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and builds cleanly via \texttt{lake build} in Lean~4.37.1. Pure-\texttt{Prop} specifications in \texttt{Statement.lean} are bound to proofs in \texttt{Verify.lean}, and all audited theorems depend only on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+The Lake package under \texttt{lean/} (\texttt{Statement.lean}, \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}, \texttt{ParityLock.lean}, \texttt{PolynomialNoGo.lean}, \texttt{OddParityLock.lean}, \texttt{Verify.lean}) imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and builds cleanly via \texttt{lake build} ($25$ jobs) in Lean~4.37.1. All $30$ audited theorems in \texttt{Verify.lean} depend solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \paragraph{Rust audit.}
-The verifiers \texttt{rust/verify\_minimally\_noncyclic.rs} ($k \le 5$ and Lucas--Carmichael) and \texttt{rust/verify\_k6\_parity\_lock.rs} ($k = 6$) both use \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, and checked \texttt{u128} integer operations, compiling cleanly under \texttt{rustc -O --edition 2024 -D warnings}.
+All four verifiers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6\_parity\_lock.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, \texttt{verify\_lucas\_carmichael\_sibling.rs}) enforce \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, overflow-checked integer / \texttt{U256} operations, explicit assertion of the deterministic $12$-base Miller--Rabin ceiling ($n < 3.317 \times 10^{24}$), and zero-warning compilation under \texttt{rustc -O --edition 2024 -D warnings}.
 
 {\sloppy All source files and verification scripts are archived at \url{\RepoURL}.\par}
 
 \section{Open Conjecture}
 
-The complete emptiness at $k = 4$ (even without primality), $k = 5$, and $k = 6$ suggests that the positive increments $\sum_{\emptyset \ne S \subsetneq \{1,\dots,k\}} 2^{k-1-|S|}/\prod_{i \in S} d_i$ in \eqref{eq:egyptian} are almost never simultaneously integral and compatible with pairwise coprimality of $d_1,\dots,d_k$.
+The complete emptiness at $k = 4$ (even without primality), $k = 5$, and $k = 6$, together with the unconditional polynomial family no-go theorem and the collapse of the $k = 7$ all-odd, $3 \nmid D$ subfamily, motivates the following conjecture.
 
 \begin{conjecture}[Minimally non-cyclic Carmichael numbers]\label{conj:main}
 The integers $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$ are the only minimally non-cyclic Carmichael numbers across all $k \ge 3$.
@@ -358,7 +380,7 @@ A weaker asymptotic form asks whether the minimum reduced non-cyclicity defect d
 \[
 \lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
 \]
-Resolving either statement requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond the fixed-$k$ branch-and-bound regime.
+Resolving either statement requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond fixed-$k$ branch-and-bound and modular parity locks.
 
 \begin{thebibliography}{10}
 
