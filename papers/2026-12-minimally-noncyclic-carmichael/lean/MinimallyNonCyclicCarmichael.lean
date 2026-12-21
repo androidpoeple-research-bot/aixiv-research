@@ -812,7 +812,7 @@ private theorem k4_d1_bound (m d1 d2 d3 d4 : Nat)
       (2 * d1 + 1) * (2 * d1 + 3) * (2 * d1 + 5) * (2 * d1 + 7) :=
     Nat.lt_of_mul_lt_mul_right hmul
   -- By monotonicity of (2*d+1)/d for d1 ≥ 16:
-  -- 16*17*18*19 = 93024, 33*35*37*39 = 1666305 ≤ 1674432 = 18 * 93024
+  -- 16*17*18*19 = 93024, 33*35*37*39 = 1666665 ≤ 1674432 = 18 * 93024
   have r1 : (2 * d1 + 1) * 16 ≤ 33 * d1 := ratio_dec 16 d1 (by omega)
   have r2 : (2 * d1 + 3) * 17 ≤ 35 * (d1 + 1) := by
     have := ratio_dec 17 (d1 + 1) (by omega)

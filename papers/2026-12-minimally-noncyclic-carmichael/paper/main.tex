@@ -53,7 +53,7 @@ Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree c
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We classify all minimally non-cyclic Carmichael numbers for $k \le 5$: for $k = 3$ the only solutions are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; for $k = 4$ there are no solutions in $\mathbb{Z}$ even without primality; and for $k = 5$ there are no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}); $k = 5$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by a standalone zero-float Rust verifier.
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix asymptote, and a linear terminal identity that eliminates the largest factor $d_k$ without search, we prove that for each fixed $k \ge 3$ only finitely many solutions exist, even without requiring primality of $2d_i + 1$. We classify all minimally non-cyclic Carmichael numbers for $k \le 5$: for $k = 3$ the only solutions are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$; for $k = 4$ there are no solutions in $\mathbb{Z}_{\ge 1}$ even without primality; and for $k = 5$ there are no Carmichael solutions ($422{,}673$ prime $d_4$-nodes certified). By contrast, for the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, the sign flip breaks the lower bound $m > 2^{k-1}$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, while $k = 4$ admits at least two solutions, $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ and $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$. Core algebraic theorems, the complete $k = 3$ classification, the primality-free $k = 4$ emptiness theorem, and the Lucas--Carmichael witnesses are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}); $k = 5$ emptiness, $k = 3$ Lucas--Carmichael uniqueness, and four negative tamper tests are certified by a standalone zero-float Rust verifier.
 \end{abstract}
 
 \section{Introduction}
@@ -76,7 +76,7 @@ For an odd squarefree integer $n = p_1 \cdots p_k$ with $k = \omega(n) \ge 2$ an
 We say that $n$ is \emph{minimally non-cyclic} if $\delta(n) = 1$, i.e., if $\gcd(d_i, d_j) = 1$ for all $1 \le i < j \le k$.
 \end{definition}
 
-Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the two smallest Carmichael numbers, $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$), are minimally non-cyclic, whereas the second Carmichael number $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and the Hardy--Ramanujan number $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
+Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the two smallest \emph{minimally non-cyclic} Carmichael numbers, $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$), are minimally non-cyclic, whereas the second Carmichael number $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and the Hardy--Ramanujan number $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
 
 Throughout this paper, we use the multiplier
 \[
@@ -278,7 +278,7 @@ Intuitively, the asymmetry arises because $m$ is bounded \emph{above} by $2^{k-1
 
 \section{Formalization and Verification Boundary}
 
-We separate the verification artifacts cleanly into what is machine-checked inside the Lean~4 kernel \cite{deMouraUllrich2021} (following the standalone \texttt{Init}-only methodology also used in \cite{Su2026}) and what is certified by the compiled Rust verifier. Table~\ref{tab:verification} summarizes the exact boundary.
+We separate the verification artifacts cleanly into what is machine-checked inside the Lean~4 kernel \cite{deMouraUllrich2021} (contrasting with the \texttt{Mathlib4}-based formalization of Carmichael numbers and $561$ in \cite{Su2026}) and what is certified by the compiled Rust verifier. Table~\ref{tab:verification} summarizes the exact boundary.
 
 \begin{table}[htbp]
 \centering
@@ -292,7 +292,7 @@ Claim / Component & Layer & Exact Identifier / Certified Scope \\
 Trial-division primality soundness & Lean~4 kernel & \texttt{isPrimeBool\_sound} \\
 General algebraic reductions & Lean~4 kernel & \texttt{terminal\_linear\_identity}, \texttt{prefix\_strict\_bound}, \texttt{m\_gt\_two\_pow\_k\_sub\_one}, \texttt{ratio\_dec} \\
 $k=3$ Carmichael classification ($\{561, 6601\}$) & Lean~4 kernel + Rust & \texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}; Rust confirms \texttt{[561, 6601]} \\
-$k=4$ primality-free emptiness & Lean~4 kernel + Rust & \texttt{k4\_primality\_free\_empty} (no solution in $\mathbb{Z}$); Rust checks $3{,}145$ coprime $d_3$-nodes \\
+$k=4$ primality-free emptiness & Lean~4 kernel + Rust & \texttt{k4\_primality\_free\_empty} (no solution in $\mathbb{Z}_{\ge 1}$); Rust checks $3{,}145$ coprime $d_3$-nodes \\
 $k=5$ Carmichael emptiness & Rust verifier only & $0$ solutions across $422{,}673$ prime $d_4$-nodes ($d_1 \le 39$, $m \ge 17$) \\
 $k=3$ Lucas--Carmichael uniqueness ($\{2015\}$) & Rust + Lean~4 witness & Rust certifies uniqueness ($2$ prime coprime $e_2$-nodes); Lean~4 proves \texttt{witness\_lucas\_2015} \\
 $k=4$ Lucas--Carmichael witnesses & Lean~4 kernel + Rust & \texttt{witness\_lucas\_30222023}, \texttt{witness\_lucas\_193849487} \\

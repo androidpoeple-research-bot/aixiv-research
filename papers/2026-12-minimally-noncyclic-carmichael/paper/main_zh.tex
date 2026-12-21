@@ -53,7 +53,7 @@ $k \le 5$ 完全分类、纯内核 Lean 4 验证与 Lucas--Carmichael 对称性�
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格有理前缀渐近界以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明：对任意固定的 $k \ge 3$，即使不要求 $2d_i+1$ 为素数，方程也仅有有限个整数解。我们对 $k \le 5$ 完成完全分类：$k = 3$ 仅存在 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$；$k = 4$ 即使去掉素性条件在 $\mathbb{Z}$ 中也无解；$k = 5$ 不存在 Carmichael 解（零浮点 Rust 认证器遍历 $422{,}673$ 个素 $d_4$ 节点）。作为对比，在对偶的 Lucas--Carmichael 条件 $(p_i+1) \mid (n+1)$（要求 $e_i = (p_i+1)/2$ 两两互素）下，符号翻转打破了 $m > 2^{k-1}$ 的下界：$k = 3$ 存在唯一解 $2015 = 5 \cdot 13 \cdot 31$，而 $k = 4$ 至少存在两个解 $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ 与 $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$。核心代数定理、$k = 3$ 完全分类、$k = 4$ 无素性空集定理及 Lucas--Carmichael 见证解均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}）中完成机器检验；$k = 5$ 空集、$k = 3$ Lucas--Carmichael 唯一性以及 4 项负向篡改测试由独立零浮点 Rust 验证器认证。
+并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格有理前缀渐近界以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明：对任意固定的 $k \ge 3$，即使不要求 $2d_i+1$ 为素数，方程也仅有有限个整数解。我们对 $k \le 5$ 完成完全分类：$k = 3$ 仅存在 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$；$k = 4$ 即使去掉素性条件在 $\mathbb{Z}_{\ge 1}$ 中也无解；$k = 5$ 不存在 Carmichael 解（零浮点 Rust 认证器遍历 $422{,}673$ 个素 $d_4$ 节点）。作为对比，在对偶的 Lucas--Carmichael 条件 $(p_i+1) \mid (n+1)$（要求 $e_i = (p_i+1)/2$ 两两互素）下，符号翻转打破了 $m > 2^{k-1}$ 的下界：$k = 3$ 存在唯一解 $2015 = 5 \cdot 13 \cdot 31$，而 $k = 4$ 至少存在两个解 $30{,}222{,}023 = 13 \cdot 23 \cdot 61 \cdot 1657$ 与 $193{,}849{,}487 = 13 \cdot 17 \cdot 661 \cdot 1327$。核心代数定理、$k = 3$ 完全分类、$k = 4$ 无素性空集定理及 Lucas--Carmichael 见证解均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}）中完成机器检验；$k = 5$ 空集、$k = 3$ Lucas--Carmichael 唯一性以及 4 项负向篡改测试由独立零浮点 Rust 验证器认证。
 \end{abstract}
 
 \section{引言}
@@ -76,7 +76,7 @@ $k \le 5$ 完全分类、纯内核 Lean 4 验证与 Lucas--Carmichael 对称性�
 若 $\delta(n) = 1$（即对所有 $1 \le i < j \le k$ 有 $\gcd(d_i, d_j) = 1$），则称 $n$ 为\emph{极小非循环}的。
 \end{definition}
 
-等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的两个 Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）都是极小非循环的，而第二小的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）和 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）都不是。
+等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的两个\emph{极小非循环} Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）都是极小非循环的，而第二小的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）和 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）都不是。
 
 全文采用乘子记号
 \[
@@ -274,7 +274,7 @@ $(2a+1)b - (2b+1)a = b - a \ge 0$。（Lean 标识符为 \texttt{ratio\_dec}。�
 
 \section{形式化与验证边界}
 
-我们严格区分由 Lean~4 内核 \cite{deMouraUllrich2021}（沿用 \cite{Su2026} 的独立 \texttt{Init}-only 形式化范式）机器检验的内容与由独立编译的 Rust 验证器认证的内容。表~\ref{tab:verification} 给出了精确边界。
+我们严格区分由 Lean~4 内核 \cite{deMouraUllrich2021}（与 \cite{Su2026} 中基于 \texttt{Mathlib4} 的 Carmichael 数与 $561$ 形式化工作形成对比）机器检验的内容与由独立编译的 Rust 验证器认证的内容。表~\ref{tab:verification} 给出了精确边界。
 
 \begin{table}[htbp]
 \centering
@@ -288,7 +288,7 @@ $(2a+1)b - (2b+1)a = b - a \ge 0$。（Lean 标识符为 \texttt{ratio\_dec}。�
 试除法素性可靠性 & Lean~4 内核 & \texttt{isPrimeBool\_sound} \\
 一般代数约化引理 & Lean~4 内核 & \texttt{terminal\_linear\_identity}、\texttt{prefix\_strict\_bound}、\texttt{m\_gt\_two\_pow\_k\_sub\_one}、\texttt{ratio\_dec} \\
 $k=3$ Carmichael 分类（$\{561, 6601\}$） & Lean~4 内核 + Rust & \texttt{k3\_carmichael\_classification}、\texttt{witness\_561}、\texttt{witness\_6601}；Rust 复核 \texttt{[561, 6601]} \\
-$k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k4\_primality\_free\_empty}（$\mathbb{Z}$ 中无解）；Rust 检查 $3{,}145$ 个互素 $d_3$ 节点 \\
+$k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k4\_primality\_free\_empty}（$\mathbb{Z}_{\ge 1}$ 中无解）；Rust 检查 $3{,}145$ 个互素 $d_3$ 节点 \\
 $k=5$ Carmichael 空集 & 仅 Rust 验证器 & $422{,}673$ 个素 $d_4$ 节点下零解（$d_1 \le 39$，$m \ge 17$） \\
 $k=3$ Lucas--Carmichael 唯一性（$\{2015\}$） & Rust + Lean~4 见证 & Rust 认证唯一性（$2$ 个素互素 $e_2$ 节点）；Lean~4 证明 \texttt{witness\_lucas\_2015} \\
 $k=4$ Lucas--Carmichael 见证解 & Lean~4 内核 + Rust & \texttt{witness\_lucas\_30222023}、\texttt{witness\_lucas\_193849487} \\

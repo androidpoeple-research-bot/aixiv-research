@@ -13,7 +13,7 @@ Complete classification of minimally non-cyclic Carmichael numbers ($\delta(n) =
 Zero `Mathlib`, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`:
 - `isPrimeBool_sound`, `terminal_linear_identity`, `prefix_strict_bound`, `m_gt_two_pow_k_sub_one`, `ratio_dec`
 - `k3_carmichael_classification` (`{561, 6601}`), `witness_561`, `witness_6601`
-- `k4_primality_free_empty` (no solution in $\mathbb{Z}$ even without primality)
+- `k4_primality_free_empty` (no solution in $\mathbb{Z}_{\ge 1}$ even without primality)
 - `witness_lucas_2015`, `witness_lucas_30222023`, `witness_lucas_193849487`
 
 ### Zero-Float Rust (`rust/verify_minimally_noncyclic.rs`, Rust 1.100.1)
