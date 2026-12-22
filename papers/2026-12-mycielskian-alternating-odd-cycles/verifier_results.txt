@@ -1,0 +1,40 @@
+=== Zero-Float Rust Verifier for M_r(C_{2k+1}) Universal Wedge 2-Coloring ===
+Mode: #![forbid(unsafe_code)], zero floating-point arithmetic, exact integer certification
+
+--- Part 1: Exhaustive Shortest Odd Cycle Certification (42 pairs) ---
+  [PASS] M_1(C_ 3): |V|=  4, odd_girth= 3, |E_M|= 2, shortest_odd_cycles=     4 (formula=     4), bad_mono=0, bad_alt=0
+  [PASS] M_1(C_ 5): |V|=  6, odd_girth= 3, |E_M|= 3, shortest_odd_cycles=     5 (formula=     5), bad_mono=0, bad_alt=0
+  [PASS] M_1(C_ 7): |V|=  8, odd_girth= 3, |E_M|= 4, shortest_odd_cycles=     7 (formula=     7), bad_mono=0, bad_alt=0
+  [PASS] M_1(C_ 9): |V|= 10, odd_girth= 3, |E_M|= 5, shortest_odd_cycles=     9 (formula=     9), bad_mono=0, bad_alt=0
+  [PASS] M_2(C_ 3): |V|=  7, odd_girth= 3, |E_M|= 3, shortest_odd_cycles=     4 (formula=     4), bad_mono=0, bad_alt=0
+  [PASS] M_2(C_ 5): |V|= 11, odd_girth= 5, |E_M|= 4, shortest_odd_cycles=    31 (formula=    31), bad_mono=0, bad_alt=0
+  [PASS] M_2(C_ 7): |V|= 15, odd_girth= 5, |E_M|= 5, shortest_odd_cycles=    28 (formula=    28), bad_mono=0, bad_alt=0
+  [PASS] M_2(C_ 9): |V|= 19, odd_girth= 5, |E_M|= 6, shortest_odd_cycles=    36 (formula=    36), bad_mono=0, bad_alt=0
+  [PASS] M_3(C_ 3): |V|= 10, odd_girth= 3, |E_M|= 3, shortest_odd_cycles=     4 (formula=     4), bad_mono=0, bad_alt=0
+  [PASS] M_3(C_ 5): |V|= 16, odd_girth= 5, |E_M|= 5, shortest_odd_cycles=    16 (formula=    16), bad_mono=0, bad_alt=0
+  [PASS] M_3(C_ 7): |V|= 22, odd_girth= 7, |E_M|= 6, shortest_odd_cycles=   169 (formula=   169), bad_mono=0, bad_alt=0
+  [PASS] M_3(C_ 9): |V|= 28, odd_girth= 7, |E_M|= 7, shortest_odd_cycles=   144 (formula=   144), bad_mono=0, bad_alt=0
+  [PASS] M_4(C_ 3): |V|= 13, odd_girth= 3, |E_M|= 3, shortest_odd_cycles=     4 (formula=     4), bad_mono=0, bad_alt=0
+  [PASS] M_4(C_ 5): |V|= 21, odd_girth= 5, |E_M|= 5, shortest_odd_cycles=    16 (formula=    16), bad_mono=0, bad_alt=0
+  [PASS] M_4(C_ 7): |V|= 29, odd_girth= 7, |E_M|= 7, shortest_odd_cycles=    64 (formula=    64), bad_mono=0, bad_alt=0
+  [PASS] M_4(C_ 9): |V|= 37, odd_girth= 9, |E_M|= 8, shortest_odd_cycles=   823 (formula=   823), bad_mono=0, bad_alt=0
+  [PASS] M_5(C_ 9): |V|= 46, odd_girth= 9, |E_M|= 9, shortest_odd_cycles=   256 (formula=   256), bad_mono=0, bad_alt=0
+  [PASS] M_5(C_11): |V|= 56, odd_girth=11, |E_M|=10, shortest_odd_cycles=  3829 (formula=  3829), bad_mono=0, bad_alt=0
+  [PASS] M_6(C_11): |V|= 67, odd_girth=11, |E_M|=11, shortest_odd_cycles=  1024 (formula=  1024), bad_mono=0, bad_alt=0
+  [PASS] M_6(C_13): |V|= 79, odd_girth=13, |E_M|=12, shortest_odd_cycles= 17395 (formula= 17395), bad_mono=0, bad_alt=0
+  [PASS] M_7(C_13): |V|= 92, odd_girth=13, |E_M|=13, shortest_odd_cycles=  4096 (formula=  4096), bad_mono=0, bad_alt=0
+
+Part 1 Summary: 42 pairs certified, 35120 shortest odd cycles exhaustively checked, 42/42 exact count formula matches, 0 bad_mono, 0 bad_alt.
+
+--- Part 2: Large-Parameter Odd Girth & E_M Classification ---
+  [PASS] 72 additional pairs (r=8..15, k=7..15) verified for exact odd girth and E_M.
+
+--- Part 3: 6 Negative Tamper Tests (Must All Be Caught) ---
+  [CAUGHT 1/6] Flip (1,0) on M_2(C_5): 9/31 bad_mono, 9/31 bad_alt
+  [CAUGHT 2/6] Flip apex on M_2(C_5): 12/31 bad_mono, 12/31 bad_alt
+  [CAUGHT 3/6] Flip boundary (1,1) on M_3(C_7): 51/169 bad_mono, 41/169 bad_alt
+  [CAUGHT 4/6] Reverse bichromatic edge (0,0)-(1,0) on M_2(C_5): 0/31 bad_mono, 7/31 bad_alt
+  [CAUGHT 5/6] Naive v%2 coloring on M_2(C_5): 7/31 bad_mono, 3/31 bad_alt
+  [CAUGHT 6/6] Asymmetric wedge boundary on M_3(C_7): 19/169 bad_mono, 9/169 bad_alt
+
+=== ALL CHECKS PASSED: 42 exhaustive pairs (35120 cycles), 72 large pairs, 6/6 tampers caught ===

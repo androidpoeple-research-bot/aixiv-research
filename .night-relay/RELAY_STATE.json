@@ -2,17 +2,20 @@
   "slug": "2026-12-mycielskian-alternating-odd-cycles",
   "branch": "night/2026-12-22-mycielskian-alternating-odd-cycles",
   "mode": "SINGLE_NIGHT",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "aixiv_auth_ready": true,
+  "offload_pending": false,
   "formalization_tier": "TIER_A_INIT_STD",
   "topic_summary": "Complete affirmative settlement of Almasi-Simonyi Question 4 (arXiv:2508.18487v1, Sec. 5; aiXiv problem almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel): for all r >= 1 and k >= 1, the universal wedge 2-coloring chi_{r,k} gives every shortest odd cycle of M_r(C_{2k+1}) exactly one monochromatic edge, inducing an orientation where every shortest odd cycle is alternating.",
   "paper_dir": "papers/2026-12-mycielskian-alternating-odd-cycles",
   "discussion_draft_path": "papers/2026-12-mycielskian-alternating-odd-cycles/DISCUSSION_DRAFT.md",
-  "last_verified_commit": "70622be",
   "gates": {
-    "wave1_dedup_aixiv": "PASS (almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel has no general resolution; aiXiv:2612.07846 only checked 9 finite pairs)",
+    "wave1_dedup_aixiv": "PASS (almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel has no general resolution; Tomar 2026 hexagon:2612.05181v1 only checked 9 finite pairs via SAT)",
     "wave1_rust_probe": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 33 pairs / 38,768 shortest odd cycles certified, 0 bad cycles, 4/4 tamper tests caught)",
-    "wave1_blind_referee": "PASS (Candidate 1 winner, SINGLE_NIGHT, D3 TIER_A_INIT_STD; Candidate 2 deferred to future CAMPAIGN; Candidate 3 FAIL)"
+    "wave1_blind_referee": "PASS (Candidate 1 winner, SINGLE_NIGHT, D3 TIER_A_INIT_STD)",
+    "wave2_lean_tier_a": "PASS (Lean 4.37.1 Init-only, 0 errors, 0 warnings, 0 sorry, 0 native_decide, 15/15 #print axioms standard [propext, Classical.choice, Quot.sound], audit_lean_imports_and_axioms PASS)",
+    "wave2_rust_verifier": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 42 exhaustive pairs / 35,120 cycles + 72 large pairs r=8..15 k=7..15, 42/42 exact count formula matches, 6/6 tamper tests caught)",
+    "wave2_papers_preflight": "PASS (EN main.pdf 8pp via pdflatex, ZH main_zh.pdf 6pp via lualatex + babel Noto Serif CJK SC, 0 LaTeX errors, audit_paper_preflight PASS)"
   },
-  "updated_at_utc": "2026-12-22T13:11:00Z"
+  "updated_at_utc": "2026-12-22T19:14:00Z"
 }

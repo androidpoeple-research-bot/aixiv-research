@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\MrC}{M_r(C_{2k+1})}
+
+\title{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles\\in Generalized Mycielskians of Odd Cycles}
+\author{MingKai Su}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a complete, constructive, and machine-checked affirmative answer to Question~4 of Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025}: for every integer $r \ge 1$ and every integer $k \ge 1$, the $r$-level generalized Mycielskian $\MrC$ admits an explicit orientation $D_{r,k}$ in which every shortest odd cycle is alternating. Our construction is induced by a closed-form \emph{universal wedge 2-coloring} $\chi_{r,k} : V(\MrC) \to \{0,1\}$, which assigns color $v \bmod 2$ inside the wedge $i \le v \le 2k-i$, color $i \bmod 2$ outside the wedge, and color $r \bmod 2$ to the apex. We classify the exact monochromatic edge set $E_M$ of $\chi_{r,k}$, establish that the odd girth of $\MrC$ equals $\min(2k+1, 2r+1)$, and prove that every shortest odd cycle of $\MrC$ contains \emph{exactly one} monochromatic edge under $\chi_{r,k}$. For non-apex $(2k+1)$-cycles, the proof uses a two-threshold monotonic potential on the lifted cycle coordinates; for apex $(2r+1)$-cycles, it combines an upward-closed exterior-wedge invariant on two ascending legs with a zero-monochromatic seam-leg lemma. Orienting every bichromatic edge from color $0$ to color $1$ and every monochromatic edge arbitrarily yields an orientation in which every shortest odd cycle is alternating. The complete proof for all $r, k \ge 1$ is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero \texttt{sorry}, zero \texttt{native\_decide}, 15 axiom-audited theorems), and independently corroborated by a standalone zero-float, zero-\texttt{unsafe} Rust verifier certifying $35{,}120$ shortest odd cycles across $42$ exhaustive $(r,k)$ pairs, $72$ larger pairs ($r \in [8,15]$, $k \in [7,15]$), and $6/6$ negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+An orientation $D$ of a graph $G$ makes an odd cycle $C$ \emph{alternating} if the edges of $C$ alternate in direction around the cycle except at a single vertex where two consecutive edges agree in direction (equivalently, $C$ contains no directed path of length $3$, or exactly one vertex of $C$ has both in-degree $1$ and out-degree $1$ along $C$ while all other vertices of $C$ are local sources or sinks). Alternating odd cycles arise naturally in topological combinatorics, directed local chromatic numbers, and Kneser-type graphs~\cite{Lovasz1978,ErdosFurediHajnal1986,SimonyiTardos2011}.
+
+In their recent study of alternating odd cycles and orientations of Kneser-like graphs, Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025} studied when a graph admits an orientation making every shortest odd cycle alternating. Using the embedding of the Gr\"otzsch graph $M_2(C_5)$ into the Clebsch graph, they proved that $M_2(C_5)$ admits such an orientation~\cite[Corollary~18]{AlmasiSimonyi2025}, and posed the following open problem for the entire two-parameter family of generalized Mycielskians of odd cycles~\cite[Section~5, Question~4]{AlmasiSimonyi2025}:
+\begin{quote}
+\emph{``Is $M_r(C_{2k+1})$ orientable in such a way that every shortest odd cycle is alternating?''}
+\end{quote}
+Generalized Mycielskians (also known as cones over graphs) were introduced by Mycielski~\cite{Mycielski1955} (for $r=2$) and Stiebitz~\cite{Stiebitz1985} and studied extensively in chromatic graph theory~\cite{GyarfasJensenStiebitz2004}. Very recently, Tomar~\cite{Tomar2026} checked nine finite parameter pairs $(r, 2k+1)$ computationally via SAT solving, leaving the general all-$(r,k)$ question open.
+
+In this paper we completely resolve Question~4 of~\cite{AlmasiSimonyi2025} in the affirmative for \emph{all} $r \ge 1$ and $k \ge 1$ by an elementary, closed-form, and completely formalized construction. Rather than searching for an orientation directly, we lift the problem to a 2-coloring $\chi_{r,k}$ of $V(\MrC)$ and exploit the elementary observation (Lemma~\ref{lem:unique-mono}) that any 2-coloring in which a cycle $C$ has exactly one monochromatic edge induces an orientation making $C$ alternating.
+
+\begin{theorem}[Main Theorem; Lean: \texttt{almasi\_simonyi\_q4\_all\_r\_k}]
+\label{thm:main}
+For every integer $r \ge 1$ and every integer $k \ge 1$, the odd girth of $\MrC$ is $g_{\mathrm{odd}}(\MrC) = \min(2k+1, 2r+1)$, and the explicit orientation $D_{r,k}$ induced by the universal wedge 2-coloring $\chi_{r,k}$ makes every shortest odd cycle of $\MrC$ alternating.
+\end{theorem}
+
+\paragraph{Formalization and Verification Scope.}
+Every mathematical theorem in Sections~\ref{sec:defs}--\ref{sec:main}---including the orientation validity, the unique-monochromatic-edge sufficiency lemma, the exact classification of $E_M$, the odd-girth lower bound $\min(2k+1,2r+1)$ and matching upper-bound constructions, the non-apex and apex uniqueness theorems, Theorem~\ref{thm:main}, and the boundary corollaries at $(r,k)=(1,1)$ and $r=k+1$---is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero external libraries, zero \texttt{sorry}, zero \texttt{native\_decide}). Remark~\ref{rem:counts} additionally records closed-form shortest-odd-cycle counts corroborated computationally by our Rust verifier across all $42$ exhaustive pairs; those counting formulas are not needed for Theorem~\ref{thm:main} and are not part of the Lean formalization.
+
+\section{Definitions and the Universal Wedge 2-Coloring}
+\label{sec:defs}
+
+Following Definition~6 of~\cite{AlmasiSimonyi2025} and~\cite{Stiebitz1985,GyarfasJensenStiebitz2004}, we define $\MrC$ explicitly.
+
+\begin{definition}[Generalized Mycielskian $\MrC$]
+For integers $r \ge 1$ and $k \ge 1$, the graph $\MrC$ has vertex set
+\[
+V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
+\]
+where $\Z_{2k+1}$ is represented by $\{0, 1, \dots, 2k\}$ and $\omega$ is the \emph{apex}. Two vertices are adjacent if and only if they fall into one of three edge types:
+\begin{enumerate}
+  \item \emph{Level-$0$ edges}: $(u,0) \sim (v,0)$ whenever $u - v \equiv \pm 1 \pmod{2k+1}$;
+  \item \emph{Inter-level edges}: $(u,i) \sim (v,i+1)$ for $0 \le i \le r-2$ whenever $u - v \equiv \pm 1 \pmod{2k+1}$;
+  \item \emph{Apex edges}: $(v,r-1) \sim \omega$ for all $v \in \{0, 1, \dots, 2k\}$.
+\end{enumerate}
+\end{definition}
+
+Note that $|V(\MrC)| = r(2k+1) + 1$. When $r=1$, $M_1(C_{2k+1})$ is the wheel $W_{2k+1}$ (with $M_1(C_3) \cong K_4$), and when $r=2, k=2$, $M_2(C_5)$ is the $11$-vertex Gr\"otzsch graph.
+
+\begin{definition}[Universal Wedge 2-Coloring $\chi_{r,k}$ and Induced Orientation $D_{r,k}$]
+Define the \emph{wedge} $W_k \subset \{0,\dots,2k\} \times \{0,\dots,r-1\}$ by
+\[
+(v,i) \in W_k \iff i \le v \le 2k - i.
+\]
+The \emph{universal wedge 2-coloring} $\chi_{r,k} : V(\MrC) \to \{0,1\}$ is defined by
+\[
+\chi_{r,k}(v,i) = \begin{cases}
+  v \bmod 2, & \text{if } i \le v \le 2k - i \text{ (inside the wedge)}, \\
+  i \bmod 2, & \text{otherwise (outside the wedge)},
+\end{cases}
+\qquad
+\chi_{r,k}(\omega) = r \bmod 2.
+\]
+Fix any strict total order $\prec$ on $V(\MrC)$ (in Lean and Rust, the canonical vertex index). The \emph{induced orientation} $D_{r,k}$ directs every bichromatic edge $\{x,y\}$ from color $0$ to color $1$, and every monochromatic edge $\{x,y\}$ from the smaller to the larger vertex under $\prec$.
+\end{definition}
+
+\begin{remark}[Boundary Continuity]
+Along both diagonal boundaries $v = i$ and $v = 2k - i$ of $W_k$, we have $v \equiv i \pmod 2$. Hence the closed wedge $i \le v \le 2k-i$ and the open wedge $i < v < 2k-i$ define the exact same 2-coloring $\chi_{r,k}$. Furthermore, for every level $i \ge k+1$, the wedge condition $i \le v \le 2k-i$ is empty, so all vertices on level $i \ge k+1$ have constant color $i \bmod 2$.
+\end{remark}
+
+\begin{lemma}[Unique Monochromatic Edge Implies Alternating; Lean: \texttt{alternating\_of\_unique\_mono}]
+\label{lem:unique-mono}
+Let $G=(V,E)$ be a simple graph, $\chi : V \to \{0,1\}$ a 2-coloring, and $D$ an orientation of $G$ directing every bichromatic edge from color $0$ to color $1$ (and monochromatic edges arbitrarily). If an odd cycle $C$ of length $L$ contains exactly one monochromatic edge under $\chi$, then $C$ is alternating in $D$.
+\end{lemma}
+
+\begin{proof}
+Let $C = (x_0, x_1, \dots, x_{L-1}, x_0)$ with unique monochromatic edge $e = \{x_m, x_{m+1}\}$ (indices modulo $L$). Every edge of the path $P = (x_{m+1}, x_{m+2}, \dots, x_m)$ is bichromatic, so along $P$ vertex colors strictly alternate between $0$ and $1$, and consecutive edges of $P$ alternate between forward ($0 \to 1$) and backward ($1 \to 0$). At the two endpoints of $e$, the two bichromatic edges incident to $x_m$ and $x_{m+1}$ both enter (if $\chi(x_m)=\chi(x_{m+1})=1$) or both leave (if $\chi(x_m)=\chi(x_{m+1})=0$) the monochromatic edge $e$. Whichever direction $e$ receives in $D$, one endpoint of $e$ becomes a local source/sink while the other becomes the unique vertex on $C$ with in-degree $1$ and out-degree $1$ along $C$. Thus $C$ has no directed path of length $3$ (indeed, $L-1$ direction reversals) and is alternating.
+\end{proof}
+
+\begin{lemma}[Parity of Monochromatic Edge Count; Lean: \texttt{parity\_monoCount}]
+\label{lem:parity}
+For any 2-coloring $\chi$ and any closed walk $C$ of odd length $L$, the number $\mu(\chi, C)$ of monochromatic edges along $C$ is odd. In particular, $\mu(\chi, C) \le 2$ implies $\mu(\chi, C) = 1$.
+\end{lemma}
+
+\begin{proof}
+Each bichromatic edge flips the color in $\Z_2$, while each monochromatic edge preserves it. Around a closed walk of length $L$, the number of bichromatic edges is even, so $\mu(\chi, C) \equiv L \equiv 1 \pmod 2$.
+\end{proof}
+
+\section{Exact Monochromatic Edge Classification and Odd Girth}
+\label{sec:mono-girth}
+
+\begin{proposition}[Exact Classification of $E_M$; Lean: \texttt{mono\_level0\_iff}, \texttt{mono\_inter\_iff}, \texttt{mono\_apex\_iff}, \texttt{no\_mono\_apex\_of\_ge}]
+\label{prop:EM}
+Under $\chi_{r,k}$, an edge $e \in E(\MrC)$ is monochromatic if and only if it belongs to one of the following three disjoint sets:
+\begin{enumerate}
+  \item \emph{Level-$0$ seam}: the unique edge $\{(0,0), (2k,0)\}$.
+  \item \emph{Wedge-exit inter-level edges}: for each $0 \le i < \min(r-1, k)$, the two edges
+  \[
+  \{(i+1, i), (i, i+1)\} \quad \text{and} \quad \{(2k-i-1, i), (2k-i, i+1)\},
+  \]
+  which step from the wedge interior at level $i$ into the wedge exterior at level $i+1$.
+  \item \emph{Apex wedge-parity edges}: edges $\{(v, r-1), \omega\}$ such that $r-1 \le v \le 2k-(r-1)$ and $v \equiv r \pmod 2$. In particular, if $r \ge k+1$, there are \emph{zero} monochromatic apex edges.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) At level $0$, every vertex $(v,0)$ satisfies $0 \le v \le 2k$ and hence lies in $W_k$ with color $v \bmod 2$. Adjacent vertices on $C_{2k+1}$ differ by $\pm 1$ in $\{0,\dots,2k\}$ (and thus have opposite parity) except for the wrap-around seam $\{0, 2k\}$, where $0 \equiv 2k \equiv 0 \pmod 2$.
+
+(2) Consider an inter-level edge $\{(u,i), (v,i+1)\}$ with $u - v \equiv \pm 1 \pmod{2k+1}$.
+If both endpoints lie in $W_k$, then $i \le u \le 2k-i$ and $i+1 \le v \le 2k-i-1$, which rules out wrap-around between $0$ and $2k$; thus $|u-v| = 1$, so $u \not\equiv v \pmod 2$ and the edge is bichromatic.
+If both endpoints lie outside $W_k$, their colors are $i \bmod 2$ and $(i+1) \bmod 2$, which are opposite, so the edge is bichromatic.
+If $(u,i) \notin W_k$ and $(v,i+1) \in W_k$, then $u < i$ or $u > 2k-i$, while $i+1 \le v \le 2k-i-1$; hence $|u-v| \ge 2$ and wrap-around cannot bridge $u$ and $v$ since $v \in [1, 2k-1]$, contradicting adjacency.
+Finally, if $(u,i) \in W_k$ and $(v,i+1) \notin W_k$, then $(u,i)$ lies at distance $1$ from the exterior at level $i+1$: either $u = i$ and $v = i-1$ (color $i \bmod 2 \neq (i+1) \bmod 2$, bichromatic), or $u = i+1$ and $v = i$ (color $(i+1) \bmod 2 = (i+1) \bmod 2$, monochromatic!), or symmetrically $u = 2k-i$ and $v = 2k-i+1$ (bichromatic), or $u = 2k-i-1$ and $v = 2k-i$ (monochromatic!). Requiring $(u,i) \in W_k$ with $u = i+1 \le 2k-i$ (or $u = 2k-i-1 \ge i$) yields $i < k$.
+
+(3) For $\{(v, r-1), \omega\}$, $\chi_{r,k}(\omega) = r \bmod 2$. If $(v, r-1) \notin W_k$, its color is $(r-1) \bmod 2 \neq r \bmod 2$. If $(v, r-1) \in W_k$, then $r-1 \le v \le 2k-(r-1)$ and equality of colors holds iff $v \equiv r \pmod 2$. When $r \ge k+1$, $r-1 \ge k > 2k-(r-1)$ when $r > k+1$, and for $r = k+1$ the unique wedge vertex $(k,k)$ has $k \not\equiv k+1 \pmod 2$; hence no apex edge is monochromatic.
+\end{proof}
+
+\begin{proposition}[Odd Girth of $\MrC$; Lean: \texttt{oddGirth\_ge\_min}, \texttt{level0OddCycle}, \texttt{apexOddCycle}]
+\label{prop:odd-girth}
+For all $r \ge 1$ and $k \ge 1$, the odd girth of $\MrC$ is $g_{\mathrm{odd}}(\MrC) = \min(2k+1, 2r+1)$. Moreover:
+\begin{enumerate}
+  \item Every closed odd walk avoiding $\omega$ has length at least $2k+1$.
+  \item Every closed odd walk visiting $\omega$ has length at least $2r+1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Upper bounds are immediate from the level-$0$ cycle $((0,0),(1,0),\dots,(2k,0))$ of length $2k+1$, and the apex cycle
+\[
+\omega, (r-1,r-1), \dots, (1,1), (0,0), (1,0), (2,1), \dots, (r,r-1), \omega
+\]
+(wrapping modulo $2k+1$) of length $2r+1$.
+
+For the lower bounds, let $C = (x_0, \dots, x_{L-1}, x_0)$ be a closed odd walk.
+\emph{Case 1: $C$ avoids $\omega$.} Projecting to the first coordinate maps each edge to a step $\pm 1 \pmod{2k+1}$ on $C_{2k+1}$. Lift each step to $s_t \in \{+1, -1\}$ so that $v_{t+1} \equiv v_t + s_t \pmod{2k+1}$. The total winding $W = \sum_{t=0}^{L-1} s_t$ satisfies $W \equiv 0 \pmod{2k+1}$, $|W| \le L$, and $W \equiv L \equiv 1 \pmod 2$. Thus $W \neq 0$, so $|W| \ge 2k+1$ and hence $L \ge 2k+1$.
+
+\emph{Case 2: $C$ visits $\omega$.} Define the level parity $p(\omega) = r \bmod 2$ and $p(v,i) = i \bmod 2$. Every inter-level and apex edge flips $p$, whereas level-$0$ edges preserve $p$. Since $L$ is odd, $C$ must traverse at least one level-$0$ edge $\{x_t, x_{t+1}\}$. Let $d(x) = r - i$ for $x = (v,i)$ and $d(\omega) = 0$; each edge changes $d$ by at most $1$. Since $d(\omega) = 0$ and $d(x_t) = d(x_{t+1}) = r$, traversing from $\omega$ to $x_t$ takes at least $r$ steps, crossing $\{x_t, x_{t+1}\}$ takes $1$ step, and returning from $x_{t+1}$ to $\omega$ takes at least $r$ steps; thus $L \ge 2r+1$.
+\end{proof}
+
+\section{Proof of the Main Theorem}
+\label{sec:main}
+
+By Lemma~\ref{lem:unique-mono} and Proposition~\ref{prop:odd-girth}, to prove Theorem~\ref{thm:main} it suffices to show that every shortest odd cycle $C$ of $\MrC$ satisfies $\mu(\chi_{r,k}, C) = 1$. By Proposition~\ref{prop:odd-girth}, a shortest odd cycle either avoids $\omega$ and has length $2k+1$, or visits $\omega$ and has length $2r+1$. We handle both regimes separately.
+
+\subsection{Non-Apex Shortest Odd Cycles (\texorpdfstring{$L = 2k+1$}{L = 2k+1})}
+
+\begin{theorem}[Non-Apex Uniqueness; Lean: \texttt{nonapex\_shortest\_mono\_eq\_one}]
+\label{thm:nonapex}
+Every non-apex closed walk $C$ of length $2k+1$ in $\MrC$ satisfies $\mu(\chi_{r,k}, C) = 1$.
+\end{theorem}
+
+\begin{proof}
+By the winding argument in Proposition~\ref{prop:odd-girth}, the lifted winding $W$ of $C$ satisfies $W \equiv 0 \pmod{2k+1}$, $W \neq 0$, and $|W| \le 2k+1$, so $W = \pm(2k+1)$. Hence every step moves in the same direction around $\Z_{2k+1}$. Reversing $C$ if necessary (which preserves $\mu$) and cyclically rotating so that $v_0 = 0$, we may assume $C$ visits vertices $(t, i_t)$ for $t = 0, 1, \dots, 2k$ in order, returning via the closing edge $\{(2k, i_{2k}), (0, i_0)\}$.
+
+Define the two coordinate potentials along the prefix $t \in \{0, 1, \dots, 2k\}$:
+\[
+f(t) = t - i_t, \qquad g(t) = t + i_t.
+\]
+Since $|i_{t+1} - i_t| \le 1$ at every step $t \to t+1$, both $f$ and $g$ are non-decreasing: $f(t+1) - f(t) \in \{0, 1, 2\}$ and $g(t+1) - g(t) \in \{0, 1, 2\}$.
+
+Now inspect which forward steps $(t, i_t) \to (t+1, i_{t+1})$ ($0 \le t < 2k$) can be monochromatic by Proposition~\ref{prop:EM}:
+\begin{itemize}
+  \item No level-$0$ step in $t \in \{0,\dots,2k-1\}$ is monochromatic, because the level-$0$ seam is $\{2k, 0\}$.
+  \item A step with $i_{t+1} = i_t + 1$ is monochromatic only if $(t, i_t) = (2k - i_t - 1, i_t)$ and $(t+1, i_{t+1}) = (2k - i_t, i_t+1)$ (the other exit edge has $v$ decreasing from $i_t+1$ to $i_t$). At this step, $g(t) = 2k - 1 < 2k+1$ while $g(t+1) = 2k+1$; thus $g$ strictly crosses the threshold $2k+1$.
+  \item A step with $i_{t+1} = i_t - 1$ is monochromatic only if $(t, i_t) = (i_{t+1}, i_{t+1}+1)$ and $(t+1, i_{t+1}) = (i_{t+1}+1, i_{t+1})$. At this step, $f(t) = -1 < 1$ while $f(t+1) = +1$, and by monotonicity $f(0) = -i_0 \le f(t) = -1$; thus $f$ strictly crosses the threshold $+1$ from $f(0) \le -1$.
+\end{itemize}
+Because $f$ and $g$ are non-decreasing, each of the two threshold crossings can occur at most once on $t \in \{0, \dots, 2k-1\}$. By induction on $n \in \{0, \dots, 2k\}$ (Lean: \texttt{clockwise\_mono\_prefix\_bound}),
+\[
+\mu_{\mathrm{prefix}}(n) \le \mathbf{1}[f(n) \ge 1 \wedge f(0) \le -1] + \mathbf{1}[g(n) \ge 2k+1].
+\]
+Finally, consider the closing edge $e_{\mathrm{close}} = \{(2k, i_{2k}), (0, i_0)\}$:
+\begin{itemize}
+  \item If $e_{\mathrm{close}}$ is monochromatic, Proposition~\ref{prop:EM} forces $i_{2k} = i_0 = 0$ (no inter-level exit edge connects $2k$ to $0$). Then $f(0) = 0$ (not $\le -1$) and $g(2k) = 2k < 2k+1$, so both indicator terms vanish, giving $\mu_{\mathrm{prefix}}(2k) = 0$ and $\mu(\chi_{r,k}, C) = 1$.
+  \item If $e_{\mathrm{close}}$ is bichromatic, then $\mu(\chi_{r,k}, C) = \mu_{\mathrm{prefix}}(2k) \le 1 + 1 = 2$. By Lemma~\ref{lem:parity}, $\mu(\chi_{r,k}, C) = 1$.
+\end{itemize}
+\end{proof}
+
+\subsection{Apex Shortest Odd Cycles (\texorpdfstring{$L = 2r+1$}{L = 2r+1})}
+
+\begin{lemma}[Upward-Closed Exterior Wedge; Lean: \texttt{outside\_wedge\_closed\_upward}, \texttt{ascLeg\_total\_le\_one}]
+\label{lem:leg}
+Let $(w_0, 0), (w_1, 1), \dots, (w_{r-1}, r-1), \omega$ be an ascending leg in $\MrC$ with $w_{i+1} - w_i \equiv \pm 1 \pmod{2k+1}$.
+\begin{enumerate}
+  \item If $(w_i, i) \notin W_k$, then $(w_{i+1}, i+1) \notin W_k$ and the edge $\{(w_i, i), (w_{i+1}, i+1)\}$ is bichromatic.
+  \item The total number of monochromatic edges along the entire ascending leg (including the apex edge $\{(w_{r-1}, r-1), \omega\}$) is at most $1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $(w_i, i) \notin W_k$, then $w_i < i$ or $w_i > 2k - i$. Moving by $\pm 1 \pmod{2k+1}$ gives $w_{i+1} \le i < i+1$ or $w_{i+1} \ge 2k - i > 2k - (i+1)$, so $(w_{i+1}, i+1) \notin W_k$, and by Proposition~\ref{prop:EM}(2) the edge is bichromatic.
+
+(2) By (1), once the leg leaves $W_k$, it never re-enters $W_k$ and accumulates no further monochromatic edges (not even at the apex, by Proposition~\ref{prop:EM}(3)). While it stays inside $W_k$, every step stays bichromatic by Proposition~\ref{prop:EM}(2). Hence an ascending leg can pick up at most one monochromatic edge: either at its unique exit from $W_k$, or (if it stays in $W_k$ up to level $r-1$) at the apex edge.
+\end{proof}
+
+\begin{lemma}[Zero-Monochromatic Seam Leg; Lean: \texttt{ascLeg\_from\_zero\_eq\_zero}]
+\label{lem:seam-leg}
+Any ascending leg $(w_0, 0), (w_1, 1), \dots, (w_{r-1}, r-1), \omega$ starting at $w_0 = 0$ contains \emph{zero} monochromatic edges (including its apex edge).
+\end{lemma}
+
+\begin{proof}
+We prove by induction on $i \in \{0, \dots, r-1\}$ that the prefix up to level $i$ has $0$ monochromatic edges and that $(w_i, i) \in W_k \implies w_i = i$. The base case $i=0$ is $w_0 = 0$. For the step $i \to i+1$: if $(w_i, i) \notin W_k$, Lemma~\ref{lem:leg}(1) keeps $(w_{i+1}, i+1) \notin W_k$ and makes the edge bichromatic. If $(w_i, i) \in W_k$, then $w_i = i$ by the induction hypothesis. Since $w_i = i$ is on the left boundary of $W_k$ (not at $i+1$ or $2k-i-1$, because $i = 2k-i-1$ is impossible by parity), Proposition~\ref{prop:EM}(2) shows that the edge $\{(i,i), (w_{i+1}, i+1)\}$ is bichromatic; moreover, the only neighbor of $i$ in $C_{2k+1}$ lying in $[i+1, 2k-i-1]$ is $w_{i+1} = i+1$. At the top level $r-1$, if $(w_{r-1}, r-1) \in W_k$ then $w_{r-1} = r-1 \not\equiv r \pmod 2$, so by Proposition~\ref{prop:EM}(3) the apex edge is also bichromatic.
+\end{proof}
+
+\begin{theorem}[Apex Uniqueness; Lean: \texttt{apex\_shortest\_mono\_eq\_one}]
+\label{thm:apex}
+Every closed walk $C$ of length $2r+1$ in $\MrC$ visiting $\omega$ satisfies $\mu(\chi_{r,k}, C) = 1$.
+\end{theorem}
+
+\begin{proof}
+Rotate $C$ so that $x_0 = \omega$. By the distance-to-apex tightness argument in Proposition~\ref{prop:odd-girth}, the unique level-$0$ edge must occur at step $r$, between $x_r = (u_0, 0)$ and $x_{r+1} = (v_0, 0)$, and the two halves of $C$ are strictly monotone ascending legs from level $0$ to $\omega$:
+\[
+L_u : (u_0,0) \to (u_1,1) \to \dots \to (u_{r-1}, r-1) \to \omega, \qquad
+L_v : (v_0,0) \to (v_1,1) \to \dots \to (v_{r-1}, r-1) \to \omega,
+\]
+joined by the level-$0$ edge $e_0 = \{(u_0, 0), (v_0, 0)\}$. Thus
+\[
+\mu(\chi_{r,k}, C) = \mu(L_u) + \mathbf{1}[e_0 \in E_M] + \mu(L_v).
+\]
+By Lemma~\ref{lem:leg}(2), $\mu(L_u) \le 1$ and $\mu(L_v) \le 1$.
+\begin{itemize}
+  \item If $e_0 \notin E_M$, then $\mu(\chi_{r,k}, C) = \mu(L_u) + \mu(L_v) \le 2$.
+  \item If $e_0 \in E_M$, then by Proposition~\ref{prop:EM}(1), $\{u_0, v_0\} = \{0, 2k\}$. Without loss of generality $u_0 = 0$ (the case $v_0 = 0$ is identical; by reflection symmetry $v \mapsto 2k-v$, both endpoints have zero-mono legs). By Lemma~\ref{lem:seam-leg}, $\mu(L_u) = 0$, so $\mu(\chi_{r,k}, C) = 0 + 1 + \mu(L_v) \le 2$.
+\end{itemize}
+In both cases $\mu(\chi_{r,k}, C) \le 2$, so Lemma~\ref{lem:parity} forces $\mu(\chi_{r,k}, C) = 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine Proposition~\ref{prop:odd-girth}, Theorem~\ref{thm:nonapex}, Theorem~\ref{thm:apex}, and Lemma~\ref{lem:unique-mono}.
+\end{proof}
+
+\begin{corollary}[Boundary Cases; Lean: \texttt{boundary\_k1\_r1\_K4}, \texttt{boundary\_wedge\_tip\_r\_eq\_k\_plus\_1}]
+\label{cor:boundary}
+\leavevmode
+\begin{enumerate}
+  \item For $r=1, k=1$, $M_1(C_3) \cong K_4$ has odd girth $3$, and $D_{1,1}$ makes all $4$ triangles alternating.
+  \item At the wedge-tip threshold $r = k+1$ ($k \ge 1$), $M_{k+1}(C_{2k+1})$ has odd girth $2k+1$, zero monochromatic apex edges under $\chi_{k+1,k}$, and every shortest odd cycle is alternating under $D_{k+1,k}$.
+\end{enumerate}
+\end{corollary}
+
+\section{Formal Verification and Computational Certification}
+\label{sec:verification}
+
+\subsection{Pure-Kernel Lean 4.37.1 Formalization}
+The complete proof of Theorem~\ref{thm:main} and all supporting results is formalized in \texttt{lean/Statement.lean}, \texttt{lean/MycielskianAlternating.lean}, and \texttt{lean/Verify.lean} using Lean~4.37.1 with \texttt{Init} only (zero Mathlib or external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, zero compiler warnings). Running \texttt{lake build} checks all 15 exported theorems in \texttt{Verify.lean} and confirms via \texttt{\#print axioms} that every theorem depends solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Zero-Float, Zero-Unsafe Rust Verifier}
+An independent standalone Rust verifier (\texttt{rust/verify\_mycielskian.rs}, compiled with \texttt{rustc -O --edition 2024 -D warnings} under \texttt{\#![forbid(unsafe\_code)]} and pure integer arithmetic) certifies:
+\begin{itemize}
+  \item \textbf{Exhaustive shortest-odd-cycle audit (42 pairs, $1 \le r \le 7$, $1 \le k \le 6$)}: exact odd girth $\min(2k+1, 2r+1)$, exact monochromatic edge set $E_M$, and exhaustive enumeration of all $35{,}120$ shortest odd cycles, with $0$ monochromatic-count violations and $0$ alternating-orientation violations.
+  \item \textbf{Large-parameter structural check (72 pairs, $8 \le r \le 15$, $7 \le k \le 15$)}: exact odd girth and exact $E_M$ classification verified on all $72$ pairs.
+  \item \textbf{Negative tamper tests (6/6 caught)}: flipping a wedge-interior vertex $(1,0)$ on $M_2(C_5)$ ($9/31$ bad), flipping the apex on $M_2(C_5)$ ($12/31$ bad), flipping a boundary vertex $(1,1)$ on $M_3(C_7)$ ($51/169$ bad mono, $41/169$ bad alt), reversing a single bichromatic edge $(0,0)\text{--}(1,0)$ on $M_2(C_5)$ ($0/31$ bad mono, $7/31$ bad alt), naive parity coloring $v \bmod 2$ on $M_2(C_5)$ ($7/31$ bad mono, $3/31$ bad alt), and an asymmetric wedge shift $i \le v \le 2k-i-2$ on $M_3(C_7)$ ($19/169$ bad mono, $9/169$ bad alt).
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Selected representative pairs certified by the zero-float Rust verifier.}
+\label{tab:rust}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Graph $\MrC$ & $|V|$ & Odd girth & $|E_M|$ & Shortest odd cycles \\
+\midrule
+$M_1(C_3) \cong K_4$ & 4 & 3 & 2 & 4 \\
+$M_2(C_5)$ (Gr\"otzsch) & 11 & 5 & 4 & 31 \\
+$M_3(C_5)$ (wedge tip $r=k+1$) & 16 & 5 & 5 & 16 \\
+$M_3(C_7)$ & 22 & 7 & 6 & 169 \\
+$M_4(C_7)$ (wedge tip $r=k+1$) & 29 & 7 & 7 & 64 \\
+$M_4(C_9)$ & 37 & 9 & 8 & 823 \\
+$M_5(C_{11})$ & 56 & 11 & 10 & 3,829 \\
+$M_6(C_{13})$ & 79 & 13 & 12 & 17,395 \\
+$M_7(C_{13})$ (wedge tip $r=k+1$) & 92 & 13 & 13 & 4,096 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Exact Shortest-Odd-Cycle Count Formula]
+\label{rem:counts}
+Across all $42$ exhaustive pairs in our Rust certification, the number of undirected shortest odd cycles of $\MrC$ matches the exact closed form
+\[
+N(r,k) = \begin{cases}
+  4^k, & r > k, \\
+  (2k+1) \cdot 4^{r-1}, & r < k, \\
+  4^k + (2k+1)(4^{k-1} - 1), & r = k.
+\end{cases}
+\]
+Combinatorially, when $r > k$ every shortest odd cycle is a non-apex $(2k+1)$-cycle whose layer sequence is a valid Motzkin-like walk of length $2k+1$ on $\{0,\dots,r-1\}$ touching level $0$; when $r < k$, every shortest odd cycle is an apex $(2r+1)$-cycle specified by its level-$0$ edge ($2k+1$ choices) and two independent binary-branching ascending legs of length $r-1$ ($2^{r-1} \times 2^{r-1} = 4^{r-1}$ choices); when $r = k$, the $2k+1$ degenerate apex walks whose legs coincide at a non-simple path are excluded, leaving $4^k + (2k+1)(4^{k-1}-1)$. This counting formula is verified computationally across all $42$ pairs and is independent of the Lean proof of Theorem~\ref{thm:main}.
+\end{remark}
+
+\section{Discussion and Open Directions}
+
+Our universal wedge 2-coloring settles Question~4 of~\cite{AlmasiSimonyi2025} completely by exhibiting a single 1-monochromatic 2-coloring for all $\MrC$. Two natural follow-up directions emerge directly from the structure of $E_M$:
+\begin{enumerate}
+  \item \emph{Towards Question~5 of~\cite{AlmasiSimonyi2025}}: Does every graph admitting an orientation where all shortest odd cycles are alternating admit a 2-coloring with at most one monochromatic edge per shortest odd cycle, or do there exist graphs with alternating shortest-odd-cycle orientations that cannot arise from any 2-coloring?
+  \item \emph{Iterated Mycielskians}: Extending the wedge construction to doubly iterated Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$ and to generalized Mycielskians of general odd-girth-$g$ graphs whose shortest odd cycles admit a 1-monochromatic 2-coloring.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1 [math.CO], August 2025.
+
+\bibitem{ErdosFurediHajnal1986}
+P.~Erd\H{o}s, Z.~F\"uredi, A.~Hajnal, P.~Komj\'ath, V.~R\"odl, and \'A.~Seress,
+\emph{Coloring graphs with locally few colors},
+Discrete Mathematics \textbf{59} (1986), 21--34.
+
+\bibitem{GyarfasJensenStiebitz2004}
+A.~Gy\'arf\'as, T.~Jensen, and M.~Stiebitz,
+\emph{On graphs with strongly independent colour-classes},
+Journal of Graph Theory \textbf{46} (2004), 1--14.
+
+\bibitem{Lovasz1978}
+L.~Lov\'asz,
+\emph{Kneser's conjecture, chromatic number, and homotopy},
+Journal of Combinatorial Theory, Series A \textbf{25}(3) (1978), 319--324.
+
+\bibitem{Mycielski1955}
+J.~Mycielski,
+\emph{Sur le coloriage des graphes},
+Colloquium Mathematicum \textbf{3} (1955), 161--162.
+
+\bibitem{SimonyiTardos2011}
+G.~Simonyi and G.~Tardos,
+\emph{On directed local chromatic number, shift graphs, and Borsuk-like graphs},
+Journal of Graph Theory \textbf{66} (2011), 65--82.
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitation thesis, Technische Hochschule Ilmenau, 1985.
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+hexagon:2612.05181v1, December 2026.
+
+\end{thebibliography}
+
+\end{document}

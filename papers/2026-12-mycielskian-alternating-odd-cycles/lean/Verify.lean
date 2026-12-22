@@ -1,0 +1,21 @@
+/-
+  Verify.lean — Axiom & interface verification for MycielskianAlternating.
+-/
+import Statement
+import MycielskianAlternating
+
+#print axioms MycielskianAlternating.wedgeOrient_isOrientation
+#print axioms MycielskianAlternating.parity_monoCount
+#print axioms MycielskianAlternating.alternating_of_unique_mono
+#print axioms MycielskianAlternating.mono_level0_iff
+#print axioms MycielskianAlternating.mono_inter_iff
+#print axioms MycielskianAlternating.mono_apex_iff
+#print axioms MycielskianAlternating.no_mono_apex_of_ge
+#print axioms MycielskianAlternating.oddGirth_ge_min
+#print axioms MycielskianAlternating.outside_wedge_closed_upward
+#print axioms MycielskianAlternating.nonapex_shortest_mono_eq_one
+#print axioms MycielskianAlternating.apex_shortest_mono_eq_one
+#print axioms MycielskianAlternating.shortest_odd_cycle_mono_eq_one
+#print axioms MycielskianAlternating.almasi_simonyi_q4_all_r_k
+#print axioms MycielskianAlternating.boundary_k1_r1_K4
+#print axioms MycielskianAlternating.boundary_wedge_tip_r_eq_k_plus_1
