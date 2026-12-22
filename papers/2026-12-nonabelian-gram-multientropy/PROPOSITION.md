@@ -1,0 +1,20 @@
+# Research Charter: Non-Abelian Dihedral-Gram Multi-Entropy & Non-Involutive Dicyclic Replica Bounds
+
+- **Slug**: `2026-12-nonabelian-gram-multientropy`
+- **Category**: `math-ph` / `quant-ph`
+- **Date Anchor**: `2026-12-23`
+- **Origin**: Lifted from `SEED-01` in `.night-relay/PROBLEM_BACKLOG.md`, contextualized against Abel Jansma's Dec 15, 2026 disproof of general multi-entropy merging monotonicity (`arXiv:2612.25622`).
+- **Lean 4 Tier (`D3`)**: `TIER_A_INIT_STD` (pure-kernel `Init`-only Lean 4.37.1, zero Mathlib, zero `sorry`, zero `native_decide`, zero custom axioms).
+
+## Verified Prior Art Boundary
+- Tripartite ($q=3$) dihedral multi-invariants $D_{2m}$ are established in the literature (Harper–Mollabashi–Takayanagi–Tasuki `arXiv:2506.10396`, Berthière–Gaudin `arXiv:2509.00593`, Phys. Rev. Nov 2025 `doi:10.1103/67k4-vc74`, Phys. Rev. Mar 2026 `doi:10.1103/vcqd-rkmn` identifying $q=3$ dihedral invariants with Rényi reflected entropies $S^R_{2,m}$). We explicitly cite these and do **not** claim $q=3$ as new.
+- General multi-entropy merging monotonicity was disproved for all integer $n \ge 3$ and $q > 3$ by Abel Jansma (`arXiv:2612.25622`, Dec 15, 2026).
+
+## Main Theorems
+1. **Theorem 1 (Multipartite Non-Abelian Dihedral-Gram Identity & Spectral-Free Subgroup-Index Monotonicity for $q \ge 4$)**:
+   For every $q \ge 3$ (specifically lifting to all $q \ge 4$) and $m \ge 1$, on $G = D_{2m} \times \mathbb{Z}_2^{q-3}$ with involutive party generators $g_1=(s,0)$, $g_{q-1}=(rs,0)$, $g_k=(1,e_k)$ ($2 \le k \le q-2$), $g_q=(1,0)$, the slice operator $M$ yields a PSD Gram matrix $\mathcal{K} = M M^\dagger$ satisfying $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(A_1:\dots:A_q) = \operatorname{Tr}(\mathcal{K}^m)$. Via an elementary, spectral-theorem-free algebraic proof (exact Hilbert–Schmidt factorization for parity cases + Lagrange $2\times 2$ minor cycle domination), every finite-dimensional Gram matrix $\mathcal{K} = M M^\dagger$ obeys $0 \le \operatorname{Tr}(\mathcal{K}^m) \le (\operatorname{Tr} \mathcal{K})^m$ for all $m \ge 1$, establishing unconditional subgroup-index monotonicity $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}} \le (Z_{\mathbb{Z}_2^{q-2}})^m$.
+2. **Theorem 2 (Non-Involutive Dicyclic Coset-Reversal Identity & Sum-of-Squares Domination by $D_{4m}$)**:
+   For every dicyclic group $\mathrm{Dic}_m = \langle r, s \mid r^{2m}=1, s^2=r^m, s^{-1}rs=r^{-1}\rangle$ ($m \ge 1$, including $Q_8 = \mathrm{Dic}_2$) and every finite-dimensional Hermitian matrix $\rho_{AB}$ (definite or indefinite), $Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1) = \sum_{\mathbf{b},\mathbf{c}} \mathcal{T}_{\mathbf{b},\mathbf{c}} \overline{\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}} = \operatorname{Tr}(S_m \mathcal{T}\mathcal{T}^\dagger)$ where $\mathcal{T}_{\mathbf{b},\mathbf{c}} = \operatorname{Tr}_A(\rho^{(b_0,c_0)}\cdots \rho^{(b_{2m-1},c_{2m-1})})$ and $S_m^2 = \mathrm{id}$. Exact sum-of-squares identities $2(Z_{D_{4m}} \mp Z_{\mathrm{Dic}_m}) = \sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2 \ge 0$ prove unconditionally that $|Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$.
+3. **Theorem 3 (Sharp Non-Involutive Refutations: Disproof of $m \ge 3$ Subgroup-Index Bound & $m=1$ Indefinite Positivity)**:
+   - **(a)** For every $m \ge 3, d_A \ge 1, d_B \ge 2$, the maximally mixed state $\rho_{AB} = \frac{1}{d_A d_B} I_{d_A d_B}$ disproves $Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1) \le (\operatorname{Tr} \rho_{AB}^{2m})^2$ by an exact exponential factor $d_B^{m-2}$, while $Q_8$ ($m=2$) sits at the exact critical boundary $d_B^0 = 1$.
+   - **(b)** For $m=1$ ($\mathrm{Dic}_1 \cong \mathbb{Z}_4$), the 4-entry real symmetric matrix $\rho_{AB} = -|01\rangle\langle 10| - |10\rangle\langle 01| + |10\rangle\langle 10| - |11\rangle\langle 11|$ satisfies $Z_{\mathrm{Dic}_1}(\rho_{AB}; s^2, s, 1) = -2 < 0$, refuting universal Hermitian positivity at $m=1$ and sharpening the open conjecture to $0 \le Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1) \le (\operatorname{Tr} \rho_{AB}^4)^m$ for all $m \ge 2$.
