@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dic}{\operatorname{Dic}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{Non-Abelian Dihedral-Gram Multi-Entropy and\\Non-Involutive Dicyclic Replica Bounds}
+\author{MingKai Su}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Group-indexed replica partition functions $Z_G(\rho; g_1, \dots, g_q)$ define local-unitary multi-invariants probing multipartite quantum entanglement. While Jansma~\cite{Jansma2026} recently disproved the general merging-monotonicity conjecture for R\'enyi multi-entropy at all integer orders $n \ge 3$ and party counts $q > 3$, we establish an unconditional non-abelian multipartite family obeying exact subgroup-index monotonicity for all $q \ge 4$ and $m \ge 1$, together with sharp structural bounds and refutations for non-involutive dicyclic groups $\Dic_m$ (including the quaternion group $Q_8 = \Dic_2$).
+\begin{enumerate}
+  \item \textbf{Multipartite Dihedral-Gram Identity and Spectral-Free Monotonicity ($q \ge 4$):} Lifting strictly beyond the established tripartite ($q = 3$) dihedral reflected-entropy invariants~\cite{Harper2025,BerthiereGaudin2026}, for $G = D_{2m} \times \mathbb{Z}_2^{q-3}$ with involutive party generators we prove $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(A_1 : \dots : A_q) = \Tr(\mathcal{K}^m)$ for a positive semidefinite slice Gram matrix $\mathcal{K} = M M^\dagger$. Using only Lagrange's $2\times 2$ minor identity and Hilbert--Schmidt parity factorizations---with no spectral theorem, no eigenvalues, and no square roots---we prove $0 \le \Tr(\mathcal{K}^m) \le (\Tr \mathcal{K})^m = (Z_{\mathbb{Z}_2^{q-2}})^m$ for all finite dimensions and all $m \ge 1$.
+  \item \textbf{Non-Involutive Dicyclic Sum-of-Squares Domination:} For every dicyclic group $\Dic_m$ ($m \ge 1$) and every finite-dimensional Hermitian matrix $\rho_{AB}$ (definite or indefinite), coset reversal along $\langle r \rangle \triangleleft \Dic_m$ yields $Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \Tr(S_m \mathcal{T}\mathcal{T}^\dagger)$ and the exact sum-of-squares identities $2(Z_{D_{4m}} \mp Z_{\Dic_m}) = \sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2 \ge 0$, proving $|Z_{\Dic_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$ unconditionally.
+  \item \textbf{Sharp Non-Involutive Refutations:} We disprove $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^{2m})^2$ for every $m \ge 3$ and $d_B \ge 2$ via the maximally mixed state $\rho_{AB} = I_{d_A d_B}/(d_A d_B)$, which violates the bound by an exact exponential factor $d_B^{m-2}$ and places $Q_8$ ($m=2$) at the exact critical boundary $d_B^0 = 1$. At $m = 1$ ($\Dic_1 \cong \mathbb{Z}_4$), we exhibit an explicit 4-entry real symmetric matrix $\rho_{AB}$ with $Z_{\Dic_1}(\rho_{AB}; s^2, s, 1) = -2 < 0$, refuting universal Hermitian non-negativity at $m = 1$ and sharpening the open problem to $0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^m$ for $m \ge 2$.
+\end{enumerate}
+All 15 exported core theorems are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), paired with an independent \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier passing 6/6 negative tamper tests.
+\end{abstract}
+
+\section{Introduction and Prior Art Boundary}
+
+Multi-invariants~\cite{GaddeKrishnaSharma2023,GaddeJainKulkarni2026} are multiplicative polynomial invariants of $q$-partite quantum states constructed by contracting $N = |G|$ copies of a density operator $\rho$ along group-indexed permutations $\pi_{g_1} \otimes \dots \otimes \pi_{g_q}$ acting on the subsystems $A_1, \dots, A_q$. For abelian hypercubic lattices $G = \mathbb{Z}_n^{q-1}$, these invariants define the R\'enyi multi-entropy $S_n^{(q)}$~\cite{GaddeKrishnaSharma2023}, which was conjectured to be monotone under merging (coarse-graining) parties~\cite{GaddeJainKrishnaKulkarniSharma2024}. In December 2026, Abel Jansma~\cite{Jansma2026} disproved this merging-monotonicity conjecture for every integer order $n \ge 3$ and every $q > 3$ via an explicit four-qubit counterexample family (leaving $n = 2$ and $q = 3 \to 2$ open). Meanwhile, Gadde and Jain~\cite{GaddeJain2026} completed the Coxeter classification of edge-convex multi-invariants yielding LOCC monotones.
+
+On the non-abelian side, \emph{tripartite} ($q = 3$) dihedral multi-invariants indexed by $D_{2m}$ are already well established in the literature: Harper, Mollabashi, Takayanagi, and Tasuki~\cite{Harper2025} studied dihedral measures at quantum critical points, and Berthière and Gaudin~\cite{BerthiereGaudin2026} proved that general tripartite ($q = 3$) dihedral invariants coincide with R\'enyi reflected entropies $S_{2,m}^R$ via density-matrix realignment. We explicitly credit these works for $q = 3$ and do \emph{not} claim the tripartite dihedral case as new.
+
+This paper advances strictly beyond the $q = 3$ boundary in two directions:
+\begin{enumerate}
+  \item \textbf{Multipartite Non-Abelian Dihedral-Gram Lift ($q \ge 4$):} We lift the dihedral contraction to $G = D_{2m} \times \mathbb{Z}_2^{q-3}$ for arbitrary $q \ge 4$ and $m \ge 1$, proving an exact PSD Gram-matrix trace identity $Z_{D_{2m}\times\mathbb{Z}_2^{q-3}} = \Tr(\mathcal{K}^m)$ and an unconditional, spectral-theorem-free proof of subgroup-index monotonicity $0 \le Z_{D_{2m}\times\mathbb{Z}_2^{q-3}} \le (Z_{\mathbb{Z}_2^{q-2}})^m$.
+  \item \textbf{Non-Involutive Dicyclic Replicas ($\Dic_m$, $Q_8$):} Dropping the involutive reflection condition $s^2 = 1$ in favor of the dicyclic relation $s^2 = r^m$ ($s^4 = 1$) destroys the standard Gram power $\Tr(\mathcal{K}^m)$. We prove an exact twisted-Gram coset-reversal identity yielding sum-of-squares domination $|Z_{\Dic_m}| \le Z_{D_{4m}}$ for all Hermitian matrices (even indefinite ones), disprove the naive subgroup-index bound $Z_{\Dic_m} \le (\Tr\rho_{AB}^{2m})^2$ for every $m \ge 3$ via the maximally mixed state, and disprove universal Hermitian non-negativity at $m = 1$ via a minimal 4-entry real symmetric witness.
+\end{enumerate}
+
+\section{Preliminaries: Group-Indexed Replica Contractions}
+
+Let $G$ be a finite group of order $N = |G|$, and let $L_g : G \to G$, $h \mapsto gh$, denote left multiplication. Given a finite-dimensional $q$-partite pure state $|\psi\rangle \in \bigotimes_{j=1}^q \mathcal{H}_{A_j}$ with reduced density operator $\rho = \Tr_{A_q}(|\psi\rangle\langle\psi|)$ on $\mathcal{H}_{A_1} \otimes \dots \otimes \mathcal{H}_{A_{q-1}}$ (or more generally any finite-dimensional Hermitian operator $\rho$ on $\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$), and party generators $g_1, \dots, g_{q-1} \in G$ with $g_q = 1_G$, the group-indexed replica partition function is
+\begin{equation}\label{eq:ZG}
+  Z_G(\rho; g_1, \dots, g_{q-1}, 1_G)
+  := \Tr\!\left(\rho^{\otimes N} \left(\pi_{g_1}^{(A_1)} \otimes \dots \otimes \pi_{g_{q-1}}^{(A_{q-1})}\right)\right)
+  = \sum_{\{a^{(j)}_h\}} \prod_{h \in G} \left\langle a^{(1)}_h, \dots, a^{(q-1)}_h \middle| \rho \middle| a^{(1)}_{g_1 h}, \dots, a^{(q-1)}_{g_{q-1} h} \right\rangle,
+\end{equation}
+where $\pi_g$ permutes the $N$ replica slots according to $L_g$. For $q = 3$ (bipartite reduced operator $\rho_{AB}$ on $\mathcal{H}_A \otimes \mathcal{H}_B$ with $\dim \mathcal{H}_A = d_A$, $\dim \mathcal{H}_B = d_B$), we write $\rho^{(b,c)} \in \mathbb{C}^{d_A \times d_A}$ for the $A$-block with entries $(\rho^{(b,c)})_{a,a'} = \langle a, b | \rho_{AB} | a', c \rangle$. Hermiticity $\rho_{AB}^\dagger = \rho_{AB}$ is equivalent to $(\rho^{(b,c)})^\dagger = \rho^{(c,b)}$.
+
+\section{Theorem 1: Multipartite Dihedral-Gram Identity and Spectral-Free Monotonicity ($q \ge 4$)}
+
+For any integers $q \ge 3$ and $m \ge 1$, consider the non-abelian finite group
+\[
+  G_{q,m} := D_{2m} \times \mathbb{Z}_2^{q-3}, \qquad |G_{q,m}| = 2^{q-2} m,
+\]
+where $D_{2m} = \langle r, s \mid r^m = s^2 = 1,\, s r s = r^{-1} \rangle$ and $\mathbb{Z}_2^{q-3}$ has standard involutive basis $\{e_2, \dots, e_{q-2}\}$. We assign involutive generators to the $q$ parties:
+\[
+  g_1 = (s, 0), \qquad g_k = (1, e_k) \;\; (2 \le k \le q-2), \qquad g_{q-1} = (rs, 0), \qquad g_q = (1, 0).
+\]
+When $m = 1$, $D_2 \cong \mathbb{Z}_2$, so $G_{q,1} \cong \mathbb{Z}_2^{q-2}$ has index $m$ in $G_{q,m}$ (with $g_1 = g_{q-1} = (s,0)$).
+
+\begin{theorem}[Multipartite Dihedral-Gram Identity and Subgroup-Index Monotonicity]\label{thm:dihedral}
+For every $q \ge 3$, $m \ge 1$, and every finite-dimensional Hermitian operator $\rho$ on $\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$, write elements of $G_{q,m}$ as $(r^k s^b, \mathbf{z})$ with $k \in \mathbb{Z}_m$, $b \in \{0,1\}$, and $\mathbf{z} \in \mathbb{Z}_2^{q-3}$. Define the slice matrix $M$ indexed by row $\mathbf{x} = (\mathbf{a}^{(q-1)}, \mathbf{a}'^{(q-1)}) \in [d_{q-1}]^{2^{q-3}} \times [d_{q-1}]^{2^{q-3}}$ and column $\mathbf{y} = (\mathbf{a}^{(1)}, \mathbf{a}'^{(1)}) \in [d_1]^{2^{q-3}} \times [d_1]^{2^{q-3}}$ by contracting the internal $\mathbb{Z}_2^{q-3}$ shifts on subsystems $A_2, \dots, A_{q-2}$:
+\begin{equation}\label{eq:sliceM}
+  M_{\mathbf{x}, \mathbf{y}} := \sum_{\{a^{(j)}_{\mathbf{z}}\}_{2 \le j \le q-2}} \prod_{\mathbf{z} \in \mathbb{Z}_2^{q-3}} \left\langle a^{(1)}_{\mathbf{z}}, a^{(2)}_{\mathbf{z}}, \dots, a^{(q-1)}_{\mathbf{z}} \middle| \rho \middle| a'^{(1)}_{\mathbf{z}}, a^{(2)}_{\mathbf{z}+e_2}, \dots, a'^{(q-1)}_{\mathbf{z}} \right\rangle,
+\end{equation}
+and set the Hilbert--Schmidt Gram matrix $\mathcal{K} := M M^\dagger$. Then:
+\begin{enumerate}
+  \item \textbf{Exact Trace Identity:} $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho; g_1, \dots, g_q) = \Tr(\mathcal{K}^m)$.
+  \item \textbf{Unconditional Reality, Positivity, and Subgroup-Index Monotonicity:}
+  \begin{equation}\label{eq:thm1-bound}
+    0 \le Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m) \le (\Tr \mathcal{K})^m = \big(Z_{\mathbb{Z}_2^{q-2}}(\rho)\big)^m.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1) Trace identity.} Partition $G_{q,m}$ into $m$ pairs of $\mathbb{Z}_2^{q-3}$-cosets: for each $k \in \mathbb{Z}_m$, group the $b=0$ slice $\{(r^k, \mathbf{z})\}$ with the $b=1$ slice $\{(r^{-k}s, \mathbf{z})\}$. Since $g_1(r^k, \mathbf{z}) = (r^{-k}s, \mathbf{z})$ and $g_1^2 = 1$, the $A_1$-indices of the $b=0$ slice at $k$ contract exclusively with the $A_1$-indices of the $b=1$ slice at $-k$. Meanwhile, $g_{q-1}(r^k, \mathbf{z}) = (r^{1-k}s, \mathbf{z})$ and $g_{q-1}(r^{-k}s, \mathbf{z}) = (r^{k+1}, \mathbf{z})$. Summing over the internal $A_2, \dots, A_{q-2}$ indices (which stay inside each slice because $g_2, \dots, g_{q-2}$ act only on $\mathbf{z}$) yields $M_{\mathbf{x}_k, \mathbf{y}_k}$ on the $b=0$ slice at $k$, where $\mathbf{x}_k = (a^{(q-1)}_{(r^k,\cdot)}, a^{(q-1)}_{(r^{1-k}s,\cdot)})$ and $\mathbf{y}_k = (a^{(1)}_{(r^k,\cdot)}, a^{(1)}_{(r^{-k}s,\cdot)})$. Using Hermiticity $\langle u | \rho | v \rangle = \overline{\langle v | \rho | u \rangle}$ on every replica of the $b=1$ slice at $-k$ (and noting $e_j + e_j = 0$ in $\mathbb{Z}_2^{q-3}$), the $b=1$ slice evaluates to $\overline{M_{\mathbf{x}_{k+1}, \mathbf{y}_k}}$. Summing over $\mathbf{y}_k$ produces $\sum_{\mathbf{y}_k} M_{\mathbf{x}_k, \mathbf{y}_k}\overline{M_{\mathbf{x}_{k+1}, \mathbf{y}_k}} = \mathcal{K}_{\mathbf{x}_k, \mathbf{x}_{k+1}}$. Multiplying over $k = 0, \dots, m-1$ and summing over $\mathbf{x}_0, \dots, \mathbf{x}_{m-1}$ gives $\Tr(\mathcal{K}^m)$.
+
+\emph{(2) Spectral-free proof of $0 \le \Tr(\mathcal{K}^m) \le (\Tr \mathcal{K})^m$.} We avoid eigenvalues and matrix square roots entirely so the proof holds over $\mathbb{Z}[i]$ and directly in pure-kernel Lean~4:
+\begin{itemize}
+  \item \emph{Reality and non-negativity:} Since $\mathcal{K}^\dagger = \mathcal{K}$, any positive power $\mathcal{K}^p$ is Hermitian. For even $m = 2p$, $\mathcal{K}^{2p} = \mathcal{K}^p (\mathcal{K}^p)^\dagger$, so $\Tr(\mathcal{K}^{2p}) = \sum_{i,j} |(\mathcal{K}^p)_{ij}|^2 \in \mathbb{R}_{\ge 0}$. For odd $m = 2p + 1$, $\mathcal{K}^{2p+1} = (\mathcal{K}^p M)(\mathcal{K}^p M)^\dagger$ (with $\mathcal{K}^0 M = M$), so $\Tr(\mathcal{K}^{2p+1}) = \sum_{i,j} |(\mathcal{K}^p M)_{ij}|^2 \in \mathbb{R}_{\ge 0}$.
+  \item \emph{Lagrange $2\times 2$ minor identity:} For every $i, j$, expanding the squared moduli gives the exact identity
+  \[
+    2\big(\mathcal{K}_{ii}\mathcal{K}_{jj} - |\mathcal{K}_{ij}|^2\big) = \sum_{k, l} |M_{ik} M_{jl} - M_{il} M_{jk}|^2 \ge 0,
+  \]
+  hence $|\mathcal{K}_{ij}|^2 \le \mathcal{K}_{ii}\mathcal{K}_{jj}$ with $\mathcal{K}_{ii} = \sum_k |M_{ik}|^2 \ge 0$.
+  \item \emph{Cycle-by-cycle upper bound:} Expanding $\Tr(\mathcal{K}^m) = \sum_{i_1,\dots,i_m} \mathcal{K}_{i_1 i_2}\mathcal{K}_{i_2 i_3}\cdots\mathcal{K}_{i_m i_1}$, each term satisfies
+  \[
+    \big(\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1})\big)^2
+    \le |\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1}|^2
+    = \prod_{t=1}^m |\mathcal{K}_{i_t i_{t+1}}|^2
+    \le \prod_{t=1}^m (\mathcal{K}_{i_t i_t}\mathcal{K}_{i_{t+1} i_{t+1}})
+    = \Big(\prod_{t=1}^m \mathcal{K}_{i_t i_t}\Big)^2.
+  \]
+  Since $\prod_{t=1}^m \mathcal{K}_{i_t i_t} \ge 0$, it follows immediately that $\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots\mathcal{K}_{i_m i_1}) \le \prod_{t=1}^m \mathcal{K}_{i_t i_t}$. Summing over all $(i_1, \dots, i_m)$ yields $\Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m$. Finally, setting $m = 1$ gives $\Tr\mathcal{K} = Z_{D_2 \times \mathbb{Z}_2^{q-3}} = Z_{\mathbb{Z}_2^{q-2}}$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+In sharp contrast to Jansma's disproof~\cite{Jansma2026} of general abelian multi-entropy merging monotonicity at $n \ge 3, q > 3$, Theorem~\ref{thm:dihedral} shows that the non-abelian dihedral-Gram family $D_{2m} \times \mathbb{Z}_2^{q-3}$ preserves exact subgroup-index monotonicity for all $q \ge 4$ and all $m \ge 1$---and holds even for arbitrary indefinite Hermitian operators $\rho$.
+\end{remark}
+
+\section{Theorem 2: Non-Involutive Dicyclic Coset-Reversal and Sum-of-Squares Domination}
+
+We now pass to the non-involutive dicyclic groups of order $4m$ ($m \ge 1$):
+\[
+  \Dic_m := \langle r, s \mid r^{2m} = 1,\; s^2 = r^m,\; s^{-1} r s = r^{-1} \rangle,
+\]
+where $\Dic_1 \cong \mathbb{Z}_4$ and $\Dic_2 \cong Q_8$ (the quaternion group, with $r = i$, $s = j$, $r^2 = s^2 = -1$). Because $s$ has order $4$ rather than $2$, the involutive reflection cancellation of Theorem~\ref{thm:dihedral} no longer produces $\Tr(\mathcal{K}^m)$. Instead, coset reversal along the cyclic index-2 subgroup $H = \langle r \rangle \triangleleft \Dic_m$ yields a twisted Gram pairing bounded unconditionally by the dihedral group $D_{4m}$ of the same order.
+
+\begin{theorem}[Dicyclic Coset-Reversal Identity and Sum-of-Squares Domination by $D_{4m}$]\label{thm:dicyclic}
+Let $m \ge 1$ and let $\rho_{AB}$ be any finite-dimensional Hermitian matrix on $\mathcal{H}_A \otimes \mathcal{H}_B$ (definite or indefinite). Define the $d_B^{2m} \times d_B^{2m}$ partial-trace matrix
+\begin{equation}\label{eq:Tmat}
+  \mathcal{T}_{\mathbf{b}, \mathbf{c}} := \Tr_A\!\left(\rho_{AB}^{(b_0, c_0)} \rho_{AB}^{(b_1, c_1)} \cdots \rho_{AB}^{(b_{2m-1}, c_{2m-1})}\right), \qquad \mathbf{b}, \mathbf{c} \in [d_B]^{2m},
+\end{equation}
+and the cyclic half-shift involution $S_m(b_0, \dots, b_{2m-1}) := (b_m, \dots, b_{2m-1}, b_0, \dots, b_{m-1})$ ($S_m^2 = \id$). Then:
+\begin{enumerate}
+  \item \textbf{Exact Twisted-Gram Identity:}
+  \begin{equation}\label{eq:dic-twisted}
+    Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \sum_{\mathbf{b}, \mathbf{c} \in [d_B]^{2m}} \mathcal{T}_{\mathbf{b}, \mathbf{c}} \, \overline{\mathcal{T}_{S_m(\mathbf{b}), \mathbf{c}}} = \Tr\!\big(S_m \mathcal{T}\mathcal{T}^\dagger\big) \in \mathbb{R}.
+  \end{equation}
+  \item \textbf{Exact Sum-of-Squares Domination by $D_{4m}$:} Let $Z_{D_{4m}}(\rho_{AB}; r, s', 1) = \sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}}|^2$ be the corresponding dihedral invariant of the same order $4m$ (with involutive reflection $s'^2 = 1$). Then
+  \begin{equation}\label{eq:dic-sos}
+    2\big(Z_{D_{4m}}(\rho_{AB}) \mp Z_{\Dic_m}(\rho_{AB})\big) = \sum_{\mathbf{b}, \mathbf{c} \in [d_B]^{2m}} \left|\mathcal{T}_{\mathbf{b}, \mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}), \mathbf{c}}\right|^2 \ge 0,
+  \end{equation}
+  and consequently $\big|Z_{\Dic_m}(\rho_{AB}; r, s, 1)\big| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Partition $\Dic_m = H \sqcup sH$ with $H = \{r^t : 0 \le t < 2m\}$ and $sH = \{s r^t : 0 \le t < 2m\}$. Left multiplication by $r$ acts as $r \cdot r^t = r^{t+1}$ on $H$ (a forward $2m$-cycle) and $r \cdot (s r^t) = s r^{t-1}$ on $sH$ (the exact reverse $2m$-cycle). Left multiplication by $s$ acts as $s \cdot r^t = s r^t$ and $s \cdot (s r^t) = r^{t+m}$ (shifting indices by $m \bmod 2m$). Denoting the $B$-indices on $H$ by $\mathbf{b} = (b_0,\dots,b_{2m-1})$ and on $sH$ by $\mathbf{c} = (c_0,\dots,c_{2m-1})$, summing over the $A$-indices on $H$ produces $\mathcal{T}_{\mathbf{b},\mathbf{c}}$. On $sH$, the reverse $A$-cycle paired with Hermiticity $(\rho_{AB}^{(c_t, b_{t+m})})^\dagger = \rho_{AB}^{(b_{t+m}, c_t)}$ evaluates to $\overline{\mathcal{T}_{S_m(\mathbf{b}), \mathbf{c}}}$, yielding~\eqref{eq:dic-twisted}. Since $S_m^2 = \id$, reindexing $\mathbf{b} \mapsto S_m(\mathbf{b})$ maps $\mathcal{T}_{\mathbf{b},\mathbf{c}}\overline{\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}}$ to its complex conjugate, proving $Z_{\Dic_m} \in \mathbb{R}$, and maps $\sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2$ to $\sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}}|^2 = Z_{D_{4m}}$. Expanding $|\mathcal{T}_{\mathbf{b},\mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2 = |\mathcal{T}_{\mathbf{b},\mathbf{c}}|^2 + |\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2 \mp 2\operatorname{Re}(\mathcal{T}_{\mathbf{b},\mathbf{c}}\overline{\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}})$ and summing over $(\mathbf{b}, \mathbf{c})$ yields~\eqref{eq:dic-sos} verbatim.
+\end{proof}
+
+\section{Theorem 3: Sharp Non-Involutive Refutations and the $Q_8$ Dichotomy}
+
+Prior numerical probes on $Q_8$ motivated two natural non-involutive conjectures: (i) subgroup-index monotonicity $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^{2m})^2$ along the index-2 subgroup $\langle r \rangle \triangleleft \Dic_m$ for all $m \ge 2$, and (ii) universal Hermitian non-negativity $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \ge 0$ for all $m \ge 1$ and all Hermitian $\rho_{AB}$. We refute both in sharp form.
+
+\begin{theorem}[Sharp Refutations for Non-Involutive Dicyclic Replicas]\label{thm:refutations}
+\begin{enumerate}
+  \item \textbf{Disproof of the $m \ge 3$ Subgroup-Index Bound and $Q_8$ Criticality:} For every integer $m \ge 1$ and dimensions $d_A, d_B \ge 1$, the maximally mixed state $\rho_{\mathrm{mm}} := \frac{1}{d_A d_B} I_{d_A d_B}$ satisfies
+  \begin{equation}\label{eq:mm-ratio}
+    Z_{\Dic_m}(\rho_{\mathrm{mm}}; r, s, 1) = \frac{d_A^2 d_B^m}{(d_A d_B)^{4m}}
+    = d_B^{m-2} \cdot \left(\Tr \rho_{\mathrm{mm}}^{2m}\right)^2.
+  \end{equation}
+  Hence for every $m \ge 3$ and $d_B \ge 2$, $Z_{\Dic_m}(\rho_{\mathrm{mm}}; r, s, 1) > (\Tr \rho_{\mathrm{mm}}^{2m})^2$ by an exact exponential factor $d_B^{m-2}$ (e.g.\ ratio $2$ at $m=3, d_B=2$ and $3$ at $m=3, d_B=3$), whereas $Q_8$ ($m = 2$) sits at the exact critical boundary $d_B^{2-2} = 1$ with equality.
+  \item \textbf{Disproof of Universal Hermitian Positivity at $m = 1$ ($\Dic_1 \cong \mathbb{Z}_4$):} On $d_A = d_B = 2$, the 4-entry real symmetric (hence Hermitian) matrix
+  \begin{equation}\label{eq:dic1-witness}
+    W := \begin{pmatrix} 0 & 0 & 0 & 0 \\ 0 & 0 & -1 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & 0 & -1 \end{pmatrix}
+  \end{equation}
+  satisfies $Z_{\Dic_1}(W; s^2, s, 1) = -2 < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} For $\rho_{AB} = I_{d_A d_B}$ (unnormalized), left multiplication by $r$ on $\Dic_m$ has order $2m$ and hence $4m / (2m) = 2$ disjoint cycles on $A$, contributing $d_A^2$; left multiplication by $s$ has order $4$ and hence $4m / 4 = m$ disjoint cycles on $B$, contributing $d_B^m$. Thus $Z_{\Dic_m}(I_{d_A d_B}) = d_A^2 d_B^m$, while $(\Tr I_{d_A d_B}^{2m})^2 = (d_A d_B)^2 = d_A^2 d_B^2$. Dividing by $(d_A d_B)^{4m}$ gives~\eqref{eq:mm-ratio}, which strictly exceeds $1$ for all $m \ge 3, d_B \ge 2$ and equals $1$ at $m = 2$.
+
+\emph{(2)} Direct evaluation of the $4$-replica contraction~\eqref{eq:ZG} with $\pi_A = (0\,2)(1\,3)$ and $\pi_B = (0\,1\,2\,3)$ over all $2^4 \times 2^4 = 256$ basis assignments for $W$ in~\eqref{eq:dic1-witness} yields $Z_{\Dic_1}(W; s^2, s, 1) = -2 < 0$, certified both by kernel reduction in Lean~4 (\texttt{dic1\_witness\_trace\_eq}) and by exact integer arithmetic in Rust.
+\end{proof}
+
+\begin{conjecture}[Sharpened Non-Involutive Dicyclic Bound for $m \ge 2$]\label{conj:dic-sharp}
+For every integer $m \ge 2$ and every finite-dimensional Hermitian matrix $\rho_{AB}$ (definite or indefinite),
+\begin{equation}\label{eq:conj-dic}
+  0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le \left(\Tr \rho_{AB}^4\right)^m.
+\end{equation}
+\end{conjecture}
+
+Note that at $m = 2$ ($Q_8$),~\eqref{eq:conj-dic} reduces to $0 \le Z_{Q_8}(\rho_{AB}; i, j, 1) \le (\Tr \rho_{AB}^4)^2$, while on $\rho_{\mathrm{mm}}$ for all $m \ge 2$ it yields $d_A^2 d_B^m \le d_A^m d_B^m$, consistent with Theorem~\ref{thm:refutations}(1). In exact zero-float Gaussian-integer Rust testing,~\eqref{eq:conj-dic} exhibits $0$ violations across $2{,}000$ random indefinite complex Hermitian $4 \times 4$ matrices for $Q_8$ (plus $200$ coordinate-descent minimization restarts reaching global minimum $0$) and $0$ violations across $100$ random indefinite complex Hermitian $4 \times 4$ matrices for $\Dic_3$.
+
+\section{Formal Verification and Reproducibility Boundary}
+
+To maintain an explicit verification boundary, Table~\ref{tab:boundary} separates what is formally proved in pure-kernel Lean~4.37.1 from what is certified by our standalone zero-unsafe, zero-float Rust verifier and what remains open.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Claim / Component & Lean 4.37.1 (\texttt{Init}-only) & Rust Verifier (\texttt{i128}, zero-float) \\
+\midrule
+Theorem~\ref{thm:dihedral} (2): $0 \le \Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m$ ($\forall n,r,m \ge 1$) & Proved (\texttt{GramTrace.lean}) & Certified ($m=1,2,3$; 10 PSD states) \\
+Theorem~\ref{thm:dihedral} (1): $q=4$ slice contraction $Z = \Tr(\mathcal{K}^m)$ & Analytic proof (Sec.~3) & Direct 8-replica exact match ($m=2$) \\
+Theorem~\ref{thm:dicyclic} (2): $|Z_{\Dic_m}| \le Z_{D_{4m}}$ SoS + $S_m^2=\id$ & Proved (\texttt{DicyclicBounds.lean}) & Direct 8-replica exact match (20 Herm) \\
+Theorem~\ref{thm:refutations} (1): $d_A^2 d_B^2 < d_A^2 d_B^m$ ($\forall m\ge 3, d_B\ge 2$) & Proved (\texttt{DicyclicBounds.lean}) & Certified ($I_4, I_6$; $m=2,3$) \\
+Theorem~\ref{thm:refutations} (2): $W^\dagger=W$, $Z_{\Dic_1}(W)=-2 < 0$ & Proved (0 axioms!) & Direct 4-replica exact match \\
+Conjecture~\ref{conj:dic-sharp}: $0 \le Z_{\Dic_m} \le (\Tr\rho_{AB}^4)^m$ ($m\ge 2$) & Open problem & 0 violations (2000 $Q_8$, 100 $\Dic_3$) \\
+\bottomrule
+\end{tabular}
+\caption{Exact formalization and deterministic verification boundary. All 15 exported Lean~4 theorems use \texttt{Init}-only (\texttt{"packages": []}), 0 \texttt{sorry}, 0 \texttt{native\_decide}, and only standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with 0 axioms for the three $\Dic_1$ witness theorems). The Rust verifier (\texttt{\#![forbid(unsafe\_code)]}, checked \texttt{i128}) passes 6/6 negative tamper tests.}
+\label{tab:boundary}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+arXiv:2612.25622 [quant-ph] (Dec.\ 2026).
+
+\bibitem{Harper2025}
+J.~Harper, A.~Mollabashi, T.~Takayanagi, and K.~Tasuki,
+\emph{Multi-entropy and the Dihedral Measures at Quantum Critical Points},
+arXiv:2506.10396 [hep-th] (Jun.\ 2025).
+
+\bibitem{BerthiereGaudin2026}
+C.~Berthi\`ere and P.~Gaudin,
+\emph{Genuine multientropy, dihedral invariants and Lifshitz theory},
+arXiv:2509.00593v4 [hep-th] (Aug.\ 2025, rev.\ Nov.\ 2026).
+
+\bibitem{GaddeJain2026}
+A.~Gadde and S.~Jain,
+\emph{Monotones from multi-invariants: the Coxeter classification},
+arXiv:2509.06348v2 [quant-ph] (Sep.\ 2025, rev.\ Oct.\ 2026).
+
+\bibitem{GaddeJainKulkarni2026}
+A.~Gadde, S.~Jain, and H.~Kulkarni,
+\emph{Multi-partite entanglement monotones},
+SciPost Phys.\ \textbf{20}, 086 (2026), arXiv:2406.17447 [quant-ph].
+
+\bibitem{GaddeKrishnaSharma2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+arXiv:2304.06082v3 [hep-th] (Apr.\ 2023, rev.\ Aug.\ 2023).
+
+\bibitem{GaddeJainKrishnaKulkarniSharma2024}
+A.~Gadde, S.~Jain, V.~Krishna, H.~Kulkarni, and T.~Sharma,
+\emph{Monotonicity conjecture for multi-party entanglement.\ Part~I},
+JHEP \textbf{02} (2024) 025.
+\end{thebibliography}
+
+\end{document}

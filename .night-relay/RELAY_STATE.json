@@ -3,10 +3,12 @@
   "branch": "night/2026-12-23-nonabelian-gram-multientropy",
   "topic_slug": "2026-12-nonabelian-gram-multientropy",
   "category": "math-ph",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "lean_tier": "TIER_A_INIT_STD",
+  "lean_theorems_exported": 15,
+  "rust_tamper_tests_passed": "6/6",
   "offload_pending": false,
   "subagent_slots_used_this_tick": 3,
   "wave1_referee_verdict": "APPROVE",
-  "updated_at_utc": "2026-12-22T23:02:00Z"
+  "updated_at_utc": "2026-12-22T23:11:00Z"
 }

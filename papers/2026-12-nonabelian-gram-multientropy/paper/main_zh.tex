@@ -1,0 +1,227 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dic}{\operatorname{Dic}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{非阿贝尔二面体-Gram 多熵与非对合二循环群副本界}
+\author{苏铭楷 (MingKai Su)}
+\date{2026年12月23日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+群指标副本配分函数 $Z_G(\rho; g_1, \dots, g_q)$ 构造了刻画多体量子纠缠的局域酉多不变量。尽管 Jansma~\cite{Jansma2026} 于 2026 年 12 月否证了整数阶 $n \ge 3$ 且多体数 $q > 3$ 下一般 R\'enyi 多熵的合并单调性猜想，本文确立了一族在所有 $q \ge 4$ 与 $m \ge 1$ 上无条件满足精确子群指标单调性的非阿贝尔多体副本配分函数，并给出了非对合二循环群 $\Dic_m$（含四元数群 $Q_8 = \Dic_2$）的尖锐结构界与反证：
+\begin{enumerate}
+  \item \textbf{多体二面体-Gram 恒等式与无谱定理单调性（$q \ge 4$）：} 严格超越已有的三体（$q = 3$）二面体反射熵不变量~\cite{Harper2025,BerthiereGaudin2026}，对 $G = D_{2m} \times \mathbb{Z}_2^{q-3}$ 与对合子系统生成元，我们证明 $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(A_1 : \dots : A_q) = \Tr(\mathcal{K}^m)$，其中 $\mathcal{K} = M M^\dagger$ 为半正定切片 Gram 矩阵。仅借助拉格朗日 $2\times 2$ 子式恒等式与 Hilbert--Schmidt 奇偶分解——不依赖谱定理、特征值或开方运算——我们证明对任意有限维与任意 $m \ge 1$ 均有 $0 \le \Tr(\mathcal{K}^m) \le (\Tr \mathcal{K})^m = (Z_{\mathbb{Z}_2^{q-2}})^m$。
+  \item \textbf{非对合二循环群的平方和支配界：} 对任意二循环群 $\Dic_m$（$m \ge 1$）及任意有限维厄米矩阵 $\rho_{AB}$（无论正定或不定），沿 $\langle r \rangle \triangleleft \Dic_m$ 的陪集反转给出精确扭转 Gram 恒等式 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \Tr(S_m \mathcal{T}\mathcal{T}^\dagger)$ 以及精确平方和恒等式 $2(Z_{D_{4m}} \mp Z_{\Dic_m}) = \sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2 \ge 0$，从而无条件证明 $|Z_{\Dic_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$。
+  \item \textbf{非对合猜想的尖锐否证：} 我们通过最大混合态 $\rho_{AB} = I_{d_A d_B}/(d_A d_B)$ 对所有 $m \ge 3, d_B \ge 2$ 否证了 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^{2m})^2$（以精确指数因子 $d_B^{m-2}$ 违背该界，并将 $Q_8$ 精确锚定在 $m=2$ 临界边界 $d_B^0 = 1$）；同时构造了仅含 4 个非零元素的实对称矩阵，证明 $Z_{\Dic_1}(\rho_{AB}; s^2, s, 1) = -2 < 0$，否证了 $m = 1$ 的普遍厄米非负性，并将开放问题精确收敛为 $m \ge 2$ 时的 $0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^m$。
+\end{enumerate}
+全部 15 条导出核心定理已在纯内核 Lean~4.37.1（仅用 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成形式化证明，并配有独立的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器且通过 6/6 负向篡改测试。
+\end{abstract}
+
+\section{引言与既有文献边界}
+
+多不变量~\cite{GaddeKrishnaSharma2023,GaddeJainKulkarni2026} 是通过将 $N = |G|$ 份密度算符 $\rho$ 沿各子系统 $A_1, \dots, A_q$ 上的群置换 $\pi_{g_1} \otimes \dots \otimes \pi_{g_q}$ 缩并而构造的局域酉多项式不变量。对于阿贝尔超立方格群 $G = \mathbb{Z}_n^{q-1}$，这类不变量定义了 R\'enyi 多熵 $S_n^{(q)}$~\cite{GaddeKrishnaSharma2023}，此前被猜想在子系统合并（粗粒化）操作下保持单调性~\cite{GaddeJainKrishnaKulkarniSharma2024}。2026 年 12 月，Abel Jansma~\cite{Jansma2026} 通过显式四比特反例族对所有整数阶 $n \ge 3$ 与 $q > 3$ 否证了该合并单调性猜想（$n = 2$ 与 $q = 3 \to 2$ 仍开放）。与此同时，Gadde 与 Jain~\cite{GaddeJain2026} 完成了给出 LOCC 单调量的边凸多不变量的 Coxeter 分类。
+
+在非阿贝尔情形中，\emph{三体}（$q = 3$）二面体群 $D_{2m}$ 多不变量在文献中已经确立：Harper、Mollabashi、Takayanagi 与 Tasuki~\cite{Harper2025} 研究了量子临界点处的二面体度量，Berthi\`ere 与 Gaudin~\cite{BerthiereGaudin2026} 通过密度矩阵重排证明一般三体（$q = 3$）二面体不变量精确等价于 R\'enyi 反射熵 $S_{2,m}^R$。本文明确归功上述三体结果，不将 $q = 3$ 二面体情形作为新贡献。
+
+本文在以下两个方向上严格突破 $q = 3$ 边界：
+\begin{enumerate}
+  \item \textbf{多体非阿贝尔二面体-Gram 提升（$q \ge 4$）：} 将二面体缩并提升至任意 $q \ge 4, m \ge 1$ 的 $G = D_{2m} \times \mathbb{Z}_2^{q-3}$，证明精确半正定 Gram 矩阵迹恒等式 $Z_{D_{2m}\times\mathbb{Z}_2^{q-3}} = \Tr(\mathcal{K}^m)$，并给出不依赖谱定理的子群指标单调性证明 $0 \le Z_{D_{2m}\times\mathbb{Z}_2^{q-3}} \le (Z_{\mathbb{Z}_2^{q-2}})^m$。
+  \item \textbf{非对合二循环群副本（$\Dic_m, Q_8$）：} 将对合反射条件 $s^2 = 1$ 替换为二循环关系 $s^2 = r^m$（$s^4 = 1$）会破坏标准 Gram 幂迹 $\Tr(\mathcal{K}^m)$。我们建立陪集反转扭转 Gram 恒等式，以精确平方和证明对一切厄米矩阵（含不定矩阵）均有 $|Z_{\Dic_m}| \le Z_{D_{4m}}$；同时利用最大混合态否证所有 $m \ge 3$ 的 $Z_{\Dic_m} \le (\Tr\rho_{AB}^{2m})^2$ 猜想，并以极小 4 元实对称矩阵否证 $m = 1$ 的普遍厄米非负性。
+\end{enumerate}
+
+\section{预备知识：群指标副本缩并}
+
+设 $G$ 为阶数 $N = |G|$ 的有限群，$L_g : G \to G,\, h \mapsto gh$ 为左乘作用。对有限维 $q$ 体纯态 $|\psi\rangle \in \bigotimes_{j=1}^q \mathcal{H}_{A_j}$ 及其约化密度算符 $\rho = \Tr_{A_q}(|\psi\rangle\langle\psi|)$（或更一般地，$\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$ 上任意有限维厄米算符 $\rho$），给定生成元 $g_1, \dots, g_{q-1} \in G$ 与 $g_q = 1_G$，群指标副本配分函数定义为
+\begin{equation}\label{eq:ZG-zh}
+  Z_G(\rho; g_1, \dots, g_{q-1}, 1_G)
+  := \Tr\!\left(\rho^{\otimes N} \left(\pi_{g_1}^{(A_1)} \otimes \dots \otimes \pi_{g_{q-1}}^{(A_{q-1})}\right)\right)
+  = \sum_{\{a^{(j)}_h\}} \prod_{h \in G} \left\langle a^{(1)}_h, \dots, a^{(q-1)}_h \middle| \rho \middle| a^{(1)}_{g_1 h}, \dots, a^{(q-1)}_{g_{q-1} h} \right\rangle,
+\end{equation}
+其中 $\pi_g$ 按 $L_g$ 置换 $N$ 份副本。对 $q = 3$（$\mathcal{H}_A \otimes \mathcal{H}_B$ 上的二体算符 $\rho_{AB}$，维数 $d_A, d_B$），记 $\rho^{(b,c)} \in \mathbb{C}^{d_A \times d_A}$ 为分块 $(\rho^{(b,c)})_{a,a'} = \langle a, b | \rho_{AB} | a', c \rangle$，厄米性 $\rho_{AB}^\dagger = \rho_{AB}$ 等价于 $(\rho^{(b,c)})^\dagger = \rho^{(c,b)}$。
+
+\section{定理 1：多体二面体-Gram 恒等式与无谱定理单调性（$q \ge 4$）}
+
+对任意整数 $q \ge 3$ 与 $m \ge 1$，考虑非阿贝尔有限群 $G_{q,m} := D_{2m} \times \mathbb{Z}_2^{q-3}$（阶数 $2^{q-2} m$），其中 $D_{2m} = \langle r, s \mid r^m = s^2 = 1,\, s r s = r^{-1} \rangle$，$\mathbb{Z}_2^{q-3}$ 具有标准对合基 $\{e_2, \dots, e_{q-2}\}$。指定对合子系统生成元：
+\[
+  g_1 = (s, 0), \qquad g_k = (1, e_k) \;\; (2 \le k \le q-2), \qquad g_{q-1} = (rs, 0), \qquad g_q = (1, 0).
+\]
+当 $m = 1$ 时，$D_2 \cong \mathbb{Z}_2$，故 $G_{q,1} \cong \mathbb{Z}_2^{q-2}$ 在 $G_{q,m}$ 中具有指标 $m$。
+
+\begin{theorem}[多体二面体-Gram 恒等式与子群指标单调性]\label{thm:dihedral-zh}
+对任意 $q \ge 3$、$m \ge 1$ 及 $\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$ 上任意有限维厄米算符 $\rho$，将 $G_{q,m}$ 元素写作 $(r^k s^b, \mathbf{z})$（$k \in \mathbb{Z}_m, b \in \{0,1\}, \mathbf{z} \in \mathbb{Z}_2^{q-3}$）。以行指标 $\mathbf{x} = (\mathbf{a}^{(q-1)}, \mathbf{a}'^{(q-1)}) \in [d_{q-1}]^{2^{q-3}} \times [d_{q-1}]^{2^{q-3}}$ 和列指标 $\mathbf{y} = (\mathbf{a}^{(1)}, \mathbf{a}'^{(1)}) \in [d_1]^{2^{q-3}} \times [d_1]^{2^{q-3}}$ 定义切片矩阵
+\begin{equation}\label{eq:sliceM-zh}
+  M_{\mathbf{x}, \mathbf{y}} := \sum_{\{a^{(j)}_{\mathbf{z}}\}_{2 \le j \le q-2}} \prod_{\mathbf{z} \in \mathbb{Z}_2^{q-3}} \left\langle a^{(1)}_{\mathbf{z}}, a^{(2)}_{\mathbf{z}}, \dots, a^{(q-1)}_{\mathbf{z}} \middle| \rho \middle| a'^{(1)}_{\mathbf{z}}, a^{(2)}_{\mathbf{z}+e_2}, \dots, a'^{(q-1)}_{\mathbf{z}} \right\rangle,
+\end{equation}
+并令 Hilbert--Schmidt Gram 矩阵 $\mathcal{K} := M M^\dagger$。则有：
+\begin{enumerate}
+  \item \textbf{精确迹恒等式：} $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho; g_1, \dots, g_q) = \Tr(\mathcal{K}^m)$。
+  \item \textbf{无条件实值性、非负性与子群指标单调性：}
+  \begin{equation}\label{eq:thm1-bound-zh}
+    0 \le Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m) \le (\Tr \mathcal{K})^m = \big(Z_{\mathbb{Z}_2^{q-2}}(\rho)\big)^m.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{（1）迹恒等式。} 将 $G_{q,m}$ 划分为 $m$ 对 $\mathbb{Z}_2^{q-3}$-陪集：对每个 $k \in \mathbb{Z}_m$，将 $b=0$ 切片 $\{(r^k,\mathbf{z})\}$ 与 $b=1$ 切片 $\{(r^{-k}s,\mathbf{z})\}$ 配对。因 $g_1(r^k,\mathbf{z}) = (r^{-k}s,\mathbf{z})$ 且 $g_1^2 = 1$，切片 $k$ 的 $A_1$ 指标仅与 $-k$ 的 $b=1$ 切片缩并；同时 $g_{q-1}(r^k,\mathbf{z}) = (r^{1-k}s,\mathbf{z})$ 且 $g_{q-1}(r^{-k}s,\mathbf{z}) = (r^{k+1},\mathbf{z})$。对内部指标 $A_2,\dots,A_{q-2}$ 求和后，$b=0$ 切片给出 $M_{\mathbf{x}_k,\mathbf{y}_k}$，由 $\rho$ 的厄米性及 $e_j+e_j=0$，$b=1$ 切片给出 $\overline{M_{\mathbf{x}_{k+1},\mathbf{y}_k}}$。对 $\mathbf{y}_k$ 求和得到 $\mathcal{K}_{\mathbf{x}_k,\mathbf{x}_{k+1}}$，沿 $k=0,\dots,m-1$ 乘积求和即得 $\Tr(\mathcal{K}^m)$。
+
+\emph{（2）无谱定理代数证明。} 全程不引入特征值或矩阵平方根，从而在 $\mathbb{Z}[i]$ 及纯内核 Lean~4 中直接成立：
+\begin{itemize}
+  \item \emph{实值性与非负性：} 因 $\mathcal{K}^\dagger = \mathcal{K}$，任意正整数次幂 $\mathcal{K}^p$ 皆厄米。偶数幂 $m = 2p$ 时，$\mathcal{K}^{2p} = \mathcal{K}^p(\mathcal{K}^p)^\dagger$，故 $\Tr(\mathcal{K}^{2p}) = \sum_{i,j}|(\mathcal{K}^p)_{ij}|^2 \ge 0$；奇数幂 $m = 2p+1$ 时，$\mathcal{K}^{2p+1} = (\mathcal{K}^p M)(\mathcal{K}^p M)^\dagger$，故 $\Tr(\mathcal{K}^{2p+1}) = \sum_{i,j}|(\mathcal{K}^p M)_{ij}|^2 \ge 0$。
+  \item \emph{拉格朗日 $2\times 2$ 子式恒等式：} 对任意 $i, j$，有精确恒等式 $2(\mathcal{K}_{ii}\mathcal{K}_{jj} - |\mathcal{K}_{ij}|^2) = \sum_{k,l} |M_{ik}M_{jl} - M_{il}M_{jk}|^2 \ge 0$，故 $|\mathcal{K}_{ij}|^2 \le \mathcal{K}_{ii}\mathcal{K}_{jj}$ 且 $\mathcal{K}_{ii} \ge 0$。
+  \item \emph{逐圈上界：} 展开 $\Tr(\mathcal{K}^m) = \sum_{i_1,\dots,i_m} \mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1}$，每一项满足
+  \[
+    \big(\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1})\big)^2
+    \le \prod_{t=1}^m |\mathcal{K}_{i_t i_{t+1}}|^2
+    \le \Big(\prod_{t=1}^m \mathcal{K}_{i_t i_t}\Big)^2.
+  \]
+  因 $\prod_{t=1}^m \mathcal{K}_{i_t i_t} \ge 0$，故 $\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1}) \le \prod_{t=1}^m \mathcal{K}_{i_t i_t}$，对所有 $(i_1,\dots,i_m)$ 求和即得 $\Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m$。取 $m=1$ 得 $\Tr\mathcal{K} = Z_{\mathbb{Z}_2^{q-2}}$。
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+与 Jansma~\cite{Jansma2026} 对 $n \ge 3, q > 3$ 一般阿贝尔多熵合并单调性的否证形成鲜明对比，定理~\ref{thm:dihedral-zh} 表明非阿贝尔二面体-Gram 族 $D_{2m}\times\mathbb{Z}_2^{q-3}$ 对所有 $q \ge 4, m \ge 1$（乃至不定厄米算符）保持无条件子群指标单调性。
+\end{remark}
+
+\section{定理 2：非对合二循环群陪集反转与平方和支配界}
+
+转向阶数为 $4m$（$m \ge 1$）的非对合二循环群 $\Dic_m := \langle r, s \mid r^{2m} = 1,\; s^2 = r^m,\; s^{-1} r s = r^{-1} \rangle$，其中 $\Dic_1 \cong \mathbb{Z}_4$、$\Dic_2 \cong Q_8$。由于 $s$ 的阶数为 $4$ 而非 $2$，标准 Gram 幂迹 $\Tr(\mathcal{K}^m)$ 不再适用；但沿指标 2 循环子群 $H = \langle r \rangle \triangleleft \Dic_m$ 的陪集反转仍导出由同阶二面体群 $D_{4m}$ 支配的精确平方和界。
+
+\begin{theorem}[二循环群陪集反转恒等式与 $D_{4m}$ 平方和支配界]\label{thm:dicyclic-zh}
+设 $m \ge 1$，$\rho_{AB}$ 为 $\mathcal{H}_A \otimes \mathcal{H}_B$ 上任意有限维厄米矩阵（正定或不定）。定义 $d_B^{2m} \times d_B^{2m}$ 偏迹矩阵
+\begin{equation}\label{eq:Tmat-zh}
+  \mathcal{T}_{\mathbf{b}, \mathbf{c}} := \Tr_A\!\left(\rho_{AB}^{(b_0, c_0)} \rho_{AB}^{(b_1, c_1)} \cdots \rho_{AB}^{(b_{2m-1}, c_{2m-1})}\right), \qquad \mathbf{b}, \mathbf{c} \in [d_B]^{2m},
+\end{equation}
+以及循环半移位对合 $S_m(b_0, \dots, b_{2m-1}) := (b_m, \dots, b_{2m-1}, b_0, \dots, b_{m-1})$（$S_m^2 = \id$）。则：
+\begin{enumerate}
+  \item \textbf{精确扭转 Gram 恒等式：}
+  \begin{equation}\label{eq:dic-twisted-zh}
+    Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \sum_{\mathbf{b}, \mathbf{c} \in [d_B]^{2m}} \mathcal{T}_{\mathbf{b}, \mathbf{c}} \, \overline{\mathcal{T}_{S_m(\mathbf{b}), \mathbf{c}}} = \Tr\!\big(S_m \mathcal{T}\mathcal{T}^\dagger\big) \in \mathbb{R}.
+  \end{equation}
+  \item \textbf{精确平方和支配界：} 令 $Z_{D_{4m}}(\rho_{AB}; r, s', 1) = \sum_{\mathbf{b},\mathbf{c}} |\mathcal{T}_{\mathbf{b},\mathbf{c}}|^2$ 为同阶二面体群不变量（$s'^2 = 1$），则
+  \begin{equation}\label{eq:dic-sos-zh}
+    2\big(Z_{D_{4m}}(\rho_{AB}) \mp Z_{\Dic_m}(\rho_{AB})\big) = \sum_{\mathbf{b}, \mathbf{c} \in [d_B]^{2m}} \left|\mathcal{T}_{\mathbf{b}, \mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}), \mathbf{c}}\right|^2 \ge 0,
+  \end{equation}
+  从而无条件有 $\big|Z_{\Dic_m}(\rho_{AB}; r, s, 1)\big| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+将 $\Dic_m$ 拆分为陪集 $H = \{r^t\}$ 与 $sH = \{s r^t\}$。左乘 $r$ 在 $H$ 上给出正向 $2m$-圈（$r^t \mapsto r^{t+1}$），在 $sH$ 上给出精确反向 $2m$-圈（$s r^t \mapsto s r^{t-1}$）；左乘 $s$ 将 $r^t \mapsto s r^t$ 且 $s r^t \mapsto r^{t+m}$。对 $H$ 的 $A$-指标求和得 $\mathcal{T}_{\mathbf{b},\mathbf{c}}$，而 $sH$ 的反向 $A$-圈结合厄米性 $(\rho_{AB}^{(c_t, b_{t+m})})^\dagger = \rho_{AB}^{(b_{t+m}, c_t)}$ 恰好给出 $\overline{\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}}$，即证~\eqref{eq:dic-twisted-zh}。因 $S_m^2 = \id$，换元 $\mathbf{b} \mapsto S_m(\mathbf{b})$ 既证明 $Z_{\Dic_m} \in \mathbb{R}$，亦将 $\sum |\mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2$ 映为 $Z_{D_{4m}}$；展开 $|\mathcal{T}_{\mathbf{b},\mathbf{c}} \mp \mathcal{T}_{S_m(\mathbf{b}),\mathbf{c}}|^2$ 求和即得~\eqref{eq:dic-sos-zh}。
+\end{proof}
+
+\section{定理 3：非对合猜想的尖锐否证与 $Q_8$ 临界二分}
+
+前期关于 $Q_8$ 的数值探针引出两个自然的非对合猜想：（i）对所有 $m \ge 2$ 成立子群指标上界 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^{2m})^2$；（ii）对所有 $m \ge 1$ 及任意厄米矩阵 $\rho_{AB}$ 成立非负性 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \ge 0$。以下定理尖锐地否证了这两个猜想。
+
+\begin{theorem}[非对合二循环群副本的尖锐否证]\label{thm:refutations-zh}
+\begin{enumerate}
+  \item \textbf{$m \ge 3$ 子群指标上界的否证与 $Q_8$ 临界性：} 对任意整数 $m \ge 1$ 与维数 $d_A, d_B \ge 1$，最大混合态 $\rho_{\mathrm{mm}} := \frac{1}{d_A d_B} I_{d_A d_B}$ 满足
+  \begin{equation}\label{eq:mm-ratio-zh}
+    Z_{\Dic_m}(\rho_{\mathrm{mm}}; r, s, 1) = \frac{d_A^2 d_B^m}{(d_A d_B)^{4m}}
+    = d_B^{m-2} \cdot \left(\Tr \rho_{\mathrm{mm}}^{2m}\right)^2.
+  \end{equation}
+  因此对所有 $m \ge 3$ 且 $d_B \ge 2$，$Z_{\Dic_m}(\rho_{\mathrm{mm}}; r, s, 1)$ 以精确指数因子 $d_B^{m-2}$ 严格超越 $(\Tr \rho_{\mathrm{mm}}^{2m})^2$（如 $m=3, d_B=2$ 时比值为 $2$，$m=3, d_B=3$ 时为 $3$）；而 $Q_8$（$m=2$）恰好位于临界边界 $d_B^{2-2}=1$ 处取等。
+  \item \textbf{$m = 1$（$\Dic_1 \cong \mathbb{Z}_4$）普遍厄米非负性的否证：} 在 $d_A = d_B = 2$ 上，仅含 4 个非零元素的实对称矩阵
+  \begin{equation}\label{eq:dic1-witness-zh}
+    W := \begin{pmatrix} 0 & 0 & 0 & 0 \\ 0 & 0 & -1 & 0 \\ 0 & -1 & 1 & 0 \\ 0 & 0 & 0 & -1 \end{pmatrix}
+  \end{equation}
+  满足 $Z_{\Dic_1}(W; s^2, s, 1) = -2 < 0$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{（1）} 对未归一化单位矩阵 $I_{d_A d_B}$，$r$ 在 $\Dic_m$ 上的左乘有 $4m/(2m) = 2$ 个圈，贡献 $d_A^2$；$s$ 的左乘有 $4m/4 = m$ 个圈，贡献 $d_B^m$。故 $Z_{\Dic_m}(I_{d_A d_B}) = d_A^2 d_B^m$，而 $(\Tr I_{d_A d_B}^{2m})^2 = d_A^2 d_B^2$，同除以 $(d_A d_B)^{4m}$ 即得~\eqref{eq:mm-ratio-zh}。
+\emph{（2）} 对 $\pi_A = (0\,2)(1\,3)$ 与 $\pi_B = (0\,1\,2\,3)$ 在全部 $2^4 \times 2^4 = 256$ 组基态指标上直接计算~\eqref{eq:ZG-zh}，得 $Z_{\Dic_1}(W; s^2, s, 1) = -2 < 0$，已由 Lean~4 内核归约（\texttt{dic1\_witness\_trace\_eq}）与精确整数 Rust 交叉核验。
+\end{proof}
+
+\begin{conjecture}[$m \ge 2$ 的尖锐二循环群界]\label{conj:dic-sharp-zh}
+对任意整数 $m \ge 2$ 及任意有限维厄米矩阵 $\rho_{AB}$（无论正定或不定），恒有
+\begin{equation}\label{eq:conj-dic-zh}
+  0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le \left(\Tr \rho_{AB}^4\right)^m.
+\end{equation}
+\end{conjecture}
+
+当 $m = 2$（$Q_8$）时~\eqref{eq:conj-dic-zh} 退化为 $0 \le Z_{Q_8}(\rho_{AB}; i, j, 1) \le (\Tr\rho_{AB}^4)^2$，且对所有 $m \ge 2$ 的最大混合态给出 $d_A^2 d_B^m \le d_A^m d_B^m$。在零浮点高斯整数 Rust 探针中，~\eqref{eq:conj-dic-zh} 在 $2{,}000$ 个随机不定复厄米 $4\times 4$ 矩阵（$Q_8$，另加 $200$ 次坐标下降重启均止于全局最小值 $0$）与 $100$ 个随机不定复厄米矩阵（$\Dic_3$）上均为 $0$ 违例。
+
+\section{形式化验证与可复现边界}
+
+表~\ref{tab:boundary-zh} 明确区分了纯内核 Lean~4.37.1 形式化证明、零浮点无 \texttt{unsafe} Rust 验证器核验与尚未解决的开放问题。
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+命题 / 组件 & Lean 4.37.1（仅 \texttt{Init}） & Rust 验证器（\texttt{i128} 零浮点） \\
+\midrule
+定理~\ref{thm:dihedral-zh}（2）：$0 \le \Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m$（$\forall n,r,m \ge 1$） & 已证（\texttt{GramTrace.lean}） & 已核验（$m=1,2,3$；10 组 PSD 态） \\
+定理~\ref{thm:dihedral-zh}（1）：$q=4$ 切片缩并 $Z = \Tr(\mathcal{K}^m)$ & 解析证明（第 3 节） & 8 副本直接缩并精确一致（$m=2$） \\
+定理~\ref{thm:dicyclic-zh}（2）：$|Z_{\Dic_m}| \le Z_{D_{4m}}$ 平方和与 $S_m^2=\id$ & 已证（\texttt{DicyclicBounds.lean}） & 8 副本直接缩并精确一致（20 组厄米） \\
+定理~\ref{thm:refutations-zh}（1）：$d_A^2 d_B^2 < d_A^2 d_B^m$（$\forall m\ge 3, d_B\ge 2$） & 已证（\texttt{DicyclicBounds.lean}） & 已核验（$I_4, I_6$；$m=2,3$） \\
+定理~\ref{thm:refutations-zh}（2）：$W^\dagger=W$，$Z_{\Dic_1}(W)=-2 < 0$ & 已证（0 公理） & 4 副本直接缩并精确一致 \\
+猜想~\ref{conj:dic-sharp-zh}：$0 \le Z_{\Dic_m} \le (\Tr\rho_{AB}^4)^m$（$m\ge 2$） & 开放问题 & 0 违例（2000 组 $Q_8$，100 组 $\Dic_3$） \\
+\bottomrule
+\end{tabular}
+\caption{精确形式化与确定性验证边界。全部 15 条导出 Lean~4 定理仅依赖 \texttt{Init}（\texttt{"packages": []}），0 \texttt{sorry}，0 \texttt{native\_decide}，仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}（其中 3 条 $\Dic_1$ 见证定理为 0 公理）。Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}，检查溢出 \texttt{i128}）通过 6/6 负向篡改测试。}
+\label{tab:boundary-zh}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+arXiv:2612.25622 [quant-ph] (Dec.\ 2026).
+
+\bibitem{Harper2025}
+J.~Harper, A.~Mollabashi, T.~Takayanagi, and K.~Tasuki,
+\emph{Multi-entropy and the Dihedral Measures at Quantum Critical Points},
+arXiv:2506.10396 [hep-th] (Jun.\ 2025).
+
+\bibitem{BerthiereGaudin2026}
+C.~Berthi\`ere and P.~Gaudin,
+\emph{Genuine multientropy, dihedral invariants and Lifshitz theory},
+arXiv:2509.00593v4 [hep-th] (Aug.\ 2025, rev.\ Nov.\ 2026).
+
+\bibitem{GaddeJain2026}
+A.~Gadde and S.~Jain,
+\emph{Monotones from multi-invariants: the Coxeter classification},
+arXiv:2509.06348v2 [quant-ph] (Sep.\ 2025, rev.\ Oct.\ 2026).
+
+\bibitem{GaddeJainKulkarni2026}
+A.~Gadde, S.~Jain, and H.~Kulkarni,
+\emph{Multi-partite entanglement monotones},
+SciPost Phys.\ \textbf{20}, 086 (2026), arXiv:2406.17447 [quant-ph].
+
+\bibitem{GaddeKrishnaSharma2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+arXiv:2304.06082v3 [hep-th] (Apr.\ 2023, rev.\ Aug.\ 2023).
+
+\bibitem{GaddeJainKrishnaKulkarniSharma2024}
+A.~Gadde, S.~Jain, V.~Krishna, H.~Kulkarni, and T.~Sharma,
+\emph{Monotonicity conjecture for multi-party entanglement.\ Part~I},
+JHEP \textbf{02} (2024) 025.
+\end{thebibliography}
+
+\end{document}
