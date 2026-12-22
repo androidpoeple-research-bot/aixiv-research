@@ -12,11 +12,3 @@
   [PASS] Q_8 (2000 indefinite complex Herm): neg=0, viol=0
   [PASS] Dic_3 (100 indefinite complex Herm): neg=0, viol=0
 ALL VERIFICATION CHECKS PASSED (zero unsafe, zero float, exact i128).
-=== NEGATIVE TAMPER TESTS (6/6) ===
-  [PASS] Tamper 1 rejected with non-zero exit code.
-  [PASS] Tamper 2 rejected with non-zero exit code.
-  [PASS] Tamper 3 rejected with non-zero exit code.
-  [PASS] Tamper 4 rejected with non-zero exit code.
-  [PASS] Tamper 5 rejected with non-zero exit code.
-  [PASS] Tamper 6 rejected with non-zero exit code.
-Negative tamper tests passed: 6 / 6

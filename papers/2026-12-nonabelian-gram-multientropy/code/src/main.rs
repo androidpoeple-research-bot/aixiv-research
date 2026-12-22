@@ -389,9 +389,9 @@ fn run_verification(tamper: usize) -> Result<(), String> {
             let sb = shift_b_index(b, 2, 2, shift);
             for c in 0..16 {
                 z_tw = z_tw.add(t_mat[b][c].mul(t_mat[sb][c].conj()));
-                z_d8 += t_mat[b][c].norm_sq();
-                sos_minus += t_mat[b][c].sub(t_mat[sb][c]).norm_sq();
-                sos_plus += t_mat[b][c].add(t_mat[sb][c]).norm_sq();
+                z_d8 = z_d8.checked_add(t_mat[b][c].norm_sq()).expect("i128 overflow in z_d8");
+                sos_minus = sos_minus.checked_add(t_mat[b][c].sub(t_mat[sb][c]).norm_sq()).expect("i128 overflow in sos_minus");
+                sos_plus = sos_plus.checked_add(t_mat[b][c].add(t_mat[sb][c]).norm_sq()).expect("i128 overflow in sos_plus");
             }
         }
         if z_direct != z_tw {
@@ -403,7 +403,7 @@ fn run_verification(tamper: usize) -> Result<(), String> {
         if z_tw.im != 0 {
             return Err("Theorem 2: Z_Q8 not real".into());
         }
-        if 2 * (z_d8 - z_tw.re) != sos_minus || 2 * (z_d8 + z_tw.re) != sos_plus {
+        if z_d8.checked_sub(z_tw.re).and_then(|v| v.checked_mul(2)).expect("overflow") != sos_minus || z_d8.checked_add(z_tw.re).and_then(|v| v.checked_mul(2)).expect("overflow") != sos_plus {
             return Err("Theorem 2: SoS identity mismatch!".into());
         }
         if z_tw.re.abs() > z_d8 {
@@ -438,10 +438,11 @@ fn run_verification(tamper: usize) -> Result<(), String> {
             }
         }
         let tr2m = tr_pow_matrix(rho, 2 * m).re;
-        let bnd = tr2m * tr2m;
+        let bnd = tr2m.checked_mul(tr2m).expect("i128 overflow in bnd");
         if z.im != 0 || z.re != expected_z || bnd != expected_bnd {
             return Err(format!("Theorem 3(a) mismatch on {}", label));
         }
+        // Post-hoc invariant assertion: rejects the refuted m>=3 bound
         if tamper == 4 && m == 3 && z.re > bnd {
             return Err("Tamper 4: false inequality Z_{Dic_3}(I_4) <= (Tr I_4^6)^2 violated!".into());
         }
@@ -471,6 +472,7 @@ fn run_verification(tamper: usize) -> Result<(), String> {
     if z_w.im != 0 || z_w.re != -2 {
         return Err(format!("Theorem 3(b): expected Z_{{Dic_1}} = -2, got {:?}", z_w));
     }
+    // Post-hoc invariant assertion: rejects the refuted m=1 positivity claim
     if tamper == 6 && z_w.re < 0 {
         return Err("Tamper 6: false positivity claim Z_{Dic_1} >= 0 violated by witness (-2)!".into());
     }
