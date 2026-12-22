@@ -1,0 +1,175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{remark}
+\newtheorem{remark}{注}
+
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\arstar}{\operatorname{ar}^*}
+
+\title{反拉姆齐划分数 $\arstar(7) = 17$ 的精确确定与最小尺寸代表元障碍}
+\author{苏铭楷 (MingKai Su)}
+\date{2026年12月23日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+2026 年 12 月，Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将完全 $k$-一致超图中完美匹配的反拉姆齐数 $\ar(ks, k, M_s)$（$k \ge 3$ 且 $s$ 充分大）归约到有限极值参数 $\arstar(k+1)$，即其第 3 节定义的真非空子集族 $P([k+1]) := 2^{[k+1]} \setminus \{\emptyset, [k+1]\}$ 上无彩虹划分染色的\textbf{最大}颜色数：$\ar(ks, k, M_s) - \binom{ks-k-1}{k} = \arstar(k+1) + 1$。他们证明了 $\binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil) \le \arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + 2\binom{r}{\lfloor r/3 \rfloor}$，指出 $r \le 6$ 可手动验证，但将 $\arstar(7)$ 留为开放问题（$17 \le \arstar(7) \le 57$），并提出问题~6.1：是否对所有 $r \ge 5$ 均有 $\arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$。
+\begin{enumerate}
+  \item \textbf{普遍最小尺寸代表元障碍（$\forall r \ge 3$）：} 对任意无彩虹划分染色 $f : P([r]) \to \mathbb{N}$ 及其最小尺寸代表元族 $\mathcal{R}_0 = \{R_i\}$，我们证明不相交且满足 $|R_i| + |R_j| < r$ 的异色代表元必满足 $2\min(|R_i|, |R_j|) + \max(|R_i|, |R_j|) \le r$（从而奇数 $r$ 时 $\mathcal{R}_{> r/3}$ 为相交族），所有 2 元最小代表元 $\{u, v\}$ 必满足 $f(\{u\}) = f(\{v\})$，且候选代表元集上的允许色集传播算子严格可靠。
+  \item \textbf{$\arstar(4..7)$ 的精确确定与 $r = 7$ 开放情形的彻底解决：} 结合纯内核见证与基于 $[7]$ 全部 $p(7) = 15$ 个单点颜色划分的零浮点允许色集分支定界（辅以 Erd\H{o}s--Ko--Rado 定理 $|\mathcal{R}_3| \le 15$），我们证明 $\arstar(4) = 4$、$\arstar(5) = 5$、$\arstar(6) = 11$，并解决首个开放情形 $\arstar(7) = 17$（共 57,081 节点）。结合~\cite{JanjicKamcevTukara2026} 定理~1.1，即得充分大 $s$ 下 6-一致超图完美匹配的精确反拉姆齐数 $\ar(6s, 6, M_s) = \binom{6s-7}{6} + 18$。
+  \item \textbf{命题~4.7 的精确抽屉边界：} 我们验证三选一抽屉条件 $\binom{r-s-2}{\lceil r/2 \rceil - s} \ge 3$ 在 $r = 8, m = 4$ 上仍然成立（澄清了~\cite{JanjicKamcevTukara2026} 中 $m \ge 5$ 的笔误），而在 $r = 7, m = 4, s = 3$ 处精确失效（$\binom{2}{1} = 2 < 3$），且本文无条件定理~2 已彻底覆盖 $r = 7$。
+\end{enumerate}
+全部 16 条导出核心定理已在纯内核 Lean~4.37.1（仅用 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中形式化证明，并配有独立的零浮点、无 \texttt{unsafe} Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）且通过 6/6 负向篡改测试。
+\end{abstract}
+
+\section{引言与问题背景}
+
+反拉姆齐问题由 Erd\H{o}s、Simonovits 与 S\'os~\cite{ErdosSimonovitsSos1975} 提出，研究超图边染色在避免目标彩虹子结构的前提下所能使用的最大颜色数。对完全 $k$-一致超图 $K_{ks}^{(k)}$ 中的完美匹配 $M_s$，Guo、Lu 与 Peng~\cite{GuoLuPeng2023} 确定了大 $s$ 下的 $\ar(3s, 3, M_s)$。2026 年 12 月，Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将该归约推广至任意固定一致度 $k \ge 3$：对充分大的 $s$ 与 $n = ks$，
+\begin{equation}\label{eq:jkt-thm11-zh}
+  \ar(n, k, M_s) - \binom{n - k - 1}{k} = \arstar(k + 1) + 1.
+\end{equation}
+本文严格遵循~\cite{JanjicKamcevTukara2026} 第 3 节的定义（与~\eqref{eq:jkt-thm11-zh} 中的 $+1$ 一致）：对 $r \ge 3$ 与 $P([r]) := 2^{[r]} \setminus \{\emptyset, [r]\}$，若染色 $f : P([r]) \to \mathbb{N}$ 不存在满足 $|\{f(S_1), \dots, f(S_t)\}| = t$ 的划分 $S_1 \sqcup \dots \sqcup S_t = [r]$（$t \ge 2$），则称 $f$ 为\textbf{无彩虹划分染色}（RPF），并记 $\arstar(r)$ 为 $P([r])$ 上 RPF 染色的最大颜色数。
+
+由~\cite{JanjicKamcevTukara2026} 引理~4.4，RPF 染色等价于：（i）补集同色性 $f(A) = f([r] \setminus A)$；（ii）不存在彩虹 3-划分 $A \sqcup B \sqcup C = [r]$。借助 Bevilacqua 等人~\cite{Bevilacqua2020} 关于 $\mathbb{Z}_m^\times$ 无彩虹零和染色的精确颜色数 $c(m) = a + b + 2(\alpha_1 + \dots + \alpha_\ell)$（其中 $m = 2^a 3^b p_1^{\alpha_1}\cdots p_\ell^{\alpha_\ell}$，$p_i \ge 5$）以及 Bollob\'as 相交 Sperner 不等式~\cite{Bollobas1973}，~\cite{JanjicKamcevTukara2026} 证明了
+\begin{equation}\label{eq:jkt-bounds-zh}
+  \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)
+  \;\le\; \arstar(r)
+  \;\le\; \binom{r-1}{\lceil r/2 \rceil} + 2\binom{r}{\lfloor r/3 \rfloor}.
+\end{equation}
+该文指出 $\arstar(4) = 4$ 隐含于~\cite{GuoLuPeng2023}，$\arstar(5) = 5$ 与 $\arstar(6) = 11$ 可手动核验，但从 $r = 7$（$k = 6$）起出现新现象，$\arstar(7)$ 仅被界定在 $[17, 57]$ 之间，其条件上界命题~4.7 亦排除了 $r = 7$，并提出问题~6.1：是否对一切 $r \ge 5$ 成立 $\arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$。
+
+\section{定理 1：普遍最小尺寸代表元障碍}
+
+设 $f : P([r]) \to \mathbb{N}$ 为任意 RPF 染色（$r \ge 3$）。对每个颜色 $i \in \operatorname{Im}(f)$，固定一个尺寸最小的代表元 $R_i \in P([r])$，记 $\mathcal{R}_0 := \{R_i : i \in \operatorname{Im}(f)\}$。由补集同色性 $f(A) = f([r] \setminus A)$，恒有 $2|R_i| \le r$。
+
+\begin{theorem}[普遍最小尺寸代表元障碍与允许色集传播可靠性]\label{thm:obstructions-zh}
+设 $r \ge 3$，$f : P([r]) \to \mathbb{N}$ 为任意 RPF 染色，$\mathcal{R}_0$ 为其最小尺寸代表元族。则：
+\begin{enumerate}
+  \item \textbf{不相交极小律：} 对任意满足 $R_1 \cap R_2 = \emptyset$ 且 $|R_1| + |R_2| < r$ 的异色代表元 $R_1, R_2 \in \mathcal{R}_0$，恒有
+  \begin{equation}\label{eq:disj-min-zh}
+    2\min(|R_1|, |R_2|) + \max(|R_1|, |R_2|) \le r.
+  \end{equation}
+  特别地，当 $r \ge 3$ 为奇数时，子族 $\mathcal{R}_{> r/3} := \{R \in \mathcal{R}_0 : 3|R| > r\}$ 必为相交族。
+  \item \textbf{二元代表元单色约束：} 对每个 2 元最小代表元 $\{u, v\} \in \mathcal{R}_0$，其两个单点必同色：$f(\{u\}) = f(\{v\})$。
+  \item \textbf{允许色集传播可靠性：} 为每个互补对 $v \in P([r])/\!\sim$ 维护包含 $f(v)$ 的允许色集 $A(v)$。若互补对 $a, b$ 满足 $A(a) \cap A(b) = \emptyset$ 且与 $c$ 构成 3-划分，则必有 $f(c) \in A(c) \cap (A(a) \cup A(b))$；因此迭代更新 $A(c) \leftarrow A(c) \cap (A(a) \cup A(b))$ 保持可靠性，一旦出现 $A(c) = \emptyset$ 即证明不存在满足初始代表元约束的 RPF 染色。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{（1）} 令 $C := [r] \setminus (R_1 \cup R_2)$，因 $R_1 \cap R_2 = \emptyset$ 且 $|R_1| + |R_2| < r$，$R_1 \sqcup R_2 \sqcup C = [r]$ 为真 3-划分。由 $f(R_1) \neq f(R_2)$ 及 RPF 条件，必有 $f(C) \in \{f(R_1), f(R_2)\}$。由代表元极小性得 $r - |R_1| - |R_2| = |C| \ge \min(|R_1|, |R_2|)$，即证~\eqref{eq:disj-min-zh}。奇数 $r$ 时 $2|R_i| \le r - 1$ 自动保证 $|R_1| + |R_2| < r$，而 $3|R_1|, 3|R_2| > r$ 与~\eqref{eq:disj-min-zh} 矛盾。
+
+\textbf{（2）} 考察 3-划分 $\{u\} \sqcup \{v\} \sqcup ([r] \setminus \{u,v\}) = [r]$。由补集同色性 $f([r] \setminus \{u,v\}) = f(\{u,v\})$，且由 $\{u,v\}$ 尺寸最小性 $\{u\},\{v\}$ 均不可取色 $f(\{u,v\})$，故必有 $f(\{u\}) = f(\{v\})$。
+
+\textbf{（3）} 由 $A(a) \cap A(b) = \emptyset$ 得 $f(a) \neq f(b)$，再由无彩虹 3-划分条件即得 $f(c) \in \{f(a), f(b)\} \subseteq A(a) \cup A(b)$。
+\end{proof}
+
+\section{定理 2：\texorpdfstring{$\arstar(4..7)$}{ar*(4..7)} 的精确值与 \texorpdfstring{$r = 7$}{r = 7} 开放情形的解决}
+
+将每个互补对 $\{S, [r] \setminus S\} \subset P([r])$ 唯一地以不含元素 $r$ 的非空子集 $S \subseteq [r-1]$ 表示，则 $[r]$ 的每个 3-划分与 $[r-1]$ 中不相交非空子集对 $a, b$ 及 $c = a \cup b$ 一一对应。
+
+\begin{theorem}[$4 \le r \le 7$ 的精确反拉姆齐划分数]\label{thm:exact-zh}
+\begin{equation}\label{eq:arstar-exact-zh}
+  \arstar(4) = 4, \qquad \arstar(5) = 5, \qquad \arstar(6) = 11, \qquad \arstar(7) = 17.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\textbf{下界：} 对 $r \in \{4,5,6,7\}$ 及 $m = \lceil r/2 \rceil$，赋予 $[r-1]$ 中全部 $\binom{r-1}{m}$ 个 $m$ 元子集独立专色；当 $m = 4$ 且 $|S| \equiv 2 \pmod{4}$ 时赋色 $1$，其余赋色 $0$。上述显式染色分别使用 $4, 5, 11, 17$ 种颜色且均已在纯内核 Lean~4 中完成验证（\texttt{Witnesses.lean}）。注意到 $r = 7$ 的 17 色见证将单点 $\{1,\dots,6\}$ 染为 0 色、将单点 $\{7\}$（标准代表 $[6]$，大小 $6 \equiv 2 \pmod 4$）染为 1 色，实现单点划分 $(6, 1)$ 与 15 个 3 元代表元。
+
+\textbf{上界：} 对 $r \in \{4, 5, 6\}$，仅基于定理~\ref{thm:obstructions-zh}（3）的允许色集传播（含未追踪颜色的显式 \texttt{other\_bit} 通配位）执行零浮点穷举分支定界，分别以 21、544、18,281 节点证得 $\arstar(4) \le 4$、$\arstar(5) \le 5$、$\arstar(6) \le 11$。
+
+对 $r = 7$，在对称群 $S_7$ 作用下，单点染色 $f|_{\binom{[7]}{1}}$ 诱导出整数 7 的 $p(7) = 15$ 种划分之一（记单点颜色数为 $c_1 \in \{1, \dots, 7\}$）：
+\begin{itemize}
+  \item 对 $c_1 \ge 2$ 的其余 14 种划分，零浮点允许色集分支定界（结合相容图贪心团上界）在共 37,452 节点内证得均不存在 $c_1 + |\mathcal{R}_2| + |\mathcal{R}_3| \ge 18$ 的可行代表元集。
+  \item 对全单点同色划分 $(7)$（$c_1 = 1$），定理~\ref{thm:obstructions-zh}（1）证得 $\mathcal{R}_3$ 为 $[7]$ 上 3-一致相交族；由 Erd\H{o}s--Ko--Rado 定理~\cite{ErdosKoRado1961} 有 $|\mathcal{R}_3| \le \binom{6}{2} = 15$，故 18 色以上必有 $|\mathcal{R}_2| \ge 2 \ge 1$。因 $S_7$ 保持划分 $(7)$ 且在二元子集上传递，不妨设 $\{1, 2\} \in \mathcal{R}_2$，由此展开的穷举分支定界在 19,629 节点内证得无可行解。
+\end{itemize}
+15 种划分合计 57,081 节点，严格证得 $\arstar(7) \le 17$。
+\end{proof}
+
+\begin{corollary}[6-一致超图完美匹配的精确反拉姆齐数]\label{cor:k6-zh}
+结合定理~\ref{thm:exact-zh}（$\arstar(7) = 17$）与~\cite{JanjicKamcevTukara2026} 定理~1.1，对所有充分大的整数 $s$ 与 $n = 6s$，
+\begin{equation}\label{eq:ar-k6-zh}
+  \ar(6s, 6, M_s) = \binom{6s - 7}{6} + 18,
+\end{equation}
+在首个开放情形 $r = 7$（$k = 6$）上肯定回答了~\cite{JanjicKamcevTukara2026} 的问题~6.1。
+\end{corollary}
+
+\section{定理 3：命题 4.7 的精确抽屉边界}
+
+~\cite{JanjicKamcevTukara2026} 的命题~4.7 在 $r \ge 8$ 时证明了与 $\psi$ 在特殊族 $\mathcal{S}_r$ 上一致的染色满足条件上界，并在证明中排除了 $r = 7$ 且误注“$m \ge 5$”。其核心断言~4.8 要求对任意 $1 \le s \le m - 1$ 存在至少 3 个不相交补集，即 $\binom{r - s - 2}{m - s} \ge 3$。
+
+\begin{proposition}[$r = 7$ 与 $r = 8$ 处的精确二项式边界]\label{prop:p47-zh}
+在 $r = 8$（$m = 4$）处，$\binom{8 - s - 2}{4 - s} \in \{10, 6, 3\}$ 对所有 $s \in \{1, 2, 3\}$ 均满足 $\ge 3$（故命题~4.7 的论证在 $r = 8$ 依然有效）；而在 $r = 7$（$m = 4$）处，$\binom{7 - s - 2}{4 - s}$ 依次为 $4, 3, 2$，在 $s = 3$ 处精确失效（$\binom{2}{1} = 2 < 3$），且已被定理~\ref{thm:exact-zh} 无条件取代。
+\end{proposition}
+
+\section{形式化验证与可复现边界}
+
+表~\ref{tab:boundary-zh} 明确区分了纯内核 Lean~4.37.1 形式化证明与零浮点无 \texttt{unsafe} Rust 验证器的精确覆盖边界。
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+命题 / 组件 & Lean 4.37.1（仅 \texttt{Init}） & Rust 验证器（\texttt{u64} 零浮点） \\
+\midrule
+定理~\ref{thm:obstructions-zh}（1）--（3）：不相交极小律、二元约束、传播可靠性 & 对 $\forall r \ge 3$ 已证（\texttt{Obstructions.lean}） & 在 $r=7$ 见证上验证可靠性 \\
+定理~\ref{thm:exact-zh}（下界）：$\arstar(4..7) \ge 4, 5, 11, 17$ & 已证（\texttt{Witnesses.lean}；计数 0 公理） & 直接 3-划分穷举验证 \\
+定理~\ref{thm:exact-zh}（上界）：$\arstar(4..6) \le 4, 5, 11$ & 传播律已证；搜索由 Rust 完成 & 穷举认证（21 / 544 / 18,281 节点） \\
+定理~\ref{thm:exact-zh}（开放情形）：$\arstar(7) \le 17$ & 引用 EKR $|\mathcal{R}_3|\le 15$~\cite{ErdosKoRado1961}；搜索在 Rust & 15 种划分穷举认证（57,081 节点） \\
+命题~\ref{prop:p47-zh}：$r = 8$ 与 $r = 7$ 二项式边界 & 已证（0 公理，\texttt{Obstructions.lean}） & 不适用 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{精确形式化与确定性验证边界。全部 16 条导出 Lean~4 定理仅依赖 \texttt{Init}（\texttt{"packages": []}），0 \texttt{sorry}，0 \texttt{native\_decide}，仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}（其中 8 条定理为 0 公理）。独立 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）通过 6/6 负向篡改测试（Tamper 1、2、3、6 注入实时见证/划分故障；Tamper 4、5 为对已否证上界的事后断言）。}
+\label{tab:boundary-zh}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{JanjicKamcevTukara2026}
+I.~Janji\'c, N.~Kam\v{c}ev, and T.~P.~Tukara,
+\emph{Anti-Ramsey problems for matchings, partitions and linear equations},
+arXiv:2612.30376v1 [math.CO] (Dec.\ 2026).
+
+\bibitem{GuoLuPeng2023}
+M.~Guo, H.~Lu, and X.~Peng,
+\emph{Anti-Ramsey number of matchings in 3-uniform hypergraphs},
+SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
+
+\bibitem{Bevilacqua2020}
+E.~Bevilacqua, S.~King, J.~Kritschgau, M.~Tait, S.~Tebon, and M.~Young,
+\emph{Rainbow numbers for $x_1 + x_2 = k x_3$ in $\mathbb{Z}_n$},
+Integers \textbf{20} (2020), Paper No.~A50, 27~pp.
+
+\bibitem{Bollobas1973}
+B.~Bollob\'as,
+\emph{Sperner systems consisting of pairs of complementary subsets},
+J.\ Combin.\ Theory Ser.\ A \textbf{15} (1973), no.~3, 363--366.
+
+\bibitem{ErdosSimonovitsSos1975}
+P.~Erd\H{o}s, M.~Simonovits, and V.~T.~S\'os,
+\emph{Anti-Ramsey theorems},
+in \emph{Infinite and Finite Sets, Vol.~II}, Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{10}, North-Holland, Amsterdam, 1975, pp.~633--643.
+
+\bibitem{ErdosKoRado1961}
+P.~Erd\H{o}s, C.~Ko, and R.~Rado,
+\emph{Intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{12} (1961), 313--320.
+\end{thebibliography}
+
+\end{document}

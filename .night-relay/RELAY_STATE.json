@@ -3,10 +3,10 @@
   "branch": "night/2026-12-23-anti-ramsey-partition-exact",
   "topic_slug": "2026-12-anti-ramsey-partition-exact",
   "category": "math.CO",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
   "subagent_slots_used_this_tick": 3,
   "wave1_referee_verdict": "CONDITIONAL_APPROVE",
-  "updated_at_utc": "2026-12-22T23:46:00Z"
+  "updated_at_utc": "2026-12-22T23:51:30Z"
 }
