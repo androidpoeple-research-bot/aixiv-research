@@ -216,6 +216,7 @@ struct WorkItem {
     m: u128,
     e1: u128,
     e2: u128,
+    e3: Option<u128>,
 }
 
 #[derive(Default)]
@@ -367,9 +368,12 @@ fn search_recursive(
     }
 }
 
-/// Enumerate all valid depth-2 (m, e_1, e_2) work items in descending m order.
-fn enumerate_depth2_work_items(k: usize, only_m: Option<u128>) -> Vec<WorkItem> {
+/// Enumerate all valid depth-2 (m, e_1, e_2) or depth-3 (m, e_1, e_2, e_3) work items
+/// in descending m order for finer-grained over-partitioning and load balancing.
+fn enumerate_work_items(k: usize, only_m: Option<u128>, split_depth: usize) -> Vec<WorkItem> {
     assert!(k >= 3);
+    assert!(split_depth == 2 || split_depth == 3, "split_depth must be 2 or 3");
+    let effective_depth = if split_depth == 3 && k >= 4 { 3 } else { 2 };
     let m_max = (1u128 << (k - 1)) - 1;
     let mut items = Vec::new();
     let m_values: Vec<u128> = match only_m {
@@ -398,7 +402,41 @@ fn enumerate_depth2_work_items(k: usize, only_m: Option<u128>) -> Vec<WorkItem> 
                     if gcd(e1, e2) == 1 {
                         let p2 = 2 * e2 - 1;
                         if is_prime(p2) {
-                            items.push(WorkItem { m, e1, e2 });
+                            if effective_depth == 2 {
+                                items.push(WorkItem { m, e1, e2, e3: None });
+                            } else {
+                                let p12 = match p1.checked_mul(p2) {
+                                    Some(v) => v,
+                                    None => {
+                                        e2 += step2;
+                                        continue;
+                                    }
+                                };
+                                let e12 = match e1.checked_mul(e2) {
+                                    Some(v) => v,
+                                    None => {
+                                        e2 += step2;
+                                        continue;
+                                    }
+                                };
+                                if upper_bound_ok(m, p12, e12, k - 2) {
+                                    let has_even2 = has_even1 || (e2 % 2 == 0);
+                                    let mut e3 = e2 + 1;
+                                    if has_even2 && e3 % 2 == 0 {
+                                        e3 += 1;
+                                    }
+                                    let step3 = if has_even2 { 2u128 } else { 1u128 };
+                                    while lower_bound_ok(m, p12, e12, e3, k - 2).unwrap_or(false) {
+                                        if gcd(e12, e3) == 1 {
+                                            let p3 = 2 * e3 - 1;
+                                            if is_prime(p3) {
+                                                items.push(WorkItem { m, e1, e2, e3: Some(e3) });
+                                            }
+                                        }
+                                        e3 += step3;
+                                    }
+                                }
+                            }
                         }
                     }
                     e2 += step2;
@@ -429,10 +467,11 @@ fn run_sharded(
     only_m: Option<u128>,
     max_nodes: Option<u64>,
     threads: usize,
+    split_depth: usize,
 ) -> RunSummary {
     let t0 = Instant::now();
     assert!(shard_count >= 1 && shard_index < shard_count);
-    let all_items = enumerate_depth2_work_items(k, only_m);
+    let all_items = enumerate_work_items(k, only_m, split_depth);
     let work_items_total = all_items.len();
 
     // Round-robin assignment across descending-m depth-2 work items
@@ -480,20 +519,39 @@ fn run_sharded(
                     let p2 = 2 * item.e2 - 1;
                     es[0] = item.e1;
                     es[1] = item.e2;
-                    let has_even = (item.e1 % 2 == 0) || (item.e2 % 2 == 0);
-                    search_recursive(
-                        k,
-                        item.m,
-                        2,
-                        &mut es,
-                        p1 * p2,
-                        item.e1 * item.e2,
-                        item.e2 + 1,
-                        has_even,
-                        per_thread_cap,
-                        stop_ref,
-                        &mut local,
-                    );
+                    let has_even2 = (item.e1 % 2 == 0) || (item.e2 % 2 == 0);
+                    if let Some(e3) = item.e3 {
+                        let p3 = 2 * e3 - 1;
+                        es[2] = e3;
+                        let has_even3 = has_even2 || (e3 % 2 == 0);
+                        search_recursive(
+                            k,
+                            item.m,
+                            3,
+                            &mut es,
+                            p1 * p2 * p3,
+                            item.e1 * item.e2 * e3,
+                            e3 + 1,
+                            has_even3,
+                            per_thread_cap,
+                            stop_ref,
+                            &mut local,
+                        );
+                    } else {
+                        search_recursive(
+                            k,
+                            item.m,
+                            2,
+                            &mut es,
+                            p1 * p2,
+                            item.e1 * item.e2,
+                            item.e2 + 1,
+                            has_even2,
+                            per_thread_cap,
+                            stop_ref,
+                            &mut local,
+                        );
+                    }
                     if !local.capped {
                         comp_ref.fetch_add(1, Ordering::Relaxed);
                     }
@@ -530,14 +588,14 @@ fn run_parity_and_tamper_tests() {
     let mut k4_sols = Vec::new();
     let mut k4_leaves = 0u64;
     for s in 0..4 {
-        let r = run_sharded(4, s, 4, None, None, 2);
+        let r = run_sharded(4, s, 4, None, None, 2, 2);
         assert_eq!(r.overflows, 0);
         assert!(!r.capped);
         k4_leaves += r.leaf_checks;
         k4_sols.extend(r.solutions);
     }
     k4_sols.sort();
-    assert_eq!(k4_leaves, 59, "k=4 sharded leaf count mismatch");
+    assert_eq!(k4_leaves, 59, "k=4 sharded leaf count mismatch (depth-2)");
     assert_eq!(
         k4_sols,
         vec![
@@ -546,25 +604,50 @@ fn run_parity_and_tamper_tests() {
         ]
     );
 
+    let mut k4_d3_leaves = 0u64;
+    let mut k4_d3_sols = Vec::new();
+    for s in 0..4 {
+        let r = run_sharded(4, s, 4, None, None, 2, 3);
+        assert_eq!(r.overflows, 0);
+        assert!(!r.capped);
+        k4_d3_leaves += r.leaf_checks;
+        k4_d3_sols.extend(r.solutions);
+    }
+    k4_d3_sols.sort();
+    assert_eq!(k4_d3_leaves, 59, "k=4 sharded leaf count mismatch (depth-3)");
+    assert_eq!(k4_d3_sols, k4_sols, "k=4 depth-3 solution mismatch");
+
     // 2. Exact k=5 4-shard parity (must match unsharded baseline: 91,592 leaves, 0 solutions)
     let mut k5_leaves = 0u64;
     let mut k5_sols = Vec::new();
     for s in 0..4 {
-        let r = run_sharded(5, s, 4, None, None, 2);
+        let r = run_sharded(5, s, 4, None, None, 2, 2);
         assert_eq!(r.overflows, 0);
         assert!(!r.capped);
         k5_leaves += r.leaf_checks;
         k5_sols.extend(r.solutions);
     }
-    assert_eq!(k5_leaves, 91_592, "k=5 sharded leaf count mismatch");
-    assert!(k5_sols.is_empty(), "k=5 must be empty");
+    assert_eq!(k5_leaves, 91_592, "k=5 sharded leaf count mismatch (depth-2)");
+    assert!(k5_sols.is_empty(), "k=5 must be empty (depth-2)");
+
+    let mut k5_d3_leaves = 0u64;
+    let mut k5_d3_sols = Vec::new();
+    for s in 0..4 {
+        let r = run_sharded(5, s, 4, None, None, 2, 3);
+        assert_eq!(r.overflows, 0);
+        assert!(!r.capped);
+        k5_d3_leaves += r.leaf_checks;
+        k5_d3_sols.extend(r.solutions);
+    }
+    assert_eq!(k5_d3_leaves, 91_592, "k=5 sharded leaf count mismatch (depth-3)");
+    assert!(k5_d3_sols.is_empty(), "k=5 must be empty (depth-3)");
 
     // 3. Negative tamper tests
     assert_eq!(verify_lucas_carmichael_sibling(&[5, 13, 31]), Some(3));
     assert_eq!(verify_lucas_carmichael_sibling(&[3, 11, 17]), None);
     assert_eq!(verify_lucas_carmichael_sibling(&[5, 13, 29]), None);
     assert_eq!(verify_lucas_carmichael_sibling(&[3, 7, 19]), None);
-    println!("[PASS] Sharded 4-way parity verified: k=4 (2 sols, 59 leaves), k=5 (0 sols, 91592 leaves); 4/4 tamper checks passed.");
+    println!("[PASS] Sharded 4-way depth-2 & depth-3 parity verified: k=4 (2 sols, 59 leaves), k=5 (0 sols, 91592 leaves); 4/4 tamper checks passed.");
 }
 
 fn format_solutions_json(sols: &[(u128, Vec<u128>)]) -> String {
@@ -591,6 +674,7 @@ fn main() {
     let mut only_m: Option<u128> = None;
     let mut max_nodes: Option<u64> = None;
     let mut threads = thread::available_parallelism().map(|n| n.get()).unwrap_or(2);
+    let mut split_depth = 3usize;
 
     let mut i = 0;
     while i < args.len() {
@@ -619,18 +703,22 @@ fn main() {
                 i += 1;
                 threads = args[i].parse().expect("invalid --threads");
             }
+            "--split-depth" => {
+                i += 1;
+                split_depth = args[i].parse().expect("invalid --split-depth");
+            }
             other => panic!("Unknown CLI flag: {other}"),
         }
         i += 1;
     }
 
-    let res = run_sharded(k, shard_index, shard_count, only_m, max_nodes, threads);
+    let res = run_sharded(k, shard_index, shard_count, only_m, max_nodes, threads, split_depth);
     let only_m_json = match only_m {
         Some(m) => m.to_string(),
         None => "null".to_string(),
     };
     let json = format!(
-        "{{\n  \"k\": {k},\n  \"shard_index\": {shard_index},\n  \"shard_count\": {shard_count},\n  \"only_m\": {only_m_json},\n  \"threads\": {threads},\n  \"work_items_total\": {},\n  \"work_items_assigned\": {},\n  \"work_items_completed\": {},\n  \"nodes\": {},\n  \"leaf_checks\": {},\n  \"overflows\": {},\n  \"capped\": {},\n  \"elapsed_ms\": {},\n  \"solutions\": {}\n}}\n",
+        "{{\n  \"k\": {k},\n  \"shard_index\": {shard_index},\n  \"shard_count\": {shard_count},\n  \"only_m\": {only_m_json},\n  \"threads\": {threads},\n  \"split_depth\": {split_depth},\n  \"work_items_total\": {},\n  \"work_items_assigned\": {},\n  \"work_items_completed\": {},\n  \"nodes\": {},\n  \"leaf_checks\": {},\n  \"overflows\": {},\n  \"capped\": {},\n  \"elapsed_ms\": {},\n  \"solutions\": {}\n}}\n",
         res.work_items_total,
         res.work_items_assigned,
         res.work_items_completed,
