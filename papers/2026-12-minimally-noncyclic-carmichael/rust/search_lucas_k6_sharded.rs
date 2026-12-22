@@ -37,6 +37,11 @@ const MR_BASES_U64: [u64; 13] = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41]
 const POCKLINGTON_BASES: [u128; 25] = [
     2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
 ];
+// Every recursive Pocklington step replaces odd n >= psi_13 with an odd prime divisor of n - 1,
+// losing at least 1 bit per step (128 - 81.46 < 47 steps max for u128).
+const MAX_CERT_DEPTH: u32 = 64;
+const POCKLINGTON_FALLBACK_MAX_BASE: u128 = 1000;
+const MAX_UNCERTIFIED_SAMPLES: usize = 32;
 const TRIAL_PRIMES: [u128; 54] = [
     2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89,
     97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173, 179, 181, 191,
@@ -542,6 +547,7 @@ struct FactorCtx {
     gp_calls: u64,
     hard_composites: u64,
     uncertified_primes: u64,
+    uncertified_samples: Vec<u128>,
 }
 
 impl FactorCtx {
@@ -552,6 +558,16 @@ impl FactorCtx {
             gp_calls: 0,
             hard_composites: 0,
             uncertified_primes: 0,
+            uncertified_samples: Vec::new(),
+        }
+    }
+
+    fn record_uncertified(&mut self, n: u128) {
+        self.uncertified_primes += 1;
+        if self.uncertified_samples.len() < MAX_UNCERTIFIED_SAMPLES
+            && !self.uncertified_samples.contains(&n)
+        {
+            self.uncertified_samples.push(n);
         }
     }
 }
@@ -735,6 +751,24 @@ fn pocklington_verify_with_factors(n: u128, certified_factors: &[(u128, u32)]) -
             }
         }
         if !found {
+            let mut a = POCKLINGTON_BASES[POCKLINGTON_BASES.len() - 1] + 1;
+            while a <= POCKLINGTON_FALLBACK_MAX_BASE && a < n {
+                if mod_pow(a, nm1, n) != 1 {
+                    return PrimeCert::Composite;
+                }
+                let x = mod_pow(a, exp_q, n);
+                let xm1 = sub_mod(x, 1, n);
+                let g = gcd(xm1, n);
+                if g == 1 {
+                    found = true;
+                    break;
+                } else if g < n {
+                    return PrimeCert::Composite;
+                }
+                a += 1;
+            }
+        }
+        if !found {
             return PrimeCert::UncertifiedProbablePrime;
         }
     }
@@ -758,8 +792,8 @@ fn certify_prime_128(n: u128, ctx: &mut FactorCtx, depth: u32) -> PrimeCert {
     if !is_probable_prime_128(n) {
         return PrimeCert::Composite;
     }
-    if depth > 4 {
-        ctx.uncertified_primes += 1;
+    if depth > MAX_CERT_DEPTH {
+        ctx.record_uncertified(n);
         return PrimeCert::UncertifiedProbablePrime;
     }
     // Attempt partial factorization of n - 1 until F > sqrt(n)
@@ -777,7 +811,11 @@ fn certify_prime_128(n: u128, ctx: &mut FactorCtx, depth: u32) -> PrimeCert {
             }
             certified_facs.push((p, cnt));
             if U256::mul_u128_wide(f_val, f_val) > U256::from_u128(n) {
-                return pocklington_verify_with_factors(n, &certified_facs);
+                let res = pocklington_verify_with_factors(n, &certified_facs);
+                if res == PrimeCert::UncertifiedProbablePrime {
+                    ctx.record_uncertified(n);
+                }
+                return res;
             }
         }
     }
@@ -802,7 +840,11 @@ fn certify_prime_128(n: u128, ctx: &mut FactorCtx, depth: u32) -> PrimeCert {
                     }
                     f_val = f_val.saturating_mul(cur);
                     if U256::mul_u128_wide(f_val, f_val) > U256::from_u128(n) {
-                        return pocklington_verify_with_factors(n, &certified_facs);
+                        let res = pocklington_verify_with_factors(n, &certified_facs);
+                        if res == PrimeCert::UncertifiedProbablePrime {
+                            ctx.record_uncertified(n);
+                        }
+                        return res;
                     }
                 }
                 continue;
@@ -837,7 +879,7 @@ fn certify_prime_128(n: u128, ctx: &mut FactorCtx, depth: u32) -> PrimeCert {
 
     let res = pocklington_verify_with_factors(n, &certified_facs);
     if res == PrimeCert::UncertifiedProbablePrime {
-        ctx.uncertified_primes += 1;
+        ctx.record_uncertified(n);
     }
     res
 }
@@ -883,7 +925,7 @@ fn factor_recursive(n: u128, ctx: &mut FactorCtx, out: &mut Vec<u128>, uncert: &
     }
     // Unfactored composite remains logged as uncertified so nothing is silently skipped
     *uncert = true;
-    ctx.uncertified_primes += 1;
+    ctx.record_uncertified(n);
     out.push(n);
 }
 
@@ -1110,6 +1152,7 @@ struct ShardStats {
     direct_span_calls: u64,
     overflows: u64,
     uncertified_primes: u64,
+    uncertified_samples: Vec<u128>,
     hard_composites: u64,
     gp_calls: u64,
     capped: bool,
@@ -1692,6 +1735,7 @@ struct RunSummary {
     direct_span_calls: u64,
     overflows: u64,
     uncertified_primes: u64,
+    uncertified_samples: Vec<u128>,
     hard_composites: u64,
     gp_calls: u64,
     gp_available: bool,
@@ -1742,6 +1786,7 @@ fn run_sharded(
     let mut total_direct = 0u64;
     let mut total_overflows = 0u64;
     let mut total_uncert = 0u64;
+    let mut all_uncert_samples: Vec<u128> = Vec::new();
     let mut total_hard = 0u64;
     let mut total_gp_calls = 0u64;
     let mut any_capped = false;
@@ -1820,6 +1865,7 @@ fn run_sharded(
                     }
                 }
                 local.uncertified_primes += ctx.uncertified_primes;
+                local.uncertified_samples.extend(ctx.uncertified_samples);
                 local.hard_composites += ctx.hard_composites;
                 local.gp_calls += ctx.gp_calls;
                 local
@@ -1833,6 +1879,13 @@ fn run_sharded(
             total_direct += local.direct_span_calls;
             total_overflows += local.overflows;
             total_uncert += local.uncertified_primes;
+            for sample in local.uncertified_samples {
+                if all_uncert_samples.len() < MAX_UNCERTIFIED_SAMPLES
+                    && !all_uncert_samples.contains(&sample)
+                {
+                    all_uncert_samples.push(sample);
+                }
+            }
             total_hard += local.hard_composites;
             total_gp_calls += local.gp_calls;
             any_capped |= local.capped;
@@ -1841,6 +1894,7 @@ fn run_sharded(
     });
 
     all_solutions.sort();
+    all_uncert_samples.sort();
     RunSummary {
         work_items_total,
         work_items_assigned,
@@ -1851,6 +1905,7 @@ fn run_sharded(
         direct_span_calls: total_direct,
         overflows: total_overflows,
         uncertified_primes: total_uncert,
+        uncertified_samples: all_uncert_samples,
         hard_composites: total_hard,
         gp_calls: total_gp_calls,
         gp_available,
@@ -2132,8 +2187,30 @@ fn run_parity_and_tamper_tests(gp_mode: GpMode) {
         assert_eq!(ctx.uncertified_primes, 0, "uncertified_primes must be 0 with live gp");
     }
 
+    // 5. Regression test for 6-step prime chain above psi_13 (depth 0 -> 5).
+    //    Previously triggered `depth > 4` and incremented uncertified_primes by exactly 6
+    //    (once at each depth 5, 4, 3, 2, 1, 0 while unwinding):
+    //      p5 = 3_317_044_064_679_887_385_962_123 (> psi_13)
+    //      p4 = 92 * p5 + 1 = 305_168_053_950_549_639_508_515_317
+    //      p3 = 84 * p4 + 1 = 25_634_116_531_846_169_718_715_286_629
+    //      p2 = 52 * p3 + 1 = 1_332_974_059_656_000_825_373_194_904_709
+    //      p1 = 144 * p2 + 1 = 191_948_264_590_464_118_853_740_066_278_097
+    //      p0 = 190 * p1 + 1 = 36_470_170_272_188_182_582_210_612_592_838_431 (115-bit)
+    let p_chain_6: u128 = 36_470_170_272_188_182_582_210_612_592_838_431u128;
+    assert!(p_chain_6 > MR_CEILING);
+    assert_eq!(
+        certify_prime_128(p_chain_6, &mut ctx, 0),
+        PrimeCert::Certified,
+        "Pocklington must certify 6-step prime chain above psi_13 (depth 5)"
+    );
+    assert_eq!(
+        ctx.uncertified_primes, 0,
+        "uncertified_primes must be 0 on 6-step chain"
+    );
+    assert!(ctx.uncertified_samples.is_empty());
+
     println!(
-        "[PASS] Mont128 (64/80/110/125-bit), psi_13 composite, Pocklington M_89 cert, chunk-split boundary, 1/4/16-shard k=4 (2 sols, brute=59 leaves), 4-shard k=5 (0 sols; brute=91592 leaves, hybrid={} nodes / {} hyp_calls), factorizer & 4/4 tamper checks passed (gp_available={}, gp_calls={}, uncertified_primes={}).",
+        "[PASS] Mont128 (64/80/110/125-bit), psi_13 composite, Pocklington M_89 & 6-step chain cert, chunk-split boundary, 1/4/16-shard k=4 (2 sols, brute=59 leaves), 4-shard k=5 (0 sols; brute=91592 leaves, hybrid={} nodes / {} hyp_calls), factorizer & 4/4 tamper checks passed (gp_available={}, gp_calls={}, uncertified_primes={}).",
         k5_hyb_nodes, k5_hyb_calls, gp_available, ctx.gp_calls, ctx.uncertified_primes
     );
 }
@@ -2269,8 +2346,12 @@ fn main() {
         None => "null".to_string(),
     };
     let engine_name = if use_hybrid { "hybrid" } else { "brute" };
+    let uncert_samples_json = {
+        let entries: Vec<String> = res.uncertified_samples.iter().map(|n| format!("\"{n}\"")).collect();
+        format!("[{}]", entries.join(","))
+    };
     let json = format!(
-        "{{\n  \"k\": {k},\n  \"engine\": \"{engine_name}\",\n  \"shard_index\": {shard_index},\n  \"shard_count\": {shard_count},\n  \"only_m\": {only_m_json},\n  \"threads\": {threads},\n  \"split_depth\": {split_depth},\n  \"gp_available\": {},\n  \"work_items_total\": {},\n  \"work_items_assigned\": {},\n  \"work_items_completed\": {},\n  \"nodes\": {},\n  \"leaf_checks\": {},\n  \"hyperbola_calls\": {},\n  \"direct_span_calls\": {},\n  \"overflows\": {},\n  \"uncertified_primes\": {},\n  \"hard_composites\": {},\n  \"gp_calls\": {},\n  \"capped\": {},\n  \"elapsed_ms\": {},\n  \"solutions\": {}\n}}\n",
+        "{{\n  \"k\": {k},\n  \"engine\": \"{engine_name}\",\n  \"shard_index\": {shard_index},\n  \"shard_count\": {shard_count},\n  \"only_m\": {only_m_json},\n  \"threads\": {threads},\n  \"split_depth\": {split_depth},\n  \"gp_available\": {},\n  \"work_items_total\": {},\n  \"work_items_assigned\": {},\n  \"work_items_completed\": {},\n  \"nodes\": {},\n  \"leaf_checks\": {},\n  \"hyperbola_calls\": {},\n  \"direct_span_calls\": {},\n  \"overflows\": {},\n  \"uncertified_primes\": {},\n  \"uncertified_samples\": {uncert_samples_json},\n  \"hard_composites\": {},\n  \"gp_calls\": {},\n  \"capped\": {},\n  \"elapsed_ms\": {},\n  \"solutions\": {}\n}}\n",
         res.gp_available,
         res.work_items_total,
         res.work_items_assigned,
