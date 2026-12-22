@@ -22,5 +22,11 @@
       "M_2(M_4(C_5)): n=43, m=141, g_odd=5, #C5=771, 1-mono-2-col=true, is_good=true"
     ]
   },
-  "next_wave": "WAVE2: Build zero-float Rust verifier + trimmed RUP UNSAT certificates + negative tamper tests, Tier A Init-only Lean 4 formalization (Theorem 1 + positive witness + RUP UNSAT checker), bilingual EN/ZH LaTeX PDFs, and aixiv.json."
+  "next_wave": "WAVE2: Build zero-float Rust verifier + trimmed RUP UNSAT certificates + negative tamper tests, Tier A Init-only Lean 4 formalization (Theorem 1 + positive witness + RUP UNSAT checker), bilingual EN/ZH LaTeX PDFs, and aixiv.json.",
+  "topic_id": "2026-12-23-iterated-mycielskian-separation",
+  "paper_dir": "papers/2026-12-iterated-mycielskian-separation",
+  "phase": "WAVE2_DONE",
+  "updated_at": "2026-12-23T04:51:00+08:00",
+  "lean_axioms_audited": 19,
+  "rust_tampers_caught": "6/6"
 }

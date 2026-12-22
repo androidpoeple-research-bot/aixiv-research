@@ -1,0 +1,319 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}[section]
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}[section]
+
+\newcommand{\godd}{g_{\mathrm{odd}}}
+\newcommand{\cM}{\mathcal{M}}
+
+\title{\textbf{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability}}
+
+\author{MingKai Su\\
+\small Independent Researcher\\
+\small \texttt{ORCID: 0009-0008-0381-8065}}
+
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite simple graph $G$ with odd girth $\godd(G) < \infty$ is \emph{good} (Alm\'asi and Simonyi, 2025) if it admits an orientation in which every shortest odd cycle is alternating, meaning that it has exactly one vertex whose two incident cycle edges are both incoming or both outgoing (equivalently, exactly one directed transition along the cycle). A natural sufficient condition is \emph{1-mono-2-colorability}: admitting a vertex $2$-coloring in which every shortest odd cycle contains exactly one monochromatic edge. Every $1$-mono-$2$-colorable graph is good, and every single-step generalized Mycielskian $M_r(C_{2k+1})$ is $1$-mono-$2$-colorable.
+
+We establish three structural theorems for iterated generalized Mycielskians $M_r(H)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Universal Non-Critical Dichotomy (Theorem~\ref{thm:dichotomy}).} For every finite simple graph $H$ with $E(H)\neq\emptyset$ and every $r \ge 1$: if $2r+1 < \godd(H)$ (including all bipartite $H$), then $\godd(M_r(H)) = 2r+1$ and level-parity makes $M_r(H)$ $1$-mono-$2$-colorable (hence good); if $2r+1 > \godd(H)$, then $\godd(M_r(H)) = \godd(H)$ and $M_r(H)$ is good (resp.\ $1$-mono-$2$-colorable) if and only if $H$ is good (resp.\ $1$-mono-$2$-colorable).
+  \item \textbf{Iterated Classical Mycielskians Fail Goodness (Theorem~\ref{thm:m2m2c5}).} The doubly iterated classical Mycielskian $M_2(M_2(C_5))$ ($23$ vertices, $71$ edges, $\godd=5$, $616$ five-cycles, $\chi=5$) is \emph{not good}. Consequently, $M_2^{(t)}(C_5)$ is not good for every $t \ge 2$, sharply contrasting with the single-step classical Mycielskian $M_2(C_5)$.
+  \item \textbf{Infinite Triangle-Free Separation for Alm\'asi--Simonyi Question~5 (Theorem~\ref{thm:separation}).} The graph $M_2(M_3(C_5))$ ($33$ vertices, $106$ edges, $\godd=5$, $611$ five-cycles) is \emph{good} yet \emph{not $1$-mono-$2$-colorable}. Iterating $G_0 = M_2(M_3(C_5))$ and $G_{t+1} = M_{r_{t+1}}(G_t)$ for any sequence $r_{t+1} \ge 3$ produces an infinite family of triangle-free graphs of odd girth $5$ that are good, not $1$-mono-$2$-colorable, and—by Stiebitz's theorem on topological chromatic number—satisfy $\chi(G_t) = 5+t \to \infty$.
+\end{enumerate}
+The dichotomy, LRAT checker soundness, explicit $106$-bit orientation certificate, $4$-step and $41$-step LRAT unsatisfiability certificates, and infinite-family inheritance theorems are formally machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}, $19$ axiom-audited theorems). A standalone zero-unsafe, zero-float Rust verifier independently certifies all five phase-transition graphs and catches $6/6$ negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G = (V,E)$ be a finite simple graph with finite odd girth $\godd(G)$, i.e., the minimum length of an odd cycle in $G$ (with $\godd(G) = \infty$ if $G$ is bipartite). Motivated by topological lower bounds on the chromatic number and the alternation of orientations on shortest odd cycles, Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025} introduced the notion of a \emph{good} graph: $G$ is good if there exists an orientation $D$ of $E(G)$ in which every shortest odd cycle $C$ of $G$ is \emph{alternating}, meaning that as one traverses $C$, the edge directions reverse at every vertex except one (equivalently, the number of consecutive edge pairs along $C$ pointing in the same direction equals $1$).
+
+A particularly clean sufficient condition for goodness is \emph{$1$-mono-$2$-colorability}: a vertex $2$-coloring $\chi : V(G) \to \{0,1\}$ is a \emph{$1$-mono-$2$-coloring} if every shortest odd cycle of $G$ contains exactly one monochromatic edge. Given any $1$-mono-$2$-coloring $\chi$, orienting every bichromatic edge from color $0$ to color $1$ and every monochromatic edge arbitrarily makes every shortest odd cycle alternating (the unique monochromatic edge is the unique place where two consecutive edges agree in direction along the cycle). Thus
+\[
+  \text{$G$ is $1$-mono-$2$-colorable} \implies \text{$G$ is good}.
+\]
+In Question~5 of~\cite{AlmasiSimonyi2025}, Alm\'asi and Simonyi asked for a structural characterization of good graphs. Moreover, every single-step generalized Mycielskian $M_r(C_{2k+1})$ ($r \ge 1, k \ge 1$) is not only good (answering Question~4 of~\cite{AlmasiSimonyi2025}), but in fact $1$-mono-$2$-colorable via a universal wedge $2$-coloring. This naturally raises two fundamental questions:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item Does goodness survive \emph{iterated} generalized Mycielskian constructions $M_{r_2}(M_{r_1}(H))$, and in particular does the classical iterated Mycielskian $M_2^{(t)}(C_5)$ remain good for $t \ge 2$?
+  \item Does $1$-mono-$2$-colorability characterize goodness for triangle-free graphs (or graphs of large chromatic number), or do goodness and $1$-mono-$2$-colorability strictly separate even within triangle-free graphs of arbitrarily high chromatic number?
+\end{enumerate}
+
+We resolve both questions completely. First, we prove a universal non-critical dichotomy (Theorem~\ref{thm:dichotomy}): whenever $2r+1 \neq \godd(H)$, the goodness and $1$-mono-$2$-colorability of $M_r(H)$ are completely determined—either unconditionally true via level-parity when $2r+1 < \godd(H)$, or strictly equivalent to those of $H$ when $2r+1 > \godd(H)$. Consequently, any phase transition can occur \emph{only} at the critical boundary $2r+1 = \godd(H)$.
+
+Second, at the critical boundary $2r+1 = \godd(H) = 5$, we uncover a sharp three-way phase transition among doubly iterated generalized Mycielskians of odd cycles (Table~\ref{tab:phase}):
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $M_2(M_2(C_5))$ is \textbf{not good} (hence not $1$-mono-$2$-colorable), showing that goodness fails immediately at the second classical Mycielskian step and therefore fails for all $M_2^{(t)}(C_5)$ with $t \ge 2$ (Theorem~\ref{thm:m2m2c5}).
+  \item $M_2(M_3(C_5))$ is \textbf{good} yet \textbf{not $1$-mono-$2$-colorable}, giving a concrete $33$-vertex triangle-free separation witness. Coupling this witness with the strict super-girth half of Theorem~\ref{thm:dichotomy} and Stiebitz's theorem on topological chromatic number~\cite{Stiebitz1985,AlmasiSimonyi2025} yields an infinite family of triangle-free graphs $G_t$ of odd girth $5$ and chromatic number $\chi(G_t) = 5+t \to \infty$ that are good yet not $1$-mono-$2$-colorable (Theorem~\ref{thm:separation}).
+  \item $M_3(M_2(C_5))$, $M_2(M_2(C_7))$, and $M_2(M_4(C_5))$ are all \textbf{$1$-mono-$2$-colorable} (and hence good), illustrating both sides of the non-critical dichotomy and the fragility of the critical boundary.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Exact phase transition across five doubly iterated generalized Mycielskians of odd cycles, verified by both our zero-float Rust solver and (for the two critical witnesses) pure-kernel Lean~4.}
+\label{tab:phase}
+\begin{tabular}{lrrrrcc}
+\toprule
+Graph $G$ & $|V|$ & $|E|$ & $\godd(G)$ & $\#C_5$ & $1$-mono-$2$-col & Good \\
+\midrule
+$M_2(M_2(C_5))$ & $23$ & $71$  & $5$ & $616$ & No  & No  \\
+$M_2(M_3(C_5))$ & $33$ & $106$ & $5$ & $611$ & No  & Yes \\
+$M_3(M_2(C_5))$ & $34$ & $111$ & $5$ & $496$ & Yes & Yes \\
+$M_2(M_2(C_7))$ & $31$ & $99$  & $5$ & $735$ & Yes & Yes \\
+$M_2(M_4(C_5))$ & $43$ & $141$ & $5$ & $771$ & Yes & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Preliminaries and Homomorphism Pull-Back}
+
+\begin{definition}[Generalized Mycielskian]
+Let $H = (V, E)$ be a finite simple graph and $r \ge 1$ an integer. The \emph{$r$-level generalized Mycielskian} $M_r(H)$ (introduced in the classical $r=2$ case by Mycielski~\cite{Mycielski1955} and generalized by Stiebitz~\cite{Stiebitz1985} and Tardif~\cite{Tardif2001}) has vertex set
+\[
+  V(M_r(H)) = \bigl(V(H) \times \{0,1,\dots,r-1\}\bigr) \cup \{\omega\},
+\]
+where $\omega$ is the \emph{apex}, and edges of three types:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Level-$0$ edges}: $(u,0)(v,0)$ whenever $uv \in E(H)$;
+  \item \emph{Inter-level edges}: $(u,i)(v,i+1)$ for $0 \le i \le r-2$ whenever $uv \in E(H)$;
+  \item \emph{Apex edges}: $(u,r-1)\omega$ for every $u \in V(H)$.
+\end{enumerate}
+For $t \ge 0$, we write $M_r^{(0)}(H) = H$ and $M_r^{(t+1)}(H) = M_r(M_r^{(t)}(H))$.
+\end{definition}
+
+Note that $|V(M_r(H))| = r|V(H)| + 1$ and $|E(M_r(H))| = (2r-1)|E(H)| + |V(H)|$.
+
+\begin{definition}[Closed-Walk Formulation of Goodness and $1$-Mono-$2$-Colorability]
+Fix an odd integer $g \ge 3$ and a finite simple graph $G$.
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item A \emph{closed $g$-walk} is a cyclic sequence $w = (w_0,w_1,\dots,w_{g-1})$ with $w_i w_{i+1} \in E(G)$ for all $i \in \mathbb{Z}_g$. When $g = \godd(G)$, every closed $g$-walk is necessarily a simple $g$-cycle (otherwise a repeated vertex splits the odd closed walk into two strictly shorter closed walks, at least one of which has odd length $< g$, contradicting $g = \godd(G)$).
+  \item An orientation $D$ of $G$ is \emph{good at length $g$} if for every closed $g$-walk $w$ in $G$, the transition count
+  \[
+    \tau(D, w) \coloneqq \bigl|\{\, i \in \mathbb{Z}_g : D(w_i, w_{i+1}) = D(w_{i+1}, w_{i+2}) \,\}\bigr|
+  \]
+  equals $1$. We say $G$ is \emph{good at length $g$} if such an orientation exists (and simply \emph{good} when $g = \godd(G)$).
+  \item A $2$-coloring $\chi : V(G) \to \{0,1\}$ is \emph{$1$-mono at length $g$} if for every closed $g$-walk $w$ in $G$, the monochromatic edge count
+  \[
+    \mu(\chi, w) \coloneqq \bigl|\{\, i \in \mathbb{Z}_g : \chi(w_i) = \chi(w_{i+1}) \,\}\bigr|
+  \]
+  equals $1$. We say $G$ is \emph{$1$-mono-$2$-colorable at length $g$} if such a $\chi$ exists (and simply \emph{$1$-mono-$2$-colorable} when $g = \godd(G)$).
+\end{itemize}
+\end{definition}
+
+The closed-walk formulation immediately yields the homomorphism pull-back principle (cf.\ Tomar~\cite{Tomar2026}, Lemma~2.2):
+
+\begin{lemma}[Homomorphism Pull-Back and Implication]\label{lem:pullback}
+Let $f : V(G_1) \to V(G_2)$ be a graph homomorphism and $g \ge 3$ an odd integer.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If $G_2$ is good at length $g$, then $G_1$ is good at length $g$ (via $D_1(u,v) = D_2(f(u),f(v))$).
+  \item If $G_2$ is $1$-mono-$2$-colorable at length $g$, then $G_1$ is $1$-mono-$2$-colorable at length $g$ (via $\chi_1 = \chi_2 \circ f$).
+  \item For any graph $G$, if $G$ is $1$-mono-$2$-colorable at length $g$, then $G$ is good at length $g$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Every closed $g$-walk $w$ in $G_1$ maps under $f$ to a closed $g$-walk $f \circ w$ in $G_2$ with identical edge directions (for $D_1$) or vertex colors (for $\chi_1$), giving (1) and (2). For (3), given $\chi$ with $\mu(\chi,w)=1$, orient each bichromatic edge from color $0$ to color $1$ and each monochromatic edge using any fixed antisymmetric tie-breaker (for instance, from a well-ordering of $V(G)$). Along any closed $g$-walk $w$, the colors alternate at every step except across the unique monochromatic edge $w_j w_{j+1}$; hence consecutive edges reverse orientation at every vertex except one endpoint of $w_j w_{j+1}$ (determined by the direction of $w_j w_{j+1}$), giving $\tau(D,w)=1$.
+\end{proof}
+
+\section{Universal Non-Critical Dichotomy}
+
+We first record the parity and length structure of closed walks in $M_r(H)$.
+
+\begin{lemma}[Closed-Walk Anatomy in $M_r(H)$]\label{lem:anatomy}
+Let $H$ be a finite simple graph with $E(H) \neq \emptyset$, let $r \ge 1$, and let $w = (w_0,\dots,w_{L-1})$ be a closed walk of odd length $L$ in $M_r(H)$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{No-level-$0$ walks are even:} If $w$ traverses no level-$0$ edge $(u,0)(v,0)$, then $L$ is even.
+  \item \emph{Apex walks have length $\ge 2r+1$:} If $w$ visits the apex $\omega$, then $L \ge 2r+1$.
+  \item \emph{Projection of apex-free walks:} If $w$ does not visit $\omega$, then $\pi(v,i) \coloneqq v$ defines a graph homomorphism $M_r(H) \setminus \{\omega\} \to H$, so $\pi \circ w$ is a closed walk of length $L$ in $H$, whence $L \ge \godd(H)$.
+\end{enumerate}
+In particular, $\godd(M_r(H)) = \min\bigl(\godd(H),\, 2r+1\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Define the height function $h : V(M_r(H)) \to \{0,1,\dots,r\}$ by $h(v,i) = i$ and $h(\omega) = r$. Every inter-level edge and every apex edge changes $h$ by $\pm 1$, whereas every level-$0$ edge keeps $h$ at $0$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item If $w$ uses no level-$0$ edge, then $h(w_{j+1}) \equiv h(w_j) + 1 \pmod{2}$ for every $j \in \mathbb{Z}_L$, so $h(w_0) \equiv h(w_0) + L \pmod{2}$, forcing $L$ to be even.
+  \item If $w$ visits $\omega$ (height $r$) and has odd length $L$, then by (1) $w$ must also traverse at least one level-$0$ edge, say from $w_a$ to $w_{a+1}$ (both at height $0$). Let $w_b = \omega$. Along the closed walk, the path from $w_{a+1}$ to $w_b$ changes height from $0$ to $r$ in steps of at most $1$, so it has at least $r$ edges; similarly the path from $w_b$ to $w_a$ has at least $r$ edges; adding the level-$0$ edge $w_a w_{a+1}$ gives $L \ge r + r + 1 = 2r+1$.
+  \item For every edge $(u,i)(v,j)$ in $M_r(H)\setminus\{\omega\}$, we have $uv \in E(H)$, so $\pi$ is a homomorphism.
+\end{enumerate}
+Finally, taking any edge $uv \in E(H)$ produces the explicit $(2r+1)$-cycle
+\[
+  (u,0) - (v,0) - (u,1) - (v,2) - \dots - \omega - \dots - (v,1) - (u,0)
+\]
+(alternating $u,v$ up to level $r-1$, through $\omega$, and back down to level $0$), while level-$0$ embeds $H$ into $M_r(H)$. Combining these upper bounds with (2) and (3) yields $\godd(M_r(H)) = \min(\godd(H), 2r+1)$.
+\end{proof}
+
+\begin{theorem}[Universal Non-Critical Dichotomy]\label{thm:dichotomy}
+Let $H$ be a finite simple graph with $E(H) \neq \emptyset$ and let $r \ge 1$.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Strict Sub-Girth ($2r+1 < \godd(H)$, including all bipartite $H$):} $\godd(M_r(H)) = 2r+1$, and the level-parity coloring $\chi(v,i) = i \bmod 2$, $\chi(\omega) = r \bmod 2$ is a $1$-mono-$2$-coloring of $M_r(H)$. Hence $M_r(H)$ is $1$-mono-$2$-colorable and good.
+  \item \textbf{Strict Super-Girth ($2r+1 > \godd(H)$):} $\godd(M_r(H)) = \godd(H)$, no shortest odd cycle of $M_r(H)$ visits $\omega$, and
+  \begin{align*}
+    M_r(H) \text{ is good} &\iff H \text{ is good}, \\
+    M_r(H) \text{ is $1$-mono-$2$-colorable} &\iff H \text{ is $1$-mono-$2$-colorable}.
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1) Strict Sub-Girth:} By Lemma~\ref{lem:anatomy}, $\godd(M_r(H)) = 2r+1$. Under $\chi(v,i) = i \bmod 2$ and $\chi(\omega) = r \bmod 2$, every inter-level edge and every apex edge connects vertices of opposite parity (hence is bichromatic), while every level-$0$ edge connects two vertices of color $0$ (hence is monochromatic). Let $w$ be any closed $(2r+1)$-walk in $M_r(H)$. Since $2r+1 < \godd(H)$, Lemma~\ref{lem:anatomy}(3) forces $w$ to visit $\omega$. By Lemma~\ref{lem:anatomy}(1), $w$ must use at least one level-$0$ edge. Suppose for contradiction that $w$ uses two distinct level-$0$ edges. Then after leaving $\omega$ (height $r$), $w$ takes at least $r$ steps to reach its first height-$0$ vertex, at least $r$ steps to return from its last height-$0$ vertex to $\omega$, and at least $2$ level-$0$ edges in between, giving $L \ge 2r+2 > 2r+1$, a contradiction. Therefore $w$ contains exactly one level-$0$ edge, i.e., $\mu(\chi, w) = 1$.
+
+\textbf{(2) Strict Super-Girth:} Write $g = \godd(H) < 2r+1$. By Lemma~\ref{lem:anatomy}(2), no closed $g$-walk in $M_r(H)$ can visit $\omega$, so every closed $g$-walk of $M_r(H)$ lies in $M_r(H)\setminus\{\omega\}$. Since level-$0$ inclusion $\iota : H \hookrightarrow M_r(H)$ is a homomorphism, Lemma~\ref{lem:pullback}(1)--(2) gives the $(\Rightarrow)$ implications for both goodness and $1$-mono-$2$-colorability. Conversely, the projection $\pi : M_r(H)\setminus\{\omega\} \to H$ is a homomorphism. If $D_H$ is a good orientation of $H$ at length $g$, define $D$ on $M_r(H)$ by $D((u,i),(v,j)) = D_H(u,v)$ on $M_r(H)\setminus\{\omega\}$ and orient all apex edges arbitrarily (e.g., toward $\omega$); every closed $g$-walk avoids $\omega$ and maps to a closed $g$-walk in $H$, so $\tau(D,w) = \tau(D_H, \pi \circ w) = 1$. Likewise, if $\chi_H$ is a $1$-mono-$2$-coloring of $H$ at length $g$, extending $\chi(v,i) = \chi_H(v)$ with $\chi(\omega) = 0$ yields $\mu(\chi, w) = \mu(\chi_H, \pi \circ w) = 1$ on every closed $g$-walk $w$.
+\end{proof}
+
+\section{Iterated Classical Mycielskians and Triangle-Free Separation}
+
+Theorem~\ref{thm:dichotomy} shows that non-trivial changes in goodness or $1$-mono-$2$-colorability under $H \mapsto M_r(H)$ can occur only at the critical boundary $2r+1 = \godd(H)$. We now analyze the smallest critical case $r=2$, $\godd(H) = 5$.
+
+\begin{theorem}[Iterated Classical Mycielskians of $C_5$ Are Not Good]\label{thm:m2m2c5}
+The doubly iterated classical Mycielskian $M_2(M_2(C_5))$ ($23$ vertices, $71$ edges, $\godd = 5$, $616$ five-cycles, $\chi = 5$) is not good. Consequently, $M_2^{(t)}(C_5)$ is not good for every integer $t \ge 2$.
+\end{theorem}
+
+\begin{proof}
+Suppose for contradiction that $D$ is an orientation of $M_2(M_2(C_5))$ such that $\tau(D,w)=1$ for every $5$-cycle $w$. By orientation-reversal symmetry ($D \mapsto D^{\mathrm{rev}}$ preserves $\tau$), we may assume without loss of generality that the edge $(0,1)$ is oriented $0 \to 1$.
+
+Observe that on any $5$-cycle $w = (v_0,v_1,v_2,v_3,v_4)$, having $\tau(D,w) = 1$ forbids any three consecutive edges of $w$ from agreeing in direction: if $D(v_i,v_{i+1}) = D(v_{i+1},v_{i+2}) = D(v_{i+2},v_{i+3})$, then both $v_{i+1}$ and $v_{i+2}$ are directed transitions, forcing $\tau(D,w) \ge 2$. Encoding each of the $71$ edges $e_k = (u_k,v_k)$ ($1 \le k \le 71$) by a Boolean variable $x_k \in \{\mathrm{true},\mathrm{false}\}$ representing $D(u_k,v_k)$, each consecutive triple of edges on each $5$-cycle yields two $3$-CNF clauses forbidding all-forward and all-backward orientation of those three edges.
+
+Using our deterministic Rust solver, we extract a trimmed subset of $429$ such $3$-clauses (each tagged with an explicit $5$-cycle witness in $M_2(M_2(C_5))$) together with the symmetry-breaking unit clause $(x_1)$, and produce a $41$-step LRAT (Linear Resolution Asymmetric Tautology) refutation deriving the empty clause $\bot$. In Lean~4 (`FiniteCertificates.lean`), we verify in the pure kernel:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item an explicit isomorphism between the canonical inductive definition \texttt{M2M2C5\_Abs} and the concrete Boolean graph \texttt{M2M2C5\_Graph} on \texttt{Fin 23};
+  \item that all $429$ clauses are sound consequences of any good orientation $D$ (each checked against its $5$-cycle witness);
+  \item that the $41$-step LRAT proof validly derives $\bot$ via a formally proven-sound kernel checker \texttt{checkLratProof\_sound}.
+\end{enumerate}
+Hence $M_2(M_2(C_5))$ is not good. For every $t \ge 2$, the iterated level-$0$ inclusion gives a homomorphism $M_2(M_2(C_5)) \hookrightarrow M_2^{(t)}(C_5)$ while preserving $\godd = 5$ (Lemma~\ref{lem:anatomy}); by Lemma~\ref{lem:pullback}(1), $M_2^{(t)}(C_5)$ is not good.
+\end{proof}
+
+\begin{theorem}[Infinite Triangle-Free Separation of Goodness from $1$-Mono-$2$-Colorability]\label{thm:separation}
+The graph $G_0 \coloneqq M_2(M_3(C_5))$ ($33$ vertices, $106$ edges, $\godd = 5$, $611$ five-cycles) is good yet not $1$-mono-$2$-colorable. Furthermore, for any sequence of integers $r_1, r_2, \dots \ge 3$, the recursively defined family
+\[
+  G_0 = M_2(M_3(C_5)), \qquad G_{t+1} = M_{r_{t+1}}(G_t) \quad (t \ge 0)
+\]
+satisfies the following for every $t \ge 0$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $G_t$ is triangle-free with $\godd(G_t) = 5$;
+  \item $G_t$ is good;
+  \item $G_t$ is not $1$-mono-$2$-colorable;
+  \item $\chi(G_t) = 5 + t \to \infty$ (in fact, $G_t$ is topologically $(5+t)$-chromatic).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{Base case $G_0 = M_2(M_3(C_5))$.}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$G_0$ is good:} Our Rust solver constructs an explicit $106$-bit orientation $D^*$ of $M_2(M_3(C_5))$. In Lean~4 (\texttt{m2m3c5\_is\_good}), we verify by pure-kernel reduction over all $6{,}110$ oriented closed $5$-walks (covering all $611$ undirected $5$-cycles in all $10$ dihedral traversals) that $\tau(D^*, w) = 1$ for every closed $5$-walk $w$ in $M_2(M_3(C_5))$.
+  \item \emph{$G_0$ is not $1$-mono-$2$-colorable:} On any $5$-cycle $w = (v_0,v_1,v_2,v_3,v_4)$, having $\mu(\chi,w) = 1$ forbids any three consecutive vertices from receiving the same color (if $\chi(v_i)=\chi(v_{i+1})=\chi(v_{i+2})$, then both edges $v_iv_{i+1}$ and $v_{i+1}v_{i+2}$ are monochromatic, forcing $\mu(\chi,w) \ge 2$). By color-flip symmetry we may assume $\chi(0) = \mathrm{true}$. We extract $49$ such $3$-clauses (each tagged with an explicit $5$-cycle witness in $M_2(M_3(C_5))$) plus the unit clause $(x_1)$, together with a $4$-step LRAT refutation deriving $\bot$. Pure-kernel verification in Lean~4 (\texttt{m2m3c5\_not\_one\_mono}) establishes that $M_2(M_3(C_5))$ is not $1$-mono-$2$-colorable.
+\end{itemize}
+
+\textbf{Inductive step ($t \to t+1$).} For every $t \ge 0$, we have $\godd(G_t) = 5$ and $2r_{t+1}+1 \ge 7 > 5 = \godd(G_t)$. Applying Theorem~\ref{thm:dichotomy}(2) immediately preserves $\godd(G_{t+1}) = 5$, goodness, and non-$1$-mono-$2$-colorability.
+
+\textbf{Chromatic number $\chi(G_t) = 5 + t$.} Because Tardif~\cite{Tardif2001} proved that $\chi(M_r(G))$ need not increase for general (non-topological) graphs $G$ when $r \ge 3$, one must invoke the \emph{topological} chromatic number rather than bare chromatic number. The odd cycle $C_5$ has topological chromatic number $3$ (via the box complex $\mathrm{Hom}(K_2, C_5) \simeq S^1$, Lov\'asz~\cite{Lovasz1978}; see also Simonyi--Tardos~\cite{SimonyiTardos2011}). By Stiebitz's theorem~\cite{Stiebitz1985} (see Gy\'arf\'as--Jensen--Stiebitz~\cite{GyarfasJensenStiebitz2004} and Alm\'asi--Simonyi~\cite{AlmasiSimonyi2025}, Section~2.2), applying $M_r$ for \emph{any} $r \ge 2$ increases the $\mathbb{Z}_2$-coindex of the neighborhood/box complex by at least $1$, while clearly $\chi(M_r(G)) \le \chi(G) + 1$ (color all copies $(v,i)$ by a $\chi(G)$-coloring of $G$ and give $\omega$ a fresh color). Hence $\chi(M_3(C_5)) = 4$, $\chi(G_0) = \chi(M_2(M_3(C_5))) = 5$, and inductively $\chi(G_t) = 5 + t$ for every $t \ge 0$.
+\end{proof}
+
+\begin{remark}[Implications for Alm\'asi--Simonyi Question~5]
+Theorem~\ref{thm:separation} rules out $1$-mono-$2$-colorability as a candidate characterization of good graphs, even when restricted to triangle-free graphs of arbitrarily large chromatic number. In contrast, the three positive phase-transition entries in Table~\ref{tab:phase} ($M_3(M_2(C_5))$, $M_2(M_2(C_7))$, and $M_2(M_4(C_5))$) are all $1$-mono-$2$-colorable: the first two follow directly from Theorem~\ref{thm:dichotomy} ($2\cdot 3 + 1 = 7 > 5$ with $M_2(C_5)$ $1$-mono-$2$-colorable, and $2\cdot 2 + 1 = 5 < 7 = \godd(M_2(C_7))$), while $M_2(M_4(C_5))$ sits at the critical boundary $2\cdot 2 + 1 = 5 = \godd(M_4(C_5))$ and yet remains $1$-mono-$2$-colorable.
+\end{remark}
+
+\section{Formal Verification and Reproducibility}
+
+\subsection{Lean 4 Pure-Kernel Formalization Scope}
+All combinatorial and certificate-checking theorems in this paper are formalized in Lean~4.37.1 using \emph{only} Lean's built-in \texttt{Init} library (\texttt{"packages": []} in \texttt{lakefile.toml}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero compiler warnings. Table~\ref{tab:lean} summarizes the verified modules and their exact formal scope.
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4.37.1 module architecture (\texttt{Init}-only; all $19$ exported theorems pass \texttt{\#print axioms} with only standard axioms \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean}
+\begin{tabular}{ll}
+\toprule
+Module & Formally Verified Results \\
+\midrule
+\texttt{Statement.lean} & \texttt{SimpleGraph}, \texttt{GenMycielskian}, \texttt{IsGoodAt}, \texttt{IsOneMonoAt}, \texttt{iterMyc} \\
+\texttt{Dichotomy.lean} & Lemma~\ref{lem:pullback}, Lemma~\ref{lem:anatomy}, Theorem~\ref{thm:dichotomy}(1)--(2), inheritance theorems \\
+\texttt{LratChecker.lean} & Verified RUP/LRAT kernel checker and \texttt{checkLratProof\_sound} \\
+\texttt{CertData.lean} & $106$-bit orientation, $49$-clause $4$-step LRAT, $429$-clause $41$-step LRAT \\
+\texttt{FiniteCertificates.lean} & Graph isomorphisms, Theorem~\ref{thm:m2m2c5}, Theorem~\ref{thm:separation}(1)--(3) \\
+\texttt{Verify.lean} & $19$ \texttt{\#print axioms} checks ($3$ axiom-free, $16$ standard axioms only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Explicit Formalization Boundary.}
+The Lean~4 development formally proves Theorem~\ref{thm:dichotomy}, Theorem~\ref{thm:m2m2c5} (for all $t \ge 0$ via \texttt{theorem\_2\_iterM2\_C5\_not\_good}), and parts (1)--(3) of Theorem~\ref{thm:separation} (for all $r \ge 3$ and $t \ge 0$ via \texttt{theorem\_3\_infinite\_triangle\_free\_separation}, and immediately for arbitrary sequences $r_{t+1} \ge 3$ by repeated application of \texttt{super\_girth\_good\_iff} and \texttt{super\_girth\_one\_mono\_iff}). Part~(4) of Theorem~\ref{thm:separation} ($\chi(G_t) = 5+t \to \infty$) relies on Stiebitz's topological chromatic-number theorem~\cite{Stiebitz1985} (as cited in~\cite{AlmasiSimonyi2025}, Section~2.2) and is proved in the text above rather than formalized in algebraic topology.
+
+\subsection{Standalone Rust Verifier and Negative Tamper Suite}
+The standalone Rust verifier (\texttt{rust/verify\_iterated\_mycielskian.rs}, compiled with \texttt{rustc -O --edition 2024 -D warnings}, \texttt{\#![forbid(unsafe\_code)]}, zero floating-point operations) independently:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item constructs all five graphs in Table~\ref{tab:phase} from first principles, verifying $|V|$, $|E|$, $\godd$, and $\#C_5$;
+  \item finds the $1$-mono-$2$-colorings of $M_3(M_2(C_5))$, $M_2(M_2(C_7))$, and $M_2(M_4(C_5))$ and the good orientation of $M_2(M_3(C_5))$;
+  \item generates and self-verifies the trimmed LRAT UNSAT proofs for $M_2(M_3(C_5))$ ($49+1$ clauses, $4$ steps) and $M_2(M_2(C_5))$ ($429+1$ clauses, $41$ steps) and emits \texttt{lean/CertData.lean};
+  \item passes $6/6$ negative tamper tests: flipping edge~$1$ of the $M_2(M_3(C_5))$ good orientation yields $8$ non-alternating $5$-cycles; corrupting step~$0$ of either LRAT proof fails verification; dropping clause~$0$ of the $M_2(M_2(C_5))$ trimmed CNF fails verification; and flipping vertex~$0$ of the $M_3(M_2(C_5))$ or $M_2(M_2(C_7))$ $1$-mono-$2$-coloring yields $70$ or $48$ invalid $5$-cycles, respectively.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1 [math.CO] (August 25, 2025),
+\url{https://arxiv.org/abs/2508.18487}.
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+hexagon:2612.05181v1 (December 21, 2026),
+\url{https://hexagonmath.org/2612.05181v1}.
+
+\bibitem{Mycielski1955}
+J.~Mycielski,
+\emph{Sur le coloriage des graphes},
+Colloquium Mathematicum \textbf{3} (1955), 161--162.
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitationsschrift, Technische Hochschule Ilmenau (1985).
+
+\bibitem{Tardif2001}
+C.~Tardif,
+\emph{Fractional chromatic numbers of cones over graphs},
+Journal of Graph Theory \textbf{38} (2001), no.~2, 87--94.
+
+\bibitem{GyarfasJensenStiebitz2004}
+A.~Gy\'arf\'as, T.~Jensen, and M.~Stiebitz,
+\emph{On graphs with strongly independent colour-classes},
+Journal of Graph Theory \textbf{46} (2004), no.~1, 1--14.
+
+\bibitem{Lovasz1978}
+L.~Lov\'asz,
+\emph{Kneser's conjecture, chromatic number, and homotopy},
+Journal of Combinatorial Theory, Series A \textbf{25} (1978), no.~3, 319--324.
+
+\bibitem{SimonyiTardos2011}
+G.~Simonyi and G.~Tardos,
+\emph{On directed local chromatic number, shift graphs, and Borsuk-like graphs},
+Journal of Graph Theory \textbf{66} (2011), no.~1, 65--82.
+
+\end{thebibliography}
+
+\end{document}

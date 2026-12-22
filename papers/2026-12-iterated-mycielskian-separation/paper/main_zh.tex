@@ -1,0 +1,306 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}[section]
+\newtheorem{proposition}[theorem]{命题}[section]
+\newtheorem{corollary}[theorem]{推论}[section]
+\theoremstyle{definition}
+\newtheorem{definition}{定义}[section]
+\theoremstyle{remark}
+\newtheorem{remark}{注}[section]
+
+\newcommand{\godd}{g_{\mathrm{odd}}}
+
+\title{\textbf{广义 Mycielski 迭代图的非临界二分性、经典迭代失效与无三角形图的 1-单色-2-着色分离}}
+
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者\\
+\small \texttt{ORCID: 0009-0008-0381-8065}}
+
+\date{2026 年 12 月 23 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $G$ 为有限简单图，其奇围长 $\godd(G) < \infty$。按照 Alm\'asi 与 Simonyi（2025）的定义，若 $G$ 存在一个定向 $D$ 使得每条最短奇圈都是\emph{交替}的（即沿圈仅存在唯一一处相邻边同向过渡），则称 $G$ 是\emph{好图}（good graph）。一个自然的充分条件是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色使每条最短奇圈恰含一条单色边。所有 $1$-单色-$2$-可着色图都是好图，且所有单步广义 Mycielski 图 $M_r(C_{2k+1})$ 均为 $1$-单色-$2$-可着色图。
+
+本文针对迭代广义 Mycielski 图 $M_r(H)$ 建立三项结构定理：
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{通用非临界二分定理（定理~\ref{thm:dichotomy}）：}对任意非空有限简单图 $H$ 及整数 $r \ge 1$：若 $2r+1 < \godd(H)$（含全部二分图 $H$），则 $\godd(M_r(H)) = 2r+1$，且层奇偶着色直接给出 $1$-单色-$2$-着色（从而 $M_r(H)$ 必为好图）；若 $2r+1 > \godd(H)$，则 $\godd(M_r(H)) = \godd(H)$，且 $M_r(H)$ 为好图（相应地，$1$-单色-$2$-可着色）当且仅当 $H$ 为好图（相应地，$1$-单色-$2$-可着色）。
+  \item \textbf{经典迭代 Mycielski 图的否定结果（定理~\ref{thm:m2m2c5}）：}两步经典 Mycielski 迭代图 $M_2(M_2(C_5))$（$23$ 顶点、$71$ 条边、$\godd=5$、$616$ 个五圈、$\chi=5$）\emph{不是好图}。由第 $0$ 层嵌入与图同态拉回推得，对一切 $t \ge 2$，$M_2^{(t)}(C_5)$ 均不是好图，与单步好图 $M_2(C_5)$ 形成鲜明对照。
+  \item \textbf{针对 Alm\'asi--Simonyi 问题~5 的无穷无三角形分离族（定理~\ref{thm:separation}）：}$M_2(M_3(C_5))$（$33$ 顶点、$106$ 条边、$\godd=5$、$611$ 个五圈）是\emph{好图}但\emph{不是 $1$-单色-$2$-可着色图}。从 $G_0 = M_2(M_3(C_5))$ 出发，对任意整数序列 $r_{t+1} \ge 3$ 递推定义 $G_{t+1} = M_{r_{t+1}}(G_t)$，即得无穷族奇围长为 $5$ 的无三角形图：每一项皆为好图、非 $1$-单色-$2$-可着色，且由 Stiebitz 关于拓扑色数的定理满足 $\chi(G_t) = 5+t \to \infty$。
+\end{enumerate}
+上述二分定理、LRAT 检验器可靠性、显式 $106$-bit 定向证书、$4$ 步与 $41$ 步 LRAT 不可满足性证书及无穷族继承定理均已在纯内核 Lean~4.37.1 中完成机器验证（仅依赖 \texttt{Init}，零 \texttt{sorry}，零 \texttt{native\_decide}，$19$ 条定理全部通过公理审计）；独立的零 \texttt{unsafe}、零浮点 Rust 验证器同步确认了全部 $5$ 个相变图并捕获了 $6/6$ 项负向篡改测试。
+\end{abstract}
+
+\section{引言}
+
+设 $G = (V,E)$ 为有限简单图，其奇围长 $\godd(G)$ 定义为 $G$ 中最短奇圈的长度（若 $G$ 为二分图则 $\godd(G) = \infty$）。受拓扑色数下界与最短奇圈定向交替性质的启发，Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 定义了\emph{好图}（good graph）：若 $G$ 存在边定向 $D$ 使每条最短奇圈都是交替的（沿圈遍历时，恰有一对相邻边同向），则称 $G$ 为好图。
+
+好图的一个简洁充分条件是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$ 使得每条最短奇圈恰有一条单色边。给定任意 $1$-单色-$2$-着色 $\chi$，将全部双色边由 $0$ 指向 $1$、单色边任意定向，即可令每条最短奇圈成为交替圈，故
+\[
+  \text{$G$ 是 $1$-单色-$2$-可着色图} \implies \text{$G$ 是好图}。
+\]
+在文献~\cite{AlmasiSimonyi2025} 的问题~5 中，Alm\'asi 与 Simonyi 询问好图是否存在结构刻画。另一方面，所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r \ge 1, k \ge 1$）不仅都是好图（回答了问题~4），而且都具备通用楔形 $1$-单色-$2$-着色。由此自然引出两个核心问题：
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item 好图性质能否在\emph{迭代}广义 Mycielski 构造 $M_{r_2}(M_{r_1}(H))$ 下保持？特别地，经典迭代图 $M_2^{(t)}(C_5)$ 在 $t \ge 2$ 时是否仍为好图？
+  \item 在无三角形图乃至任意高色数图中，$1$-单色-$2$-可着色性是否等价于好图，还是二者严格分离？
+\end{enumerate}
+
+本文对这两个问题给出完整解答。首先，我们证明通用非临界二分定理（定理~\ref{thm:dichotomy}）：只要 $2r+1 \neq \godd(H)$，$M_r(H)$ 的好图性与 $1$-单色-$2$-可着色性便完全确定——低于奇围长时由层奇偶着色无条件成立，高于奇围长时与底图 $H$ 严格等价。因此，一切性质相变仅可能发生在临界边界 $2r+1 = \godd(H)$ 上。
+
+其次，在临界边界 $2r+1 = \godd(H) = 5$ 上，我们在两步迭代广义 Mycielski 奇圈中发现了清晰的三态相变（表~\ref{tab:phase}）：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item $M_2(M_2(C_5))$ \textbf{不是好图}（从而更不是 $1$-单色-$2$-可着色图），说明经典迭代在第二步即告失效，因而对全部 $t \ge 2$，$M_2^{(t)}(C_5)$ 均非好图（定理~\ref{thm:m2m2c5}）。
+  \item $M_2(M_3(C_5))$ 是\textbf{好图}但\textbf{不是 $1$-单色-$2$-可着色图}，构成一个 $33$ 顶点的无三角形分离见证；结合定理~\ref{thm:dichotomy} 的超奇围长分支与 Stiebitz 拓扑色数定理~\cite{Stiebitz1985,AlmasiSimonyi2025}，即可构造奇围长恒为 $5$、色数 $\chi(G_t) = 5+t \to \infty$ 的无穷无三角形分离族（定理~\ref{thm:separation}）。
+  \item $M_3(M_2(C_5))$、$M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$ 均为\textbf{$1$-单色-$2$-可着色图}（进而皆为好图），完整印证了非临界二分定理的两侧及临界边界的精细分界。
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{五类两步迭代广义 Mycielski 奇圈的精确相变表，全部由零浮点 Rust 求解器独立核验（前两类临界见证并由纯内核 Lean~4 形式化证明）。}
+\label{tab:phase}
+\begin{tabular}{lrrrrcc}
+\toprule
+图 $G$ & $|V|$ & $|E|$ & $\godd(G)$ & $\#C_5$ & $1$-单色-$2$-可着色 & 好图 \\
+\midrule
+$M_2(M_2(C_5))$ & $23$ & $71$  & $5$ & $616$ & 否 & 否 \\
+$M_2(M_3(C_5))$ & $33$ & $106$ & $5$ & $611$ & 否 & 是 \\
+$M_3(M_2(C_5))$ & $34$ & $111$ & $5$ & $496$ & 是 & 是 \\
+$M_2(M_2(C_7))$ & $31$ & $99$  & $5$ & $735$ & 是 & 是 \\
+$M_2(M_4(C_5))$ & $43$ & $141$ & $5$ & $771$ & 是 & 是 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{预备知识与同态拉回}
+
+\begin{definition}[广义 Mycielski 图]
+设 $H = (V, E)$ 为有限简单图，$r \ge 1$ 为整数。$H$ 的\emph{$r$ 层广义 Mycielski 图} $M_r(H)$（经典 $r=2$ 情形由 Mycielski~\cite{Mycielski1955} 提出，一般 $r$ 由 Stiebitz~\cite{Stiebitz1985} 与 Tardif~\cite{Tardif2001} 推广）定义为顶点集
+\[
+  V(M_r(H)) = \bigl(V(H) \times \{0,1,\dots,r-1\}\bigr) \cup \{\omega\}
+\]
+（其中 $\omega$ 称为\emph{顶点/锥顶}），并含三类边：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{第 $0$ 层边}：当 $uv \in E(H)$ 时连边 $(u,0)(v,0)$；
+  \item \emph{层间边}：对 $0 \le i \le r-2$，当 $uv \in E(H)$ 时连边 $(u,i)(v,i+1)$；
+  \item \emph{锥顶边}：对每个 $u \in V(H)$ 连边 $(u,r-1)\omega$。
+\end{enumerate}
+对 $t \ge 0$，记 $M_r^{(0)}(H) = H$，$M_r^{(t+1)}(H) = M_r(M_r^{(t)}(H))$。
+\end{definition}
+
+显然 $|V(M_r(H))| = r|V(H)| + 1$，$|E(M_r(H))| = (2r-1)|E(H)| + |V(H)|$。
+
+\begin{definition}[闭游走表述下的好图与 $1$-单色-$2$-可着色性]
+固定奇数 $g \ge 3$ 与有限简单图 $G$：
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{闭 $g$-游走}是循环序列 $w = (w_0,w_1,\dots,w_{g-1})$，满足对一切 $i \in \mathbb{Z}_g$ 有 $w_i w_{i+1} \in E(G)$。当 $g = \godd(G)$ 时，任何闭 $g$-游走必为简单 $g$-圈（否则重复顶点将其拆成两条更短闭游走，其中至少一条奇长 $< g$，矛盾）。
+  \item 若边定向 $D$ 对任意闭 $g$-游走 $w$ 均满足过渡计数
+  \[
+    \tau(D, w) \coloneqq \bigl|\{\, i \in \mathbb{Z}_g : D(w_i, w_{i+1}) = D(w_{i+1}, w_{i+2}) \,\}\bigr| = 1,
+  \]
+  则称 $G$ \emph{在长度 $g$ 上是好图}（当 $g=\godd(G)$ 时简称好图）。
+  \item 若 $2$-着色 $\chi : V(G) \to \{0,1\}$ 对任意闭 $g$-游走 $w$ 均满足单色边计数
+  \[
+    \mu(\chi, w) \coloneqq \bigl|\{\, i \in \mathbb{Z}_g : \chi(w_i) = \chi(w_{i+1}) \,\}\bigr| = 1,
+  \]
+  则称 $G$ \emph{在长度 $g$ 上是 $1$-单色-$2$-可着色的}（当 $g=\godd(G)$ 时简称 $1$-单色-$2$-可着色）。
+\end{itemize}
+\end{definition}
+
+闭游走表述直接导出同态拉回引理（参见 Tomar~\cite{Tomar2026}，引理~2.2）：
+
+\begin{lemma}[同态拉回与蕴含关系]\label{lem:pullback}
+设 $f : V(G_1) \to V(G_2)$ 为图同态，$g \ge 3$ 为奇数。
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item 若 $G_2$ 在长度 $g$ 上是好图，则 $G_1$ 在长度 $g$ 上也是好图（取 $D_1(u,v) = D_2(f(u),f(v))$）。
+  \item 若 $G_2$ 在长度 $g$ 上是 $1$-单色-$2$-可着色的，则 $G_1$ 在长度 $g$ 上也是 $1$-单色-$2$-可着色的（取 $\chi_1 = \chi_2 \circ f$）。
+  \item 对任意图 $G$，若 $G$ 在长度 $g$ 上是 $1$-单色-$2$-可着色的，则 $G$ 在长度 $g$ 上是好图。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+$G_1$ 中任意闭 $g$-游走 $w$ 经 $f$ 映为 $G_2$ 中的闭 $g$-游走 $f \circ w$，且拉回定向 $D_1$ 或拉回着色 $\chi_1$ 在每条边上与像一致，故 (1)(2) 成立。对 (3)，给定 $\mu(\chi,w)=1$ 的着色 $\chi$，将所有双色边从 $0$ 指向 $1$，单色边任取反对称定向。沿任意闭 $g$-游走 $w$，颜色在除唯一单色边 $w_j w_{j+1}$ 外的所有步长处均翻转，从而相邻边仅在 $w_j w_{j+1}$ 的唯一一个端点处同向，即 $\tau(D,w)=1$。
+\end{proof}
+
+\section{通用非临界二分定理}
+
+我们先刻画 $M_r(H)$ 中奇长闭游走的层高与长度结构。
+
+\begin{lemma}[$M_r(H)$ 中闭游走的结构剖析]\label{lem:anatomy}
+设 $H$ 为非空有限简单图，$r \ge 1$，$w = (w_0,\dots,w_{L-1})$ 为 $M_r(H)$ 中长为奇数 $L$ 的闭游走。
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{不含第 $0$ 层边的闭游走必偶长：}若 $w$ 不经过任何第 $0$ 层边 $(u,0)(v,0)$，则 $L$ 为偶数。
+  \item \emph{经锥顶的奇闭游走长度 $\ge 2r+1$：}若 $w$ 经过 $\omega$，则 $L \ge 2r+1$。
+  \item \emph{避开锥顶的闭游走可投影回 $H$：}若 $w$ 不经过 $\omega$，则 $\pi(v,i) \coloneqq v$ 为图同态 $M_r(H)\setminus\{\omega\} \to H$，故 $\pi \circ w$ 为 $H$ 中长为 $L$ 的闭游走，从而 $L \ge \godd(H)$。
+\end{enumerate}
+特别地，$\godd(M_r(H)) = \min\bigl(\godd(H),\, 2r+1\bigr)$。
+\end{lemma}
+
+\begin{proof}
+定义层高 $h(v,i) = i$、$h(\omega) = r$。所有层间边与锥顶边均令 $h$ 变化 $\pm 1$，仅第 $0$ 层边保持 $h=0$。
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item 若 $w$ 不含第 $0$ 层边，则每步 $h$ 奇偶性必翻转，故 $L$ 必为偶数。
+  \item 若奇长闭游走 $w$ 经过 $\omega$（层高 $r$），由 (1) 其必至少经过一条第 $0$ 层边 $w_a w_{a+1}$（两端层高均为 $0$）。设 $w_b = \omega$，则从 $w_{a+1}$ 升至 $w_b$ 至少需 $r$ 步，从 $w_b$ 降至 $w_a$ 至少需 $r$ 步，加上第 $0$ 层边 $w_a w_{a+1}$ 即得 $L \ge 2r+1$。
+  \item $M_r(H)\setminus\{\omega\}$ 中每条边 $(u,i)(v,j)$ 皆满足 $uv \in E(H)$，故 $\pi$ 为图同态。
+\end{enumerate}
+另一方面，任取 $uv \in E(H)$ 可沿交替顶点上升至 $\omega$ 再下降回第 $0$ 层并闭合于 $(u,0)(v,0)$，给出显式 $(2r+1)$-圈；而第 $0$ 层自然嵌入 $H$。结合 (2)(3) 即得 $\godd(M_r(H)) = \min(\godd(H), 2r+1)$。
+\end{proof}
+
+\begin{theorem}[通用非临界二分定理]\label{thm:dichotomy}
+设 $H$ 为非空有限简单图，$r \ge 1$。
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{严格次奇围长（$2r+1 < \godd(H)$，包含全部二分图 $H$）：}$\godd(M_r(H)) = 2r+1$，且层奇偶着色 $\chi(v,i) = i \bmod 2$、$\chi(\omega) = r \bmod 2$ 是 $M_r(H)$ 的 $1$-单色-$2$-着色，从而 $M_r(H)$ 必为好图。
+  \item \textbf{严格超奇围长（$2r+1 > \godd(H)$）：}$\godd(M_r(H)) = \godd(H)$，$M_r(H)$ 中无最短奇圈经过 $\omega$，且
+  \begin{align*}
+    M_r(H)\text{ 是好图} &\iff H\text{ 是好图}，\\
+    M_r(H)\text{ 是 $1$-单色-$2$-可着色图} &\iff H\text{ 是 $1$-单色-$2$-可着色图}。
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1) 严格次奇围长：}由引理~\ref{lem:anatomy} 得 $\godd(M_r(H)) = 2r+1$。在层奇偶着色 $\chi$ 下，全部层间边与锥顶边均为双色边，仅第 $0$ 层边为单色边。任取 $M_r(H)$ 中闭 $(2r+1)$-游走 $w$：因 $2r+1 < \godd(H)$，引理~\ref{lem:anatomy}(3) 迫使 $w$ 经过 $\omega$；由引理~\ref{lem:anatomy}(1)，$w$ 至少含一条第 $0$ 层边。若 $w$ 含两条不同第 $0$ 层边，则离开 $\omega$ 降至第 $0$ 层至少 $r$ 步、由第 $0$ 层升回 $\omega$ 至少 $r$ 步，再加至少 $2$ 条第 $0$ 层边，将致 $L \ge 2r+2 > 2r+1$，矛盾。故 $w$ 恰含一条第 $0$ 层边，即 $\mu(\chi,w)=1$。
+
+\textbf{(2) 严格超奇围长：}记 $g = \godd(H) < 2r+1$。由引理~\ref{lem:anatomy}(2)，$M_r(H)$ 中一切闭 $g$-游走均避开 $\omega$，落在 $M_r(H)\setminus\{\omega\}$ 内。第 $0$ 层嵌入 $\iota : H \hookrightarrow M_r(H)$ 与引理~\ref{lem:pullback}(1)--(2) 立即给出 $(\Rightarrow)$ 方向。反之，利用同态投影 $\pi : M_r(H)\setminus\{\omega\} \to H$：若 $D_H$ 为 $H$ 的好定向，令 $D((u,i),(v,j)) = D_H(u,v)$ 并将所有锥顶边任意定向，则任意闭 $g$-游走满足 $\tau(D,w) = \tau(D_H, \pi \circ w) = 1$；同理，将 $H$ 的 $1$-单色-$2$-着色 $\chi_H$ 沿 $\pi$ 拉回并置 $\chi(\omega)=0$，即得 $\mu(\chi,w) = \mu(\chi_H, \pi \circ w) = 1$。
+\end{proof}
+
+\section{经典迭代 Mycielski 图与无三角形分离族}
+
+定理~\ref{thm:dichotomy} 表明，$H \mapsto M_r(H)$ 的好图性或 $1$-单色-$2$-可着色性仅可能在临界边界 $2r+1 = \godd(H)$ 上发生跃迁。下面分析最小临界情形 $r=2$、$\godd(H)=5$。
+
+\begin{theorem}[$C_5$ 的经典迭代 Mycielski 图不是好图]\label{thm:m2m2c5}
+两步经典 Mycielski 迭代图 $M_2(M_2(C_5))$（$23$ 顶点、$71$ 条边、$\godd = 5$、$616$ 个五圈、$\chi = 5$）不是好图。从而对任意整数 $t \ge 2$，$M_2^{(t)}(C_5)$ 均不是好图。
+\end{theorem}
+
+\begin{proof}
+反设 $D$ 为 $M_2(M_2(C_5))$ 的好定向。由全边反向对称性（$D \mapsto D^{\mathrm{rev}}$ 保持 $\tau$），不妨设第一条边 $(0,1)$ 定向为 $0 \to 1$。在任意五圈 $w = (v_0,v_1,v_2,v_3,v_4)$ 上，$\tau(D,w)=1$ 禁止任何连续三条边同向（否则将产生至少两处过渡，$\tau(D,w) \ge 2$）。用 $71$ 个布尔变量 $x_1,\dots,x_{71}$ 编码各边定向，每条五圈的每组连续三边给出两条 $3$-CNF 子句，分别禁止全正向与全反向。
+
+通过确定性 Rust 求解器，我们提取出 $429$ 条带显式五圈见证的 $3$-子句及破对称单子句 $(x_1)$，并生成导出空子句 $\bot$ 的 $41$ 步 LRAT（线性归结非对称重言式）反驳证明。在 Lean~4（\texttt{FiniteCertificates.lean}）中，我们于纯内核内完成三步验证：(1) 规范归纳构造 \texttt{M2M2C5\_Abs} 与具体布尔图 \texttt{M2M2C5\_Graph}（定义在 \texttt{Fin 23} 上）的显式同构；(2) 全部 $429$ 条子句均可由任意好定向 $D$ 经其五圈见证推出；(3) 经形式化可靠性定理 \texttt{checkLratProof\_sound} 确认 $41$ 步 LRAT 证明有效导出 $\bot$。由此 $M_2(M_2(C_5))$ 非好图。对一切 $t \ge 2$，迭代第 $0$ 层嵌入给出保持 $\godd = 5$ 的同态 $M_2(M_2(C_5)) \hookrightarrow M_2^{(t)}(C_5)$，由引理~\ref{lem:pullback}(1) 即知 $M_2^{(t)}(C_5)$ 均不是好图。
+\end{proof}
+
+\begin{theorem}[针对 Alm\'asi--Simonyi 问题~5 的无穷无三角形分离族]\label{thm:separation}
+图 $G_0 \coloneqq M_2(M_3(C_5))$（$33$ 顶点、$106$ 条边、$\godd = 5$、$611$ 个五圈）是好图，但不是 $1$-单色-$2$-可着色图。进一步，对任意整数序列 $r_1, r_2, \dots \ge 3$，递推定义
+\[
+  G_0 = M_2(M_3(C_5)), \qquad G_{t+1} = M_{r_{t+1}}(G_t) \quad (t \ge 0),
+\]
+则对一切 $t \ge 0$ 均有：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $G_t$ 无三角形且 $\godd(G_t) = 5$；
+  \item $G_t$ 是好图；
+  \item $G_t$ 不是 $1$-单色-$2$-可着色图；
+  \item $\chi(G_t) = 5 + t \to \infty$（且 $G_t$ 为拓扑 $(5+t)$-色图）。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{基础情形 $G_0 = M_2(M_3(C_5))$：}
+\begin{itemize}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{$G_0$ 是好图：}Rust 求解器给出 $M_2(M_3(C_5))$ 的显式 $106$-bit 定向 $D^*$。在 Lean~4（\texttt{m2m3c5\_is\_good}）中，纯内核穷举全部 $6{,}110$ 条有向闭 $5$-游走（覆盖全部 $611$ 条无向五圈的 $10$ 种二面体遍历），验证 $\tau(D^*,w)=1$ 恒成立。
+  \item \emph{$G_0$ 非 $1$-单色-$2$-可着色：}在任意五圈上，$\mu(\chi,w)=1$ 禁止任意连续三顶点同色（否则产生至少两条单色边）。由颜色翻转对称性不妨设 $\chi(0)=\mathrm{true}$。我们提取 $49$ 条带显式五圈见证的 $3$-子句及单子句 $(x_1)$，并给出 $4$ 步 LRAT 反驳证明。纯内核 Lean~4 定理 \texttt{m2m3c5\_not\_one\_mono} 据此证明 $M_2(M_3(C_5))$ 不可 $1$-单色-$2$-着色。
+\end{itemize}
+
+\textbf{归纳步骤（$t \to t+1$）：}由 $\godd(G_t)=5$ 及 $2r_{t+1}+1 \ge 7 > 5$，直接应用定理~\ref{thm:dichotomy}(2) 即保持 $\godd(G_{t+1})=5$、好图性与非 $1$-单色-$2$-可着色性。
+
+\textbf{色数增长 $\chi(G_t) = 5 + t$：}鉴于 Tardif~\cite{Tardif2001} 已指出对一般非拓扑图 $G$ 当 $r \ge 3$ 时 $\chi(M_r(G))$ 未必严格递增，此处必须借助\emph{拓扑色数}。五圈 $C_5$ 的拓扑色数为 $3$（盒复形 $\mathrm{Hom}(K_2,C_5) \simeq S^1$，Lov\'asz~\cite{Lovasz1978}；亦见 Simonyi--Tardos~\cite{SimonyiTardos2011}）。由 Stiebitz 定理~\cite{Stiebitz1985}（参见 Gy\'arf\'as--Jensen--Stiebitz~\cite{GyarfasJensenStiebitz2004} 与 Alm\'asi--Simonyi~\cite{AlmasiSimonyi2025} 第~2.2 节），对任意 $r \ge 2$ 施加 $M_r$ 均使邻域/盒复形的 $\mathbb{Z}_2$-余指标至少加 $1$，而另一方面显然有 $\chi(M_r(G)) \le \chi(G) + 1$。由此归纳得 $\chi(M_3(C_5))=4$、$\chi(G_0)=5$，以及对一切 $t \ge 0$ 有 $\chi(G_t) = 5 + t$。
+\end{proof}
+
+\begin{remark}[对 Alm\'asi--Simonyi 问题~5 的意义]
+定理~\ref{thm:separation} 排除了“$1$-单色-$2$-可着色性”作为好图刻画的可能性，即使限定在任意高色数的无三角形图类中亦不成立。对照表~\ref{tab:phase} 中其余三类正例：$M_3(M_2(C_5))$ 与 $M_2(M_2(C_7))$ 分别直接落入定理~\ref{thm:dichotomy} 的超奇围长与次奇围长分支，而 $M_2(M_4(C_5))$ 处于临界边界 $2\cdot 2 + 1 = 5 = \godd(M_4(C_5))$ 却仍保持 $1$-单色-$2$-可着色性。
+\end{remark}
+
+\section{形式化验证与可复现性}
+
+\subsection{Lean 4 纯内核形式化边界}
+本文的全部组合与证书验证定理均已在 Lean~4.37.1 中仅依赖内置 \texttt{Init} 库完成形式化（\texttt{lakefile.toml} 中 \texttt{"packages": []}），零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告。各模块验证内容见表~\ref{tab:lean}。
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4.37.1 模块架构（仅依赖 \texttt{Init}；全部 $19$ 条导出定理经 \texttt{\#print axioms} 审计仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}）。}
+\label{tab:lean}
+\begin{tabular}{ll}
+\toprule
+模块 & 已形式化验证的核心结论 \\
+\midrule
+\texttt{Statement.lean} & \texttt{SimpleGraph}、\texttt{GenMycielskian}、\texttt{IsGoodAt}、\texttt{IsOneMonoAt}、\texttt{iterMyc} \\
+\texttt{Dichotomy.lean} & 引理~\ref{lem:pullback}、引理~\ref{lem:anatomy}、定理~\ref{thm:dichotomy}(1)--(2) 与迭代继承定理 \\
+\texttt{LratChecker.lean} & 经证明可靠的内核 RUP/LRAT 检验器与 \texttt{checkLratProof\_sound} \\
+\texttt{CertData.lean} & $106$-bit 定向、$49$ 子句 $4$ 步 LRAT、$429$ 子句 $41$ 步 LRAT \\
+\texttt{FiniteCertificates.lean} & 显式图同构、定理~\ref{thm:m2m2c5}、定理~\ref{thm:separation}(1)--(3) \\
+\texttt{Verify.lean} & $19$ 条 \texttt{\#print axioms} 审计（$3$ 条零公理，$16$ 条仅含标准公理） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{形式化边界说明。}
+Lean~4 工程已完整形式化证明定理~\ref{thm:dichotomy}、定理~\ref{thm:m2m2c5}（对一切 $t \ge 0$ 由 \texttt{theorem\_2\_iterM2\_C5\_not\_good} 给出）及定理~\ref{thm:separation}(1)--(3)（对一切 $r \ge 3$、$t \ge 0$ 由 \texttt{theorem\_3\_infinite\_triangle\_free\_separation} 给出，并可经 \texttt{super\_girth\_good\_iff} 与 \texttt{super\_girth\_one\_mono\_iff} 逐层推广至任意序列 $r_{t+1} \ge 3$）。定理~\ref{thm:separation}(4) 关于色数 $\chi(G_t) = 5+t \to \infty$ 的结论依赖文献中的 Stiebitz 拓扑色数定理~\cite{Stiebitz1985}（如~\cite{AlmasiSimonyi2025} 第~2.2 节所引），在正文中给出论证而非在代数拓扑层形式化。
+
+\subsection{独立 Rust 验证器与负向篡改测试}
+独立 Rust 验证器（\texttt{rust/verify\_iterated\_mycielskian.rs}，经 \texttt{rustc -O --edition 2024 -D warnings} 编译，启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算）独立完成了：
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item 从第一性原理构造表~\ref{tab:phase} 的全部 $5$ 个图，核验 $|V|$、$|E|$、$\godd$ 与 $\#C_5$；
+  \item 求解并验证 $M_3(M_2(C_5))$、$M_2(M_2(C_7))$、$M_2(M_4(C_5))$ 的 $1$-单色-$2$-着色及 $M_2(M_3(C_5))$ 的好定向；
+  \item 生成并自检 $M_2(M_3(C_5))$（$49+1$ 子句、$4$ 步）与 $M_2(M_2(C_5))$（$429+1$ 子句、$41$ 步）的精简 LRAT 不可满足证明，并自动输出 \texttt{lean/CertData.lean}；
+  \item 通过全部 $6/6$ 项负向篡改测试：翻转 $M_2(M_3(C_5))$ 好定向的第 $1$ 条边产生 $8$ 条非交替五圈；篡改任一 LRAT 证明的第 $0$ 步均导致校验失败；删除 $M_2(M_2(C_5))$ 精简 CNF 的第 $0$ 条子句导致校验失败；翻转 $M_3(M_2(C_5))$ 或 $M_2(M_2(C_7))$ 着色的第 $0$ 个顶点分别产生 $70$ 条与 $48$ 条非法五圈。
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1 [math.CO] (August 25, 2025),
+\url{https://arxiv.org/abs/2508.18487}.
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+hexagon:2612.05181v1 (December 21, 2026),
+\url{https://hexagonmath.org/2612.05181v1}.
+
+\bibitem{Mycielski1955}
+J.~Mycielski,
+\emph{Sur le coloriage des graphes},
+Colloquium Mathematicum \textbf{3} (1955), 161--162.
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitationsschrift, Technische Hochschule Ilmenau (1985).
+
+\bibitem{Tardif2001}
+C.~Tardif,
+\emph{Fractional chromatic numbers of cones over graphs},
+Journal of Graph Theory \textbf{38} (2001), no.~2, 87--94.
+
+\bibitem{GyarfasJensenStiebitz2004}
+A.~Gy\'arf\'as, T.~Jensen, and M.~Stiebitz,
+\emph{On graphs with strongly independent colour-classes},
+Journal of Graph Theory \textbf{46} (2004), no.~1, 1--14.
+
+\bibitem{Lovasz1978}
+L.~Lov\'asz,
+\emph{Kneser's conjecture, chromatic number, and homotopy},
+Journal of Combinatorial Theory, Series A \textbf{25} (1978), no.~3, 319--324.
+
+\bibitem{SimonyiTardos2011}
+G.~Simonyi and G.~Tardos,
+\emph{On directed local chromatic number, shift graphs, and Borsuk-like graphs},
+Journal of Graph Theory \textbf{66} (2011), no.~1, 65--82.
+
+\end{thebibliography}
+
+\end{document}
