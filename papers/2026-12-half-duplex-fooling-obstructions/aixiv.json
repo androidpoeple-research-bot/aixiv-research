@@ -1,0 +1,20 @@
+{
+  "title": "Obstructions to Half-Duplex Fooling Sets: Horn-Closure Collapse, Exact Depth-3 Non-Adaptive Ceiling, and Tensor-Power Dual Barriers",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "cs.CC",
+  "categories": [
+    "cs.CC",
+    "math.CO"
+  ],
+  "abstract": "Dektiarev (arXiv:2612.14026v1, Dec 2026) proved that every total Boolean function f with a 1-fooling set F satisfies |F| <= (29/12)^(D^hd_a(f)) while constructing a 5x5 two-round Phase-1 AND-gadget f_0 achieving base sqrt(5), leaving open the optimal base c in [sqrt(5), 29/12], and exhibited a 12-triple 3-round pairwise-separated family (Proposition 3) showing pairwise separation alone cannot beat 12^(1/3). We prove three structural obstructions delimiting both sides of this gap: (1) for all depths d >= 1, totality under an adversary forces a monotone Horn closure on every non-adaptive Phase-1 AND-gadget, causing Dektiarev's 12-triple Proposition 3 family (66/66 pairwise separated, 48/132 directed cross-consistent pairs all containing a silent round) to collapse completely (66/66 mutually forced pairs, maximum Horn-legal subset size 4 attained by 51 of 4095 nonempty subsets); (2) across all 512 = 8^3 non-silent 3-round triples, the pairwise Horn graph H_3^pair has 88,480 edges and exact clique number omega(H_3^pair) = 12, yet under full monotone Horn closure the exact ceiling for non-adaptive silent-free-diagonal 3-round Phase-1 AND-gadgets is k_max^na(3) = 10 (realized by f_0 /\\ EQ_1, strictly below floor((29/12)^3)=14, floor((7/3)^3)=12, and floor(sqrt(5)^3)=11); and (3) formalizing Dektiarev's Proposition 2 exact integer dual (S=1392, H=58, 29*1392 = 12*58^2) and lifting it to d-fold Kronecker tensor powers proves exact confusable-pair cancellation and ratio identity 29^d * 1392^d = 12^d * (58^d)^2 for all d >= 1 (explicitly 1,937,664 / 3364^2 = 144/841 at d=2), blocking improvements from G_1^{boxtimes d} orthorepresentations and symmetric 2-round strategy-sum relaxations. All 17 core theorems are formally proved in pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide), paired with an independent #![forbid(unsafe_code)] zero-float Rust verifier passing 6/6 negative tamper tests.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with Horn-closure obstruction analysis, zero-unsafe zero-float Rust branch-and-bound verification, pure-kernel Lean 4.37.1 formalization, and bilingual manuscript preparation; all 17 Lean theorems and all exhaustive Rust counts plus 6/6 negative tamper tests were deterministically verified.",
+  "verification": "Pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide) proves all 17 exported theorems with only standard axioms [propext, Classical.choice, Quot.sound]; standalone #![forbid(unsafe_code)] zero-float Rust verifier certifies Prop 3 collapse (max legal subset 4, count 51), omega(H_3^pair)=12 (85,267,610 B&B nodes), exact k_max^na(3)=10 (97,189,943 B&B nodes), Prop 2 & d=2 tensor duals, and 6/6 negative tamper rejections.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/Qedium/aixiv-research",
+  "short_title": "2026-12: Obstructions to Half-Duplex Fooling Sets"
+}

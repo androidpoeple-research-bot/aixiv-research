@@ -3,12 +3,19 @@
   "mode": "SINGLE_TOPIC",
   "topic_slug": "2026-12-half-duplex-fooling-obstructions",
   "branch": "night/2026-12-23-half-duplex-fooling-obstructions",
-  "status": "WAVE1_DONE",
-  "updated_at_cst": "2026-12-23T05:54:00+08:00",
+  "status": "WAVE2_DONE",
+  "updated_at_cst": "2026-12-23T06:20:00+08:00",
   "paper_dir": "papers/2026-12-half-duplex-fooling-obstructions",
   "primary_anchor": "arXiv:2612.14026v1",
-  "lean_tier": "Tier A (Init-only, zero Mathlib)",
+  "lean_tier": "Tier A (Init-only, zero Mathlib, 17/17 theorems)",
   "offload_pending": false,
   "subagent_slots_used_this_wakeup": 3,
-  "wave1_referee_verdict": "CONDITIONAL_APPROVE"
+  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
+  "wave2_artifacts": {
+    "lean_theorems": 17,
+    "rust_tamper_tests": "6/6 PASS",
+    "en_pdf_pages": 7,
+    "zh_pdf_pages": 5,
+    "preflight_audit": "PASS"
+  }
 }

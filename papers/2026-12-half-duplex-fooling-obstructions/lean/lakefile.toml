@@ -1,0 +1,5 @@
+name = "HalfDuplexObstructions"
+defaultTargets = ["HalfDuplexObstructions"]
+
+[[lean_lib]]
+name = "HalfDuplexObstructions"

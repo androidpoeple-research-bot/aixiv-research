@@ -1,0 +1,17 @@
+=== Half-Duplex Fooling-Set Obstructions: Zero-Unsafe Zero-Float Verifier ===
+[PASS] 12-symbol model: 66 pairs = 30 confusable + 36 separated
+[PASS] Proposition 3: sep=66/66, dir_cross=48/132 (all 48 silent), Horn valid=false, bad_pairs=66/66, max_legal_subset=4 (count=51)
+[PASS] Explicit depth-3 witness f_0 /\ EQ_1: size=10, Horn valid=true, bad_pairs=0
+[PASS] Pairwise Horn graph H_3^pair: 512 vertices, 88480 edges
+[PASS] Exact omega(H_3^pair) = 12 (nodes=85267610, witness=[507, 341, 348, 497, 47, 110, 442, 167, 230, 261, 268, 432])
+[PASS] Exact non-adaptive depth-3 ceiling k_max^na(3) = 10 (nodes=97189943, 0 sets of size >= 11)
+[PASS] Prop 2 exact integer dual: S=1392, H=58, 29*S = 12*H^2 = 40368 (exact 12/29)
+[PASS] d=2 Kronecker tensor-power dual: S^(2)=1937664, H^(2)=3364, 841*S^(2) = 144*(H^(2))^2 = 1629575424 (exact 144/841 = (12/29)^2)
+=== Negative Tamper Tests (6/6 must reject) ===
+[TAMPER-1 PASS] Perturbed Prop 2 weight (9->10) rejected
+[TAMPER-2 PASS] Size-5 Prop 3 subset rejected by Horn closure
+[TAMPER-3 PASS] All 502 single-triple extensions of f_0 /\ EQ_1 rejected (0 valid)
+[TAMPER-4 PASS] Corrupted witness10 (duplicate triple) rejected
+[TAMPER-5 PASS] Perturbed d=2 tensor-power dual entry rejected
+[TAMPER-6 PASS] False bound (2*gamma)^2 >= 5/12 > 12/29 rejected (12*S=16704 < 5*H^2=16820)
+ALL VERIFICATION & 6/6 NEGATIVE TAMPER TESTS PASSED.

@@ -1,0 +1,19 @@
+import HalfDuplexObstructions
+
+#print axioms HalfDuplexObstructions.horn_closure_sound
+#print axioms HalfDuplexObstructions.horn_no_mutual_forced
+#print axioms HalfDuplexObstructions.model_confusable_count
+#print axioms HalfDuplexObstructions.model_separated_count
+#print axioms HalfDuplexObstructions.prop3_all_66_separated
+#print axioms HalfDuplexObstructions.prop3_horn_collapse_66
+#print axioms HalfDuplexObstructions.witness10_horn_valid
+#print axioms HalfDuplexObstructions.witness10_exists
+#print axioms HalfDuplexObstructions.prop2_confusable_zero
+#print axioms HalfDuplexObstructions.prop2_diag_sum
+#print axioms HalfDuplexObstructions.prop2_handle_sum
+#print axioms HalfDuplexObstructions.prop2_exact_ratio
+#print axioms HalfDuplexObstructions.dualMList_confusable_zero
+#print axioms HalfDuplexObstructions.dualMd_exact_ratio
+#print axioms HalfDuplexObstructions.dualM2_confusable_zero
+#print axioms HalfDuplexObstructions.dualM2_diag_sum
+#print axioms HalfDuplexObstructions.dualM2_exact_ratio

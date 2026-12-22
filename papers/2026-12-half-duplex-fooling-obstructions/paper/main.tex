@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Obstructions to Half-Duplex Fooling Sets: Horn-Closure Collapse, Exact Depth-3 Non-Adaptive Ceiling, and Tensor-Power Dual Barriers}}
+\author{MingKai Su\\ \small Qedium Research}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Dektiarev (\texttt{arXiv:2612.14026v1}, Dec 2026) recently established the first linear separation between adversarial half-duplex communication complexity $D^{\mathrm{hd}}_a(f)$ and the classical $1$-fooling-set lower bound, proving that every total Boolean function $f$ with a $1$-fooling set $F$ satisfies $|F| \le (29/12)^{D^{\mathrm{hd}}_a(f)}$ while constructing a $5 \times 5$ two-round Phase-1 AND-gadget $f_0$ achieving base $\sqrt{5} \approx 2.2361$, and leaving open the exact optimal base $c \in [\sqrt{5}, 29/12]$. Dektiarev further exhibited a $12$-triple $3$-round pairwise-separated outcome family (Proposition~3) showing that pairwise separation alone cannot beat $12^{1/3} \approx 2.2894$.
+
+We establish three complementary structural obstructions delimiting both sides of this gap:
+(1)~\textbf{Adversary-Invariance Horn-Closure Obstruction}: For all depths $d \ge 1$, totality under an adversary forces a monotone Horn closure on every non-adaptive Phase-1 AND-gadget; on Dektiarev's $12$-triple Proposition~3 family, all $66/66$ unordered pairs are pairwise separated (and all $48/132$ directed cross-consistent pairs contain a silent round), yet Horn closure collapses all $66/66$ pairs, and exhaustive enumeration over all $2^{12}-1 = 4095$ nonempty subsets proves the maximum Horn-legal subset has size~$4$ (attained by exactly $51$ subsets; $0$ subsets of size $\ge 5$).
+(2)~\textbf{Exact Non-Adaptive Silent-Free-Diagonal Depth-3 Ceiling}: Across all $512 = 8^3$ non-silent $3$-round outcome triples, the pairwise Horn-valid graph $H_3^{\mathrm{pair}}$ has $88{,}480$ edges and exact clique number $\omega(H_3^{\mathrm{pair}}) = 12$, yet under full monotone Horn closure no non-adaptive silent-free-diagonal $3$-round Phase-1 AND-gadget achieves size $k \ge 11$. The exact ceiling is $k_{\max}^{\mathrm{na}}(3) = 10$ (realized by $f_0 \wedge \mathrm{EQ}_1$), strictly below $\lfloor (29/12)^3 \rfloor = 14$, Dektiarev's silent-free bound $\lfloor (7/3)^3 \rfloor = 12$, and $\lfloor \sqrt{5}^3 \rfloor = 11$.
+(3)~\textbf{Upper-Bound Tensor-Power Dual Barrier}: We formalize Dektiarev's Proposition~2 exact integer dual certificate ($S = 1392$, $H = 58$, $29 \cdot 1392 = 12 \cdot 58^2$) and prove its $d$-fold Kronecker tensor-power cancellation and ratio identities $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ for all $d \ge 1$ (explicitly $S^{(2)} = 1{,}937{,}664$, $H^{(2)} = 3364$, $1392^2/58^4 = 144/841$ at $d=2$), showing that neither strong-product tensoring $G_1^{\boxtimes d}$ nor symmetric $2$-round strategy-sum orthorepresentations can improve the base $29/12$.
+
+All core algebraic, Horn-soundness, collapse, lower-bound witness, and tensor-power theorems (17 theorems total) are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}); the exhaustive depth-3 clique and Horn-closure searches ($85{,}267{,}610$ and $97{,}189{,}943$ Tomita branch-and-bound nodes) and Proposition~3 subset census are independently certified by a standalone \texttt{\#![forbid(unsafe\_code)]}, zero-float Rust verifier passing $6/6$ negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+In Yao's two-party communication model~\cite{Yao1979,KushilevitzNisan1997}, deterministic complexity $D(f)$ is lower-bounded by $\log_2 |F|$ for any monochromatic fooling set $F$. In the \emph{half-duplex communication with an adversary} model introduced by Hoover, Impagliazzo, Mihajlin, and Smal~\cite{Hoover2018} and studied extensively in~\cite{Dementiev2021,VereshchaginDektiarev2025,Kuptsov2026a,Kuptsov2026b,Dektiarev2026a}, in each round Alice and Bob independently choose to send a bit ($s_0, s_1$) or receive ($r$). When one sends and the other receives, transmission succeeds normally; when both send, their messages are lost (a \emph{spent} round); when both receive, the round is \emph{silent} and an adversary supplies arbitrary bits to both players. The protocol must output the correct value $f(x, y)$ for \emph{every} choice of adversary bits.
+
+In a breakthrough paper, Dektiarev~\cite{Dektiarev2026b} resolved the long-standing question of whether $D^{\mathrm{hd}}_a(f)$ can be linearly smaller than the classical $1$-fooling-set bound $\log_2 |F|$:
+\begin{itemize}
+\item \textbf{Lower bound on the optimal base} (Theorem~1 of~\cite{Dektiarev2026b}): Using a $5 \times 5$ two-round non-adaptive Phase-1 AND-gadget $f_0$, the $n$-fold conjunction $g_n = f_0^{\wedge n}$ satisfies $2n+1 \le D^{\mathrm{hd}}_a(g_n) \le 2n+2$ while possessing a $1$-fooling set of size $5^n$, giving base $\sqrt{5} \approx 2.2361$ and asymptotic ratio $2/\log_2 5 < 0.8614$.
+\item \textbf{Upper bound on the optimal base} (Theorem~2 of~\cite{Dektiarev2026b}): Using an explicit $12$-vector orthonormal representation of the single-round confusability graph $G_1$ in $\mathbb{R}^8$ (Lemma~5, $\gamma = \sqrt{3/29}$), every total Boolean function satisfies $|F| \le (29/12)^{D^{\mathrm{hd}}_a(f)}$ ($29/12 \approx 2.4167$). If no silent rounds occur on $F$, Proposition~1 of~\cite{Dektiarev2026b} tightens the base to $7/3 \approx 2.3333$.
+\item \textbf{Two-sided barriers in~\cite{Dektiarev2026b}}: Proposition~2 gives an exact integer dual certificate proving $\gamma = \sqrt{3/29}$ is optimal for single-round orthonormal representations of $G_1$, while Proposition~3 exhibits twelve $3$-round non-silent outcome triples that are $66/66$ pairwise separated, showing that pairwise separation alone (Corollary~2 + Lemma~4 of~\cite{Dektiarev2026b}) cannot beat base $12^{1/3} \approx 2.2894$.
+\end{itemize}
+Open Question~2 of~\cite{Dektiarev2026b} asks for the smallest constant $c \in [\sqrt{5}, 29/12]$ such that $|F| \le c^{D^{\mathrm{hd}}_a(f)}$ for all total functions $f$.
+
+\paragraph{Contributions and Scope.}
+We prove three structural obstructions explaining why neither naive extensions of $3$-round non-adaptive Phase-1 gadgets nor single-round / tensor-power orthonormal representations can close the $[\sqrt{5}, 29/12]$ gap:
+\begin{enumerate}
+\item \textbf{Horn-Closure Obstruction and Complete Collapse of Proposition~3 (Theorem~\ref{thm:horn})}: For all depths $d \ge 1$, totality under an adversary forces a monotone Horn closure on every non-adaptive Phase-1 AND-gadget. On Dektiarev's $12$-triple Proposition~3 family, although all $66/66$ pairs are pairwise separated, every one of the $48$ directed cross-consistent pairs contains a silent round, triggering a total cascade that forces all $66/66$ unordered pairs to collapse. Exhaustively over all $2^{12}-1 = 4095$ nonempty subsets, the largest Horn-legal subset has size~$4$ (attained by $51$ subsets; $0$ subsets of size $\ge 5$).
+\item \textbf{Exact Non-Adaptive Silent-Free-Diagonal Depth-3 Ceiling (Theorem~\ref{thm:depth3})}: Over all $512 = 8^3$ non-silent depth-$3$ outcome triples, the pairwise Horn-valid graph $H_3^{\mathrm{pair}}$ has $88{,}480$ edges and exact clique number $\omega(H_3^{\mathrm{pair}}) = 12$. Yet under full monotone Horn closure, no non-adaptive silent-free-diagonal $3$-round Phase-1 AND-gadget attains size $k \ge 11$. The exact ceiling is $k_{\max}^{\mathrm{na}}(3) = 10$, attained by $f_0 \wedge \mathrm{EQ}_1$, strictly below $\lfloor (29/12)^3 \rfloor = 14$, $\lfloor (7/3)^3 \rfloor = 12$, and $\lfloor \sqrt{5}^3 \rfloor = 11$.
+\item \textbf{Tensor-Power Integer Dual Barrier (Theorem~\ref{thm:dual})}: Formalizing Dektiarev's Proposition~2 integer dual matrix $M \in \mathbb{Z}^{12 \times 12}$ ($S = 1392$, $H = 58$, $29 \cdot 1392 = 12 \cdot 58^2$) and lifting it via exact Kronecker products $M^{\otimes d}$ proves for all $d \ge 1$ that all confusable pairs in the strong product $G_1^{\boxtimes d}$ cancel identically and the exact ratio remains $(12/29)^d$ (explicitly $1{,}937{,}664 / 3364^2 = 144/841$ at $d = 2$), reflecting Lov\'asz's product multiplicativity~\cite{Lovasz1979,Knuth1994} and ruling out base improvements from symmetric $2$-round strategy-sum orthorepresentations.
+\end{enumerate}
+
+\paragraph{Explicit Scope Boundaries.}
+Theorems~\ref{thm:horn} and~\ref{thm:depth3} apply specifically to \emph{non-adaptive, silent-free-diagonal Phase-1 AND-gadgets} for total Boolean functions; they do not rule out adaptive half-duplex trees $D^{\mathrm{hd}}_a$, diagonal-silent protocols, or non-AND Phase-2 combiners. Likewise, Theorem~\ref{thm:dual} rules out improvements via $G_1^{\boxtimes d}$ strong-product orthorepresentations and $(\mathbb{Z}_2^2)^2$-symmetric $2$-round strategy-sum relaxations, without ruling out asymmetric or protocol-aware SDP bounds.
+
+\section{Model and Monotone Horn Closure}
+
+Following~\cite{Dektiarev2026b}, let $E = \{s_0, s_1, r_0, r_1\}$ be the set of local single-round events and $A = \{\mathrm{send}_0, \mathrm{send}_1, \mathrm{recv}\}$ be the set of single-round actions, with $\mathrm{act}(s_b) = \mathrm{send}_b$ and $\mathrm{act}(r_b) = \mathrm{recv}$. There are $12$ consistent joint symbols $\Sigma$: eight non-silent \emph{outcomes}
+\[
+O = \{s_{00}, s_{01}, s_{10}, s_{11}, \mathrm{SR}_0, \mathrm{SR}_1, \mathrm{RS}_0, \mathrm{RS}_1\},
+\]
+where $s_{ab} = (s_a, s_b)$, $\mathrm{SR}_a = (s_a, r_a)$, and $\mathrm{RS}_b = (r_b, s_b)$, together with four \emph{silent symbols} $\mathrm{sil}_{uv} = (r_u, r_v)$ for $u, v \in \{0,1\}$. Two distinct symbols are \emph{confusable} iff they share the spent pattern $SS = \{s_0, s_1\}^2$ or one of the four patterns $D_{uv} = \{s_v, r_u\} \times \{s_u, r_v\}$ ($u, v \in \{0,1\}$). Among the $\binom{12}{2} = 66$ unordered pairs, exactly $30$ are confusable and $36$ are separated (verified in Lean~4 as \texttt{model\_confusable\_count} and \texttt{model\_separated\_count}).
+
+For actions $a, b \in A$, let $\mathrm{Runs}_1(a, b) \subseteq \Sigma$ denote the set of adversary-consistent symbols: singleton when $(a, b) \neq (\mathrm{recv}, \mathrm{recv})$, and $\{\mathrm{sil}_{00}, \mathrm{sil}_{01}, \mathrm{sil}_{10}, \mathrm{sil}_{11}\}$ when $a = b = \mathrm{recv}$. For $d$-round non-adaptive action sequences $a_i, b_j \in A^d$, the set of joint runs $\mathrm{Runs}(a_i, b_j) = \prod_{r=1}^d \mathrm{Runs}_1(a_{i,r}, b_{j,r})$ is a Cartesian product $U(a_i, b_j) \times V(a_i, b_j) \subseteq E^d \times E^d$ of Alice views and Bob views.
+
+\begin{definition}[Non-Adaptive Phase-1 AND-Gadget]
+A \emph{total Boolean $d$-round non-adaptive Phase-1 AND-gadget} of size $k$ consists of action sequences $a_i, b_i \in A^d$, diagonal views $u_i^*, v_i^* \in E^d$ with $(u_i^*, v_i^*) \in \mathrm{Runs}(a_i, b_i)$, local Boolean rules $\alpha_i, \beta_i : E^d \to \{0,1\}$, and a total function $f : [k] \times [k] \to \{0,1\}$ such that:
+\begin{enumerate}
+\item $f(i, i) = 1$ for all $i \in [k]$;
+\item for all $i, j \in [k]$ and every adversary-consistent run $(u, v) \in \mathrm{Runs}(a_i, b_j)$, $\alpha_i(u) \wedge \beta_j(v) = f(i, j)$;
+\item for all $i \neq j$, $f(i, j) = 0$ or $f(j, i) = 0$ (the diagonal is a $1$-fooling set).
+\end{enumerate}
+The gadget is \emph{silent-free-diagonal} if $(u_{i,r}^*, v_{i,r}^*) \in O$ for every $i \in [k]$ and $r \in [d]$.
+\end{definition}
+
+\begin{definition}[Adversary-Invariance Monotone Horn Closure]
+Given $(a_i, b_i, u_i^*, v_i^*)_{i=1}^k$, define sets $\mathsf{ForcedA}_i \subseteq E^d$, $\mathsf{ForcedB}_j \subseteq E^d$, and $\mathsf{ForcedPair} \subseteq [k]^2$ inductively as the least fixed point of:
+\begin{itemize}
+\item \textbf{(Init)} $u_i^* \in \mathsf{ForcedA}_i$ and $v_j^* \in \mathsf{ForcedB}_j$ for all $i, j \in [k]$.
+\item \textbf{(Trigger)} If there exists $(u, v) \in \mathrm{Runs}(a_i, b_j)$ with $u \in \mathsf{ForcedA}_i$ and $v \in \mathsf{ForcedB}_j$, then $(i, j) \in \mathsf{ForcedPair}$.
+\item \textbf{(Spread)} If $(i, j) \in \mathsf{ForcedPair}$, then for \emph{every} $(u', v') \in \mathrm{Runs}(a_i, b_j)$, $u' \in \mathsf{ForcedA}_i$ and $v' \in \mathsf{ForcedB}_j$.
+\end{itemize}
+A tuple family is \emph{Horn-legal} if no distinct pair $i \neq j$ has both $(i, j) \in \mathsf{ForcedPair}$ and $(j, i) \in \mathsf{ForcedPair}$.
+\end{definition}
+
+\begin{theorem}[Horn-Closure Obstruction and Complete Collapse of Proposition~3]
+\label{thm:horn}
+\leavevmode
+\begin{enumerate}
+\item \textbf{General Soundness ($\forall d \ge 1$):} In every total Boolean $d$-round non-adaptive Phase-1 AND-gadget, $u \in \mathsf{ForcedA}_i \implies \alpha_i(u) = 1$, $v \in \mathsf{ForcedB}_j \implies \beta_j(v) = 1$, and $(i, j) \in \mathsf{ForcedPair} \implies f(i, j) = 1$. Consequently, no valid gadget can have a distinct pair $i \neq j$ with both $(i, j)$ and $(j, i)$ in $\mathsf{ForcedPair}$.
+\item \textbf{Complete Collapse of Dektiarev's Proposition~3:} Consider the twelve $3$-round non-silent triples
+\[
+(\mathrm{RS}_a, \mathrm{SR}_b, s_{ab}), \quad (\mathrm{SR}_b, s_{ab}, \mathrm{RS}_{1-a}), \quad (s_{ab}, \mathrm{RS}_{1-a}, \mathrm{SR}_{1-b}) \qquad (a, b \in \{0,1\})
+\]
+from Proposition~3 of~\cite{Dektiarev2026b}. All $66/66$ unordered pairs are pairwise separated and all $48/132$ directed cross-consistent pairs contain at least one silent round. Yet monotone Horn closure forces all $66/66$ unordered pairs to be mutually forced (complete collapse). Exhaustively over all $2^{12} - 1 = 4095$ nonempty subsets of Proposition~3, the maximum Horn-legal subset size is $4$, attained by exactly $51$ subsets ($0$ subsets of size $\ge 5$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows by structural induction on the mutually inductive definitions of $\mathsf{ForcedA}$, $\mathsf{ForcedB}$, and $\mathsf{ForcedPair}$: on diagonal runs $(u_i^*, v_i^*)$, $f(i, i) = 1$ forces $\alpha_i(u_i^*) = \beta_i(v_i^*) = 1$; if a cross run $(u, v) \in \mathrm{Runs}(a_i, b_j)$ has $\alpha_i(u) = \beta_j(v) = 1$, then $f(i, j) = \alpha_i(u) \wedge \beta_j(v) = 1$; and since $f$ is total and adversary-invariant, every other run $(u', v') \in \mathrm{Runs}(a_i, b_j)$ must also satisfy $\alpha_i(u') \wedge \beta_j(v') = 1$, forcing $\alpha_i(u') = \beta_j(v') = 1$. Mutual forcing of $i \neq j$ contradicts the $1$-fooling property. This induction is machine-checked in Lean~4 (\texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced}).
+
+For Part~(2), direct kernel reduction in Lean~4 (\texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66}) verifies both the $66/66$ pairwise separation and the $66/66$ Horn-closure collapse; the silent-round cross-consistency census ($48/132$ directed pairs, all $48$ silent) and exhaustive enumeration over all $4095$ nonempty subsets (max Horn-legal size $4$, count $51$, $0$ of size $\ge 5$) are certified by the standalone zero-float Rust verifier.
+\end{proof}
+
+\section{Exact Non-Adaptive Silent-Free-Diagonal Depth-3 Ceiling}
+
+Theorem~\ref{thm:horn} shows that pairwise separation ignores cross-pair silent-round cascades. Even restricting to \emph{pairwise} Horn legality—requiring that every $2$-element subset $\{t_i, t_j\}$ be Horn-legal—still admits cliques of size $12$. Defining the graph $H_3^{\mathrm{pair}}$ on vertex set $O^3$ ($|O^3| = 512$) with an edge $\{t_i, t_j\}$ iff $\{t_i, t_j\}$ is Horn-legal, global multi-way Horn propagation strictly separates the global ceiling from the pairwise clique number.
+
+\begin{theorem}[Exact Depth-3 Non-Adaptive Ceiling]
+\label{thm:depth3}
+Let $H_3^{\mathrm{pair}}$ be the pairwise Horn-valid graph on the $512 = 8^3$ non-silent $3$-round outcome triples. Then:
+\begin{enumerate}
+\item $H_3^{\mathrm{pair}}$ has exactly $88{,}480$ edges and exact clique number $\omega(H_3^{\mathrm{pair}}) = 12$.
+\item Under full monotone Horn closure, the maximum size of a non-adaptive, silent-free-diagonal $3$-round Phase-1 AND-gadget is exactly
+\[
+k_{\max}^{\mathrm{na}}(3) = 10.
+\]
+No Horn-legal subset of $O^3$ of size $k \ge 11$ exists, while $k = 10$ is realized by the product gadget $f_0 \wedge \mathrm{EQ}_1$, combining Dektiarev's $5 \times 5$ two-round gadget $f_0$ with one round of equality on $\{\mathrm{SR}_0, \mathrm{SR}_1\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For the lower bound $k_{\max}^{\mathrm{na}}(3) \ge 10$, we take the $5$ diagonal outcomes of Dektiarev's $f_0$ in rounds $1$--$2$—namely $(\mathrm{SR}_0, s_{01})$, $(s_{01}, \mathrm{SR}_1)$, $(\mathrm{SR}_1, s_{11})$, $(s_{11}, \mathrm{SR}_0)$, and $(\mathrm{RS}_0, \mathrm{RS}_0)$—paired with $\mathrm{SR}_0$ or $\mathrm{SR}_1$ in round~$3$. Both Horn legality (\texttt{witness10\_horn\_valid}) and the complete total Boolean \texttt{Phase1Gadget 3 10} specification (\texttt{witness10\_exists}) are formally proved in Lean~4.
+
+For the exact upper bounds, because every Horn-legal set of size $k$ is necessarily a $k$-clique in $H_3^{\mathrm{pair}}$, we run Tomita greedy-coloring branch-and-bound in zero-unsafe, zero-float Rust over all $512$ vertices of $H_3^{\mathrm{pair}}$ (using precomputed $27 \times 27$ Cartesian-product bitmasks $(U(a,b), V(a,b))$ over $64$-bit view masks). Without global Horn pruning, the search explores $85{,}267{,}610$ nodes and proves $\omega(H_3^{\mathrm{pair}}) = 12$. With full Horn-closure pruning at each candidate extension (initialized with the $k=10$ witness), the search explores $97{,}189{,}943$ nodes and proves that $0$ Horn-legal subsets of size $\ge 11$ exist.
+\end{proof}
+
+\begin{remark}
+The exact ceiling $k_{\max}^{\mathrm{na}}(3) = 10$ lies strictly below all three natural benchmarks at depth~$3$: Dektiarev's general upper bound $\lfloor (29/12)^3 \rfloor = 14$, his silent-free Proposition~1 bound $\lfloor (7/3)^3 \rfloor = 12$, and even the $3$-round threshold $\lfloor (\sqrt{5})^3 \rfloor = 11$ required to beat $f_0$'s asymptotic base $\sqrt{5}$. Thus improving the lower bound $\sqrt{5}$ at depth~$3$ strictly requires \emph{adaptivity}, \emph{silent diagonal rounds}, or \emph{non-AND Phase-2 combiners}.
+\end{remark}
+
+\section{Upper-Bound Barrier: Exact Integer Dual and Tensor-Power Collapse}
+
+On the upper-bound side, Dektiarev's Theorem~2~\cite{Dektiarev2026b} bounds $|F| \le (29/12)^d$ via an orthonormal representation $\{\psi(\sigma)\}_{\sigma \in \Sigma}$ of the $12$-vertex confusability graph $G_1$ with handle $h$ satisfying $\langle h, \psi(\sigma) \rangle \ge 2\gamma$ on outcomes and $\ge \gamma$ on silent symbols for $\gamma = \sqrt{3/29}$. Proposition~2 of~\cite{Dektiarev2026b} proves optimality of $29/12$ for $G_1$ via five integer linear combinations $v_0, v_A, v_B, v_{AB}, v_{\mathrm{diff}} \in \mathbb{Z}^{12}$ with weights $(1, 1, 1, 9, 64)$, forming the symmetric integer dual matrix
+\[
+M(\sigma, \tau) = v_0(\sigma) v_0(\tau) + v_A(\sigma) v_A(\tau) + v_B(\sigma) v_B(\tau) + 9\,v_{AB}(\sigma) v_{AB}(\tau) + 64\,v_{\mathrm{diff}}(\sigma) v_{\mathrm{diff}}(\tau).
+\]
+
+\begin{theorem}[Exact Integer Dual and $d$-Fold Tensor-Power Barrier]
+\label{thm:dual}
+Let $M \in \mathbb{Z}^{12 \times 12}$ be the Proposition~2 dual matrix above, and for any $d \ge 1$ define the Kronecker tensor-power entry $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = \prod_{r=1}^d M(\sigma_r, \tau_r)$ on $\Sigma^d \times \Sigma^d$. Then:
+\begin{enumerate}
+\item For every distinct confusable pair $\{\sigma, \tau\}$ in $G_1$ ($30$ pairs), $M(\sigma, \tau) = 0$. The diagonal sum is $S = \sum_{\sigma \in \Sigma} M(\sigma, \sigma) = 1392$, the weighted handle sum is $\sum_{\sigma \in O} 2 v_0(\sigma) + \sum_{\sigma \in \Sigma \setminus O} v_0(\sigma) = 116 = 2 \cdot 58$, and $29 \cdot 1392 = 12 \cdot 58^2 = 40{,}368$, yielding $(2\gamma)^2 \le 1392 / 58^2 = 12/29$.
+\item For every $d \ge 1$ and every distinct pair $(\boldsymbol{\sigma}, \boldsymbol{\tau}) \in \Sigma^d \times \Sigma^d$ that is confusable in the strong product $G_1^{\boxtimes d}$ (i.e., $\sigma_r = \tau_r$ or $\{\sigma_r, \tau_r\} \in E(G_1)$ for every $r \in [d]$), $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = 0$, and the exact integer ratio identity
+\[
+29^d \cdot 1392^d = 12^d \cdot (58^d)^2
+\]
+holds for all $d \ge 1$. Explicitly at $d = 2$, $S^{(2)} = 1392^2 = 1{,}937{,}664$, $H^{(2)} = 58^2 = 3364$, and $841 \cdot 1{,}937{,}664 = 144 \cdot 3364^2 = 1{,}629{,}575{,}424$, giving $(2\gamma_2)^2 \le 144/841 = (12/29)^2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is verified directly in the Lean~4 kernel (\texttt{prop2\_confusable\_zero}, \texttt{prop2\_diag\_sum}, \texttt{prop2\_handle\_sum}, \texttt{prop2\_exact\_ratio}). For Part~(2), if $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ are confusable in $G_1^{\boxtimes d}$, then at the first index $r$ with $\sigma_r \neq \tau_r$ the pair $\{\sigma_r, \tau_r\}$ is confusable in $G_1$, so $M(\sigma_r, \tau_r) = 0$ and the product $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau})$ vanishes identically (\texttt{dualMList\_confusable\_zero}). The identity $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ follows by induction on $d$ (\texttt{dualMd\_exact\_ratio}), with $d=2$ additionally verified directly (\texttt{dualM2\_confusable\_zero}, \texttt{dualM2\_diag\_sum}, \texttt{dualM2\_exact\_ratio}).
+\end{proof}
+
+\begin{remark}[Symmetrization Collapse at $d=2$]
+By Theorem~\ref{thm:dual} (matching Lov\'asz's multiplicativity of the $\vartheta$-function under strong graph products~\cite{Lovasz1979,Shannon1956,Knuth1994}), lifting single-round orthonormal representations to $d$ rounds via $G_1^{\boxtimes d}$ cannot beat $(29/12)^d$. Moreover, any $2$-round strategy-sum orthorepresentation that is invariant under the bit-flip symmetry group $(\mathbb{Z}_2^2)^2$ averages over orbits of pure non-adaptive run sets and therefore inherits the exact $M^{\otimes 2}$ dual bound $(12/29)^2$, collapsing strictly back to base $29/12$. Beating $29/12$ on the upper-bound side requires exploiting asymmetric or genuinely protocol-aware (adaptive) constraints beyond $G_1^{\boxtimes d}$.
+\end{remark}
+
+\section{Formal Verification Summary and Explicit Trust Boundary}
+
+Table~\ref{tab:boundary} documents the exact division of verification between the pure-kernel Lean~4.37.1 proof assistant and the standalone zero-unsafe, zero-float Rust verifier.
+
+\begin{table}[h]
+\centering
+\caption{Verification matrix and explicit formalization boundary.}
+\label{tab:boundary}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Verification Engine & Exact Certified Metric \\
+\midrule
+12-symbol model ($30$ conf., $36$ sep.) & Lean~4 + Rust & \texttt{model\_confusable\_count}, \texttt{model\_separated\_count} \\
+General depth-$d$ Horn soundness & Lean~4 (\texttt{Init}-only) & \texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced} \\
+Prop.~3: $66/66$ sep.\ \& $66/66$ collapse & Lean~4 + Rust & \texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66} \\
+Prop.~3: max legal subset $= 4$ ($51$ sets) & Rust (exhaustive $2^{12}$) & $4095$ subsets; $0$ of size $\ge 5$ \\
+Depth-3 lower bound $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_exists} (\texttt{Phase1Gadget 3 10}) \\
+Exact $\omega(H_3^{\mathrm{pair}}) = 12$ ($88{,}480$ edges) & Rust (Tomita B\&B) & $85{,}267{,}610$ nodes, 12-clique witness \\
+Exact ceiling $k_{\max}^{\mathrm{na}}(3) = 10$ & Rust (Tomita B\&B) & $97{,}189{,}943$ nodes, $0$ sets of size $\ge 11$ \\
+Prop.~2 dual \& $\forall d \ge 1$ tensor barrier & Lean~4 + Rust & $1392/58^2 = 12/29$; $29^d 1392^d = 12^d (58^d)^2$ \\
+Negative tamper suite ($6/6$ rejected) & Rust (\texttt{forbid(unsafe)}) & T1--T6 all fail on corrupted inputs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All $17$ exported Lean~4 theorems compile cleanly under Lean~4.37.1 with \texttt{"packages": []} (zero \texttt{Mathlib}), zero \texttt{sorry}, zero \texttt{native\_decide}, and zero warnings, depending only on the standard kernel axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{thebibliography}{10}
+
+\bibitem{Yao1979}
+A.~C.-C.~Yao,
+\emph{Some Complexity Questions Related to Distributive Computing (Preliminary Report)},
+Proc.\ 11th Annual ACM Symposium on Theory of Computing (STOC), pp.~209--213, 1979.
+
+\bibitem{KushilevitzNisan1997}
+E.~Kushilevitz and N.~Nisan,
+\emph{Communication Complexity},
+Cambridge University Press, 1997.
+
+\bibitem{Hoover2018}
+K.~Hoover, R.~Impagliazzo, I.~Mihajlin, and A.~V.~Smal,
+\emph{Half-Duplex Communication Complexity},
+Proc.\ 29th International Symposium on Algorithms and Computation (ISAAC 2018), LIPIcs~123, pp.~10:1--10:12, 2018.
+
+\bibitem{Dementiev2021}
+Y.~Dementiev, A.~Knop, A.~Smal, and M.~Vyalyi,
+\emph{Half-Duplex Communication Complexity},
+SOFSEM 2021, LNCS~12607, pp.~233--248, 2021.
+
+\bibitem{VereshchaginDektiarev2025}
+N.~Vereshchagin and M.~Dektiarev,
+\emph{Lower bounds on half-duplex communication complexity},
+Sbornik: Mathematics~216(6):742--779, 2025 (\texttt{arXiv:2405.16881}).
+
+\bibitem{Kuptsov2026a}
+D.~Kuptsov,
+\emph{Triangular fooling sequences in half-duplex communication},
+\texttt{arXiv:2611.36181}, 2026.
+
+\bibitem{Kuptsov2026b}
+D.~Kuptsov,
+\emph{On half-duplex communication complexity with an adversary},
+\texttt{arXiv:2612.08850}, 2026.
+
+\bibitem{Dektiarev2026a}
+M.~Dektiarev,
+\emph{Ordered fooling sets for half-duplex protocols},
+\texttt{arXiv:2612.04697}, 2026.
+
+\bibitem{Dektiarev2026b}
+M.~Dektiarev,
+\emph{Fooling Sets in Half-Duplex Communication with an Adversary: A Linear Separation and an Upper Bound},
+\texttt{arXiv:2612.14026v1} [cs.CC], Dec~8, 2026.
+
+\bibitem{Lovasz1979}
+L.~Lov\'asz,
+\emph{On the Shannon capacity of a graph},
+IEEE Transactions on Information Theory~25(1):1--7, 1979.
+
+\bibitem{Knuth1994}
+D.~E.~Knuth,
+\emph{The sandwich theorem},
+Electronic Journal of Combinatorics~1, A1, 1994.
+
+\bibitem{Shannon1956}
+C.~E.~Shannon,
+\emph{The zero error capacity of a noisy channel},
+IRE Transactions on Information Theory~IT-2(3):8--19, 1956.
+
+\end{thebibliography}
+
+\end{document}
