@@ -79,6 +79,8 @@ $k \le 6$ 完全分类、奇偶锁定、\\
 
 等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的两个\emph{极小非循环} Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）都是极小非循环的，而第二小的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）和 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）都不是。
 
+在已有文献中，Israel~\cite{Israel2015} 在 OEIS 中引入了数列 A263350，定义为第 $n$ 个 Carmichael 数 $C_n$ 的不同素因子 $p, q$ 对应的 $\gcd((p-1)/2, (q-1)/2)$ 的最大值（因此 $\mathrm{A263350}(n) = 1$ 与 $\delta(C_n) = 1$ 完全等价），并备注了在 $n \le 246{,}683$（即 $C_n \le 10^{16}$）范围内仅 $n = 1$（$561$）与 $n = 6$（$6601$）满足 $\mathrm{A263350}(n) = 1$，但未给出结构证明或固定 $k$ 分类。与之形成鲜明对照，Wright~\cite{Wright2024,Wright2026} 研究了\emph{全局}最大公因数 $K = \gcd(p_1 - 1, \dots, p_k - 1)$，并在强算术级数最小素数猜想下证明存在无穷多个 $K = 2$ 的 Carmichael 数（并在 \cite{Wright2026} 中推广至涵盖对偶 Lucas--Carmichael 情形 $a = -1$ 的 $(a,a)$-Carmichael 数）。这凸显出强烈的结构反差：\emph{全局}条件 $\gcd(p_1 - 1, \dots, p_k - 1) = 2$ 预期有无穷多解，而\emph{两两}条件 $\gcd(p_i - 1, p_j - 1) = 2$（$\delta(n) = 1$）似乎全宇宙仅存 $561$ 与 $6601$。
+
 全文采用乘子记号
 \[
 m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\ge 1}.
@@ -332,19 +334,27 @@ $k \le 5$ Lucas--Carmichael 分类 & Rust + Lean~4 见证 & $k=3$：$\{2015\}$�
 
 \section{开放猜想}
 
-$k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果，连同无条件多项式族无解定理及 $k = 7$ 全奇且 $3 \nmid D$ 子族的坍缩，支持如下猜想。
+$k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果，连同无条件多项式族无解定理及 $k = 7$ 全奇且 $3 \nmid D$ 子族的坍缩，支持如下主猜想（等价地，在 OEIS~\cite{Israel2015} 中仅有 $n = 1, 6$ 满足 $\mathrm{A263350}(n) = 1$）。
 
 \begin{conjecture}[极小非循环 Carmichael 数]\label{conj:main}
 在所有 $k \ge 3$ 中，$561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 是仅有的极小非循环 Carmichael 数。
 \end{conjecture}
 
-其较弱的渐近形式询问最小约化非循环亏格是否随素因子个数发散：
+以下两个逻辑上严格弱于猜想~\ref{conj:main} 的推论构成更现实的阶段性靶子：
+\begin{itemize}
+\item \textbf{有限性猜想：} 满足 $\delta(n) = 1$ 的 Carmichael 数仅有有限个。由固定 $k$ 有限性（定理~\ref{thm:finiteness}(2)）可知，该命题严格等价于存在阈值 $K_0$，使一切 $k \ge K_0$ 均无极小非循环 Carmichael 数。
+\item \textbf{偶数 $k$ 无解猜想：} 对任意偶数 $k \ge 4$，不存在极小非循环 Carmichael 数。由于所有偶数 $k$ 均受定理~\ref{thm:parity-lock} 的模 4 与模 3 奇偶锁定约束（迫使 $p_i \equiv 3 \pmod{4}$ 且 $m$ 为偶数），该子族结构较奇数 $k$ 更为干净。
+\end{itemize}
+
+与之平行，还可以提出最小约化非循环亏格随素因子个数发散的渐近猜想：
+\begin{conjecture}[$\delta(n)$ 的渐近强发散猜想]\label{conj:asymp}
 \[
 \lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
 \]
-解决上述任一问题均需在固定 $k$ 分支定界与模奇偶锁定之外建立新的整除障碍。
+\end{conjecture}
+需要强调的是，猜想~\ref{conj:asymp} 与猜想~\ref{conj:main} 在逻辑上\emph{互不蕴含}，而非前者的弱化：猜想~\ref{conj:main} 仅断言 $k \ge 4$ 时 $\min_{\omega(n)=k} \delta(n) \ge 2$，并不排除无穷多个 $k$ 上 $\min \delta(n)$ 停留在某个常数 $C \ge 2$；而猜想~\ref{conj:asymp} 要求在大 $k$ 端排除一切有界亏格 $\delta(n) \le C$，但管不到有限个中等 $k$。猜想~\ref{conj:main} 与猜想~\ref{conj:asymp} 各自都能推出上述有限性猜想，而攻克其中任一问题均需在固定 $k$ 分支定界与模奇偶锁定之外建立新的整除障碍。
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{13}
 
 \bibitem{Korselt1899}
 A. Korselt, \emph{Probl\`eme chinois}, L'Interm\'ediaire des Math\'ematiciens \textbf{6} (1899), 142--143.
@@ -361,17 +371,26 @@ W. R. Alford, A. Granville, and C. Pomerance, \emph{There are infinitely many Ca
 \bibitem{Pinch2005}
 R. G. E. Pinch, \emph{The Carmichael numbers up to $10^{17}$}, arXiv:math/0504119v1 (2005).
 
+\bibitem{Israel2015}
+R. Israel, \emph{Sequence A263350: Maximum gcd of $(p-1)/2$ and $(q-1)/2$ for distinct prime factors $p$ and $q$ of the $n$-th Carmichael number}, The On-Line Encyclopedia of Integer Sequences (Oct.~16, 2015), \url{https://oeis.org/A263350}.
+
 \bibitem{Wright2018}
 T. Wright, \emph{There are infinitely many elliptic Carmichael numbers}, Bull. London Math. Soc. \textbf{50} (2018), no.~5, 791--800 (arXiv:1609.00231).
 
 \bibitem{deMouraUllrich2021}
 L. de Moura and S. Ullrich, \emph{The Lean 4 Theorem Prover and Programming Language}, in CADE 28, LNCS 12699, Springer, 2021, pp.~625--635.
 
+\bibitem{Wright2024}
+T. Wright, \emph{Carmichael numbers and least common multiples of $p - 1$}, arXiv:2409.16397v2 (Oct.~2024).
+
 \bibitem{Larsen2025}
 D. Larsen, \emph{Carmichael Numbers in All Possible Arithmetic Progressions}, arXiv:2504.09056v2 (2025).
 
 \bibitem{ShallueWebster2026}
 A. Shallue and J. Webster, \emph{Algorithms for Carmichael numbers}, arXiv:2506.09903v3 (2025--2026).
+
+\bibitem{Wright2026}
+T. Wright, \emph{$(a,a)$-Carmichael numbers and greatest common divisors of $p - a$}, Integers \textbf{26} (2026), Paper \#A123 (arXiv:2607.02738).
 
 \bibitem{Su2026}
 M. Su, \emph{Formalization of Carmichael Numbers and 561 in Lean 4}, Zenodo (Sep.~10, 2026), DOI: \href{https://doi.org/10.5281/zenodo.22683622}{10.5281/zenodo.22683622}.
