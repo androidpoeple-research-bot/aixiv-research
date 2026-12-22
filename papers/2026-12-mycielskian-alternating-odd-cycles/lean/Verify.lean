@@ -1,5 +1,5 @@
 /-
-  Verify.lean — Axiom & interface verification for MycielskianAlternating.
+  Verify.lean: Pure-kernel axiom audit for all 20 exported theorems and cycle witnesses.
 -/
 import Statement
 import MycielskianAlternating
@@ -12,7 +12,12 @@ import MycielskianAlternating
 #print axioms MycielskianAlternating.mono_apex_iff
 #print axioms MycielskianAlternating.no_mono_apex_of_ge
 #print axioms MycielskianAlternating.oddGirth_ge_min
+#print axioms MycielskianAlternating.level0OddCycle
+#print axioms MycielskianAlternating.apexOddCycle
+#print axioms MycielskianAlternating.clockwise_mono_prefix_bound
 #print axioms MycielskianAlternating.outside_wedge_closed_upward
+#print axioms MycielskianAlternating.ascLeg_total_le_one
+#print axioms MycielskianAlternating.ascLeg_from_zero_eq_zero
 #print axioms MycielskianAlternating.nonapex_shortest_mono_eq_one
 #print axioms MycielskianAlternating.apex_shortest_mono_eq_one
 #print axioms MycielskianAlternating.shortest_odd_cycle_mono_eq_one

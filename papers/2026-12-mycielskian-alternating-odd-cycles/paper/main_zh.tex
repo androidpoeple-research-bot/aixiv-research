@@ -38,12 +38,12 @@
 \maketitle
 
 \begin{abstract}
-本文对 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 提出的公开问题~4 给出完整、构造性且经机器形式化验证的肯定解答：对任意整数 $r \ge 1$ 与 $k \ge 1$，$r$ 层广义 Mycielski 图 $\MrC$ 均存在显式定向 $D_{r,k}$，使得图中每一条最短奇圈都是交替圈。该定向由闭式\textbf{普适楔形二染色} $\chi_{r,k} : V(\MrC) \to \{0,1\}$ 诱导：在楔形区域 $i \le v \le 2k-i$ 内赋色 $v \bmod 2$，楔形外赋色 $i \bmod 2$，顶点（apex）$\omega$ 赋色 $r \bmod 2$。我们精确刻画了 $\chi_{r,k}$ 的全部单色边集合 $E_M$，证明了 $\MrC$ 的奇围长等于 $\min(2k+1, 2r+1)$，并证明 $\MrC$ 中每一条最短奇圈在 $\chi_{r,k}$ 下\textbf{恰有一条单色边}：对于不经过顶点的 $(2k+1)$-圈，通过提升圈坐标上的双阈值单调势函数完成证明；对于经过顶点的 $(2r+1)$-圈，通过两条上升支路上的楔形外上闭不变性与接缝支路零单色引理完成证明。将所有双色边由色 $0$ 指向色 $1$、单色边任意定向，即得使所有最短奇圈交替的定向。涵盖全部 $r,k \ge 1$ 的完整证明已在纯内核 Lean~4.37.1 中机器验证（仅依赖 \texttt{Init}，零 \texttt{sorry}，零 \texttt{native\_decide}，15 条公理审计定理），并由独立的零浮点、零 \texttt{unsafe} Rust 验证器对 $42$ 组穷举参数共 $35{,}120$ 条最短奇圈、$72$ 组大参数（$r \in [8,15], k \in [7,15]$）及 $6/6$ 负向篡改测试进行了独立核验。
+本文对 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 提出的公开问题~4 给出完整、构造性且经机器形式化验证的肯定解答：对任意整数 $r \ge 1$ 与 $k \ge 1$，$r$ 层广义 Mycielski 图 $\MrC$ 均存在显式定向 $D_{r,k}$，使得图中每一条最短奇圈都是交替圈。该定向由闭式\textbf{普适楔形二染色} $\chi_{r,k} : V(\MrC) \to \{0,1\}$ 诱导：在楔形区域 $i \le v \le 2k-i$ 内赋色 $v \bmod 2$，楔形外赋色 $i \bmod 2$，顶点（apex）$\omega$ 赋色 $r \bmod 2$。我们精确刻画了 $\chi_{r,k}$ 的全部单色边集合 $E_M$，证明了 $\MrC$ 的奇围长等于 $\min(2k+1, 2r+1)$，并证明 $\MrC$ 中每一条最短奇圈在 $\chi_{r,k}$ 下\textbf{恰有一条单色边}：对于不经过顶点的 $(2k+1)$-圈，通过提升圈坐标上的双阈值单调势函数完成证明；对于经过顶点的 $(2r+1)$-圈，通过两条上升支路上的楔形外上闭不变性与接缝支路零单色引理完成证明。将所有双色边由色 $0$ 指向色 $1$、单色边任意定向，即得使所有最短奇圈交替的定向。涵盖全部 $r,k \ge 1$ 的完整证明已在纯内核 Lean~4.37.1 中机器验证（仅依赖 \texttt{Init}，零 \texttt{sorry}，零 \texttt{native\_decide}，20 条公理审计定理与圈构造见证），并由独立的零浮点、零 \texttt{unsafe} Rust 验证器对 $42$ 组穷举参数共 $35{,}120$ 条最短奇圈、$72$ 组大参数（$r \in [8,15], k \in [7,15]$）及 $6/6$ 负向篡改测试进行了独立核验。
 \end{abstract}
 
 \section{引言}
 
-图 $G$ 的一个定向 $D$ 使奇圈 $C$ 成为\textbf{交替圈}（alternating odd cycle），是指沿 $C$ 行走时相邻边的方向交替反转，仅在一个顶点处出现同向连接（等价地，$C$ 不含长度为 $3$ 的有向路径，或沿 $C$ 恰有一个顶点的入度与出度均为 $1$，其余顶点均为局部源点或汇点）。交替奇圈在拓扑组合学、有向局部色数与 Kneser 型图研究中起核心作用~\cite{Lovasz1978,ErdosFurediHajnal1986,SimonyiTardos2011}。
+图 $G$ 的一个定向 $D$ 使奇圈 $C$ 成为\textbf{交替圈}（alternating odd cycle），是指沿 $C$ 除唯一一个顶点外其余所有顶点均为局部源点或局部汇点（等价地，沿 $C$ 恰有一个顶点的入度与出度均为 $1$，其余顶点入度为 $2$ 或出度为 $2$；等价地，$C$ 上恰有 $L-1$ 次方向反转）。交替奇圈在拓扑组合学、有向局部色数与 Kneser 型图研究中起核心作用~\cite{Lovasz1978,ErdosFurediHajnal1986,SimonyiTardos2011}。
 
 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 系统研究了哪些图存在使全部最短奇圈交替的定向。他们利用 Gr\"otzsch 图 $M_2(C_5)$ 嵌入 Clebsch 图的结构证明了 $M_2(C_5)$ 满足该性质~\cite[Corollary~18]{AlmasiSimonyi2025}，并在第~5 节对全体双参数广义 Mycielski 奇圈图提出了公开问题~4~\cite[Section~5, Question~4]{AlmasiSimonyi2025}：
 \begin{quote}
@@ -112,6 +112,10 @@ V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
 对任意二染色 $\chi$ 与任意奇数长闭游走 $C$，其单色边数 $\mu(\chi, C)$ 必为奇数。特别地，$\mu(\chi, C) \le 2$ 蕴含 $\mu(\chi, C) = 1$。
 \end{lemma}
 
+\begin{proof}
+每条双色边在 $\Z_2$ 中翻转一次颜色，而单色边保持颜色不变。沿长度为 $L$ 的闭游走回到起点时双色边数必为偶数，故 $\mu(\chi, C) \equiv L \equiv 1 \pmod 2$。
+\end{proof}
+
 \section{单色边精确分类与奇围长}
 \label{sec:mono-girth}
 
@@ -131,8 +135,8 @@ V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
 
 \begin{proof}
 （1）第 $0$ 层所有顶点均在楔形内，色为 $v \bmod 2$，除回绕边 $\{0,2k\}$ 外相邻顶点奇偶性均相反。
-（2）考察层间边 $\{(u,i),(v,i+1)\}$。若两端均在楔形内，则不可能发生 $0$ 与 $2k$ 回绕，故 $|u-v|=1$ 必异色；若两端均在楔形外，颜色分别为 $i \bmod 2$ 与 $(i+1) \bmod 2$ 必异色；若 $(u,i) \notin W_k$ 而 $(v,i+1) \in W_k$，则与邻接条件矛盾；唯有 $(u,i) \in W_k$ 且 $(v,i+1) \notin W_k$ 时，逐一检视边界邻点即得两条单色出口边，且存在性要求 $i < k$。
-（3）$\chi_{r,k}(\omega) = r \bmod 2$。若 $(v,r-1) \notin W_k$，色为 $(r-1)\bmod 2 \neq r\bmod 2$；若在楔形内则同色当且仅当 $v \equiv r \pmod 2$。当 $r \ge k+1$ 时，楔形在 $r-1$ 层为空（$r > k+1$）或仅含 $(k,k)$（$r=k+1$，而 $k \not\equiv k+1 \pmod 2$），故无单色顶点边。
+（2）考察层间边 $\{(u,i),(v,i+1)\}$。若两端均在楔形内，则不可能发生 $0$ 与 $2k$ 回绕，故 $|u-v|=1$ 必异色；若两端均在楔形外，颜色分别为 $i \bmod 2$ 与 $(i+1) \bmod 2$ 必异色；若 $(u,i) \notin W_k$ 而 $(v,i+1) \in W_k$，则与邻接条件矛盾；唯有 $(u,i) \in W_k$ 且 $(v,i+1) \notin W_k$ 时，逐一检视边界邻点（包括 $i=0$ 时 $v \equiv i-1 \equiv 2k$ 与 $v \equiv 2k-i+1 \equiv 0 \pmod{2k+1}$ 的回绕双色边）即得两条单色出口边，且存在性要求 $i < k$。
+（3）$\chi_{r,k}(\omega) = r \bmod 2$。若 $(v,r-1) \notin W_k$，色为 $(r-1)\bmod 2 \neq r\bmod 2$；若在楔形内则同色当且仅当 $v \equiv r \pmod 2$。当 $r > k+1$ 时 $r-1 > k > 2k-(r-1)$（楔形为空），当 $r=k+1$ 时楔形仅含 $(k,k)$ 且 $k \not\equiv k+1 \pmod 2$，故无单色顶点边。
 \end{proof}
 
 \begin{proposition}[$\MrC$ 的奇围长；Lean：\texttt{oddGirth\_ge\_min}, \texttt{level0OddCycle}, \texttt{apexOddCycle}]
@@ -145,7 +149,7 @@ V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
 \end{proposition}
 
 \begin{proof}
-上界由第 $0$ 层 $(2k+1)$-圈及经过 $\omega$、第 $0$ 层边 $\{(0,0),(1,0)\}$ 的显式 $(2r+1)$-圈给出。
+上界由第 $0$ 层 $(2k+1)$-圈及经过 $\omega$、第 $0$ 层边 $\{(0,0),(1,0)\}$ 的显式 $(2r+1)$-圈（当 $r=1$ 时退化为 $\omega,(0,0),(1,0),\omega$）给出。
 下界方面：若奇闭游走 $C$ 不含 $\omega$，将每步在 $\Z_{2k+1}$ 上的位移提升为 $s_t \in \{\pm 1\}$，总绕数 $W = \sum s_t$ 满足 $W \equiv 0 \pmod{2k+1}$、$|W| \le L$ 且 $W \equiv L \equiv 1 \pmod 2$，故 $|W| \ge 2k+1$ 从而 $L \ge 2k+1$。
 若 $C$ 经过 $\omega$，定义层奇偶 $p(\omega)=r\bmod 2, p(v,i)=i\bmod 2$。层间边与顶点边均翻转 $p$，唯第 $0$ 层边保持 $p$，故奇闭游走必含至少一条第 $0$ 层边 $\{x_t, x_{t+1}\}$。令 $d(v,i) = r-i, d(\omega)=0$，每步 $d$ 至多变 $1$，由 $\omega$ 到 $x_t$ 至少 $r$ 步，跨边 $1$ 步，由 $x_{t+1}$ 返 $\omega$ 至少 $r$ 步，故 $L \ge 2r+1$。
 \end{proof}
@@ -184,6 +188,11 @@ $\MrC$ 中任意不经过 $\omega$ 的长度 $2k+1$ 闭游走 $C$ 均满足 $\mu
 （2）整条支路（含顶点边）上的单色边总数至多为 $1$。
 \end{lemma}
 
+\begin{proof}
+（1）若 $(w_i,i) \notin W_k$，则 $i \ge 1$ 且 $w_i < i$ 或 $w_i > 2k-i$。非回绕步得 $w_{i+1} \le i < i+1$ 或 $w_{i+1} \ge 2k-i > 2k-(i+1)$；回绕步 $0 \to 2k$ 或 $2k \to 0$ 因 $i+1 \ge 2$ 同样满足 $(w_{i+1}, i+1) \notin W_k$。由命题~\ref{prop:EM}(2) 该步双色。
+（2）由（1），支路一旦离开 $W_k$ 便永不重入且此后（含顶点边）不再产生单色边；留在 $W_k$ 内各步均双色。因此整条支路至多在唯一一次离开 $W_k$ 处或顶层顶点边处贡献 $1$ 条单色边。
+\end{proof}
+
 \begin{lemma}[接缝支路零单色引理；Lean：\texttt{ascLeg\_from\_zero\_eq\_zero}]
 \label{lem:seam-leg}
 任意以 $w_0 = 0$ 为起点的严格上升支路 $(w_0,0), \dots, (w_{r-1},r-1), \omega$ 含有\textbf{零条}单色边（含顶点边）。
@@ -216,14 +225,14 @@ $\MrC$ 中任意经过 $\omega$ 的长度 $2r+1$ 闭游走 $C$ 均满足 $\mu(\c
 \label{sec:verification}
 
 \subsection{纯内核 Lean 4.37.1 形式化}
-完整证明实现于 \texttt{lean/Statement.lean}、\texttt{lean/MycielskianAlternating.lean} 与 \texttt{lean/Verify.lean}，基于 Lean~4.37.1 且仅导入 \texttt{Init}（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告）。\texttt{lake build} 与 \texttt{\#print axioms} 确认全部 15 条导出定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+完整证明实现于 \texttt{lean/Statement.lean}、\texttt{lean/MycielskianAlternating.lean} 与 \texttt{lean/Verify.lean}，基于 Lean~4.37.1 且仅导入 \texttt{Init}（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告）。\texttt{lake build} 与 \texttt{\#print axioms} 确认全部 20 条导出定理与圈构造见证仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
 \subsection{零浮点、零 unsafe Rust 验证器}
 独立 Rust 验证器（\texttt{rust/verify\_mycielskian.rs}，\texttt{rustc -O --edition 2024 -D warnings}，\texttt{\#![forbid(unsafe\_code)]}，纯整数运算）完成三项核验：
 \begin{itemize}
   \item \textbf{42 组穷举核验（$1 \le r \le 7, 1 \le k \le 6$）}：验证精确奇围长、精确 $E_M$，并穷举检查全部 $35{,}120$ 条最短奇圈，单色边违例 $0$，交替违例 $0$。
   \item \textbf{72 组大参数核验（$8 \le r \le 15, 7 \le k \le 15$）}：验证精确奇围长与 $E_M$ 分类。
-  \item \textbf{6/6 负向篡改测试}：翻转楔内 $(1,0)$（$M_2(C_5)$，$9/31$ 违例）、翻转顶点 $\omega$（$12/31$ 违例）、翻转边界 $(1,1)$（$M_3(C_7)$，$51/169$ 单色违例）、反转单条双色边 $(0,0)\text{--}(1,0)$（$0/31$ 单色违例、$7/31$ 交替违例）、朴素 $v\bmod 2$ 染色（$7/31$ 单色违例）、非对称楔形偏移 $i \le v \le 2k-i-2$（$M_3(C_7)$，$19/169$ 单色违例）全部被精准捕获。
+  \item \textbf{6/6 负向篡改测试}：翻转楔内 $(1,0)$（$M_2(C_5)$，$9/31$ 单色与交替违例）、翻转顶点 $\omega$（$M_2(C_5)$，$12/31$ 单色与交替违例）、翻转边界 $(1,1)$（$M_3(C_7)$，$51/169$ 单色违例、$41/169$ 交替违例）、反转单条双色边 $(0,0)\text{--}(1,0)$（$M_2(C_5)$，$0/31$ 单色违例、$7/31$ 交替违例）、朴素 $v\bmod 2$ 染色（$M_2(C_5)$，$7/31$ 单色违例、$3/31$ 交替违例）、非对称楔形偏移 $i \le v \le 2k-i-2$（$M_3(C_7)$，$19/169$ 单色违例、$9/169$ 交替违例）全部被精准捕获。
 \end{itemize}
 
 \begin{table}[ht]
@@ -257,7 +266,7 @@ N(r,k) = \begin{cases}
   4^k + (2k+1)(4^{k-1} - 1), & r = k
 \end{cases}
 \]
-完全一致。该计数公式经 $42$ 组穷举计算核验，独立于定理~\ref{thm:main} 的 Lean 形式化证明。
+完全一致。从组合结构上看：当 $r < k$ 时，每条最短奇圈均由其第 $0$ 层边（$2k+1$ 种选法）与两条各含 $r-1$ 步的上升支路（$2^{r-1} \times 2^{r-1} = 4^{r-1}$ 种选法）唯一确定，且因第 $i \le r-1$ 层坐标差 $|u_i - v_i|$ 为奇数且不超过 $2i+1 \le 2r-1 < 2k+1$，两条支路绝不相交；当 $r > k$ 时，最短奇圈全为非顶点 $(2k+1)$-圈（$r-1 \ge k$ 保证顶层边界不产生截断），恰有 $4^k$ 条；在临界情形 $r = k$ 时，同样的奇偶距离界 $2i+1 \le 2k-1 < 2k+1$ 保证全部 $(2k+1)\cdot 4^{k-1}$ 条顶点 $(2k+1)$-圈均为简单圈，而非顶点 $(2k+1)$-圈因最高层仅为 $k-1$ 而缺失到达第 $k$ 层的 $2k+1$ 条循环移位序列 $(0,0,1,2,\dots,k-1,k,k-1,\dots,2,1)$，故 $N(k,k) = (4^k - (2k+1)) + (2k+1)\cdot 4^{k-1} = 4^k + (2k+1)(4^{k-1}-1)$。该计数公式经 $42$ 组穷举计算核验，独立于定理~\ref{thm:main} 的 Lean 形式化证明。
 \end{remark}
 
 \section{讨论与开放方向}

@@ -2,7 +2,7 @@
   "slug": "2026-12-mycielskian-alternating-odd-cycles",
   "branch": "night/2026-12-22-mycielskian-alternating-odd-cycles",
   "mode": "SINGLE_NIGHT",
-  "status": "WAVE2_DONE",
+  "status": "READY_FOR_REVIEW",
   "aixiv_auth_ready": true,
   "offload_pending": false,
   "formalization_tier": "TIER_A_INIT_STD",
@@ -13,9 +13,15 @@
     "wave1_dedup_aixiv": "PASS (almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel has no general resolution; Tomar 2026 hexagon:2612.05181v1 only checked 9 finite pairs via SAT)",
     "wave1_rust_probe": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 33 pairs / 38,768 shortest odd cycles certified, 0 bad cycles, 4/4 tamper tests caught)",
     "wave1_blind_referee": "PASS (Candidate 1 winner, SINGLE_NIGHT, D3 TIER_A_INIT_STD)",
-    "wave2_lean_tier_a": "PASS (Lean 4.37.1 Init-only, 0 errors, 0 warnings, 0 sorry, 0 native_decide, 15/15 #print axioms standard [propext, Classical.choice, Quot.sound], audit_lean_imports_and_axioms PASS)",
+    "wave2_lean_tier_a": "PASS (Lean 4.37.1 Init-only, 0 errors, 0 warnings, 0 sorry, 0 native_decide, 20/20 #print axioms standard [propext, Classical.choice, Quot.sound], audit_lean_imports_and_axioms PASS)",
     "wave2_rust_verifier": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 42 exhaustive pairs / 35,120 cycles + 72 large pairs r=8..15 k=7..15, 42/42 exact count formula matches, 6/6 tamper tests caught)",
-    "wave2_papers_preflight": "PASS (EN main.pdf 8pp via pdflatex, ZH main_zh.pdf 6pp via lualatex + babel Noto Serif CJK SC, 0 LaTeX errors, audit_paper_preflight PASS)"
+    "wave2_papers_preflight": "PASS (EN main.pdf 8pp via pdflatex, ZH main_zh.pdf 6pp via lualatex + babel Noto Serif CJK SC, 0 LaTeX errors, audit_paper_preflight PASS)",
+    "wave3_tavern_blind_audit": "PASS (D1/D2/D3/D4/E1 + Cold Arbiter CONDITIONAL_PASS_AFTER_PATCHES -> all 2 MAJOR prose fixes + 4 MINOR + 5 Verify.lean axioms + ZH parity patches applied and re-verified)",
+    "wave3_aixiv_dry_run": "PASS (aixiv publish --dry-run --no-sessions --json returned ok:true, Validation and compilation succeeded)"
   },
-  "updated_at_utc": "2026-12-22T19:14:00Z"
+  "derivative_backlog_seeds": [
+    "SEED-03A (1-mono-2-coloring separation for Almasi-Simonyi Q5)",
+    "SEED-03B (doubly iterated Mycielskians M_{r_2}(M_{r_1}(C_{2k+1})))"
+  ],
+  "updated_at_utc": "2026-12-22T19:51:00Z"
 }
