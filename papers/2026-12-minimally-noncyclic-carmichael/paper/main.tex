@@ -18,7 +18,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 6, Parity Locks, Polynomial Family No-Go, and Pure-Kernel Lean 4 Verification},
+  pdftitle={Minimally Non-Cyclic Carmichael Numbers: Complete Classification for k <= 6, Parity Locks, and Pure-Kernel Lean 4 Verification},
   pdfauthor={MingKai Su}
 }
 
@@ -37,7 +37,7 @@
 
 \title{Minimally Non-Cyclic Carmichael Numbers:\\
 Complete Classification for $k \le 6$, Parity Locks,\\
-Polynomial Family No-Go, and Pure-Kernel Lean 4 Verification}
+and Pure-Kernel Lean 4 Verification}
 
 \author{MingKai Su\\
 \small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
@@ -53,7 +53,7 @@ Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree c
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix gap $m D_r \ge 2^{k-1-r} P_r + 1$, and a linear terminal identity that eliminates $d_k$ without search, we prove both fixed-$k$ finiteness (even without primality) and an unconditional \emph{Asymptotic / Polynomial Family No-Go Theorem}: no fixed prefix $p_1,\dots,p_r$ combined with $k-r \ge 1$ uniformly growing sequences (in particular, no Dickson/Schinzel/Chernick polynomial family of any degree) can produce infinitely many solutions. We establish modular parity locks for both parities of $k$: an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock} collapsing $k = 4$ Carmichael emptiness to a zero-search algebraic proof and $k = 6$ to $d_1 \in \{1, 5, 11\}$, and an all-odd-$k$ \emph{Mod-8, Mod-3, and Mod-12 Parity Lock} showing that all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$. At $k = 7$, this odd-$k$ lock unconditionally rules out all $d_1 \ge 11$, collapses $d_1 = 5$ to $m = 73$ (certified empty across $3{,}192{,}596$ nodes), and collapses $d_1 = 1$ to $m \in \{97, 109\}$ (with $m = 109$ certified empty across $6{,}851$ nodes, leaving $(d_1, m) = (1, 97)$ as the sole open boundary-margin point in the all-odd, $3 \nmid D$ subfamily). Overall, for $k \le 6$, the only minimally non-cyclic Carmichael numbers are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$. For the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, we exhaustively classify $k \le 5$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, $k = 4$ has exactly two solutions ($30{,}222{,}023$ and $193{,}849{,}487$), and $k = 5$ has zero solutions ($157{,}876$ nodes). All $30$ core algebraic, parity-lock, polynomial no-go, $k \le 4$ classification/emptiness, $k = 7$ collapse, and witness theorems are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, \texttt{Statement.lean}/\texttt{Verify.lean} separation); $k = 5, 6$, $k = 7$ mod-12 branches, $k \le 5$ Lucas--Carmichael classification, and negative tamper tests are certified by standalone zero-float Rust verifiers.
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict integer prefix gap $m D_r \ge 2^{k-1-r} P_r + 1$, and a linear terminal identity that eliminates $d_k$ without search, we prove fixed-$k$ finiteness (even without primality) and record as an immediate corollary that no fixed prefix combined with $k-r \ge 1$ uniformly growing sequences (in particular, no Dickson/Schinzel/Chernick polynomial family of any degree) can produce infinitely many solutions. We establish modular parity locks for both parities of $k$: an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock} collapsing $k = 4$ Carmichael emptiness to a zero-search algebraic proof and $k = 6$ to $d_1 \in \{1, 5, 11\}$, and an all-odd-$k$ \emph{Mod-8, Mod-3, and Mod-12 Parity Lock} showing that all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$. Within the $k = 7$ all-odd, $3 \nmid D$ subfamily (leaving the remaining general $k = 7$ branches open), this lock rules out all $d_1 \ge 11$, collapses $d_1 = 5$ to $m = 73$ (certified empty across $3{,}192{,}596$ nodes), and collapses $d_1 = 1$ to $m \in \{97, 109\}$ (with $m = 109$ certified empty across $6{,}851$ nodes, leaving $(d_1, m) = (1, 97)$ as the sole open boundary-margin point in that subfamily). Overall, for $k \le 6$, the only minimally non-cyclic Carmichael numbers are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$. For the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, we exhaustively classify $k \le 5$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, $k = 4$ has exactly two solutions ($30{,}222{,}023$ and $193{,}849{,}487$), and $k = 5$ has zero solutions ($157{,}876$ nodes). All $30$ core algebraic, parity-lock, polynomial no-go, $k \le 4$ classification/emptiness, $k = 7$ collapse, and witness theorems are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, \texttt{Statement.lean}/\texttt{Verify.lean} separation); $k = 5, 6$, $k = 7$ mod-12 branches, $k \le 5$ Lucas--Carmichael classification, and negative tamper tests are certified by standalone zero-float Rust verifiers.
 \end{abstract}
 
 \section{Introduction}
@@ -76,7 +76,7 @@ For an odd squarefree integer $n = p_1 \cdots p_k$ with $k = \omega(n) \ge 2$ an
 We say that $n$ is \emph{minimally non-cyclic} if $\delta(n) = 1$, i.e., if $\gcd(d_i, d_j) = 1$ for all $1 \le i < j \le k$.
 \end{definition}
 
-Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the two smallest \emph{minimally non-cyclic} Carmichael numbers, $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$), are minimally non-cyclic, whereas the second Carmichael number $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and the Hardy--Ramanujan number $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
+Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the smallest Carmichael number $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and the sixth $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$) are minimally non-cyclic, whereas the intermediate Carmichael numbers $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
 
 In the existing literature, Israel~\cite{Israel2015} introduced OEIS sequence A263350, defined as the maximum of $\gcd((p-1)/2, (q-1)/2)$ over distinct prime factors $p, q$ of the $n$-th Carmichael number $C_n$ (so $\mathrm{A263350}(n) = 1$ is equivalent to $\delta(C_n) = 1$), and recorded numerically that for $n \le 246{,}683$ (covering $C_n \le 10^{16}$) only $n = 1$ ($561$) and $n = 6$ ($6601$) satisfy $\mathrm{A263350}(n) = 1$, without structural proofs or fixed-$k$ classification. By contrast, Wright~\cite{Wright2024,Wright2026} studied the \emph{global} greatest common divisor $K = \gcd(p_1 - 1, \dots, p_k - 1)$ and proved, assuming a strong conjecture on the least prime in an arithmetic progression, that infinitely many Carmichael numbers satisfy $K = 2$ (extending the result to $(a,a)$-Carmichael numbers in \cite{Wright2026}, including the dual Lucas--Carmichael setting $a = -1$). This highlights a sharp structural contrast: the \emph{global} condition $\gcd(p_1 - 1, \dots, p_k - 1) = 2$ is expected to hold infinitely often, whereas the \emph{pairwise} condition $\gcd(p_i - 1, p_j - 1) = 2$ for all $i \ne j$ ($\delta(n) = 1$) appears to admit only $561$ and $6601$.
 
@@ -254,7 +254,7 @@ By Lemma~\ref{lem:mono}, once \eqref{eq:bb} fails for $d_{j+1} = a$, it fails fo
 \begin{itemize}
 \item \textbf{Theorem~\ref{thm:k3} ($k = 3$).} Here $m \ge 5$ and \eqref{eq:bb} forces $d_1 \le 5$. Checking pairwise coprimality, integrality of $d_3$ from \eqref{eq:terminal}, $d_3 > d_2$, and primality of $2d_i+1$ yields exactly $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8), m = 7$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20), m = 5$). Both directions are machine-checked in Lean~4 (\texttt{k3\_carmichael\_classification}, \texttt{witness\_561}, \texttt{witness\_6601}).
 \item \textbf{Theorem~\ref{thm:k4} ($k = 4$, primality-free).} Here $m \ge 9$ and \eqref{eq:bb} forces $d_1 \le 15$. Across all $3{,}145$ coprime $d_3$-nodes, no integer solution exists even without primality testing (\texttt{k4\_primality\_free\_empty} in Lean~4).
-\item \textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).} With primality enforced via deterministic $12$-base Miller--Rabin (exact for $n < 3.317 \times 10^{24}$), the zero-float Rust verifier traverses all branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes and finding zero solutions.
+\item \textbf{Theorem~\ref{thm:k5} ($k = 5$, Carmichael).} With primality enforced on each candidate prime factor $p_i$ via deterministic $12$-base Miller--Rabin (exact for $p_i < 3.317 \times 10^{24}$; the largest tested $p_i$ at $k = 5$ is $539{,}663{,}761{,}469$), the zero-float Rust verifier traverses all branches with $d_1 \le 39$ and $m \ge 17$, inspecting $422{,}673$ prime $d_4$-nodes and finding zero solutions.
 \end{itemize}
 
 \subsection{All-Even-$k$ Parity Lock, Zero-Search $k = 4$, and $k = 6$ Emptiness}
@@ -270,7 +270,7 @@ Let $P = \prod_{i=1}^k (2d_i + 1)$ and $D = \prod_{i=1}^k d_i$ with $P - 1 = 2mD
 \end{proof}
 
 \paragraph{Zero-search $k = 4$ proof.}
-For $k = 4$ with prime $2d_i+1$, Theorem~\ref{thm:parity-lock} eliminates the $3{,}145$-node tree completely: $d_1 > 1$ forces $m \ge 12$ while $P/D < 19.36 < 24$; $d_1 = 1$ forces $m \ge 14$, $d_2 = 5$, $m = 14$, $d_3 = 11$, and $11d_4 = 379$, impossible (formalized as \texttt{k4\_carmichael\_empty\_zero\_search} in \texttt{lean/ParityLock.lean}).
+For $k = 4$ with prime $2d_i+1$, Theorem~\ref{thm:parity-lock} eliminates the $3{,}145$-node tree completely: if $d_1 > 1$, then $m \ge 12$ while the minimum tuple $(5,11,17,23)$ satisfies $P = 416{,}185 < 516{,}120 = 24D$ (equivalently $P/D = 329/17 < 24$); if $d_1 = 1$, then $m \equiv 2 \pmod{6}$ and $m > 2^2 \cdot 3 = 12$ force $m \ge 14$, after which $d_2 \ge 11$ gives $P = 113{,}505 < 120{,}428 = 28D$ (forcing $d_2 = 5$), $m \ge 20$ gives $P = 26{,}565 < 37{,}400 = 40D$ (forcing $m = 14$), $d_3 \ge 17$ gives $P = 54{,}285 < 54{,}740 = 28D$ (forcing $d_3 = 11$), and \eqref{eq:terminal} yields $22d_4 = 758$, i.e., $11d_4 = 379$, impossible since $379 = 11 \cdot 34 + 5$ (formalized as \texttt{k4\_carmichael\_empty\_zero\_search} in \texttt{lean/ParityLock.lean}).
 
 \paragraph{Theorem~\ref{thm:k6} ($k = 6$, Carmichael).}
 For $k = 6$, Theorem~\ref{thm:parity-lock} collapses $d_1 > 1$ to $m = 36, d_1 \in \{5, 11\}$ and $d_1 = 1$ to $m \in \{50, 56\}$. Running \texttt{rust/verify\_k6\_parity\_lock.rs} visits $3{,}942{,}982$ prime nodes ($d_1=1$: $1, 1, 3{,}046, 45$ for $m=38,44,50,56$; $d_1=5, m=36$: $3{,}939{,}884$; $d_1=11, m=36$: $5$) with zero solutions, and $1{,}970{,}668{,}299$ mod-6-locked nodes without primality filtering with zero solutions.
@@ -292,7 +292,7 @@ Hence $D \equiv 3^c \pmod{4}$ and $P \equiv 3^{k-c} \cdot (-1)^c \equiv 3^{k-c} 
 
 \emph{3-adic and Mod-12 locks.} If $d_i \equiv 2 \pmod{3}$ for all $i$, then $2d_i+1 \equiv 2 \pmod{3}$, so for odd $k$ we have $P \equiv 2^k \equiv 2 \pmod{3}$, $P - 1 \equiv 1 \pmod{3}$, and $2D \equiv 2 \cdot 2^k \equiv 1 \pmod{3}$, forcing $m \equiv 1 \pmod{3}$. If $d_1 = 1$ and $d_i \equiv 2 \pmod{3}$ for $i \ge 2$, then $3 \mid P$ gives $P - 1 \equiv 2 \pmod{3}$ while $D \equiv 2^{k-1} \equiv 1 \pmod{3}$ gives $2D \equiv 2 \pmod{3}$, again forcing $m \equiv 1 \pmod{3}$. Combining with Case~(A) gives $m \equiv 1 \pmod{12}$.
 
-\emph{$k = 7$ collapse.} Since $m > 2^6 = 64$ and $m \equiv 1 \pmod{12}$, we have $m \ge 73$. Every $d_i > 1$ that is odd with $d_i \equiv 2 \pmod{3}$ satisfies $d_i \equiv 5 \pmod{6}$. For $d_1 \ge 17$, the minimum $7$-tuple $(17,23,29,35,41,47,53)$ has $P/(2D) \approx 71.72 < 73$ (primality-free contradiction). For $d_1 \ge 11$ with $2d_2+1$ prime, $d_2 = 17$ is ruled out since $35 = 5 \cdot 7$ is composite, so $d_2 \ge 23$ and $(11,23,29,35,41,47,53)$ has $P/(2D) \approx 72.84 < 73$, contradiction. For $d_1 = 5$, $(5,11,17,23,29,35,41)$ has $P/(2D) \approx 80.85 < 85$, forcing $m = 73$. For $d_1 = 1$, Lemma~\ref{lem:prefix}(a) with $r = 1, P_1 = 3, D_1 = 1$ gives $m > 2^5 \cdot 3 = 96$, while $(1,5,11,17,23,29,35)$ gives $P/(2D) \approx 119.81 < 121$; combined with $m \equiv 1 \pmod{12}$, this forces $m \in \{97, 109\}$.
+\emph{$k = 7$ collapse.} Since $m > 2^6 = 64$ and $m \equiv 1 \pmod{12}$, we have $m \ge 73$. Every $d_i > 1$ that is odd with $d_i \equiv 2 \pmod{3}$ satisfies $d_i \equiv 5 \pmod{6}$. For $d_1 \ge 17$, the minimum $7$-tuple $(17,23,29,35,41,47,53)$ satisfies the exact inequality $P = 5{,}813{,}822{,}093{,}975 < 5{,}917{,}704{,}019{,}990 = 146D$ (reduced ratio $P/(2D) = 3{,}534{,}238{,}355/49{,}279{,}294 < 73$, primality-free contradiction). For $d_1 \ge 11$ with $2d_2+1$ prime, $d_2 = 17$ is ruled out since $35 = 5 \cdot 7$ is composite, so $d_2 \ge 23$ and $(11,23,29,35,41,47,53)$ satisfies $P = 3{,}820{,}511{,}661{,}755 < 3{,}829{,}102{,}601{,}170 = 146D$ ($P/(2D) = 706{,}847{,}671/9{,}704{,}618 < 73$), contradiction. For $d_1 = 5$, $(5,11,17,23,29,35,41)$ satisfies $P = 144{,}702{,}114{,}095 < 152{,}138{,}197{,}750 = 170D$ ($P/(2D) = 16{,}341{,}289/202{,}130 < 85$), forcing $m = 73$. For $d_1 = 1$, Lemma~\ref{lem:prefix}(a) with $r = 1, P_1 = 3, D_1 = 1$ gives $m > 2^5 \cdot 3 = 96$, while $(1,5,11,17,23,29,35)$ satisfies $P = 5{,}230{,}196{,}895 < 5{,}282{,}273{,}150 = 242D$ ($P/(2D) = 590{,}649/4{,}930 < 121$); combined with $m \equiv 1 \pmod{12}$, this forces $m \in \{97, 109\}$.
 \end{proof}
 
 All modular locks and $k = 7$ collapse bounds in Theorem~\ref{thm:odd-lock} are machine-checked in \texttt{lean/OddParityLock.lean}. Running the zero-float Rust verifier \texttt{rust/verify\_k7\_mod12\_lock.rs} (exact \texttt{U256} upper bounds, $7/7$ negative tamper tests) yields Table~\ref{tab:k7}.
@@ -365,8 +365,11 @@ Negative tamper tests & Rust verifiers & $4/4$ ($k \le 5$), $7/7$ ($k = 7$ mod-1
 \paragraph{Lean~4 audit.}
 The Lake package under \texttt{lean/} (\texttt{Statement.lean}, \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}, \texttt{ParityLock.lean}, \texttt{PolynomialNoGo.lean}, \texttt{OddParityLock.lean}, \texttt{Verify.lean}) imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and builds cleanly via \texttt{lake build} ($25$ jobs) in Lean~4.37.1. All $30$ audited theorems in \texttt{Verify.lean} depend solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
-\paragraph{Rust audit.}
-All four verifiers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6\_parity\_lock.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, \texttt{verify\_lucas\_carmichael\_sibling.rs}) enforce \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, overflow-checked integer / \texttt{U256} operations, explicit assertion of the deterministic $12$-base Miller--Rabin ceiling ($n < 3.317 \times 10^{24}$), and zero-warning compilation under \texttt{rustc -O --edition 2024 -D warnings}.
+\paragraph{Rust audit and environment.}
+All four verifiers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6\_parity\_lock.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, \texttt{verify\_lucas\_carmichael\_sibling.rs}) enforce \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, overflow-checked integer / \texttt{U256} operations, and zero-warning compilation under \texttt{rustc 1.100.1} (\texttt{-O --edition 2024 -D warnings}) on an Intel Xeon 6985P-C Linux host (2 vCPUs). In \texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, and \texttt{verify\_lucas\_carmichael\_sibling.rs}, the deterministic $12$-base Miller--Rabin test is applied solely to each individual candidate prime factor $p_i$ (never to the composite product $n$) with a runtime assertion $p_i < 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981 \approx 3.317 \times 10^{24}$; \texttt{verify\_k6\_parity\_lock.rs} uses exact $6k \pm 1$ trial division with overflow-checked squaring.
+
+\paragraph{Independent Python cross-verification.}
+Because negative tamper tests only confirm that injected perturbations are caught and cannot by themselves rule out subtle boundary bugs (such as \texttt{<=} vs.\ \texttt{<}) in branch-and-bound logic, we wrote a completely independent zero-float Python~3 cross-verifier (\texttt{scripts/cross\_verify\_subtrees.py}, using exact arbitrary-precision \texttt{int} arithmetic) from scratch. Across all eight feasible subtrees ($k = 3$ Carmichael, $k = 4$ primality-free, $k = 5$ Carmichael, $k = 6$ parity-locked $d_1 \in \{1, 11\}$, $k = 7$ mod-12 $(d_1, m) = (1, 109)$, and $a = -1$ Lucas--Carmichael $k = 3, 4$), it reproduces the exact solution sets in $3.3\,\mathrm{s}$ total with every tested $p_i$ well below $3.317 \times 10^{24}$ (maximum $p_i = 539{,}663{,}761{,}469$ at $k = 5$).
 
 {\sloppy All source files and verification scripts are archived at \url{\RepoURL}.\par}
 
@@ -391,6 +394,42 @@ In parallel, one may ask whether the minimum reduced non-cyclicity defect diverg
 \]
 \end{conjecture}
 Note that Conjecture~\ref{conj:asymp} is \emph{logically incomparable} with Conjecture~\ref{conj:main} rather than strictly weaker: Conjecture~\ref{conj:main} only asserts $\min_{\omega(n)=k} \delta(n) \ge 2$ for $k \ge 4$ and permits $\min \delta(n)$ to remain bounded by a constant $C \ge 2$ for infinitely many $k$, whereas Conjecture~\ref{conj:asymp} rules out every bounded defect $\delta(n) \le C$ for sufficiently large $k$ while leaving finitely many intermediate $k$ unclassified. Both Conjecture~\ref{conj:main} and Conjecture~\ref{conj:asymp} imply the Finiteness Conjecture above, and resolving any of them requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond fixed-$k$ branch-and-bound and modular parity locks.
+
+
+\subsection{Heuristic Analysis}
+
+Although the classification theorems above are unconditional and fixed-$k$ finiteness (Theorem~\ref{thm:finiteness}(2)) holds without primality, no known method proves that only finitely many minimally non-cyclic Carmichael numbers exist across all $k$. The following probabilistic heuristic explains---without claiming rigor---why solutions with $\delta(n) = 1$ appear to die out rapidly as $k$ grows, and why the global condition $K = 2$ behaves completely differently.
+
+\paragraph{Pairwise coprimality density decay.}
+Model $d_1, \dots, d_k$ as independent random integers (ignoring the slight correlation induced by the primality of $2d_i+1$ and the divisibility constraint $P - 1 = 2mD$). At each odd prime $q \ge 3$, pairwise coprimality requires that at most one $d_i$ be divisible by $q$, an event of probability
+\[
+f_k(q) = \left(1 - \frac{1}{q}\right)^k + \frac{k}{q}\left(1 - \frac{1}{q}\right)^{k-1}
+       = \left(1 - \frac{1}{q}\right)^{k-1}\left(1 + \frac{k-1}{q}\right).
+\]
+(The prime $q = 2$ is handled separately by the parity locks of Theorems~\ref{thm:parity-lock} and~\ref{thm:odd-lock}, which eliminate even $d_i$ completely for even $k$ and allow at most one even $d_i$ for odd $k$.) The $q = 3$ factor alone decays exponentially as $(2/3)^k(1 + k/2)$, and smaller odd primes compound the suppression: truncating the Euler product $C_k = \prod_{3 \le q \le 10^5} f_k(q)$ over the $9{,}591$ odd primes up to $10^5$ (with relative tail error bounded by $\binom{k}{2}/10^5 < 5 \times 10^{-4}$ since $\ln f_k(q) \sim -\binom{k}{2}/q^2$) gives
+\[
+C_3 \approx 0.5735,\quad
+C_4 \approx 0.3676,\quad
+C_5 \approx 0.2183,\quad
+C_6 \approx 0.1218,\quad
+C_7 \approx 0.0646,\quad
+C_{10} \approx 0.00752.
+\]
+More generally, for fixed $q \ll k$ we have $f_k(q) \approx (k/q) e^{-k/q}$; summing over primes $q \le k$ via the prime number theorem yields super-exponential decay in $k$ (of rough magnitude $\ln C_k \asymp -k/\log k$ from small primes alone, before accounting for primality and terminal divisibility). Note that this heuristic assumes independence across $d_1, \dots, d_k$ and does not model arithmetic amplification from Sylvester-type small-$d_i$ prefixes.
+
+\paragraph{Multiplier rigidity and terminal divisibility.}
+Rewriting $P - 1 = 2mD$ as
+\[
+2m = \prod_{i=1}^k \left(2 + \frac{1}{d_i}\right) - \frac{1}{D}
+\]
+shows that $m > 2^{k-1}$ always holds and tightly pins $m$ to a narrow multiple of $2^{k-1}$ (once the smallest factors are moderate, $\prod_{i=1}^k (1 + 1/(2d_i)) < 3/2$ confines $m$ to $(2^{k-1}, \frac{3}{2}\cdot 2^{k-1})$, though $d_1 = 1$ permits modest overshoot such as $m = 7 > 6$ for $561$ and the open $k = 7$ branch $m = 97 > 96$). Once $m$ and the prefix $(d_1, \dots, d_{k-1})$ are chosen, the terminal identity~\eqref{eq:terminal},
+\[
+d_k = \frac{P_{k-1} - 1}{2m D_{k-1} - 2 P_{k-1}},
+\]
+leaves no remaining degree of freedom. A candidate tuple succeeds only if three stringent events occur simultaneously: (i) exact divisibility $(2m D_{k-1} - 2 P_{k-1}) \mid (P_{k-1} - 1)$, (ii) pairwise coprimality $\gcd(d_k, D_{k-1}) = 1$ (and $d_k > d_{k-1}$), and (iii) primality of $p_k = 2d_k + 1$, which under a Cram\'er-type heuristic holds with probability $\sim 1/\log(2d_k + 1)$ (adjusted by local congruence factors modulo small primes). In particular, the tightest near-misses---where $m D_{k-1} - P_{k-1}$ is very small---generate double-exponentially large $d_k$, driving $1/\log(2d_k + 1)$ toward zero faster than the number of prefix choices grows.
+
+\paragraph{Structural contrast with Wright's global $K = 2$.}
+This also clarifies why our heuristic does not contradict Wright's conditional infinitude results~\cite{Wright2024,Wright2026} for Carmichael numbers with \emph{global} greatest common divisor $K = \gcd(p_1 - 1, \dots, p_k - 1) = 2$. The Alford--Granville--Pomerance (AGP) subset-product construction~\cite{AGP1994} begins with a smooth modulus $L$ and selects a large pool of primes $p \equiv 1 \pmod{d}$ with $d \mid L$, so that the factors $p_i - 1$ share extensive common divisibility. To force global $K = 2$ while retaining the AGP engine, one can partition the chosen prime factors into two disjoint cliques supported on distinct smooth moduli $L_1, L_2$ with $\gcd(L_1, L_2) = 2$ (eliminating any residual shared odd prime across cliques); the overall $\gcd$ collapses to $2$, yet within each clique the subset-product density remains intact. By contrast, $\delta(n) = 1$ forbids \emph{every} odd prime $q$ from dividing more than one $d_i$. It therefore destroys all shared-divisor clique structure simultaneously, eliminating the subset-product mechanism that produces infinitely many Carmichael numbers.
 
 \begin{thebibliography}{13}
 

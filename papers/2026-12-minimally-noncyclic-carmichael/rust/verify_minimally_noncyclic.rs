@@ -58,7 +58,11 @@ fn is_prime(n: u128) -> bool {
         d /= 2;
         s += 1;
     }
-    // Deterministic Miller-Rabin bases for all n < 3.317e24
+    // Deterministic 12-base Miller-Rabin is exact for all candidate primes p_i < 3.317e24
+    assert!(
+        n < 3_317_044_064_679_887_385_961_981u128,
+        "deterministic 12-base Miller-Rabin ceiling exceeded"
+    );
     for &a in &[2u128, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37] {
         if a >= n {
             continue;

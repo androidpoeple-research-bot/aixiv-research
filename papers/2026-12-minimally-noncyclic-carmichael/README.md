@@ -1,4 +1,4 @@
-# Minimally Non-Cyclic Carmichael Numbers ($k \le 6$, Parity Locks & Polynomial No-Go)
+# Minimally Non-Cyclic Carmichael Numbers ($k \le 6$, Parity Locks & Pure-Kernel Lean 4 Verification)
 
 Complete classification of minimally non-cyclic Carmichael numbers ($\delta(n) = \varphi(n)/(2^{\omega(n)-1}\lambda(n)) = 1$) for $k \le 6$, unconditional Polynomial / Asymptotic Family No-Go Theorem, all-even-$k$ and all-odd-$k$ modular parity locks, $k = 7$ all-odd $3 \nmid D$ collapse & partial certification, complete $k \le 5$ dual Lucas–Carmichael classification, and pure-kernel Lean 4 verification.
 
@@ -21,6 +21,9 @@ Zero `Mathlib`, zero `sorry`, zero `native_decide`, 30 verified theorems dependi
 - `rust/verify_k6_parity_lock.rs`: Certifies `k=6` emptiness (`3,942,982` prime nodes; `1,970,668,299` mod-6-locked nodes with `--full`).
 - `rust/verify_k7_mod12_lock.rs`: Certifies `k=7` all-odd, $3 \nmid D$ branches `(5, 73)` (`3,192,596` nodes, `0` solutions) and `(1, 109)` (`6,851` nodes, `0` solutions), honestly flags `(1, 97)` as `OPEN (u128/U256 overflow)`, and rejects `7/7` negative tamper tests.
 - `rust/verify_lucas_carmichael_sibling.rs`: Exhaustively classifies $a = -1$ Lucas–Carmichael for $k \le 5$ (`k=3`: `[2015]`, `k=4`: `[30222023, 193849487]`, `k=5`: empty across `157,876` nodes), and rejects `9/9` negative tamper tests.
+
+### Independent Zero-Float Python Cross-Verifier (`scripts/cross_verify_subtrees.py`)
+- Independently written from scratch in pure Python 3 (exact arbitrary-precision `int`, zero floats, runtime assertion $p_i < 3.317 \times 10^{24}$). Reproduces all 8 feasible subtrees (`k=3`, `k=4` primality-free, `k=5`, `k=6` parity-locked $d_1 \in \{1, 11\}$, `k=7` mod-12 $(1, 109)$, and $a = -1$ Lucas–Carmichael `k=3, 4`) in `3.3 s` total.
 
 ## Reproduction
 

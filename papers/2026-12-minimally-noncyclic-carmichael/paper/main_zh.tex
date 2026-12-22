@@ -19,7 +19,7 @@
   linkcolor=blue,
   citecolor=blue,
   urlcolor=blue,
-  pdftitle={极小非循环 Carmichael 数：k <= 6 完全分类、奇偶锁定、多项式族无解与纯内核 Lean 4 验证},
+  pdftitle={极小非循环 Carmichael 数：k <= 6 完全分类、奇偶锁定与纯内核 Lean 4 验证},
   pdfauthor={苏铭楷 (MingKai Su)}
 }
 
@@ -37,8 +37,7 @@
 \newcommand{\RepoURL}{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael}
 
 \title{极小非循环 Carmichael 数：\\
-$k \le 6$ 完全分类、奇偶锁定、\\
-多项式族无解与纯内核 Lean 4 验证}
+$k \le 6$ 完全分类、奇偶锁定与纯内核 Lean 4 验证}
 
 \author{苏铭楷（MingKai Su）\\
 \small ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}}
@@ -54,7 +53,7 @@ $k \le 6$ 完全分类、奇偶锁定、\\
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格整数前缀间隔 $m D_r \ge 2^{k-1-r} P_r + 1$ 以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明了固定 $k$ 有限性（不依赖素性）与无条件的\emph{渐近/多项式族无解定理}：任意固定前 $r$ 个奇素数与 $k-r \ge 1$ 个一致发散序列（特别地，任意次数的 Dickson/Schinzel/Chernick 多项式族）均不可能给出无穷多个解。我们进一步建立了覆盖全部奇偶性的模锁定定理：全偶数 $k$ \emph{模 4 与模 3 奇偶锁定定理}将 $k = 4$ 坍缩为零搜索代数证明、将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$；全奇数 $k$ \emph{模 8、模 3 与模 12 奇偶锁定定理}证明全奇且 $3 \nmid D$ 必迫使 $m \equiv 1 \pmod{12}$。在 $k = 7$ 处，该奇数锁无条件排除一切 $d_1 \ge 11$，将 $d_1 = 5$ 唯一锁死至 $m = 73$（零浮点 Rust 检验 $3{,}192{,}596$ 个节点为零解），并将 $d_1 = 1$ 收紧至 $m \in \{97, 109\}$（其中 $m = 109$ 经 $6{,}851$ 个节点认证为空，使 $(d_1, m) = (1, 97)$ 成为全奇且 $3 \nmid D$ 子族的唯一开放单点）。综上，在 $k \le 6$ 范围内仅存 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 两组极小非循环 Carmichael 数。作为对比，对偶的 Lucas--Carmichael 情形（$e_i = (p_i+1)/2$ 两两互素）在 $k \le 5$ 完成穷举分类：$k = 3$ 仅有 $2015$，$k = 4$ 恰有两组解（$30{,}222{,}023$ 与 $193{,}849{,}487$），$k = 5$ 为空（$157{,}876$ 节点）。全部 $30$ 条核心代数、奇偶锁定、多项式族无解、$k \le 4$ 分类/空集、$k = 7$ 坍缩与见证解定理均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，\texttt{Statement.lean}/\texttt{Verify.lean} 分离）中完成机器检验；$k = 5, 6$、$k = 7$ 模 12 分支、$k \le 5$ Lucas--Carmichael 分类及负向篡改测试由独立零浮点 Rust 验证器认证。
+并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格整数前缀间隔 $m D_r \ge 2^{k-1-r} P_r + 1$ 以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明了固定 $k$ 有限性（不依赖素性），并作为直接推论排除了任意固定前缀搭配 $k-r \ge 1$ 个一致发散序列（特别地，任意次数的 Dickson/Schinzel/Chernick 多项式族）产生无穷多解的可能。我们进一步建立了覆盖全部奇偶性的模锁定定理：全偶数 $k$ \emph{模 4 与模 3 奇偶锁定定理}将 $k = 4$ 坍缩为零搜索代数证明、将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$；全奇数 $k$ \emph{模 8、模 3 与模 12 奇偶锁定定理}证明全奇且 $3 \nmid D$ 必迫使 $m \equiv 1 \pmod{12}$。在 $k = 7$ 的全奇且 $3 \nmid D$ 子族内（一般 $k = 7$ 的其余分支仍开放），该奇数锁无条件排除一切 $d_1 \ge 11$，将 $d_1 = 5$ 唯一锁死至 $m = 73$（零浮点 Rust 检验 $3{,}192{,}596$ 个节点为零解），并将 $d_1 = 1$ 收紧至 $m \in \{97, 109\}$（其中 $m = 109$ 经 $6{,}851$ 个节点认证为空，使 $(d_1, m) = (1, 97)$ 成为该子族内的唯一开放单点）。综上，在 $k \le 6$ 范围内仅存 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 两组极小非循环 Carmichael 数。作为对比，对偶的 Lucas--Carmichael 情形（$e_i = (p_i+1)/2$ 两两互素）在 $k \le 5$ 完成穷举分类：$k = 3$ 仅有 $2015$，$k = 4$ 恰有两组解（$30{,}222{,}023$ 与 $193{,}849{,}487$），$k = 5$ 为空（$157{,}876$ 节点）。全部 $30$ 条核心代数、奇偶锁定、多项式族无解、$k \le 4$ 分类/空集、$k = 7$ 坍缩与见证解定理均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，\texttt{Statement.lean}/\texttt{Verify.lean} 分离）中完成机器检验；$k = 5, 6$、$k = 7$ 模 12 分支、$k \le 5$ Lucas--Carmichael 分类及负向篡改测试由独立零浮点 Rust 验证器认证。
 \end{abstract}
 
 \section{引言}
@@ -77,9 +76,9 @@ $k \le 6$ 完全分类、奇偶锁定、\\
 若 $\delta(n) = 1$（即对所有 $1 \le i < j \le k$ 有 $\gcd(d_i, d_j) = 1$），则称 $n$ 为\emph{极小非循环}的。
 \end{definition}
 
-等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的两个\emph{极小非循环} Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）都是极小非循环的，而第二小的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）和 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）都不是。
+等价地，$\delta(n) = 1$ 当且仅当 $(\mathbb{Z}/n\mathbb{Z})^\times$ 的每个奇 Sylow 子群均为循环群，且至多有一个素因子满足 $p_i \equiv 1 \pmod{4}$（从而至多有一个 $d_i$ 为偶数）。最小的 Carmichael 数 $561 = 3 \cdot 11 \cdot 17$（$d = (1,5,8)$）与第六小的 $6601 = 7 \cdot 23 \cdot 41$（$d = (3,11,20)$）是极小非循环的，而夹在中间的 $1105 = 5 \cdot 13 \cdot 17$（$d = (2,6,8)$，$\delta = 4$）与 $1729 = 7 \cdot 13 \cdot 19$（$d = (3,6,9)$，$\delta = 9$）则不是。
 
-在已有文献中，Israel~\cite{Israel2015} 在 OEIS 中引入了数列 A263350，定义为第 $n$ 个 Carmichael 数 $C_n$ 的不同素因子 $p, q$ 对应的 $\gcd((p-1)/2, (q-1)/2)$ 的最大值（因此 $\mathrm{A263350}(n) = 1$ 与 $\delta(C_n) = 1$ 完全等价），并备注了在 $n \le 246{,}683$（即 $C_n \le 10^{16}$）范围内仅 $n = 1$（$561$）与 $n = 6$（$6601$）满足 $\mathrm{A263350}(n) = 1$，但未给出结构证明或固定 $k$ 分类。与之形成鲜明对照，Wright~\cite{Wright2024,Wright2026} 研究了\emph{全局}最大公因数 $K = \gcd(p_1 - 1, \dots, p_k - 1)$，并在强算术级数最小素数猜想下证明存在无穷多个 $K = 2$ 的 Carmichael 数（并在 \cite{Wright2026} 中推广至涵盖对偶 Lucas--Carmichael 情形 $a = -1$ 的 $(a,a)$-Carmichael 数）。这凸显出强烈的结构反差：\emph{全局}条件 $\gcd(p_1 - 1, \dots, p_k - 1) = 2$ 预期有无穷多解，而\emph{两两}条件 $\gcd(p_i - 1, p_j - 1) = 2$（$\delta(n) = 1$）似乎全宇宙仅存 $561$ 与 $6601$。
+在已有文献中，Israel~\cite{Israel2015} 在 OEIS 中引入了数列 A263350，定义为第 $n$ 个 Carmichael 数 $C_n$ 的不同素因子 $p, q$ 对应的 $\gcd((p-1)/2, (q-1)/2)$ 的最大值（因此 $\mathrm{A263350}(n) = 1$ 与 $\delta(C_n) = 1$ 完全等价），并备注了在 $n \le 246{,}683$（即 $C_n \le 10^{16}$）范围内仅 $n = 1$（$561$）与 $n = 6$（$6601$）满足 $\mathrm{A263350}(n) = 1$，但未给出结构证明或固定 $k$ 分类。与之形成鲜明对照，Wright~\cite{Wright2024,Wright2026} 研究了\emph{全局}最大公因数 $K = \gcd(p_1 - 1, \dots, p_k - 1)$，并在强算术级数最小素数猜想下证明存在无穷多个 $K = 2$ 的 Carmichael 数（并在 \cite{Wright2026} 中推广至涵盖对偶 Lucas--Carmichael 情形 $a = -1$ 的 $(a,a)$-Carmichael 数）。这凸显出强烈的结构反差：\emph{全局}条件 $\gcd(p_1 - 1, \dots, p_k - 1) = 2$ 预期有无穷多解，而\emph{两两}条件 $\gcd(p_i - 1, p_j - 1) = 2$（$\delta(n) = 1$）似乎仅存 $561$ 与 $6601$。
 
 全文采用乘子记号
 \[
@@ -232,7 +231,7 @@ D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathr
 \begin{itemize}
 \item \textbf{定理~\ref{thm:k3}（$k = 3$）：} $m \ge 5$ 与 $d_1 \le 5$ 穷举恰得 $561 = 3 \cdot 11 \cdot 17$（$d=(1,5,8), m=7$）与 $6601 = 7 \cdot 23 \cdot 41$（$d=(3,11,20), m=5$），双向均由 Lean~4 证明。
 \item \textbf{定理~\ref{thm:k4}（$k = 4$，无素性）：} $d_1 \le 15$，共 $3{,}145$ 个互素 $d_3$ 节点，全程不调用素性判定即无解（Lean~4 定理 \texttt{k4\_primality\_free\_empty}）。
-\item \textbf{定理~\ref{thm:k5}（$k = 5$，Carmichael）：} 零浮点 Rust 验证器在确定性 12 基 Miller--Rabin（$n < 3.317 \times 10^{24}$）下检验 $422{,}673$ 个素 $d_4$ 节点，发现零个解。
+\item \textbf{定理~\ref{thm:k5}（$k = 5$，Carmichael）：} 零浮点 Rust 验证器对每个候选素因子 $p_i$ 施加确定性 12 基 Miller--Rabin 检验（对单个因子 $p_i < 3.317 \times 10^{24}$ 精确；$k = 5$ 实际检验的最大 $p_i$ 为 $539{,}663{,}761{,}469$），遍历 $422{,}673$ 个素 $d_4$ 节点，发现零个解。
 \end{itemize}
 
 \subsection{全偶数 $k$ 奇偶锁定、零搜索 $k = 4$ 与 $k = 6$ 空集}
@@ -242,7 +241,7 @@ D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathr
 \end{proof}
 
 \paragraph{零搜索 $k = 4$ 与 $k = 6$ 空集。}
-对素因子 $k = 4$，定理~\ref{thm:parity-lock} 完全消除搜索树（\texttt{lean/ParityLock.lean} 中的 \texttt{k4\_carmichael\_empty\_zero\_search}）。对 $k = 6$，搜索空间坍缩至 $d_1 \in \{5, 11\}, m = 36$ 与 $d_1 = 1, m \in \{50, 56\}$；\texttt{rust/verify\_k6\_parity\_lock.rs} 认证全部 $3{,}942{,}982$ 个素节点（及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）均为零解。
+对素因子 $k = 4$，定理~\ref{thm:parity-lock} 完全消除 $3{,}145$ 节点搜索树：若 $d_1 > 1$，则 $m \ge 12$，而最小元组 $(5,11,17,23)$ 满足精确整数不等式 $P = 416{,}185 < 516{,}120 = 24D$（即 $P/D = 329/17 < 24$）；若 $d_1 = 1$，则 $m \equiv 2 \pmod{6}$ 与 $m > 2^2 \cdot 3 = 12$ 迫使 $m \ge 14$，随后 $d_2 \ge 11$ 给出 $P = 113{,}505 < 120{,}428 = 28D$（锁死 $d_2 = 5$），$m \ge 20$ 给出 $P = 26{,}565 < 37{,}400 = 40D$（锁死 $m = 14$），$d_3 \ge 17$ 给出 $P = 54{,}285 < 54{,}740 = 28D$（锁死 $d_3 = 11$），代入终端式 \eqref{eq:terminal} 得 $22d_4 = 758$ 即 $11d_4 = 379$，由 $379 = 11 \cdot 34 + 5$ 矛盾（形式化见 \texttt{lean/ParityLock.lean} 中的 \texttt{k4\_carmichael\_empty\_zero\_search}）。对 $k = 6$，搜索空间坍缩至 $d_1 \in \{5, 11\}, m = 36$ 与 $d_1 = 1, m \in \{50, 56\}$；\texttt{rust/verify\_k6\_parity\_lock.rs} 认证全部 $3{,}942{,}982$ 个素节点（及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）均为零解。
 
 \section{全奇数 $k$ 奇偶锁定与 $k = 7$ 前沿}
 
@@ -257,7 +256,7 @@ D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathr
 
 \emph{模 3 与模 12 锁定：} 当所有 $d_i \equiv 2 \pmod{3}$ 时，$P \equiv 2^k \equiv 2 \pmod{3}$ 且 $2D \equiv 1 \pmod{3}$，得 $m \equiv 1 \pmod{3}$；当 $d_1 = 1$ 且 $d_i \equiv 2 \pmod{3}$（$i \ge 2$）时，$P-1 \equiv 2 \pmod{3}$ 且 $2D \equiv 2 \pmod{3}$，同样得 $m \equiv 1 \pmod{3}$。结合情形~(A) 即得 $m \equiv 1 \pmod{12}$。
 
-\emph{$k = 7$ 坍缩：} 由 $m > 64$ 与 $m \equiv 1 \pmod{12}$ 得 $m \ge 73$。对 $d_1 \ge 17$，$(17,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 71.72 < 73$（不依赖素性）；对 $d_1 \ge 11$，由 $2 \cdot 17 + 1 = 35$ 非素数排除 $d_2 = 17$，$(11,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 72.84 < 73$；对 $d_1 = 5$，$(5,11,17,23,29,35,41)$ 给出 $P/(2D) \approx 80.85 < 85$，锁死 $m = 73$；对 $d_1 = 1$，引理~\ref{lem:prefix}(a) 给出 $m > 2^5 \cdot 3 = 96$，结合 $P/(2D) < 121$ 锁死 $m \in \{97, 109\}$。
+\emph{$k = 7$ 坍缩：} 由 $m > 64$ 与 $m \equiv 1 \pmod{12}$ 得 $m \ge 73$。对 $d_1 \ge 17$，$(17,23,29,35,41,47,53)$ 满足精确整数不等式 $P = 5{,}813{,}822{,}093{,}975 < 5{,}917{,}704{,}019{,}990 = 146D$（即 $P/(2D) = 3{,}534{,}238{,}355/49{,}279{,}294 < 73$，不依赖素性）；对 $d_1 \ge 11$，由 $2 \cdot 17 + 1 = 35$ 非素数排除 $d_2 = 17$，$(11,23,29,35,41,47,53)$ 满足 $P = 3{,}820{,}511{,}661{,}755 < 3{,}829{,}102{,}601{,}170 = 146D$（$P/(2D) = 706{,}847{,}671/9{,}704{,}618 < 73$）；对 $d_1 = 5$，$(5,11,17,23,29,35,41)$ 满足 $P = 144{,}702{,}114{,}095 < 152{,}138{,}197{,}750 = 170D$（$P/(2D) = 16{,}341{,}289/202{,}130 < 85$），锁死 $m = 73$；对 $d_1 = 1$，引理~\ref{lem:prefix}(a) 给出 $m > 2^5 \cdot 3 = 96$，而 $(1,5,11,17,23,29,35)$ 满足 $P = 5{,}230{,}196{,}895 < 5{,}282{,}273{,}150 = 242D$（$P/(2D) = 590{,}649/4{,}930 < 121$），结合 $m \equiv 1 \pmod{12}$ 锁死 $m \in \{97, 109\}$。
 \end{proof}
 
 上述全部锁定与坍缩定理已在 \texttt{lean/OddParityLock.lean} 中机器证明。零浮点 Rust 验证器 \texttt{rust/verify\_k7\_mod12\_lock.rs}（精确 \texttt{U256} 边界，$7/7$ 负向篡改拒绝）的认证结果见表~\ref{tab:k7}。
@@ -327,8 +326,11 @@ $k \le 5$ Lucas--Carmichael 分类 & Rust + Lean~4 见证 & $k=3$：$\{2015\}$�
 \paragraph{Lean~4 审计。}
 \texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\texttt{ParityLock.lean}、\texttt{PolynomialNoGo.lean}、\texttt{OddParityLock.lean}、\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build}（$25$ 任务）零警告构建，全部 $30$ 条定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
-\paragraph{Rust 审计。}
-{\sloppy 四个独立验证器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256} 算术并显式断言确定性 12 基 Miller--Rabin 上界（$n < 3.317 \times 10^{24}$），在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。\par}
+\paragraph{Rust 审计与运行环境。}
+{\sloppy 四个独立验证器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256} 算术，并在 Intel Xeon 6985P-C（2 vCPU）Linux 环境下通过 \texttt{rustc 1.100.1}（\texttt{-O --edition 2024 -D warnings}）零警告编译。其中 \texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k7\_mod12\_lock.rs} 与 \texttt{verify\_lucas\_carmichael\_sibling.rs} 的确定性 12 基 Miller--Rabin 检验仅作用于单个候选素因子 $p_i$（而非合数乘积 $n$），并显式触发运行时断言 $p_i < 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981 \approx 3.317 \times 10^{24}$；\texttt{verify\_k6\_parity\_lock.rs} 则采用带溢出检查的精确 $6k \pm 1$ 试除法。\par}
+
+\paragraph{独立 Python 交叉复现。}
+鉴于负向篡改测试只能验证注入扰动可被捕获、不能单独排除分支定界中 \texttt{<=} 与 \texttt{<} 等边界编码误差，我们另行从零编写了完全独立的零浮点 Python~3 交叉验证脚本（\texttt{scripts/cross\_verify\_subtrees.py}，基于精确任意精度 \texttt{int} 算术）。该脚本在总计 $3.3\,\mathrm{s}$ 内独立复现了全部 $8$ 棵可行子树（$k = 3$ Carmichael、$k = 4$ 无素性、$k = 5$ Carmichael、$k = 6$ 奇偶锁定 $d_1 \in \{1, 11\}$、$k = 7$ 模 12 $(d_1, m) = (1, 109)$ 及 $a = -1$ Lucas--Carmichael $k = 3, 4$），解集与 Rust 验证器完全一致，且所有受检 $p_i$ 均远低于 $3.317 \times 10^{24}$（$k = 5$ 最大 $p_i = 539{,}663{,}761{,}469$）。
 
 所有源码与验证脚本归档于 \url{\RepoURL}。
 
@@ -353,6 +355,42 @@ $k = 4$（无素性）、$k = 5$ 与 $k = 6$ 的完全空集结果，连同无�
 \]
 \end{conjecture}
 需要强调的是，猜想~\ref{conj:asymp} 与猜想~\ref{conj:main} 在逻辑上\emph{互不蕴含}，而非前者的弱化：猜想~\ref{conj:main} 仅断言 $k \ge 4$ 时 $\min_{\omega(n)=k} \delta(n) \ge 2$，并不排除无穷多个 $k$ 上 $\min \delta(n)$ 停留在某个常数 $C \ge 2$；而猜想~\ref{conj:asymp} 要求在大 $k$ 端排除一切有界亏格 $\delta(n) \le C$，但管不到有限个中等 $k$。猜想~\ref{conj:main} 与猜想~\ref{conj:asymp} 各自都能推出上述有限性猜想，而攻克其中任一问题均需在固定 $k$ 分支定界与模奇偶锁定之外建立新的整除障碍。
+
+
+\subsection{启发式分析}
+
+尽管前文的分类定理与固定 $k$ 有限性定理（定理~\ref{thm:finiteness}(2)）均不依赖任何未证猜想，但现有工具尚不足以在所有 $k$ 上无条件证明仅存在有限个极小非循环 Carmichael 数。以下启发式论证（不宣称严格证明）解释了 $\delta(n) = 1$ 的解为何随 $k$ 增长迅速稀疏化，以及为何它与全局条件 $K = 2$ 呈现本质差异。
+
+\paragraph{两两互素密度的指数衰减。}
+若将 $d_1, \dots, d_k$ 近似视为独立的随机整数（忽略 $2d_i+1$ 的素性与 $P - 1 = 2mD$ 带来的轻微相关性），则在每个奇素数 $q \ge 3$ 处，至多一个 $d_i$ 被 $q$ 整除的局部概率为
+\[
+f_k(q) = \left(1 - \frac{1}{q}\right)^k + \frac{k}{q}\left(1 - \frac{1}{q}\right)^{k-1}
+       = \left(1 - \frac{1}{q}\right)^{k-1}\left(1 + \frac{k-1}{q}\right).
+\]
+（素数 $q = 2$ 已由定理~\ref{thm:parity-lock} 与~\ref{thm:odd-lock} 的奇偶锁定单独刻画：偶 $k$ 禁止任何偶数 $d_i$，奇 $k$ 至多允许一个偶数 $d_i$。）仅 $q = 3$ 处的因子 $(2/3)^k(1 + k/2)$ 即随 $k$ 指数衰减，且其余小奇素数进一步叠加压制。对前 $9{,}591$ 个奇素数（$3 \le q \le 10^5$）计算截断 Euler 积 $C_k = \prod_{3 \le q \le 10^5} f_k(q)$（由 $\ln f_k(q) \sim -\binom{k}{2}/q^2$ 知相对截断误差不超过 $\binom{k}{2}/10^5 < 5 \times 10^{-4}$），得到
+\[
+C_3 \approx 0.5735,\quad
+C_4 \approx 0.3676,\quad
+C_5 \approx 0.2183,\quad
+C_6 \approx 0.1218,\quad
+C_7 \approx 0.0646,\quad
+C_{10} \approx 0.00752.
+\]
+更一般地，对 $q \ll k$ 有 $f_k(q) \approx (k/q) e^{-k/q}$，小素数的累积效应使 $C_k$ 随 $k$ 超指数级（量级上至少 $\exp(-c\,k/\log k)$）衰减。需要强调的是，该模型假定各分量独立，未能刻画类似 Sylvester 序列的小前缀所带来的局部算术放大效应。
+
+\paragraph{乘子刚性与末端整除锁定。}
+将 $P - 1 = 2mD$ 改写为
+\[
+2m = \prod_{i=1}^k \left(2 + \frac{1}{d_i}\right) - \frac{1}{D}
+\]
+可见 $m > 2^{k-1}$ 恒成立，且 $m$ 被刚性地限制在 $2^{k-1}$ 的窄倍数区间内（当最小因子 $d_1$ 稍大时 $\prod (1 + 1/(2d_i)) < 3/2$ 将 $m$ 压入 $(2^{k-1}, \frac{3}{2}\cdot 2^{k-1})$；当 $d_1 = 1$ 时则允许轻微越界，如 $561$ 的 $m = 7 > 6$ 及 $k = 7$ 开放点 $(1,97)$ 的 $m = 97 > 96$）。一旦 $m$ 与前缀 $(d_1, \dots, d_{k-1})$ 选定，末端线性恒等式~\eqref{eq:terminal}，
+\[
+d_k = \frac{P_{k-1} - 1}{2m D_{k-1} - 2 P_{k-1}},
+\]
+便完全消除了剩余自由度。候选元组要成为解，必须同时满足三项苛刻条件：(i) 精确整除 $(2m D_{k-1} - 2 P_{k-1}) \mid (P_{k-1} - 1)$；(ii) 与前缀两两互素 $\gcd(d_k, D_{k-1}) = 1$ 且满足排序 $d_k > d_{k-1}$；(iii) $p_k = 2d_k + 1$ 为素数（按 Cram\'er 启发式，其概率量级约为 $1/\log(2d_k + 1)$，并受小素数同余因子修正）。特别是，余量 $m D_{k-1} - P_{k-1}$ 极小的分支会迫使 $d_k$ 呈双指数增长，令素性概率 $1/\log(2d_k+1)$ 急剧趋零。
+
+\paragraph{与 Wright 全局 $K = 2$ 结果的结构对比。}
+上述机制亦解释了为何本研究的启发式结论并不与 Wright 关于\emph{全局}最大公因子 $K = \gcd(p_1 - 1, \dots, p_k - 1) = 2$ 的条件性无穷性结果~\cite{Wright2024,Wright2026} 相冲突。Alford--Granville--Pomerance（AGP）子集乘积构造~\cite{AGP1994} 的核心在于选取大光滑模 $L$，并从 $p - 1$ 与 $L$ 高度共享因子的素数池中挑选因子；要强制全局 $K = 2$，只需将素因子划分为两个不相交的团（clique），分别依托于满足 $\gcd(L_1, L_2) = 2$ 的大光滑模 $L_1, L_2$，从而在压低全局 $\gcd$ 的同时完整保留每个团内部的子集乘积密度。相反，两两互素条件 $\delta(n) = 1$ 禁止\emph{任何}奇素数 $q$ 同时整除两个不同的 $d_i$，这从根本上瓦解了所有共享因子的团结构，使 AGP 引擎完全失效。
 
 \begin{thebibliography}{13}
 
