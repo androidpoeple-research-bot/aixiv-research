@@ -89,6 +89,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Install PARI/GP (zero-trust factor worker)
+        run: |
+          if ! command -v gp >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends pari-gp
+          fi
+          gp --version | head -n 3
       - name: Audit, compile, and run zero-float Rust shard
         env:
           TARGET_PATH: ${{ needs.plan.outputs.target_path }}

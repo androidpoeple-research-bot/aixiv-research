@@ -816,12 +816,21 @@ fn certify_prime_128(n: u128, ctx: &mut FactorCtx, depth: u32) -> PrimeCert {
             if let Some(gp) = ctx.gp.as_mut() {
                 ctx.gp_calls += 1;
                 if let Some(gp_facs) = gp.factor_untrusted(cur) {
-                    for (q, e) in gp_facs {
-                        for _ in 0..e {
-                            stack.push(q);
+                    let is_trivial = gp_facs.len() == 1 && gp_facs[0].1 == 1 && gp_facs[0].0 == cur;
+                    if !is_trivial {
+                        for (q, e) in gp_facs {
+                            for _ in 0..e {
+                                stack.push(q);
+                            }
                         }
+                        continue;
                     }
                 }
+            }
+            if let Some(d) = pollard_brent_mont128(cur, RHO_CAP * 16) {
+                stack.push(d);
+                stack.push(cur / d);
+                continue;
             }
         }
     }
@@ -910,18 +919,17 @@ fn factorize_u128(mut n: u128, ctx: &mut FactorCtx) -> (Vec<(u128, u32)>, bool) 
     (primes, uncert)
 }
 
-fn verify_lucas_carmichael_sibling(ps: &[u128]) -> Option<u128> {
+fn verify_lucas_carmichael_sibling_with_ctx(ps: &[u128], ctx: &mut FactorCtx) -> Option<u128> {
     if ps.len() < 3 {
         return None;
     }
-    let mut ctx = FactorCtx::new(false);
     let mut n = 1u128;
     let mut e_prod = 1u128;
     for (i, &p) in ps.iter().enumerate() {
         if p < 3 || p % 2 == 0 {
             return None;
         }
-        if certify_prime_128(p, &mut ctx, 0) != PrimeCert::Certified {
+        if certify_prime_128(p, ctx, 0) != PrimeCert::Certified {
             return None;
         }
         if i > 0 && p <= ps[i - 1] {
@@ -941,6 +949,11 @@ fn verify_lucas_carmichael_sibling(ps: &[u128]) -> Option<u128> {
     } else {
         None
     }
+}
+
+fn verify_lucas_carmichael_sibling(ps: &[u128]) -> Option<u128> {
+    let mut ctx = FactorCtx::new(false);
+    verify_lucas_carmichael_sibling_with_ctx(ps, &mut ctx)
 }
 
 /// Exact U256 lower-bound test:
@@ -1146,24 +1159,17 @@ fn check_pair_and_record(
     };
     match certify_prime_128(pa, ctx, 0) {
         PrimeCert::Certified => {}
-        PrimeCert::Composite => return,
-        PrimeCert::UncertifiedProbablePrime => {
-            stats.uncertified_primes += 1;
-            return;
-        }
+        PrimeCert::Composite | PrimeCert::UncertifiedProbablePrime => return,
     }
     match certify_prime_128(pb, ctx, 0) {
         PrimeCert::Certified => {}
-        PrimeCert::Composite => return,
-        PrimeCert::UncertifiedProbablePrime => {
-            stats.uncertified_primes += 1;
-            return;
-        }
+        PrimeCert::Composite | PrimeCert::UncertifiedProbablePrime => return,
     }
     es[k - 2] = ea;
     es[k - 1] = eb;
     let ps: Vec<u128> = es.iter().map(|&x| 2 * x - 1).collect();
-    let m_check = verify_lucas_carmichael_sibling(&ps).expect("solution failed verification");
+    let m_check =
+        verify_lucas_carmichael_sibling_with_ctx(&ps, ctx).expect("solution failed verification");
     assert_eq!(m_check, m, "multiplier mismatch");
     stats.solutions.push((m, ps));
 }
@@ -1417,15 +1423,12 @@ fn search_recursive(
         };
         match certify_prime_128(p, ctx, 0) {
             PrimeCert::Certified => {}
-            PrimeCert::Composite => return,
-            PrimeCert::UncertifiedProbablePrime => {
-                stats.uncertified_primes += 1;
-                return;
-            }
+            PrimeCert::Composite | PrimeCert::UncertifiedProbablePrime => return,
         }
         es[idx] = e;
         let ps: Vec<u128> = es.iter().map(|&x| 2 * x - 1).collect();
-        let m_check = verify_lucas_carmichael_sibling(&ps).expect("solution failed verification");
+        let m_check =
+            verify_lucas_carmichael_sibling_with_ctx(&ps, ctx).expect("solution failed verification");
         assert_eq!(m_check, m, "multiplier mismatch");
         stats.solutions.push((m, ps));
         return;
@@ -1927,8 +1930,15 @@ fn run_benchmark_prefix(m: u128, e1: u128, e2: u128, e3: u128, max_e4: usize, gp
     );
 }
 
-fn run_parity_and_tamper_tests() {
-    let mut ctx = FactorCtx::new(false);
+fn run_parity_and_tamper_tests(gp_mode: GpMode) {
+    let gp_available = match gp_mode {
+        GpMode::Off => false,
+        GpMode::On | GpMode::Auto => detect_gp_binary(),
+    };
+    if gp_mode == GpMode::On {
+        assert!(gp_available, "--gp-worker on requested, but gp binary not found in PATH");
+    }
+    let mut ctx = FactorCtx::new(gp_available);
 
     // 0a. Mont128 vs exact doubling on 64-bit, 80-bit, 110-bit, and 125-bit odd moduli
     let test_moduli: [u128; 4] = [
@@ -2108,9 +2118,23 @@ fn run_parity_and_tamper_tests() {
     assert_eq!(verify_lucas_carmichael_sibling(&[5, 13, 29]), None);
     assert_eq!(verify_lucas_carmichael_sibling(&[3, 7, 19]), None);
 
+    // 4. Live zero-trust gp Pocklington certification on a 112-bit prime whose n - 1
+    //    has a 107-bit semiprime cofactor (2^53+... * 2^54+...):
+    //    p_hard = 7_788_445_287_802_493_500_259_689_167_720_913
+    //    p_hard - 1 = 48 * 9_007_199_254_741_111 * 18_014_398_509_482_329
+    let p_hard: u128 = 7_788_445_287_802_493_500_259_689_167_720_913u128;
+    assert!(p_hard > MR_CEILING);
+    if gp_available {
+        let before_gp = ctx.gp_calls;
+        let cert = certify_prime_128(p_hard, &mut ctx, 0);
+        assert_eq!(cert, PrimeCert::Certified, "gp-assisted Pocklington must certify p_hard");
+        assert!(ctx.gp_calls > before_gp, "p_hard certification must invoke live gp worker");
+        assert_eq!(ctx.uncertified_primes, 0, "uncertified_primes must be 0 with live gp");
+    }
+
     println!(
-        "[PASS] Mont128 (64/80/110/125-bit), psi_13 composite, Pocklington M_89 cert, chunk-split boundary, 1/4/16-shard k=4 (2 sols, brute=59 leaves), 4-shard k=5 (0 sols; brute=91592 leaves, hybrid={} nodes / {} hyp_calls), factorizer & 4/4 tamper checks passed.",
-        k5_hyb_nodes, k5_hyb_calls
+        "[PASS] Mont128 (64/80/110/125-bit), psi_13 composite, Pocklington M_89 cert, chunk-split boundary, 1/4/16-shard k=4 (2 sols, brute=59 leaves), 4-shard k=5 (0 sols; brute=91592 leaves, hybrid={} nodes / {} hyp_calls), factorizer & 4/4 tamper checks passed (gp_available={}, gp_calls={}, uncertified_primes={}).",
+        k5_hyb_nodes, k5_hyb_calls, gp_available, ctx.gp_calls, ctx.uncertified_primes
     );
 }
 
@@ -2128,7 +2152,7 @@ fn format_solutions_json(sols: &[(u128, Vec<u128>)]) -> String {
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() {
-        run_parity_and_tamper_tests();
+        run_parity_and_tamper_tests(GpMode::Auto);
         return;
     }
 
@@ -2141,12 +2165,16 @@ fn main() {
     let mut split_depth = 3usize;
     let mut use_hybrid = true;
     let mut gp_mode = GpMode::Auto;
+    let mut self_test = false;
     let mut bench_prefix: Option<(u128, u128, u128)> = None;
     let mut bench_count = 200usize;
 
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
+            "--self-test" => {
+                self_test = true;
+            }
             "--k" => {
                 i += 1;
                 k = args[i].parse().expect("invalid --k");
@@ -2212,6 +2240,11 @@ fn main() {
             other => panic!("Unknown CLI flag: {}", other),
         }
         i += 1;
+    }
+
+    if self_test {
+        run_parity_and_tamper_tests(gp_mode);
+        return;
     }
 
     if let Some((e1, e2, e3)) = bench_prefix {
