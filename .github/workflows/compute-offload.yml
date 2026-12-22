@@ -16,9 +16,14 @@ on:
         required: true
         type: string
       shards:
-        description: "Number of parallel shards for rust-shard (1-16; ignored for lean-check)"
+        description: "Total micro-shards for rust-shard (1-128; over-partition e.g. 64-128 for cross-runner work-stealing)"
         required: false
         default: "4"
+        type: string
+      max_parallel:
+        description: "Maximum concurrent GitHub Actions runners (1-20; default 16)"
+        required: false
+        default: "16"
         type: string
       extra_args:
         description: "Optional safe CLI flags forwarded to the Rust binary (e.g. --mode=lucas-k6)"
@@ -49,6 +54,7 @@ jobs:
       target_path: ${{ steps.plan.outputs.target_path }}
       shards: ${{ steps.plan.outputs.shards }}
       shards_json: ${{ steps.plan.outputs.shards_json }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
       extra_args_json: ${{ steps.plan.outputs.extra_args_json }}
       artifact_prefix: ${{ steps.plan.outputs.artifact_prefix }}
       timeout_minutes: ${{ steps.plan.outputs.timeout_minutes }}
@@ -62,6 +68,7 @@ jobs:
           INPUT_MODE: ${{ inputs.mode }}
           INPUT_TARGET_PATH: ${{ inputs.target_path }}
           INPUT_SHARDS: ${{ inputs.shards }}
+          INPUT_MAX_PARALLEL: ${{ inputs.max_parallel }}
           INPUT_EXTRA_ARGS: ${{ inputs.extra_args }}
           INPUT_ARTIFACT_PREFIX: ${{ inputs.artifact_prefix }}
           INPUT_TIMEOUT_MINUTES: ${{ inputs.timeout_minutes }}
@@ -75,6 +82,7 @@ jobs:
     timeout-minutes: ${{ fromJson(needs.plan.outputs.timeout_minutes) }}
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJson(needs.plan.outputs.max_parallel) }}
       matrix:
         shard: ${{ fromJson(needs.plan.outputs.shards_json) }}
     steps:
