@@ -74,7 +74,7 @@ class ComputeOffloadPolicyTests(unittest.TestCase):
                 )
 
     def test_rejects_out_of_range_shards_and_timeout(self) -> None:
-        for bad_shards in ["0", "-1", "17", "abc"]:
+        for bad_shards in ["0", "-1", "129", "abc"]:
             with self.assertRaises(ValueError):
                 policy.validate_offload_request(
                     mode="rust-shard",
@@ -110,6 +110,32 @@ class ComputeOffloadPolicyTests(unittest.TestCase):
         self.assertEqual(len(errs), 1)
         self.assertIn("Line 2", errs[0])
 
+
+    def test_over_partitioning_with_max_parallel(self) -> None:
+        plan = policy.validate_offload_request(
+            mode="rust-shard",
+            target_path="papers/demo/rust/probe.rs",
+            shards="64",
+            max_parallel="16",
+        )
+        self.assertEqual(plan.shards, 64)
+        self.assertEqual(plan.max_parallel, 16)
+        # Clamps max_parallel to shard count when shards < max_parallel
+        small = policy.validate_offload_request(
+            mode="rust-shard",
+            target_path="papers/demo/rust/probe.rs",
+            shards="4",
+            max_parallel="16",
+        )
+        self.assertEqual(small.max_parallel, 4)
+        for bad_par in ["0", "-2", "21", "bad"]:
+            with self.assertRaises(ValueError):
+                policy.validate_offload_request(
+                    mode="rust-shard",
+                    target_path="papers/demo/rust/probe.rs",
+                    shards="32",
+                    max_parallel=bad_par,
+                )
 
 if __name__ == "__main__":
     unittest.main()

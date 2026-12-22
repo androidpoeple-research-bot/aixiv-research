@@ -25,7 +25,9 @@ SAFE_ARG_TOKEN_RE = re.compile(r"^[A-Za-z0-9_./:=,+-]{1,128}$")
 SAFE_PREFIX_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$")
 FORBIDDEN_FLOAT_RE = re.compile(r"\b(f32|f64)\b")
 MIN_SHARDS = 1
-MAX_SHARDS = 16
+MAX_SHARDS = 128
+MIN_MAX_PARALLEL = 1
+MAX_MAX_PARALLEL = 20
 MIN_TIMEOUT_MINUTES = 5
 MAX_TIMEOUT_MINUTES = 360
 
@@ -35,6 +37,7 @@ class OffloadPlan:
     mode: str
     target_path: str
     shards: int
+    max_parallel: int
     extra_args: tuple[str, ...]
     artifact_prefix: str
     timeout_minutes: int
@@ -51,6 +54,7 @@ class OffloadPlan:
             "target_path": self.target_path,
             "shards": str(self.shards),
             "shards_json": self.shards_json(),
+            "max_parallel": str(self.max_parallel),
             "extra_args_json": self.extra_args_json(),
             "artifact_prefix": self.artifact_prefix,
             "timeout_minutes": str(self.timeout_minutes),
@@ -96,6 +100,7 @@ def validate_offload_request(
     mode: str,
     target_path: str,
     shards: str | int = 4,
+    max_parallel: str | int = 16,
     extra_args: str = "",
     artifact_prefix: str = "offload",
     timeout_minutes: str | int = 60,
@@ -116,6 +121,17 @@ def validate_offload_request(
         shard_count = 1
 
     try:
+        max_par_val = int(str(max_parallel).strip())
+    except ValueError as exc:
+        raise ValueError(f"max_parallel must be an integer: {max_parallel!r}") from exc
+    if not (MIN_MAX_PARALLEL <= max_par_val <= MAX_MAX_PARALLEL):
+        raise ValueError(
+            f"max_parallel must be between {MIN_MAX_PARALLEL} and {MAX_MAX_PARALLEL}: {max_par_val}"
+        )
+    if max_par_val > shard_count:
+        max_par_val = shard_count
+
+    try:
         timeout_val = int(str(timeout_minutes).strip())
     except ValueError as exc:
         raise ValueError(f"timeout_minutes must be an integer: {timeout_minutes!r}") from exc
@@ -134,6 +150,7 @@ def validate_offload_request(
         mode=mode_clean,
         target_path=normalized_path,
         shards=shard_count,
+        max_parallel=max_par_val,
         extra_args=parsed_args,
         artifact_prefix=prefix_clean,
         timeout_minutes=timeout_val,
@@ -177,6 +194,7 @@ def _cmd_plan(args: argparse.Namespace) -> int:
         mode=os.environ.get("INPUT_MODE", args.mode),
         target_path=os.environ.get("INPUT_TARGET_PATH", args.target_path),
         shards=os.environ.get("INPUT_SHARDS", args.shards),
+        max_parallel=os.environ.get("INPUT_MAX_PARALLEL", args.max_parallel),
         extra_args=os.environ.get("INPUT_EXTRA_ARGS", args.extra_args),
         artifact_prefix=os.environ.get("INPUT_ARTIFACT_PREFIX", args.artifact_prefix),
         timeout_minutes=os.environ.get("INPUT_TIMEOUT_MINUTES", args.timeout_minutes),
@@ -288,6 +306,7 @@ def main(argv: list[str] | None = None) -> int:
     p_plan.add_argument("--mode", default="rust-shard")
     p_plan.add_argument("--target-path", default="")
     p_plan.add_argument("--shards", default="4")
+    p_plan.add_argument("--max-parallel", default="16")
     p_plan.add_argument("--extra-args", default="")
     p_plan.add_argument("--artifact-prefix", default="offload")
     p_plan.add_argument("--timeout-minutes", default="60")
