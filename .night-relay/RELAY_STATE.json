@@ -8,11 +8,11 @@
   "topic_summary": "Complete affirmative settlement of Almasi-Simonyi Question 4 (arXiv:2508.18487v1, Sec. 5; aiXiv problem almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel): for all r >= 1 and k >= 1, the universal wedge 2-coloring chi_{r,k} gives every shortest odd cycle of M_r(C_{2k+1}) exactly one monochromatic edge, inducing an orientation where every shortest odd cycle is alternating.",
   "paper_dir": "papers/2026-12-mycielskian-alternating-odd-cycles",
   "discussion_draft_path": "papers/2026-12-mycielskian-alternating-odd-cycles/DISCUSSION_DRAFT.md",
-  "last_verified_commit": "4cf44af",
+  "last_verified_commit": "70622be",
   "gates": {
     "wave1_dedup_aixiv": "PASS (almasi-simonyi-question-on-alternating-shortest-odd-cycles-in-generalized-myciel has no general resolution; aiXiv:2612.07846 only checked 9 finite pairs)",
     "wave1_rust_probe": "PASS (rustc -O --edition 2024 -D warnings, forbid(unsafe_code), zero-float, 33 pairs / 38,768 shortest odd cycles certified, 0 bad cycles, 4/4 tamper tests caught)",
     "wave1_blind_referee": "PASS (Candidate 1 winner, SINGLE_NIGHT, D3 TIER_A_INIT_STD; Candidate 2 deferred to future CAMPAIGN; Candidate 3 FAIL)"
   },
-  "updated_at_utc": "2026-12-21T16:45:00Z"
+  "updated_at_utc": "2026-12-22T13:11:00Z"
 }
