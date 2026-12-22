@@ -3,7 +3,7 @@ import AntiRamsey.Defs
 /-!
 # Theorem 2 (Lower Bounds): Pure-Kernel Witness Certificates for `ar*(4..7)`
 
-Zero-axiom (`decide`) pure-kernel certificates establishing:
+Pure-kernel (`decide`) certificates establishing (0 axioms for color counts; standard `[propext, Classical.choice]` for RPF checks):
 - `ar*(4) ≥ 4`
 - `ar*(5) ≥ 5`
 - `ar*(6) ≥ 11`

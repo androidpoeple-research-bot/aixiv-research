@@ -420,7 +420,6 @@ fn run(tamper: usize) -> Result<(), String> {
     println!("=== 2. ALLOWED-SET PROPAGATION SOUNDNESS CHECK ON VALID r=7 17-COLOR WITNESS ===");
     let w7 = witness_coloring(7);
     // Extract min-size reps of the 17 colors of w7:
-    // color 0 -> singleton {0} (mask 1), color 1 -> pair {0,1} (mask 3), and 15 special sets of size 4 (min_sz=3)
     // In w7, singletons {0..5} have color 0 and singleton {6} (rep 63) has color 1 (partition [6,1]),
     // plus the 15 size-4 subsets of {0..5} (min_sz = 3), giving 2 + 15 = 17 colors!
     let sing7 = [0usize, 0, 0, 0, 0, 0, 1];
