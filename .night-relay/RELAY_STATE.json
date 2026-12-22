@@ -25,8 +25,11 @@
   "next_wave": "WAVE2: Build zero-float Rust verifier + trimmed RUP UNSAT certificates + negative tamper tests, Tier A Init-only Lean 4 formalization (Theorem 1 + positive witness + RUP UNSAT checker), bilingual EN/ZH LaTeX PDFs, and aixiv.json.",
   "topic_id": "2026-12-23-iterated-mycielskian-separation",
   "paper_dir": "papers/2026-12-iterated-mycielskian-separation",
-  "phase": "WAVE2_DONE",
-  "updated_at": "2026-12-23T04:51:00+08:00",
+  "phase": "READY_FOR_REVIEW",
+  "updated_at": "2026-12-23T04:55:00+08:00",
   "lean_axioms_audited": 19,
-  "rust_tampers_caught": "6/6"
+  "rust_tampers_caught": "6/6",
+  "tavern_verdict": "APPROVE_AFTER_PATCH (8/8 patched)",
+  "en_pdf_pages": 8,
+  "zh_pdf_pages": 7
 }
