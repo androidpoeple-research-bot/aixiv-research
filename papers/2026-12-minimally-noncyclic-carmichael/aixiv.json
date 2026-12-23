@@ -15,5 +15,6 @@
   "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-minimally-noncyclic-carmichael",
   "ai_contribution": "ai-derived",
   "ai_models": "Gemini",
-  "ai_statement": "AI systems assisted with mathematical derivation, drafting the English and Chinese LaTeX preprints, authoring the pure-kernel Lean 4.37.1 proofs (Init-only, zero sorry, zero native_decide), and implementing the zero-float Rust 1.100.1 verifiers. Every theorem statement, node count, and bibliography entry was checked directly against the compiled artifacts and primary sources."
+  "ai_statement": "AI systems assisted with mathematical derivation, drafting the English and Chinese LaTeX preprints, authoring the pure-kernel Lean 4.37.1 proofs (Init-only, zero sorry, zero native_decide), and implementing the zero-float Rust 1.100.1 verifiers. Every theorem statement, node count, and bibliography entry was checked directly against the compiled artifacts and primary sources.",
+  "zenodo_doi": "10.5281/zenodo.25579596"
 }
