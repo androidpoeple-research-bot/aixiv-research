@@ -1,6 +1,6 @@
 # Minimally Non-Cyclic Carmichael Numbers ($k \le 6$, Parity Locks & Polynomial No-Go)
 
-Complete classification of minimally non-cyclic Carmichael numbers ($\delta(n) = \varphi(n)/(2^{\omega(n)-1}\lambda(n)) = 1$) for $k \le 6$, unconditional Polynomial / Asymptotic Family No-Go Theorem, all-even-$k$ and all-odd-$k$ modular parity locks, $k = 7$ all-odd $3 \nmid D$ collapse & partial certification, complete $k \le 5$ dual Lucas–Carmichael classification, and pure-kernel Lean 4 verification.
+Complete classification of minimally non-cyclic Carmichael numbers ($\delta(n) = \varphi(n)/(2^{\omega(n)-1}\lambda(n)) = 1$) for $k \le 6$, unconditional Polynomial / Asymptotic Family No-Go Theorem, all-even-$k$ and all-odd-$k$ modular parity locks, $k = 7$ all-odd $3 \nmid D$ collapse & partial certification, complete $k \le 6$ dual Lucas–Carmichael classification, and pure-kernel Lean 4 verification.
 
 ## Preprints
 
@@ -21,6 +21,7 @@ Zero `Mathlib`, zero `sorry`, zero `native_decide`, 30 verified theorems dependi
 - `rust/verify_k6_parity_lock.rs`: Certifies `k=6` emptiness (`3,942,982` prime nodes; `1,970,668,299` mod-6-locked nodes with `--full`).
 - `rust/verify_k7_mod12_lock.rs`: Certifies `k=7` all-odd, $3 \nmid D$ branches `(5, 73)` (`3,192,596` nodes, `0` solutions) and `(1, 109)` (`6,851` nodes, `0` solutions), honestly flags `(1, 97)` as `OPEN (u128/U256 overflow)`, and rejects `7/7` negative tamper tests.
 - `rust/verify_lucas_carmichael_sibling.rs`: Exhaustively classifies $a = -1$ Lucas–Carmichael for $k \le 5$ (`k=3`: `[2015]`, `k=4`: `[30222023, 193849487]`, `k=5`: empty across `157,876` nodes), and rejects `9/9` negative tamper tests.
+- `rust/search_lucas_k6_sharded.rs`: Multi-threaded sharded $k=6$ Lucas–Carmichael searcher (`Mont128`, strict 13-base MR below $\psi_{13}$, generalized Pocklington $n-1$ certification, optional zero-trust `pari-gp` worker, $e_4$ sub-chunking). Certifies complete range $1 \le m \le 31$: $m = 1\dots 28$ empty; $m = 29$ unique $18$-digit solution `662,804,262,147,478,373 = 13 * 53 * 313 * 421 * 13177 * 554017` ($e = [7, 27, 157, 211, 6589, 277009]$); $m = 30$ empty (`64/64` shards); $m = 31$ empty (`40/40` shards, `20,248/20,248` chunks, `58,148,821` hyperbola calls, `19,542,963` `pari-gp` calls, `0` overflows, `0` uncertified primes). `--self-test` passes `4/4` tamper checks.
 
 ## Reproduction
 
@@ -34,6 +35,8 @@ for f in verify_minimally_noncyclic verify_k6_parity_lock verify_k7_mod12_lock v
   rustc -O --edition 2024 -D warnings "papers/2026-12-minimally-noncyclic-carmichael/rust/${f}.rs" -o "/tmp/${f}"
   "/tmp/${f}" && rm -f "/tmp/${f}"
 done
+rustc -O --edition 2024 -D warnings "papers/2026-12-minimally-noncyclic-carmichael/rust/search_lucas_k6_sharded.rs" -o /tmp/search_lucas_k6_sharded
+/tmp/search_lucas_k6_sharded --self-test && rm -f /tmp/search_lucas_k6_sharded
 
 # Preflight audit
 python3 scripts/audit_paper_preflight.py papers/2026-12-minimally-noncyclic-carmichael

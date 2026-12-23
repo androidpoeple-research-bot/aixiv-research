@@ -54,7 +54,7 @@ $k \le 6$ 完全分类、奇偶锁定、\\
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格整数前缀间隔 $m D_r \ge 2^{k-1-r} P_r + 1$ 以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明了固定 $k$ 有限性（不依赖素性）与无条件的\emph{渐近/多项式族无解定理}：任意固定前 $r$ 个奇素数与 $k-r \ge 1$ 个一致发散序列（特别地，任意次数的 Dickson/Schinzel/Chernick 多项式族）均不可能给出无穷多个解。我们进一步建立了覆盖全部奇偶性的模锁定定理：全偶数 $k$ \emph{模 4 与模 3 奇偶锁定定理}将 $k = 4$ 坍缩为零搜索代数证明、将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$；全奇数 $k$ \emph{模 8、模 3 与模 12 奇偶锁定定理}证明全奇且 $3 \nmid D$ 必迫使 $m \equiv 1 \pmod{12}$。在 $k = 7$ 处，该奇数锁无条件排除一切 $d_1 \ge 11$，将 $d_1 = 5$ 唯一锁死至 $m = 73$（零浮点 Rust 检验 $3{,}192{,}596$ 个节点为零解），并将 $d_1 = 1$ 收紧至 $m \in \{97, 109\}$（其中 $m = 109$ 经 $6{,}851$ 个节点认证为空，使 $(d_1, m) = (1, 97)$ 成为全奇且 $3 \nmid D$ 子族的唯一开放单点）。综上，在 $k \le 6$ 范围内仅存 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 两组极小非循环 Carmichael 数。作为对比，对偶的 Lucas--Carmichael 情形（$e_i = (p_i+1)/2$ 两两互素）在 $k \le 5$ 完成穷举分类：$k = 3$ 仅有 $2015$，$k = 4$ 恰有两组解（$30{,}222{,}023$ 与 $193{,}849{,}487$），$k = 5$ 为空（$157{,}876$ 节点）。全部 $30$ 条核心代数、奇偶锁定、多项式族无解、$k \le 4$ 分类/空集、$k = 7$ 坍缩与见证解定理均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，\texttt{Statement.lean}/\texttt{Verify.lean} 分离）中完成机器检验；$k = 5, 6$、$k = 7$ 模 12 分支、$k \le 5$ Lucas--Carmichael 分类及负向篡改测试由独立零浮点 Rust 验证器认证。
+并称一个 Carmichael 数为\emph{极小非循环}的，如果 $\delta(n) = 1$，即 $d_1,\dots,d_k$ 两两互素。通过精确的埃及分数约化、严格整数前缀间隔 $m D_r \ge 2^{k-1-r} P_r + 1$ 以及无需搜索即可唯一确定末项 $d_k$ 的线性终端恒等式，我们证明了固定 $k$ 有限性（不依赖素性）与无条件的\emph{渐近/多项式族无解定理}：任意固定前 $r$ 个奇素数与 $k-r \ge 1$ 个一致发散序列（特别地，任意次数的 Dickson/Schinzel/Chernick 多项式族）均不可能给出无穷多个解。我们进一步建立了覆盖全部奇偶性的模锁定定理：全偶数 $k$ \emph{模 4 与模 3 奇偶锁定定理}将 $k = 4$ 坍缩为零搜索代数证明、将 $k = 6$ 压缩至 $d_1 \in \{1, 5, 11\}$；全奇数 $k$ \emph{模 8、模 3 与模 12 奇偶锁定定理}证明全奇且 $3 \nmid D$ 必迫使 $m \equiv 1 \pmod{12}$。在 $k = 7$ 处，该奇数锁无条件排除一切 $d_1 \ge 11$，将 $d_1 = 5$ 唯一锁死至 $m = 73$（零浮点 Rust 检验 $3{,}192{,}596$ 个节点为零解），并将 $d_1 = 1$ 收紧至 $m \in \{97, 109\}$（其中 $m = 109$ 经 $6{,}851$ 个节点认证为空，使 $(d_1, m) = (1, 97)$ 成为全奇且 $3 \nmid D$ 子族的唯一开放单点）。综上，在 $k \le 6$ 范围内仅存 $561 = 3 \cdot 11 \cdot 17$ 与 $6601 = 7 \cdot 23 \cdot 41$ 两组极小非循环 Carmichael 数。作为对比，对偶的 Lucas--Carmichael 情形（$e_i = (p_i+1)/2$ 两两互素）在 $k \le 6$ 完成穷举分类：$k = 3$ 仅有 $2015$，$k = 4$ 恰有两组解（$30{,}222{,}023$ 与 $193{,}849{,}487$），$k = 5$ 为空（$157{,}876$ 节点），而 $k = 6$（完整界 $1 \le m \le 31$）恰有唯一的 $18$ 位解 $N = 662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017$（$m = 29$；$m = 1,\dots,28$ 为空；$m = 30$ 经 $64/64$ 分片为空；$m = 31$ 经 $40/40$ 分片、$20{,}248/20{,}248$ 个子块、$58{,}148{,}821$ 次双曲调用与 $19{,}542{,}963$ 次 \texttt{pari-gp} 调用为空，零溢出、零未认证素数）。全部 $30$ 条核心代数、奇偶锁定、多项式族无解、$k \le 4$ 分类/空集、$k = 7$ 坍缩与 $k \le 4$ 见证解定理均在纯内核 Lean~4（仅依赖 \texttt{Init}，零 \texttt{Mathlib}，零 \texttt{sorry}，零 \texttt{native\_decide}，\texttt{Statement.lean}/\texttt{Verify.lean} 分离）中完成机器检验；$k = 5, 6$、$k = 7$ 模 12 分支、$k \le 6$ Lucas--Carmichael 分类及负向篡改测试由独立零浮点 Rust 验证器认证。
 \end{abstract}
 
 \section{引言}
@@ -161,7 +161,7 @@ m D_r \ge 2^{k-1-r} P_r + 1,
 
 我们同时研究对偶的 \emph{Lucas--Carmichael 数} \cite{Williams1977}（关于更一般的 Carmichael 类比数亦可见 \cite{Wright2018}），即满足对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$ 的奇无平方因子合数 $n = p_1 \cdots p_k$。记 $p_i + 1 = 2e_i$（$e_i \ge 2$），则极小非循环对偶条件为 $e_i$ 两两互素且 $2e_1 \cdots e_k \mid (n + 1)$。
 
-\begin{theorem}[Lucas--Carmichael 对称性破缺与 $k \le 5$ 完全分类]\label{thm:lucas}
+\begin{theorem}[Lucas--Carmichael 对称性破缺与 $k \le 6$ 完全分类]\label{thm:lucas}
 在极小非循环 Lucas--Carmichael 数中：
 \begin{enumerate}
 \item 当 $k = 3$ 时，唯一解为 $2015 = 5 \cdot 13 \cdot 31$（$e = (3,7,16)$，$m = 3$；$8$ 节点）。
@@ -171,6 +171,11 @@ m D_r \ge 2^{k-1-r} P_r + 1,
 193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
 \end{align*}
 \item 当 $k = 5$ 时，不存在任何解（$157{,}876$ 节点，$91{,}592$ 次叶检验）。
+\item 当 $k = 6$ 时（完整乘子界 $1 \le m \le 2^{6-1}-1 = 31$），恰有\emph{唯一}解：
+\[
+662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017
+\]
+其中 $e = (7, 27, 157, 211, 6589, 277009)$，$m = (N+1)/\lcm(p_i+1) = (N+1)/(2\prod_{i=1}^6 e_i) = 29$。此外 $m = 1,\dots,28$ 为空，$m = 30$ 经 $64/64$ 分片为空，$m = 31$ 经 $40/40$ 分片（$20{,}248/20{,}248$ 个子块，$58{,}148{,}821$ 次双曲调用，$19{,}542{,}963$ 次 \texttt{pari-gp} 调用，零溢出，零未认证素数）为空。
 \end{enumerate}
 \end{theorem}
 
@@ -282,21 +287,26 @@ $1$ & $97$ & $5$ & $0$ & $< 1\,\mathrm{ms}$ & 开放（\texttt{u128} 溢出；�
 \paragraph{$k = 7$ 开放前沿的诚实界定。}
 Lean~4 与 Rust 结合已无条件证空 $k = 7$ 全奇且 $3 \nmid D$ 下全部 $p_1 \ge 5$（$d_1 > 1$）分支，并将 $p_1 = 3$ 压缩至唯一开放单点 $(d_1, m) = (1, 97)$（边界余量 $1$ 诱发双指数增长，5 节点即超出 \texttt{u128}）。在全奇且 $3 \nmid D$ 子族之外，一般 $k = 7$ 包含 $327$ 组允许的 $(d_1, m)$（$p_1 \in [3, 419], m \in [65, 167]$），其低 $m$ 分支（$m \in [65, 75]$）的二元双曲分解规模达 $143$--$284$ 比特，需要高精度 ECM/SIQS 与分布式算力，而非单核 \texttt{u128} 穷举。
 
-\section{对偶 Lucas--Carmichael 对称性破缺（$k \le 5$）}
+\section{对偶 Lucas--Carmichael 对称性破缺（$k \le 6$）}
 
 奇无平方因子合数 $n = p_1 \cdots p_k$ 称为 \emph{Lucas--Carmichael 数} \cite{Williams1977}，若对所有 $i$ 有 $(p_i + 1) \mid (n + 1)$。记 $p_i + 1 = 2e_i$（$e_i \ge 2$），则极小非循环对偶条件要求 $e_i$ 两两互素且
 \begin{equation}\label{eq:lucas}
 \prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
 \end{equation}
-符号翻转使乘子界反转为 $1 \le m \le 2^{k-1} - 1$，单调性反转为 $g(e) = 2 - 1/e$ 严格递增，前缀界与终端式分别为 $m E_j < 2^{k-1-j} P_j$ 与 $2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1$。
+符号翻转使乘子界反转为完整范围 $1 \le m \le 2^{k-1} - 1$（因对一切 $k \ge 2$ 与 $e_i \ge 2$ 有 $\prod_{i=1}^k (2e_i - 1) + 1 < 2^k \prod_{i=1}^k e_i$），单调性反转为 $g(e) = 2 - 1/e$ 严格递增，前缀界与终端式分别为 $m E_j < 2^{k-1-j} P_j$ 与 $2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1$。
 
-独立零浮点 Rust 验证器 \texttt{rust/verify\_lucas\_carmichael\_sibling.rs}（$9/9$ 负向篡改拒绝、$3/3$ 见证解复核）完成了定理~\ref{thm:lucas} 的 $k \le 5$ 穷举分类：
+独立零浮点 Rust 验证器 \texttt{rust/verify\_lucas\_carmichael\_sibling.rs}（$9/9$ 负向篡改拒绝、$3/3$ 见证解复核）与分片 $k = 6$ 搜索器 \texttt{rust/search\_lucas\_k6\_sharded.rs} 完成了定理~\ref{thm:lucas} 的 $k \le 6$ 穷举分类：
 \begin{itemize}
 \item $k = 3$（$1 \le m \le 3$）：$8$ 节点，$1$ 次叶检验，耗时 $< 1\,\mathrm{ms}$ $\implies$ 唯一解 $2015 = 5 \cdot 13 \cdot 31$（$m = 3$）。
 \item $k = 4$（$1 \le m \le 7$）：$146$ 节点，$59$ 次叶检验，耗时 $< 1\,\mathrm{ms}$ $\implies$ \emph{精确}解集 $\{30{,}222{,}023,\; 193{,}849{,}487\}$（均为 $m = 7$）。
 \item $k = 5$（$1 \le m \le 15$）：$157{,}876$ 节点，$91{,}592$ 次叶检验，耗时 $312\,\mathrm{ms}$ $\implies$ 零解。
+\item $k = 6$（完整乘子界 $1 \le m \le 31$）：$m = 1,\dots,28$ 为空；$m = 29$ 给出\emph{唯一} $18$ 位解
+\[
+N = 662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017,
+\]
+其中 $e = (7, 27, 157, 211, 6589, 277009)$ 两两互素，$p_i \equiv 1 \pmod{4}$，对所有 $i$ 有 $(p_i+1) \mid (N+1)$，且 $m = (N+1)/\lcm(p_1+1,\dots,p_6+1) = (N+1)/(2\prod_{i=1}^6 e_i) = 29$；$m = 30$ 经 $64/64$ 分片为空；$m = 31$ 经 $40/40$ 分片（$20{,}248/20{,}248$ 个子块，$58{,}148{,}821$ 次双曲调用，$19{,}542{,}963$ 次 \texttt{pari-gp} 调用，零溢出，零未认证素数）为空。
 \end{itemize}
-全部三个见证解均已在 Lean~4 中机器证明。由于 $a = -1$ 不存在模 $6$ 奇偶锁定，$k = 6$ 仍为开放情形。
+由于 $a = -1$ 不存在模 $6$ 奇偶锁定，\texttt{rust/search\_lucas\_k6\_sharded.rs} 结合了双肢 CIOS \texttt{Mont128} 模算术、严格低于 $\psi_{13} = 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981$ 的确定性 $13$ 基 Miller--Rabin 检验、广义 Pocklington $n-1$ 素性认证（递归深度上限 $64$）及可选零信任 \texttt{pari-gp} 分解工作池、混合双曲因子对求解与互斥 $e_4$ 子块切分。全部三个 $k \le 4$ 见证解均已在 Lean~4 中机器证明；$k = 6$ 见证解 $N = 662{,}804{,}262{,}147{,}478{,}373$ 已在 Rust 与 Python~3 中独立复核。
 
 \section{形式化与验证边界}
 
@@ -318,8 +328,8 @@ $k=3$ 分类与 $k=4$ 无素性空集 & Lean~4 内核 + Rust & \texttt{k3\_carmi
 全奇数 $k$ 模 8/3/12 锁与 $k=7$ 坍缩 & Lean~4 内核 & $7$ 条奇 $k$ 锁定定理 + $4$ 条 $k=7$ 坍缩定理（\texttt{OddParityLock.lean}，$d_1=1$ 收紧至 $m \in \{97, 109\}$） \\
 $k=5, 6$ Carmichael 空集 & Rust + Lean~4 锁定 & $k=5$：$422{,}673$ 素节点；$k=6$：$3{,}942{,}982$ 素节点（$1{,}970{,}668{,}299$ 模 6 节点），零解 \\
 $k=7$ 全奇且 $3 \nmid D$ 分支 & Rust + Lean~4 锁定 & $(5,73)$：$3{,}192{,}596$ 节点零解；$(1,109)$：$6{,}851$ 节点零解；$(1,97)$ 开放（\texttt{u128} 溢出） \\
-$k \le 5$ Lucas--Carmichael 分类 & Rust + Lean~4 见证 & $k=3$：$\{2015\}$；$k=4$：$\{30{,}222{,}023, 193{,}849{,}487\}$；$k=5$：空（$157{,}876$ 节点）；Lean~4 证全 $3$ 见证解 \\
-负向篡改测试 & Rust 验证器 & $4/4$（$k \le 5$）、$7/7$（$k=7$ 模 12）与 $9/9$（$a=-1$）非法扰动全部拦截 \\
+$k \le 6$ Lucas--Carmichael 分类 & Rust + Lean~4（$k \le 4$） & $k=3$：$\{2015\}$；$k=4$：$\{30{,}222{,}023, 193{,}849{,}487\}$；$k=5$：空（$157{,}876$ 节点）；$k=6$（$1 \le m \le 31$）：唯一解 $\{662{,}804{,}262{,}147{,}478{,}373\}$（$m=29$），$m=1\dots 28,30,31$ 为空（$m=31$：$40/40$ 分片、$20{,}248/20{,}248$ 子块、零溢出、零未认证素数）；Lean~4 证全 $k \le 4$ 的 $3$ 个见证解 \\
+负向篡改测试 & Rust 验证器 & $4/4$（$k \le 5$）、$7/7$（$k=7$ 模 12）、$9/9$（$a=-1$，$k \le 5$）与 $4/4$（$k=6$ 分片自测）非法扰动全部拦截 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -328,7 +338,7 @@ $k \le 5$ Lucas--Carmichael 分类 & Rust + Lean~4 见证 & $k=3$：$\{2015\}$�
 \texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\texttt{ParityLock.lean}、\texttt{PolynomialNoGo.lean}、\texttt{OddParityLock.lean}、\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build}（$25$ 任务）零警告构建，全部 $30$ 条定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
 \paragraph{Rust 审计。}
-{\sloppy 四个独立验证器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256} 算术并显式断言确定性 12 基 Miller--Rabin 上界（$n < 3.317 \times 10^{24}$），在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。\par}
+{\sloppy 五个独立验证器/搜索器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}、\texttt{search\_lucas\_k6\_sharded.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256}（及 $k=6$ 搜索器中的 \texttt{Mont128}）算术并显式断言确定性 Miller--Rabin 上界（$n < 3.317 \times 10^{24}$；$k=6$ 搜索器使用 $13$ 基并在 $\psi_{13}$ 以上启用广义 Pocklington $n-1$ 认证），在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。\par}
 
 所有源码与验证脚本归档于 \url{\RepoURL}。
 
