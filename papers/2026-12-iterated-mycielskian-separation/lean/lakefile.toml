@@ -1,0 +1,21 @@
+name = "iterated_mycielskian"
+version = "0.1.0"
+defaultTargets = ["Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "Dichotomy"
+
+[[lean_lib]]
+name = "LratChecker"
+
+[[lean_lib]]
+name = "CertData"
+
+[[lean_lib]]
+name = "FiniteCertificates"
+
+[[lean_lib]]
+name = "Verify"

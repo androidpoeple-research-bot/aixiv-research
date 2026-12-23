@@ -1,0 +1,20 @@
+=== ITERATED GENERALIZED MYCIELSKIAN ZERO-FLOAT VERIFIER ===
+M_2(M_2(C_5))  | n=23 m= 71 g_odd=5 #C5=616 | 1-mono-2-col=false | good=false
+M_2(M_3(C_5))  | n=33 m=106 g_odd=5 #C5=611 | 1-mono-2-col=false | good=true 
+M_3(M_2(C_5))  | n=34 m=111 g_odd=5 #C5=496 | 1-mono-2-col=true  | good=true 
+M_2(M_2(C_7))  | n=31 m= 99 g_odd=5 #C5=735 | 1-mono-2-col=true  | good=true 
+M_2(M_4(C_5))  | n=43 m=141 g_odd=5 #C5=771 | 1-mono-2-col=true  | good=true 
+
+=== TRIMMED RUP UNSAT CERTIFICATES (SELF-VERIFIED) ===
+M_2(M_3(C_5)) not 1-mono-2-col : trimmed_orig=50 clauses, trimmed_rup=4 steps -> PASS
+M_2(M_2(C_5)) not good         : trimmed_orig=430 clauses, trimmed_rup=41 steps -> PASS
+
+=== NEGATIVE TAMPER TESTS (6/6 MUST BE CAUGHT) ===
+Tamper 1 (flip edge 1 of M_2(M_3(C_5)) good orientation): caught (bad_alt=8)
+Tamper 2 (corrupt step 0 of M_2(M_3(C_5)) 1-mono RUP proof): caught (verified=false)
+Tamper 3 (corrupt step 0 of M_2(M_2(C_5)) good-orient RUP proof): caught (verified=false)
+Tamper 4 (drop clause 0 of M_2(M_2(C_5)) trimmed CNF): caught (verified=false)
+Tamper 5 (flip vertex 0 of M_3(M_2(C_5)) 1-mono-2-col): caught (bad_mono=70)
+Tamper 6 (flip vertex 0 of M_2(M_2(C_7)) 1-mono-2-col): caught (bad_mono=48)
+SUMMARY: 6/6 negative tamper tests caught. ALL CHECKS PASSED.
+Wrote lean/CertData.lean

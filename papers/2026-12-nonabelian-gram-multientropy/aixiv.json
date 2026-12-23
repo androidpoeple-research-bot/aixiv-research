@@ -1,0 +1,20 @@
+{
+  "title": "Non-Abelian Dihedral-Gram Multi-Entropy and Non-Involutive Dicyclic Replica Bounds",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math-ph",
+  "categories": [
+    "math-ph",
+    "quant-ph"
+  ],
+  "abstract": "While Jansma (arXiv:2612.25622, Dec 2026) recently disproved the party-merging monotonicity conjecture for abelian Rényi multi-entropy at all integer orders n >= 3 and party counts q > 3, we identify a non-abelian multipartite replica family obeying a structurally distinct inequality—fixed-partition subgroup-index monotonicity—unconditionally for all q >= 4 and all m >= 1, and we establish sharp structural bounds and refutations for non-involutive dicyclic groups Dic_m (including the quaternion group Q_8 = Dic_2). Specifically: (1) lifting beyond the established tripartite (q = 3) dihedral reflected-entropy invariants, we show that for G = D_{2m} x Z_2^{q-3} with involutive party generators, the replica partition function satisfies the exact Gram-matrix trace identity Z_{D_{2m} x Z_2^{q-3}}(A_1 : ... : A_q) = Tr(K^m) for a positive semidefinite slice Gram matrix K = M M^dagger, and we give a completely spectral-theorem-free, eigenvalue-free algebraic proof (via Lagrange's 2x2 minor identity and Hilbert-Schmidt parity factorizations) that 0 <= Tr(K^m) <= (Tr K)^m = (Z_{Z_2^{q-2}})^m for every finite dimension and every m >= 1; (2) for every non-involutive dicyclic group Dic_m (m >= 1) and every finite-dimensional Hermitian matrix rho_{AB} (definite or indefinite), coset reversal yields Z_{Dic_m}(rho_{AB}; r, s, 1) = Tr(S_m T T^dagger) together with exact sum-of-squares identities 2(Z_{D_{4m}} -/+ Z_{Dic_m}) = sum |T_{b,c} -/+ T_{S_m(b),c}|^2 >= 0 proving |Z_{Dic_m}| <= Z_{D_{4m}} unconditionally; and (3) we refute two natural non-involutive conjectures: the maximally mixed state I_{d_A d_B}/(d_A d_B) disproves Z_{Dic_m}(rho_{AB}; r, s, 1) <= (Tr rho_{AB}^{2m})^2 for every m >= 3 and d_B >= 2 by an exact exponential factor d_B^{m-2} (placing Q_8 at the exact critical boundary m = 2), and an explicit 4-entry real symmetric matrix yields Z_{Dic_1}(rho_{AB}; s^2, s, 1) = -2 < 0, refuting universal Hermitian positivity at m = 1. All 15 exported core theorems are formally proved in pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide), paired with an independent #![forbid(unsafe_code)] zero-float Rust verifier passing 6/6 negative tamper tests.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with spectral-free Gram trace proofs, dicyclic coset-reversal sum-of-squares factorizations, zero-unsafe zero-float Rust verification, pure-kernel Lean 4.37.1 formalization, and bilingual manuscript preparation; all 15 Lean theorems and all exact Rust checks plus 6/6 negative tamper tests were deterministically verified.",
+  "verification": "Pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide) proves all 15 exported theorems with only standard axioms [propext, Classical.choice, Quot.sound] (and zero axioms for the Dic_1 witness proofs); standalone #![forbid(unsafe_code)] zero-float exact-i128 Rust verifier certifies q=4 D_4 x Z_2 direct 8-replica vs Tr(K^2) identity, Q_8 direct 8-replica vs twisted-Gram SoS domination, maximally mixed m=2,3 ratios, Dic_1 = -2 witness, 2000 Q_8 + 100 Dic_3 indefinite Hermitian probes, and 6/6 negative tamper rejections.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/Qedium/aixiv-research",
+  "short_title": "2026-12: Non-Abelian Dihedral-Gram Multi-Entropy & Dicyclic Bounds"
+}
