@@ -11,3 +11,7 @@ This repository applies the mechanical-gate + Sans-I/O Domino auto-merge governa
    - Any PR touching `.github/` or `scripts/` is **fail-closed** and requires the explicit `governance:approved` label so a research PR can never silently weaken its own verification gates.
 3. **Zero-Prompt Overnight Boundary**:
    - Unattended overnight waves stay strictly local-only; external pushes and live `aixiv publish` happen only via daytime owner-approved batch execution (or via auto-merge once pushed to a verified PR).
+4. **Dual-Gauntlet Zenodo DOI Minting Gate & Reserved DOI Slot**:
+   - Passing internal verification + Doc Tavern v5.0 blind audit (**Gate 1**) unlocks `aixiv publish`.
+   - Passing aiXiv's external automated check (`listed: true`) **and** resolving all substantive aiXiv review/audit feedback (**Gate 2**) is the mandatory precondition to mint an archival Zenodo DOI via `zenodo-cli` (**Gate 3**).
+   - Every `papers/<slug>/aixiv.json` must reserve `"zenodo_doi": null` until minted, and every `README.md` entry (inside the default-collapsed Papers Index `<details>` drawer) must include the dedicated **Zenodo DOI** column (`*Pending aiXiv review*` -> minted DOI badge/link).
