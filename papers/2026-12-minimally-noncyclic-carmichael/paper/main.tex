@@ -53,7 +53,7 @@ Let $n = p_1 \cdots p_k$ ($k \ge 2$, $p_1 < \dots < p_k$) be an odd squarefree c
 \[
 \delta(n) := \frac{\varphi(n)}{2^{\omega(n)-1}\lambda(n)} = \frac{d_1 \cdots d_k}{\lcm(d_1,\dots,d_k)} \in \mathbb{Z}_{\ge 1},
 \]
-and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix gap $m D_r \ge 2^{k-1-r} P_r + 1$, and a linear terminal identity that eliminates $d_k$ without search, we prove both fixed-$k$ finiteness (even without primality) and an unconditional \emph{Asymptotic / Polynomial Family No-Go Theorem}: no fixed prefix $p_1,\dots,p_r$ combined with $k-r \ge 1$ uniformly growing sequences (in particular, no Dickson/Schinzel/Chernick polynomial family of any degree) can produce infinitely many solutions. We establish modular parity locks for both parities of $k$: an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock} collapsing $k = 4$ Carmichael emptiness to a zero-search algebraic proof and $k = 6$ to $d_1 \in \{1, 5, 11\}$, and an all-odd-$k$ \emph{Mod-8, Mod-3, and Mod-12 Parity Lock} showing that all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$. At $k = 7$, this odd-$k$ lock unconditionally rules out all $d_1 \ge 11$, collapses $d_1 = 5$ to $m = 73$ (certified empty across $3{,}192{,}596$ nodes), and collapses $d_1 = 1$ to $m \in \{97, 109\}$ (with $m = 109$ certified empty across $6{,}851$ nodes, leaving $(d_1, m) = (1, 97)$ as the sole open boundary-margin point in the all-odd, $3 \nmid D$ subfamily). Overall, for $k \le 6$, the only minimally non-cyclic Carmichael numbers are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$. For the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, we exhaustively classify $k \le 5$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, $k = 4$ has exactly two solutions ($30{,}222{,}023$ and $193{,}849{,}487$), and $k = 5$ has zero solutions ($157{,}876$ nodes). All $30$ core algebraic, parity-lock, polynomial no-go, $k \le 4$ classification/emptiness, $k = 7$ collapse, and witness theorems are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, \texttt{Statement.lean}/\texttt{Verify.lean} separation); $k = 5, 6$, $k = 7$ mod-12 branches, $k \le 5$ Lucas--Carmichael classification, and negative tamper tests are certified by standalone zero-float Rust verifiers.
+and call a Carmichael number \emph{minimally non-cyclic} if $\delta(n) = 1$, equivalently if the halved totients $d_1,\dots,d_k$ are pairwise coprime. Using an exact Egyptian-fraction reduction, a strict rational prefix gap $m D_r \ge 2^{k-1-r} P_r + 1$, and a linear terminal identity that eliminates $d_k$ without search, we prove both fixed-$k$ finiteness (even without primality) and an unconditional \emph{Asymptotic / Polynomial Family No-Go Theorem}: no fixed prefix $p_1,\dots,p_r$ combined with $k-r \ge 1$ uniformly growing sequences (in particular, no Dickson/Schinzel/Chernick polynomial family of any degree) can produce infinitely many solutions. We establish modular parity locks for both parities of $k$: an all-even-$k$ \emph{Mod-4 + Mod-3 Parity Lock} collapsing $k = 4$ Carmichael emptiness to a zero-search algebraic proof and $k = 6$ to $d_1 \in \{1, 5, 11\}$, and an all-odd-$k$ \emph{Mod-8, Mod-3, and Mod-12 Parity Lock} showing that all-odd $d_i$ with $3 \nmid D$ force $m \equiv 1 \pmod{12}$. At $k = 7$, this odd-$k$ lock unconditionally rules out all $d_1 \ge 11$, collapses $d_1 = 5$ to $m = 73$ (certified empty across $3{,}192{,}596$ nodes), and collapses $d_1 = 1$ to $m \in \{97, 109\}$ (with $m = 109$ certified empty across $6{,}851$ nodes, leaving $(d_1, m) = (1, 97)$ as the sole open boundary-margin point in the all-odd, $3 \nmid D$ subfamily). Overall, for $k \le 6$, the only minimally non-cyclic Carmichael numbers are $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$. For the dual Lucas--Carmichael condition $(p_i+1) \mid (n+1)$ with pairwise-coprime $e_i = (p_i+1)/2$, we exhaustively classify $k \le 6$: $k = 3$ has the unique solution $2015 = 5 \cdot 13 \cdot 31$, $k = 4$ has exactly two solutions ($30{,}222{,}023$ and $193{,}849{,}487$), $k = 5$ has zero solutions ($157{,}876$ nodes), and $k = 6$ ($1 \le m \le 31$, complete bound) has the unique $18$-digit solution $N = 662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017$ at $m = 29$ ($m = 1,\dots,28$ empty; $m = 30$ empty across $64/64$ shards; $m = 31$ empty across $40/40$ shards, $20{,}248/20{,}248$ chunks, $58{,}148{,}821$ hyperbola calls, $19{,}542{,}963$ \texttt{pari-gp} calls, $0$ overflows, $0$ uncertified primes). All $30$ core algebraic, parity-lock, polynomial no-go, $k \le 4$ classification/emptiness, $k = 7$ collapse, and $k \le 4$ witness theorems are machine-checked in pure-kernel Lean~4 (\texttt{Init}-only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}, \texttt{Statement.lean}/\texttt{Verify.lean} separation); $k = 5, 6$, $k = 7$ mod-12 branches, $k \le 6$ Lucas--Carmichael classification, and negative tamper tests are certified by standalone zero-float Rust verifiers.
 \end{abstract}
 
 \section{Introduction}
@@ -160,7 +160,7 @@ Let $k \ge 3$ be odd and let $(d_1,\dots,d_k,m)$ solve \eqref{eq:main}. Write $c
 
 We also examine the dual family of \emph{Lucas--Carmichael numbers} \cite{Williams1977} (see also \cite{Wright2018} for broader Carmichael analogues), namely odd squarefree composites $n = p_1 \cdots p_k$ satisfying $(p_i + 1) \mid (n + 1)$ for all $i$. Writing $p_i + 1 = 2e_i$ ($e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and $2e_1 \cdots e_k \mid (n + 1)$.
 
-\begin{theorem}[Lucas--Carmichael symmetry breaking and complete $k \le 5$ classification]\label{thm:lucas}
+\begin{theorem}[Lucas--Carmichael symmetry breaking and complete $k \le 6$ classification]\label{thm:lucas}
 Among minimally non-cyclic Lucas--Carmichael numbers:
 \begin{enumerate}
 \item For $k = 3$, the unique solution is $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$; $8$ search nodes).
@@ -170,6 +170,11 @@ Among minimally non-cyclic Lucas--Carmichael numbers:
 193{,}849{,}487 &= 13 \cdot 17 \cdot 661 \cdot 1327 && (e = (7,9,331,664),\ m = 7).
 \end{align*}
 \item For $k = 5$, there are zero solutions ($157{,}876$ search nodes, $91{,}592$ leaf checks).
+\item For $k = 6$ (complete multiplier range $1 \le m \le 2^{6-1}-1 = 31$), there is a \emph{unique} solution:
+\[
+662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017
+\]
+with $e = (7, 27, 157, 211, 6589, 277009)$ and $m = (N+1)/\lcm(p_i+1) = (N+1)/(2\prod_{i=1}^6 e_i) = 29$. The ranges $m = 1,\dots,28$ are empty, $m = 30$ is empty across $64/64$ shards, and $m = 31$ is empty across $40/40$ shards ($20{,}248/20{,}248$ chunks, $58{,}148{,}821$ hyperbola calls, $19{,}542{,}963$ \texttt{pari-gp} calls, $0$ overflows, $0$ uncertified primes).
 \end{enumerate}
 \end{theorem}
 
@@ -317,24 +322,29 @@ $1$ & $97$ & $5$ & $0$ & $< 1\,\mathrm{ms}$ & Open (\texttt{u128} overflow; marg
 \paragraph{Honest scope of the $k = 7$ frontier.}
 Combining Lean~4 and Rust unconditionally eliminates the entire $p_1 \ge 5$ ($d_1 > 1$) all-odd, $3 \nmid D$ subfamily at $k = 7$, and leaves $(d_1, m) = (1, 97)$ as the sole open point for $p_1 = 3$ in that subfamily (because the unit margin $m d_1 - 32 p_1 = 1$ induces Sylvester-type double-exponential growth whose prefix products exceed $2^{128}$ within 5 nodes). Outside the all-odd, $3 \nmid D$ subfamily, full $k = 7$ allows $327$ feasible $(d_1, m)$ pairs ($p_1 \in [3, 419]$, $m \in [65, 167]$); in low-$m$ branches ($m \in [65, 75]$), two-variable hyperbola factoring reaches $143$--$284$-bit integers, requiring multi-precision ECM/SIQS and distributed search rather than single-core \texttt{u128} enumeration.
 
-\section{Dual Lucas--Carmichael Symmetry Breaking ($k \le 5$)}
+\section{Dual Lucas--Carmichael Symmetry Breaking ($k \le 6$)}
 
 An odd squarefree composite $n = p_1 \cdots p_k$ is a \emph{Lucas--Carmichael number} \cite{Williams1977} if $(p_i + 1) \mid (n + 1)$ for every $i$. Writing $p_i + 1 = 2e_i$ ($p_i = 2e_i - 1$, $e_i \ge 2$), the minimally non-cyclic dual condition is $\gcd(e_i, e_j) = 1$ for $i \ne j$ and
 \begin{equation}\label{eq:lucas}
 \prod_{i=1}^k (2e_i - 1) = 2m \prod_{i=1}^k e_i - 1, \qquad 2 \le e_1 < \dots < e_k.
 \end{equation}
-The sign flip from $+1$ to $-1$ reverses both the multiplier bound and the monotonicity: $1 \le m \le 2^{k-1} - 1$, $g(e) = (2e - 1)/e = 2 - 1/e$ is strictly \emph{increasing} on $\mathbb{Z}_{\ge 2}$, the strict prefix bound flips to $m E_j < 2^{k-1-j} P_j$, and the terminal identity becomes
+The sign flip from $+1$ to $-1$ reverses both the multiplier bound and the monotonicity: $1 \le m \le 2^{k-1} - 1$ (since $\prod_{i=1}^k (2e_i - 1) + 1 < 2^k \prod_{i=1}^k e_i$ for all $k \ge 2$ and $e_i \ge 2$), $g(e) = (2e - 1)/e = 2 - 1/e$ is strictly \emph{increasing} on $\mathbb{Z}_{\ge 2}$, the strict prefix bound flips to $m E_j < 2^{k-1-j} P_j$, and the terminal identity becomes
 \[
 2(P_{k-1} - m E_{k-1}) e_k = P_{k-1} - 1.
 \]
 
-Running the standalone zero-float Rust verifier \texttt{rust/verify\_lucas\_carmichael\_sibling.rs} ($9/9$ negative tamper tests rejected, $3/3$ witnesses verified, checked \texttt{u128} arithmetic) exhaustively certifies Theorem~\ref{thm:lucas}:
+Running the standalone zero-float Rust verifier \texttt{rust/verify\_lucas\_carmichael\_sibling.rs} ($9/9$ negative tamper tests rejected, $3/3$ witnesses verified, checked \texttt{u128} arithmetic) and the sharded $k = 6$ searcher \texttt{rust/search\_lucas\_k6\_sharded.rs} exhaustively certifies Theorem~\ref{thm:lucas}:
 \begin{itemize}
 \item $k = 3$ ($1 \le m \le 3$): $8$ nodes, $1$ leaf check, $< 1\,\mathrm{ms}$ $\implies$ unique solution $2015 = 5 \cdot 13 \cdot 31$ ($e = (3,7,16)$, $m = 3$).
 \item $k = 4$ ($1 \le m \le 7$): $146$ nodes, $59$ leaf checks, $< 1\,\mathrm{ms}$ $\implies$ \emph{exact} solution set $\{30{,}222{,}023,\; 193{,}849{,}487\}$, both with $m = 7$.
 \item $k = 5$ ($1 \le m \le 15$): $157{,}876$ nodes, $91{,}592$ leaf checks, $312\,\mathrm{ms}$ $\implies$ zero solutions.
+\item $k = 6$ (complete multiplier range $1 \le m \le 31$): $m = 1,\dots,28$ are empty; $m = 29$ yields the \emph{unique} $18$-digit solution
+\[
+N = 662{,}804{,}262{,}147{,}478{,}373 = 13 \cdot 53 \cdot 313 \cdot 421 \cdot 13177 \cdot 554017,
+\]
+with $e = (7, 27, 157, 211, 6589, 277009)$ pairwise coprime, $p_i \equiv 1 \pmod{4}$, $(p_i+1) \mid (N+1)$ for all $i$, and $m = (N+1)/\lcm(p_1+1,\dots,p_6+1) = (N+1)/(2\prod_{i=1}^6 e_i) = 29$; $m = 30$ is empty across $64/64$ shards; and $m = 31$ is empty across $40/40$ shards ($20{,}248/20{,}248$ chunks, $58{,}148{,}821$ hyperbola calls, $19{,}542{,}963$ \texttt{pari-gp} calls, $0$ overflows, $0$ uncertified primes).
 \end{itemize}
-All three witnesses ($2015$, $30{,}222{,}023$, $193{,}849{,}487$) are machine-checked in Lean~4. Unlike the $a = +1$ Carmichael case, no mod-$6$ parity lock holds for $a = -1$, so $k = 6$ ($1 \le m \le 31$) remains open.
+Because no mod-$6$ parity lock holds for $a = -1$, the $k = 6$ certification in \texttt{rust/search\_lucas\_k6\_sharded.rs} combines exact $2$-limb CIOS \texttt{Mont128} modular arithmetic, deterministic $13$-base Miller--Rabin strictly below $\psi_{13} = 3{,}317{,}044{,}064{,}679{,}887{,}385{,}961{,}981$, generalized Pocklington $n-1$ certification (depth cap $64$) with an optional zero-trust \texttt{pari-gp} factoring worker pool, hybrid hyperbola divisor-pair solving, and disjoint $e_4$-range sub-chunking. The three $k \le 4$ witnesses ($2015$, $30{,}222{,}023$, $193{,}849{,}487$) are machine-checked in Lean~4; the $k = 6$ witness $N = 662{,}804{,}262{,}147{,}478{,}373$ is independently verified in both Rust and Python~3.
 
 \section{Formalization and Verification Boundary}
 
@@ -356,8 +366,8 @@ All-even-$k$ Parity Lock \& zero-search $k=4$ & Lean~4 kernel & $7$ parity-lock 
 Odd-$k$ Mod-8/3/12 Locks \& $k=7$ collapse & Lean~4 kernel & $7$ odd-$k$ lock theorems + $4$ $k=7$ collapse theorems (\texttt{OddParityLock.lean}, tightening $d_1=1$ to $m \in \{97, 109\}$) \\
 $k=5, 6$ Carmichael emptiness & Rust + Lean~4 lock & $k=5$: $422{,}673$ prime nodes; $k=6$: $3{,}942{,}982$ prime ($1{,}970{,}668{,}299$ mod-6) nodes, $0$ solutions \\
 $k=7$ all-odd, $3 \nmid D$ branches & Rust + Lean~4 lock & $(5,73)$: $3{,}192{,}596$ nodes, $0$ sols; $(1,109)$: $6{,}851$ nodes, $0$ sols; $(1,97)$ open (\texttt{u128} overflow) \\
-$k \le 5$ Lucas--Carmichael classification & Rust + Lean~4 witnesses & $k=3$: $\{2015\}$; $k=4$: $\{30{,}222{,}023, 193{,}849{,}487\}$; $k=5$: empty ($157{,}876$ nodes); Lean~4 proves all $3$ witnesses \\
-Negative tamper tests & Rust verifiers & $4/4$ ($k \le 5$), $7/7$ ($k = 7$ mod-12), and $9/9$ ($a = -1$) invalid perturbations rejected \\
+$k \le 6$ Lucas--Carmichael classification & Rust + Lean~4 ($k \le 4$) & $k=3$: $\{2015\}$; $k=4$: $\{30{,}222{,}023, 193{,}849{,}487\}$; $k=5$: empty ($157{,}876$ nodes); $k=6$ ($1 \le m \le 31$): unique $\{662{,}804{,}262{,}147{,}478{,}373\}$ at $m=29$, $m=1\dots 28,30,31$ empty ($m=31$: $40/40$ shards, $20{,}248/20{,}248$ chunks, $0$ overflows, $0$ uncertified primes); Lean~4 proves the $3$ witnesses for $k \le 4$ \\
+Negative tamper tests & Rust verifiers & $4/4$ ($k \le 5$), $7/7$ ($k = 7$ mod-12), $9/9$ ($a = -1$, $k \le 5$), and $4/4$ ($k = 6$ sharded self-test) invalid perturbations rejected \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -366,7 +376,7 @@ Negative tamper tests & Rust verifiers & $4/4$ ($k \le 5$), $7/7$ ($k = 7$ mod-1
 The Lake package under \texttt{lean/} (\texttt{Statement.lean}, \texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}, \texttt{ParityLock.lean}, \texttt{PolynomialNoGo.lean}, \texttt{OddParityLock.lean}, \texttt{Verify.lean}) imports only \texttt{Init} (zero \texttt{Mathlib}), contains zero \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, or custom \texttt{axiom} declarations, and builds cleanly via \texttt{lake build} ($25$ jobs) in Lean~4.37.1. All $30$ audited theorems in \texttt{Verify.lean} depend solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \paragraph{Rust audit.}
-All four verifiers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6\_parity\_lock.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, \texttt{verify\_lucas\_carmichael\_sibling.rs}) enforce \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, overflow-checked integer / \texttt{U256} operations, explicit assertion of the deterministic $12$-base Miller--Rabin ceiling ($n < 3.317 \times 10^{24}$), and zero-warning compilation under \texttt{rustc -O --edition 2024 -D warnings}.
+All five verifiers/searchers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6\_parity\_lock.rs}, \texttt{verify\_k7\_mod12\_lock.rs}, \texttt{verify\_lucas\_carmichael\_sibling.rs}, \texttt{search\_lucas\_k6\_sharded.rs}) enforce \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, overflow-checked integer / \texttt{U256} (and \texttt{Mont128} in \texttt{search\_lucas\_k6\_sharded.rs}) operations, explicit assertion of the deterministic Miller--Rabin ceiling ($n < 3.317 \times 10^{24}$; $13$-base with generalized Pocklington $n-1$ certification above $\psi_{13}$ in the $k=6$ searcher), and zero-warning compilation under \texttt{rustc -O --edition 2024 -D warnings}.
 
 {\sloppy All source files and verification scripts are archived at \url{\RepoURL}.\par}
 
