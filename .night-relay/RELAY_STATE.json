@@ -1,15 +1,13 @@
 {
-  "schema_version": "2.0",
-  "branch": "night/2026-12-23-anti-ramsey-partition-exact",
-  "topic_slug": "2026-12-anti-ramsey-partition-exact",
+  "schema_version": 2,
+  "mode": "single_loop_relay",
+  "branch": "night/2026-12-24-bidistinct-abelian-terraces",
+  "paper_dir": "papers/2026-12-bidistinct-abelian-terraces",
+  "slug": "bidistinct-abelian-terraces",
   "category": "math.CO",
-  "status": "READY_FOR_REVIEW",
-  "lean_tier": "TIER_A_INIT_STD",
+  "state": "WAVE1_DONE",
   "offload_pending": false,
-  "subagent_slots_used_this_tick": 9,
-  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
-  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCHES",
-  "aixiv_dry_run_ok": true,
-  "derived_seeds": ["SEED-09", "SEED-10"],
-  "updated_at_utc": "2026-12-22T23:58:00Z"
+  "subagents_used_this_wakeup": 4,
+  "updated_utc": "2026-12-23T22:57:00Z",
+  "notes": "Wave 1 complete: Scout A + D0 original proposal (Bi-Distinct Directed Terraces in Finite Abelian Groups) + Blind Referee (PASS_WITH_FIXES) + D3 Lean 4 Architect (5-module Init-only blueprint)."
 }
