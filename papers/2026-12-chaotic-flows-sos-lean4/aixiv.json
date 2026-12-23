@@ -2,5 +2,6 @@
   "category": "nlin.CD",
   "aixiv_id": "2612.03474",
   "short_title": "2026-12: Formal Sum-of-Squares Certificates for Chaotic Flows",
-  "migrated_from": "https://github.com/androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25"
+  "migrated_from": "https://github.com/androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25",
+  "zenodo_doi": "10.5281/zenodo.25568374"
 }
