@@ -1,0 +1,14 @@
+=== THEOREM 1: q=4 Dihedral-Gram Identity (D_{2m} x Z_2) ===
+  [PASS] 10/10 rank-2 PSD 3-qubit states: exact 8-replica Z_{D_4 x Z_2} == Tr(K^2), and 0 <= Tr(K^m) <= (Tr K)^m for m=1,2,3.
+=== THEOREM 2: Dicyclic Coset-Reversal & SoS Domination (|Z_{Dic_m}| <= Z_{D_{4m}}) ===
+  [PASS] 20/20 indefinite complex Hermitian 4x4 matrices: exact 8-replica Z_{Q_8} == Tr(S_2 T T^dagger) and exact SoS 2(Z_{D_8} +/- Z_{Q_8}) >= 0.
+=== THEOREM 3(a): Maximally Mixed Disproof for m >= 3 & Q_8 Critical Boundary ===
+  [PASS] I_4, Q_8 (m=2): Z_{Dic_2} = 16, (Tr rho^4)^2 = 16, ratio = 16 / 16
+  [PASS] I_4, Dic_3 (m=3): Z_{Dic_3} = 32, (Tr rho^6)^2 = 16, ratio = 32 / 16
+  [PASS] I_6, Dic_3 (m=3): Z_{Dic_3} = 108, (Tr rho^6)^2 = 36, ratio = 108 / 36
+=== THEOREM 3(b): Minimal 4-Entry Real Symmetric Witness for Z_{Dic_1} < 0 ===
+  [PASS] Explicit 4-entry real symmetric witness: Hermitian=true, Z_{Dic_1} = -2 < 0.
+=== OPEN CONJECTURE PROBE: 0 <= Z_{Dic_m} <= (Tr rho^4)^m (m = 2, 3) ===
+  [PASS] Q_8 (2000 indefinite complex Herm): neg=0, viol=0
+  [PASS] Dic_3 (100 indefinite complex Herm): neg=0, viol=0
+ALL VERIFICATION CHECKS PASSED (zero unsafe, zero float, exact i128).

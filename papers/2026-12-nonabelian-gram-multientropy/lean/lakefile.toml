@@ -1,0 +1,9 @@
+name = "NonAbelianGram"
+version = "0.1.0"
+defaultTargets = ["NonAbelianGram", "Verify"]
+
+[[lean_lib]]
+name = "NonAbelianGram"
+
+[[lean_lib]]
+name = "Verify"

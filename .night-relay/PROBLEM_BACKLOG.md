@@ -8,3 +8,67 @@
 ## SEED-10: Tightening the General $\mathcal{R}_{\le r/3}$ Upper Bound in Theorem 1.3 via Pair-Confinement & Matching-Number Obstructions
 - **Origin**: Derived from Theorem 1(2) (Pair-Confinement Law) and Theorem 1(3) (Allowed-Set Propagation) of `papers/2026-12-anti-ramsey-partition-exact`.
 - **Conjecture / Target**: In Janjić–Kamčev–Tukara (`arXiv:2612.30376v1`, Theorem 1.3), the excess term $2\binom{r}{\lfloor r/3 \rfloor}$ ignores the Pair-Confinement Law ($f(\{u\}) = f(\{v\})$ for every $\{u,v\} \in \mathcal{R}_2$) and higher-order disjointness constraints among $\mathcal{R}_1, \mathcal{R}_2, \mathcal{R}_{\le r/3}$. Prove an improved universal upper bound replacing $2\binom{r}{\lfloor r/3 \rfloor}$ by $O(\binom{r}{\lfloor r/3 \rfloor - 1})$ or a sharp function of the singleton partition $(n_1, \dots, n_{c_1})$ for all $r \ge 8$, with core lemmas formalized in pure-kernel Tier A Lean 4 (`Init`-only).
+
+## [SEED-01] Non-Abelian Dihedral-Gram Multi-Entropy & Non-Involutive Group Replica Monotonicity ($D_{2m} \times \mathbb{Z}_2^{q-3}$ and $Q_8 / \mathrm{Dic}_m$)
+
+- **Origin**: Lifted via `D0` Obstruction-to-Question Lifting from `2026-12-renyi2-multientropy-monotonicity` (`night/2026-12-21-renyi2-multientropy-monotonicity`) and survived blind Doc Tavern v5.0 Red Team (`06`) stress-testing on `2026-12-21`.
+- **Prior Art Boundary (Do Not Reinvent $q=3$)**:
+  - Tripartite ($q=3$) dihedral invariants $D_{2m}$ are **already established** in the physics literature: first defined as dihedral multi-invariants, studied numerically at quantum critical points in *Multientropy and the dihedral measures at quantum critical points* (Phys. Rev., Nov. 2025, `https://doi.org/10.1103/67k4-vc74`), and proved equal to Rényi reflected entropies $S^R_{2,m}(A:C)$ (via density-matrix realignment / Gram structure) in *Genuine multientropy, dihedral invariants, and Lifshitz theory* (Phys. Rev., Mar. 2026, `https://doi.org/10.1103/vcqd-rkmn`).
+  - **Strictly Novel Scope to Target**: (1) the **$q \ge 4$ multipartite lift** $D_{2m} \times \mathbb{Z}_2^{q-3}$ via the slice operator $\mathcal{Q}(\mathbf{a})$ (strictly beyond tripartite $q=3$ reflected entropy), and (2) **non-involutive finite-group replicas** ($Q_8$ and $\mathrm{Dic}_m$), especially the Hermitian-vs-PSD algebraic mechanism behind $0 \le Z_{Q_8}(\rho_{AB}; i, j, 1) \le (\operatorname{Tr} \rho_{AB}^4)^2$.
+- **Core Exact Entry Theorem (Verified in Zero-Float Rust)**:
+  For every integer $m \ge 1$ and $q \ge 3$, consider the non-abelian finite group $G = D_{2m} \times \mathbb{Z}_2^{q-3}$ with involutive party shifts $g_1 = (s, 0)$, $g_{q-1} = (rs, 0)$, $g_k = (1, e_k)$ ($2 \le k \le q-2$), $g_q = (1, 0)$. Using the slice operator $\mathcal{Q}(\mathbf{a})$ and its PSD Hilbert–Schmidt Gram matrix $\mathcal{K}_{\mathbf{a},\mathbf{c}} := \operatorname{Tr}(\mathcal{Q}(\mathbf{a})^\dagger \mathcal{Q}(\mathbf{c}))$,
+  $$Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(A_1 : \dots : A_q) = \operatorname{Tr}(\mathcal{K}^m),$$
+  yielding unconditional strict positivity, subgroup-index monotonicity $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}} \le (Z_2^{(q-1)})^m$, and a well-posed $m \to 1$ replica limit $-\frac{1}{2^{q-2}} \operatorname{Tr}(\hat{\mathcal{K}} \ln \hat{\mathcal{K}})$.
+- **Open Conjecture & Red-Team Discovery ($Q_8 / \mathrm{Dic}_m$)**:
+  For the non-involutive quaternion group $Q_8 = \langle i, j \mid i^2 = j^2 = (ij)^2 = -1 \rangle$ and dicyclic groups $\mathrm{Dic}_m$, blind zero-float Rust probes (`1,100` complex 3-qubit pure states + `500` full-rank-4 complex PSD + `200` indefinite Hermitian $4 \times 4$ matrices) found **0 counterexamples** to $0 < Z_{Q_8}(\rho_{AB}; i, j, 1) \le (\operatorname{Tr} \rho_{AB}^4)^2$ — even on **indefinite** Hermitian matrices!
+  - **Key Question**: Does $0 \le Z_{Q_8}(\rho_{AB}; i, j, 1) \le (\operatorname{Tr} \rho_{AB}^4)^2$ hold for *all* finite-dimensional Hermitian $\rho_{AB}$ (via exact cycle-pairing along $\langle i \rangle \triangleleft Q_8$), and does $Z_{\mathrm{Dic}_m}(r, s, 1) \le (\operatorname{Tr} \rho_{AB}^{2m})^2$ hold for all $m \ge 2$?
+- **Recommended Formalization Tier (`D3`)**:
+  - Discrete $D_{2m} \times \mathbb{Z}_2^{q-3}$ Gram theorem: `TIER_A_INIT_STD` / `TIER_B_LIGHTWEIGHT_COMMUNITY` (1–2 night anchor).
+  - Full $m \to 1$ analytic limit & general $\mathrm{Dic}_m$ classification: `TIER_C_TARGETED_HEAVY` (`MULTI_NIGHT`).
+
+## [SEED-02] Minimally Non-Cyclic Carmichael Numbers & the Reduced Cyclicity Defect ($\delta(n) = 1$)
+
+- **Origin**: Originated by `D0` (Problem-Posing & Conjecture Architect) on `2026-12-21` by lifting the author's initial Lean 4 Carmichael witness `carmichael_561` (Zenodo `10.5281/zenodo.22683622`) to a structural group-exponent classification problem. Chartered in `papers/2026-12-minimally-noncyclic-carmichael/PROPOSITION.md`.
+- **Prior Art Boundary (Do Not Reinvent)**:
+  - Arithmetic-progression classification (`arXiv:2504.09056v2`, Larsen), `CARMICHAELS ∈ P` under ERH & $10^{24}$ tabulation (`arXiv:2506.09903v3`, Shallue–Webster), Lucas-balancing 3-prime Korselt characterization (`arXiv:2611.02054v1`, Bensella), least Carmichael multiple $c(n) \le n^{3+\varepsilon}$ (`hexagon:2612.03197v1`, Padhi), and basic Korselt/Agoh–Giuga Lean 4 formalizations are already established.
+  - **Strictly Novel Scope**: The **reduced non-cyclicity defect** $\delta(n) := \varphi(n)/(2^{\omega(n)-1}\lambda(n)) \in \mathbb{Z}_{\ge 1}$ for odd squarefree composites, its exact Egyptian-fraction Diophantine reduction at $\delta(n) = 1$, and the sharp Carmichael vs. Lucas–Carmichael symmetry breaking.
+- **Core Exact Theorems (Certified by Zero-Float Rust Branch-and-Bound)**:
+  1. **Fixed-$k$ Finiteness**: For every fixed $k \ge 3$, there are only finitely many odd squarefree pairwise-coprime tuples $(d_1 < \dots < d_k)$ satisfying $2\prod d_i \mid (\prod (2d_i+1) - 1)$, via strict prefix asymptotes $m > 2^{k-1-j}\prod_{i=1}^j (p_i/d_i)$ and the exact linear terminal identity $d_k = (\prod_{i<k} p_i - 1)/(2(m\prod_{i<k} d_i - \prod_{i<k} p_i))$.
+  2. **Complete $k=3$ Classification**: Exactly **2** minimally non-cyclic 3-factor Carmichael numbers exist in all of $\mathbb{Z}$: $561 = 3\cdot 11\cdot 17$ ($d=[1,5,8], m=7$) and $6601 = 7\cdot 23\cdot 41$ ($d=[3,11,20], m=5$).
+  3. **Complete $k=4$ Primality-Free Emptiness**: Exactly **0** solutions exist in all of $\mathbb{Z}$ for $k=4$, even when primality of $2d_i+1$ is dropped completely (search tree has only 59 $d_2$-nodes and 490 $d_3$-nodes with primality, making it directly formalizable in Tier A `Init`-only Lean 4).
+  4. **Complete $k=5$ Emptiness**: Exactly **0** minimally non-cyclic 5-factor Carmichael numbers exist in all of $\mathbb{Z}$ ($d_1 \le 39$, 422,673 $d_4$-nodes).
+  5. **Dual Lucas–Carmichael Symmetry Breaking**: For $(p+1)\mid(n+1)$ with pairwise-coprime $(p_i+1)/2$, $k=3$ has the unique solution $2015 = 5\cdot 13\cdot 31$, whereas $k=4$ admits genuine solutions including $30{,}222{,}023 = 13\cdot 23\cdot 61\cdot 1657$ and $193{,}849{,}487 = 13\cdot 17\cdot 661\cdot 1327$.
+- **Overarching Open Conjecture**: Are $\{561, 6601\}$ the **only** minimally non-cyclic Carmichael numbers across all $k \ge 3$? (Weaker form: does $\min\{\delta(n) : \omega(n)=k,\, n\text{ Carmichael}\} \to \infty$ as $k \to \infty$?)
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (pure-kernel `Init`-only Lean 4 proves fixed-$k$ finiteness, $k=3$ classification `{561, 6601}`, and $k=4$ primality-free emptiness with zero Mathlib and zero `sorry`; zero-float Rust certifies $k=5$ emptiness and dual Lucas–Carmichael $k=4$ witnesses).
+
+## [SEED-03] 1-Monochromatic 2-Coloring Separation (Almási–Simonyi Question 5) & Iterated Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$
+
+- **Origin**: Distilled via `D0` flywheel from `2026-12-mycielskian-alternating-odd-cycles` (`night/2026-12-22-mycielskian-alternating-odd-cycles`, settling Almási–Simonyi Question 4 for all $r, k \ge 1$) on `2026-12-23`.
+- **Prior Art Boundary**:
+  - Almási–Simonyi (`arXiv:2508.18487v1`, Sec. 5, Question 5) asks for a characterization of graphs admitting an orientation making every shortest odd cycle alternating. Question 4 (`M_r(C_{2k+1})`) is now completely settled by our universal wedge 2-coloring $\chi_{r,k}$.
+- **Derivative Conjecture 3A (Separation vs. Equivalence for Question 5)**:
+  Call a graph $G$ *1-mono-2-colorable* if it admits a 2-coloring $\chi : V(G) \to \{0,1\}$ in which every shortest odd cycle has exactly one monochromatic edge (which unconditionally implies an alternating shortest-odd-cycle orientation by Lemma 2.3). **Question**: Does there exist a finite graph $G$ that admits an orientation making every shortest odd cycle alternating, yet admits *no* 1-mono-2-coloring? (Directly testable via zero-float Rust SAT/exact search on small triangle-free / odd-girth-5 graphs and Schrijver/Kneser graphs $SG(n,k)$, $KG(n,k)$.)
+- **Derivative Conjecture 3B (Doubly Iterated Mycielskians)**:
+  For all $r_1, r_2, k \ge 1$, does $M_{r_2}(M_{r_1}(C_{2k+1}))$ admit a closed-form 1-mono-2-coloring (hence an orientation making every shortest odd cycle alternating)? More generally, if $G$ has odd girth $2k+1$ and admits a 1-mono-2-coloring whose monochromatic edges form a matching or acyclic cut, does $M_r(G)$ inherit a 1-mono-2-coloring for all $r \ge 1$?
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (exact finite witness or closed-form lifting theorem in `Init`-only Lean 4 + zero-float Rust SAT/DFS oracle).
+
+## SEED-04: Critical-Boundary Phase Classification of Iterated Generalized Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$ (Derived from `2026-12-iterated-mycielskian-separation`, 2026-12-23)
+- **Origin**: Theorem 1 reduces all non-critical steps ($2r_2+1 \neq g_{\mathrm{odd}}(H)$) to level-parity or pullback, leaving only the critical boundary $2r_2+1 = g_{\mathrm{odd}}(M_{r_1}(C_{2k+1})) = \min(2k+1, 2r_1+1)$. At $g_{\mathrm{odd}}=5$, we observed a sharp three-way transition across $r_1 \in \{2,3,4\}$ for $M_2(M_{r_1}(C_5))$: not good ($r_1=2$), good but not 1-mono-2-colorable ($r_1=3$), and 1-mono-2-colorable ($r_1=4$).
+- **Derived Conjectures**:
+  1. **Critical Triple-Collision Obstruction ($r \ge 3$)**: Does $M_r(M_r(C_{2r+1}))$ fail goodness for every $r \ge 2$ (generalizing Theorem 2 at $r=2$), or does higher odd girth $2r+1 \ge 7$ restore goodness?
+  2. **Threshold in $M_r(M_{r_1}(C_{2r+1}))$**: For fixed $r \ge 2$, determine the exact threshold $r_1^*(r)$ above which $M_r(M_{r_1}(C_{2r+1}))$ becomes good and above which it becomes 1-mono-2-colorable (e.g., whether $r_1 = r+1$ always yields a separation witness and $r_1 \ge r+2$ restores 1-mono-2-colorability).
+- **Recommended Pipeline**: Rust SAT/LRAT scout + pure-kernel Lean 4 (`Init`-only) certificates + general $r$ structural proof.
+
+## [SEED-07] Universal Hermitian Positivity and $(\operatorname{Tr}\rho_{AB}^4)^m$ Upper Bound for Non-Involutive Dicyclic Replicas ($m \ge 2$)
+
+- **Origin**: Distilled by `D0` from the sharp $m=1$ vs. $m \ge 2$ dichotomy proved in `2026-12-nonabelian-gram-multientropy` (`night/2026-12-23-nonabelian-gram-multientropy`).
+- **Open Conjecture**: For every integer $m \ge 2$ and every finite-dimensional Hermitian matrix $\rho_{AB}$ (definite or indefinite),
+  $$0 \le Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1) \le (\operatorname{Tr}\rho_{AB}^4)^m.$$
+- **Why Non-Trivial**: At $m=1$ ($\mathrm{Dic}_1 \cong \mathbb{Z}_4$), we proved universal Hermitian positivity is **false** ($Z_{\mathrm{Dic}_1}(W) = -2 < 0$), and for $m \ge 3$ we proved the naive bound $(\operatorname{Tr}\rho_{AB}^{2m})^2$ is **false** on the maximally mixed state by a factor $d_B^{m-2}$. Yet for $m = 2$ ($Q_8$) and $m = 3$ ($\mathrm{Dic}_3$), exact zero-float Gaussian-integer Rust testing found 0 violations across 2,000 ($Q_8$) and 100 ($\mathrm{Dic}_3$) random indefinite complex Hermitian $4\times 4$ matrices.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` if a sum-of-squares or higher-order Gram factorization exists; `TIER_B_LIGHTWEIGHT_COMMUNITY` / GitHub Actions matrix search if seeking subtle indefinite counterexamples at $d_A, d_B \ge 3$.
+
+## [SEED-08] Analytic $m \to 1$ Replica Limit and Continuity of Non-Abelian Dihedral-Gram Multi-Entropy ($q \ge 4$)
+
+- **Origin**: Distilled by `D0` from Theorem 1 of `2026-12-nonabelian-gram-multientropy` (`Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \operatorname{Tr}(\mathcal{K}^m)`).
+- **Problem Statement**: Define the normalized slice Gram operator $\hat{\mathcal{K}} := \mathcal{K} / \operatorname{Tr}\mathcal{K}$ for $q \ge 4$ and its analytic $m \to 1$ replica limit $S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \operatorname{Tr}(\hat{\mathcal{K}} \ln \hat{\mathcal{K}})$. Establish exact subadditivity, continuity bounds (Fannes–Audenaert-type), and whether $S^{\mathrm{DG}}$ satisfies multipartite LOCC monotonicity or exhibits a sharp threshold where party-merging fails.
+- **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HEAVY` (requires real/complex logarithm, von Neumann entropy inequalities, and spectral continuity in Mathlib via CI offload).

@@ -1,0 +1,17 @@
+import NonAbelianGram
+
+#print axioms NonAbelianGram.gram_lagrange_minor
+#print axioms NonAbelianGram.gram_minor_nonneg
+#print axioms NonAbelianGram.gram_trace_pow_nonneg_and_real
+#print axioms NonAbelianGram.gram_trace_pow_le_pow_trace
+#print axioms NonAbelianGram.intSum_involution
+#print axioms NonAbelianGram.twisted_gram_sos_upper
+#print axioms NonAbelianGram.twisted_gram_sos_lower
+#print axioms NonAbelianGram.twisted_gram_domination
+#print axioms NonAbelianGram.halfShift_lt
+#print axioms NonAbelianGram.halfShift_invol
+#print axioms NonAbelianGram.dicyclic_max_mixed_disproof
+#print axioms NonAbelianGram.q8_critical_boundary
+#print axioms NonAbelianGram.dic1_witness_hermitian
+#print axioms NonAbelianGram.dic1_witness_trace_eq
+#print axioms NonAbelianGram.dic1_witness_negative
