@@ -1,0 +1,9 @@
+name = "DicyclicTransfer"
+version = "0.1.0"
+defaultTargets = ["DicyclicTransfer", "Verify"]
+
+[[lean_lib]]
+name = "DicyclicTransfer"
+
+[[lean_lib]]
+name = "Verify"

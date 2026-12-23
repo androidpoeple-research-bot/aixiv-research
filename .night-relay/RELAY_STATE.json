@@ -5,9 +5,9 @@
   "paper_dir": "papers/2026-12-dicyclic-parity-obstruction",
   "slug": "dicyclic-parity-obstruction",
   "category": "quant-ph",
-  "state": "WAVE1_DONE",
+  "state": "WAVE2_DONE",
   "offload_pending": false,
   "subagents_used_this_wakeup": 4,
-  "updated_utc": "2026-12-23T20:45:00Z",
-  "notes": "Wave 1 complete: Track A + Track B + Blind Referee (PASS_WITH_FIXES: c_5=10w^8, j>=6 tail <= 112/225 valid for all odd m>=19) + D3 Lean 4 Architect (7-module Init-only blueprint with 4*I integer intertwining)."
+  "updated_utc": "2026-12-23T21:22:00Z",
+  "notes": "Wave 2 complete: pure-kernel Lean 4.37.1 (9 files, 11 theorems, Init-only, 0 sorry/native_decide, [propext, Classical.choice, Quot.sound]), zero-unsafe zero-float Rust verifier (6/6 tamper tests, 0/4000 even-m Herm + 0/4000 odd-m PSD), EN/ZH PDFs (0 missing glyphs), preflight PASS, aixiv --dry-run ok:true."
 }
