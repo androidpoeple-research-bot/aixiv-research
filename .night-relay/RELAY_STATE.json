@@ -5,11 +5,11 @@
   "paper_dir": "papers/2026-12-bidistinct-abelian-terraces",
   "slug": "bidistinct-abelian-terraces",
   "category": "math.CO",
-  "state": "WAVE2_DONE",
+  "state": "READY_FOR_REVIEW",
   "offload_pending": false,
-  "subagents_used_this_wakeup": 4,
-  "updated_utc": "2026-12-23T23:20:30Z",
-  "notes": "Wave 1 complete: Scout A + D0 original proposal (Bi-Distinct Directed Terraces in Finite Abelian Groups) + Blind Referee (PASS_WITH_FIXES) + D3 Lean 4 Architect (5-module Init-only blueprint).",
+  "subagents_used_this_wakeup": 0,
+  "updated_utc": "2026-12-23T23:49:00Z",
+  "notes": "Wave 1, Wave 2, and Wave 3 Doc Tavern v5 blind audit (5 auditors + Cold Arbiter: APPROVE_AFTER_PATCHES) all COMPLETE. Patches P1-P5 applied, EN/ZH PDFs rebuilt with 0 overfull hboxes and 0 missing CJK glyphs, preflight PASS, aixiv dry-run PASS, DISCUSSION_DRAFT.md and SEED-13/SEED-14 committed.",
   "wave2_summary": {
     "lean_version": "v4.37.1",
     "lean_tier": "Tier A (Init-only, zero Mathlib, zero sorry, zero native_decide)",
@@ -22,5 +22,14 @@
     "zh_missing_glyphs": 0,
     "preflight": "PASS",
     "aixiv_dry_run": "PASS (ok: true, pdflatex)"
+  },
+  "wave3_summary": {
+    "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES",
+    "auditors": "D1 PASS, D2 PASS, D3 MAJOR (numbering + formalization boundary), D4 CRITICAL/MAJOR (Table 1 Z_26 clip + Sec 5.1 overflow/float), E1 PASS/Minor",
+    "patches_applied": "P1-P5 (all resolved; 0 overfull hboxes in EN & ZH PDFs; preflight PASS; aixiv dry-run PASS)",
+    "derived_conjectures": [
+      "SEED-13",
+      "SEED-14"
+    ]
   }
 }

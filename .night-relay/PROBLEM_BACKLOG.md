@@ -72,3 +72,15 @@
 - **Origin**: Distilled by `D0` from Theorem 1 of `2026-12-nonabelian-gram-multientropy` (`Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \operatorname{Tr}(\mathcal{K}^m)`).
 - **Problem Statement**: Define the normalized slice Gram operator $\hat{\mathcal{K}} := \mathcal{K} / \operatorname{Tr}\mathcal{K}$ for $q \ge 4$ and its analytic $m \to 1$ replica limit $S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \operatorname{Tr}(\hat{\mathcal{K}} \ln \hat{\mathcal{K}})$. Establish exact subadditivity, continuity bounds (Fannes–Audenaert-type), and whether $S^{\mathrm{DG}}$ satisfies multipartite LOCC monotonicity or exhibits a sharp threshold where party-merging fails.
 - **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HEAVY` (requires real/complex logarithm, von Neumann entropy inequalities, and spectral continuity in Mathlib via CI offload).
+
+## [SEED-13] Cyclic Bi-Distinct Directed Terrace Sufficiency for $n \equiv 2, 10 \pmod{12}$ (Explicit Parametric Construction & $\Z_{34}, \Z_{38}$ Witnesses)
+
+- **Origin**: Distilled by `D0` from Conjecture 1 of `2026-12-bidistinct-abelian-terraces` (`night/2026-12-24-bidistinct-abelian-terraces`).
+- **Conjecture / Target**: Does every cyclic group $\Z_n$ with $n \equiv 2 \text{ or } 10 \pmod{12}$ ($n \ge 2$) admit a bi-distinct directed terrace? Construct explicit general parametric families (or inductive doubling/extension rules preserving both $\{d_i\} = \Z_n \setminus \{0\}$ and $\{s_i\} = \Z_n \setminus \{0\}$) and certify witnesses starting at $\Z_{34}, \Z_{38}, \Z_{46}, \Z_{50}$.
+- **Recommended Pipeline**: Zero-float Rust SAT/dancing-links/backtracking probe for $n \in \{34, 38, 46, 50\}$ to extract structural symmetry patterns (such as palindromic/skew-symmetric difference-sum pairings), followed by pure-kernel Tier A Lean 4 (`Init`-only) verification of any closed-form infinite family.
+
+## [SEED-14] Non-Cyclic Sylow-3 Sufficiency & Order-54 Separation ($\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$)
+
+- **Origin**: Distilled by `D0` from Theorem 3 (Order-18 separation $\Z_{18}$ vs. $\Z_2 \times \Z_3^2$) and Conjecture 2 of `2026-12-bidistinct-abelian-terraces`.
+- **Conjecture / Target**: Currently $\Z_2 \times \Z_3^2$ is the sole non-cyclic witness. At the next order with non-cyclic Sylow $3$-subgroups ($n = 54$), determine whether both $\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$ admit bi-distinct directed terraces (or whether $\Z_2 \times \Z_3 \times \Z_9$, which projects onto $\Z_9$ with fiber $6$ divisible by $3$, reveals a finer $3$-adic higher-moment obstruction).
+- **Recommended Pipeline**: Zero-float Rust constraint-propagation search (or GitHub Actions matrix offload if order-54 search requires sharding) + pure-kernel Tier A Lean 4 (`Init`-only) witness/obstruction certification.
