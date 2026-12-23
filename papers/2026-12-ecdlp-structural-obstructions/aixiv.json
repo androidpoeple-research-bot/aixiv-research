@@ -17,5 +17,7 @@
   "ai_contribution": "ai-assisted",
   "ai_models": "Gemini, Lean 4.37.1, rustc 1.100.1",
   "ai_statement": "AI tools assisted with literature synthesis across December 2026 preprints, zero-float Rust probe and verifier engineering, pure-kernel Lean 4.37.1 formalization of 17 core lemmas, and bilingual LaTeX manuscript drafting; all algebraic, counting, and integer-bracket results were independently verified deterministically by the Lean 4.37.1 kernel and zero-float Rust verifier.",
-  "verification": "Pure-kernel Lean 4.37.1 (Init only, 0 Mathlib, 0 sorry, 0 native_decide, 0 custom axioms; 17/17 theorems verified) + standalone zero-float Rust verifier (#![forbid(unsafe_code)], -D warnings, 3/3 theorem suites + 5/5 tamper tests rejected)."
+  "verification": "Pure-kernel Lean 4.37.1 (Init only, 0 Mathlib, 0 sorry, 0 native_decide, 0 custom axioms; 17/17 theorems verified) + standalone zero-float Rust verifier (#![forbid(unsafe_code)], -D warnings, 3/3 theorem suites + 5/5 tamper tests rejected).",
+  "aixiv_id": "2612.07816",
+  "zenodo_doi": null
 }
