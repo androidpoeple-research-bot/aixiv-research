@@ -1,35 +1,15 @@
 {
-  "branch": "night/2026-12-23-iterated-mycielskian-separation",
-  "slug": "2026-12-iterated-mycielskian-separation",
-  "title": "Iterated Generalized Mycielskians and the Triangle-Free Separation of Alternating Shortest Odd Cycles from 1-Monochromatic 2-Colorings",
+  "schema_version": "2.0",
+  "branch": "night/2026-12-23-anti-ramsey-partition-exact",
+  "topic_slug": "2026-12-anti-ramsey-partition-exact",
   "category": "math.CO",
-  "status": "WAVE1_DONE",
-  "campaign_mode": false,
+  "status": "READY_FOR_REVIEW",
   "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "updated_at_utc": "2026-12-22T20:00:00Z",
-  "updated_at_cst": "2026-12-23T04:00:00+08:00",
-  "origin": "D0_FLYWHEEL_SEED_03A_03B",
-  "prior_completed_branch_this_wakeup": "night/2026-12-22-mycielskian-alternating-odd-cycles (1a9e16e, READY_FOR_REVIEW)",
-  "wave1_summary": {
-    "referee_verdict": "CONDITIONAL_APPROVE (all 4 conditions incorporated)",
-    "subagent_slots_used_this_wakeup": 1,
-    "rust_probes_verified": [
-      "M_2(M_2(C_5)): n=23, m=71, g_odd=5, #C5=616, 1-mono-2-col=false (116 nodes), is_good=false (458,428 nodes)",
-      "M_2(M_3(C_5)): n=33, m=106, g_odd=5, #C5=611, 1-mono-2-col=false (304 nodes), is_good=true (146 nodes)",
-      "M_3(M_2(C_5)): n=34, m=111, g_odd=5, #C5=496, 1-mono-2-col=true, is_good=true",
-      "M_2(M_2(C_7)): n=31, m=99, g_odd=5, #C5=735, 1-mono-2-col=true, is_good=true",
-      "M_2(M_4(C_5)): n=43, m=141, g_odd=5, #C5=771, 1-mono-2-col=true, is_good=true"
-    ]
-  },
-  "next_wave": "WAVE2: Build zero-float Rust verifier + trimmed RUP UNSAT certificates + negative tamper tests, Tier A Init-only Lean 4 formalization (Theorem 1 + positive witness + RUP UNSAT checker), bilingual EN/ZH LaTeX PDFs, and aixiv.json.",
-  "topic_id": "2026-12-23-iterated-mycielskian-separation",
-  "paper_dir": "papers/2026-12-iterated-mycielskian-separation",
-  "phase": "READY_FOR_REVIEW",
-  "updated_at": "2026-12-23T04:55:00+08:00",
-  "lean_axioms_audited": 19,
-  "rust_tampers_caught": "6/6",
-  "tavern_verdict": "APPROVE_AFTER_PATCH (8/8 patched)",
-  "en_pdf_pages": 8,
-  "zh_pdf_pages": 7
+  "subagent_slots_used_this_tick": 9,
+  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
+  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCHES",
+  "aixiv_dry_run_ok": true,
+  "derived_seeds": ["SEED-09", "SEED-10"],
+  "updated_at_utc": "2026-12-22T23:58:00Z"
 }

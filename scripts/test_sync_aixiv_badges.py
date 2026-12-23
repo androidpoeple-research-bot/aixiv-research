@@ -9,6 +9,7 @@ from sync_aixiv_badges import (
     END_MARKER,
     START_MARKER,
     format_badge,
+    format_zenodo_badge,
     render_badges_block,
     update_readme_content,
 )
@@ -26,6 +27,22 @@ class TestSyncAixivBadges(unittest.TestCase):
         self.assertIn("d97706", badge)
         self.assertIn("checking", badge)
         self.assertIsNone(format_badge("2612.07486", listed=False, listed_only=True))
+
+    def test_zenodo_badge_formatting(self):
+        self.assertIsNone(format_zenodo_badge(""))
+        z_badge = format_zenodo_badge("10.5281/zenodo.25470295")
+        self.assertIn("https://zenodo.org/badge/DOI/10.5281/zenodo.25470295.svg", z_badge)
+        self.assertIn("https://doi.org/10.5281/zenodo.25470295", z_badge)
+
+    def test_badges_block_is_collapsed_by_default_and_counts_dois(self):
+        block = render_badges_block([
+            {"aixiv_id": "2612.07486", "listed": True, "zenodo_doi": "10.5281/zenodo.99999999"},
+            {"aixiv_id": "2612.07499", "listed": False, "zenodo_doi": ""},
+        ])
+        self.assertIn("<details>", block)
+        self.assertNotIn("<details open", block)
+        self.assertIn("2 aiXiv · 1 listed · 1 DOIs", block)
+        self.assertIn("https://doi.org/10.5281/zenodo.99999999", block)
 
     def test_update_readme_inserts_at_top_and_is_idempotent(self):
         original = "# Title\n\nBody text.\n"

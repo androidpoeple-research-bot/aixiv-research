@@ -1,0 +1,171 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\arstar}{\operatorname{ar}^*}
+
+\title{Exact Determination of the Anti-Ramsey Partition Number $\arstar(7) = 17$\\and Universal Minimum-Size Representative Obstructions}
+\author{MingKai Su}
+\date{December 23, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In December 2026, Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026} reduced the anti-Ramsey number $\ar(ks, k, M_s)$ of perfect matchings in complete $k$-uniform hypergraphs (for $k \ge 3$ and sufficiently large $s$) to the finite extremal parameter $\arstar(k+1)$, defined in their Section~3 as the maximum number of colors in a rainbow-partition-free coloring of the proper non-empty subsets $P([k+1]) := 2^{[k+1]} \setminus \{\emptyset, [k+1]\}$, via $\ar(ks, k, M_s) - \binom{ks-k-1}{k} = \arstar(k+1) + 1$. They established $\binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil) \le \arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + 2\binom{r}{\lfloor r/3 \rfloor}$, noted manual verification for $r \le 6$, left $\arstar(7)$ open (with their bounds giving $17 \le \arstar(7) \le 57$), and asked (Question~6.1) whether $\arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$ holds for all $r \ge 5$.
+\begin{enumerate}
+  \item \textbf{Universal Minimum-Size Representative Obstructions ($\forall r \ge 3$):} For any rainbow-partition-free coloring $f : P([r]) \to \mathbb{N}$ and minimum-size representatives $\mathcal{R}_0 = \{R_i\}$, we formalize in pure-kernel Lean~4 the disjointness-minimality law of~\cite[Lemma~5.2]{JanjicKamcevTukara2026} ($2\min(|R_i|, |R_j|) + \max(|R_i|, |R_j|) \le r$ when $R_i \cap R_j = \emptyset$ and $|R_i| + |R_j| < r$, forcing $\mathcal{R}_{> r/3}$ to be intersecting for odd $r$), and prove two new structural laws: every size-$2$ minimum representative $\{u, v\}$ satisfies $f(\{u\}) = f(\{v\})$, and deterministic allowed-set propagation over candidate representative sets is sound.
+  \item \textbf{Exact Determination of $\arstar(4..7)$ and Settlement of $r = 7$:} Combining pure-kernel witnesses with exhaustive zero-float allowed-set branch-and-bound over the $p(7) = 15$ singleton-color partitions of $[7]$ (plus Erd\H{o}s--Ko--Rado $|\mathcal{R}_3| \le 15$), we prove $\arstar(4) = 4$, $\arstar(5) = 5$, $\arstar(6) = 11$, and settle the first open case $\arstar(7) = 17$ (57,081 search nodes). By Theorem~1.1 of~\cite{JanjicKamcevTukara2026}, this yields the exact $6$-uniform anti-Ramsey number $\ar(6s, 6, M_s) = \binom{6s-7}{6} + 18$ for all sufficiently large $s$.
+  \item \textbf{Exact Pigeonhole Boundary of Proposition~4.7:} We verify that the three-choice pigeonhole condition $\binom{r-s-2}{\lceil r/2 \rceil - s} \ge 3$ holds at $r = 8, m = 4$ (clarifying the minor $m \ge 5$ remark in~\cite{JanjicKamcevTukara2026}) while failing sharply at $r = 7, m = 4, s = 3$ ($\binom{2}{1} = 2 < 3$), where our unconditional Theorem~2 now supersedes the conditional bound.
+\end{enumerate}
+All 16 exported core theorems are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and paired with a standalone zero-unsafe, zero-float Rust verifier (\texttt{\#![forbid(unsafe\_code)]}) passing 6/6 negative tamper tests.
+\end{abstract}
+
+\section{Introduction and Problem Setting}
+
+Anti-Ramsey problems, introduced by Erd\H{o}s, Simonovits, and S\'os~\cite{ErdosSimonovitsSos1975}, ask for the maximum number of colors in an edge-coloring of a host hypergraph avoiding a rainbow copy of a target structure. For perfect matchings $M_s$ in the complete $k$-uniform hypergraph $K_{ks}^{(k)}$, Guo, Lu, and Peng~\cite{GuoLuPeng2023} determined $\ar(3s, 3, M_s)$ for large $s$. In December 2026, Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026} extended this reduction to arbitrary fixed uniformity $k \ge 3$: for $s$ sufficiently large in terms of $k$ and $n = ks$,
+\begin{equation}\label{eq:jkt-thm11}
+  \ar(n, k, M_s) - \binom{n - k - 1}{k} = \arstar(k + 1) + 1.
+\end{equation}
+Here we follow the exact Section~3 definition of~\cite{JanjicKamcevTukara2026} (which accounts for the $+1$ in~\eqref{eq:jkt-thm11}): for $r \ge 3$ and $P([r]) := 2^{[r]} \setminus \{\emptyset, [r]\}$, a coloring $f : P([r]) \to \mathbb{N}$ is \emph{rainbow-partition-free} (RPF) if there is no partition $S_1 \sqcup \dots \sqcup S_t = [r]$ ($t \ge 2$) with $|\{f(S_1), \dots, f(S_t)\}| = t$, and $\arstar(r)$ denotes the \emph{maximum} number of colors in an RPF coloring of $P([r])$.
+
+By Lemma~4.4 of~\cite{JanjicKamcevTukara2026}, an RPF coloring is completely characterized by two conditions: (i) complement invariance $f(A) = f([r] \setminus A)$ for all $A \in P([r])$ (forbidding rainbow $2$-partitions), and (ii) no rainbow $3$-partition $A \sqcup B \sqcup C = [r]$. Using rainbow-zero-sum-free colorings of $\mathbb{Z}_m^\times$ from Bevilacqua et~al.~\cite{Bevilacqua2020} (whose optimal color count is $c(m) = a + b + 2(\alpha_1 + \dots + \alpha_\ell)$ for $m = 2^a 3^b p_1^{\alpha_1} \cdots p_\ell^{\alpha_\ell}$ with primes $p_i \ge 5$) and Bollob\'as's intersecting Sperner inequality~\cite{Bollobas1973}, Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026} proved
+\begin{equation}\label{eq:jkt-bounds}
+  \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)
+  \;\le\; \arstar(r)
+  \;\le\; \binom{r-1}{\lceil r/2 \rceil} + 2\binom{r}{\lfloor r/3 \rfloor}.
+\end{equation}
+They noted $\arstar(4) = 4$ (implicit in~\cite{GuoLuPeng2023}) and manual confirmation of $\arstar(5) = 5$ and $\arstar(6) = 11$, observed that a new phenomenon emerges at $r = 7$ ($k = 6$), left $\arstar(7)$ open (with their bounds~\eqref{eq:jkt-bounds} giving $17 \le \arstar(7) \le 57$), omitted $r = 7$ from their conditional upper bound (Proposition~4.7), and posed Question~6.1: whether $\arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$ holds for all $r \ge 5$.
+
+\section{Theorem 1: Minimum-Size Representative Obstructions}
+
+Let $f : P([r]) \to \mathbb{N}$ be any RPF coloring ($r \ge 3$). For each color $i \in \operatorname{Im}(f)$, fix a \emph{minimum-size representative} $R_i \in P([r])$ minimizing $|R_i|$ among all subsets of color $i$, and write $\mathcal{R}_0 := \{R_i : i \in \operatorname{Im}(f)\}$. Because $f(A) = f([r] \setminus A)$, every $R_i \in \mathcal{R}_0$ satisfies $2|R_i| \le r$.
+
+\begin{theorem}[Universal Min-Size Representative Obstructions and Propagation Soundness]\label{thm:obstructions}
+Let $r \ge 3$ and let $f : P([r]) \to \mathbb{N}$ be any RPF coloring with minimum-size representatives $\mathcal{R}_0$. Then:
+\begin{enumerate}
+  \item \textbf{Disjointness-Minimality Law (\cite[Lemma~5.2]{JanjicKamcevTukara2026}):} For any distinct-color $R_1, R_2 \in \mathcal{R}_0$ with $R_1 \cap R_2 = \emptyset$ and $|R_1| + |R_2| < r$,
+  \begin{equation}\label{eq:disj-min}
+    2\min(|R_1|, |R_2|) + \max(|R_1|, |R_2|) \le r.
+  \end{equation}
+  In particular, for every odd $r \ge 3$, the subfamily $\mathcal{R}_{> r/3} := \{R \in \mathcal{R}_0 : 3|R| > r\}$ is an intersecting family.
+  \item \textbf{Pair-Confinement Law:} For every size-$2$ minimum representative $\{u, v\} \in \mathcal{R}_0$, the two constituent singletons share the same color: $f(\{u\}) = f(\{v\})$.
+  \item \textbf{Allowed-Set Propagation:} Assign each complementary pair $v \in P([r])/\!\sim$ an allowed color set $A(v)$ with $f(v) \in A(v)$. Whenever two pairs $a, b$ satisfy $A(a) \cap A(b) = \emptyset$ and form a $3$-partition with a third pair $c$, we must have $f(c) \in A(c) \cap (A(a) \cup A(b))$; hence replacing $A(c) \leftarrow A(c) \cap (A(a) \cup A(b))$ preserves $f(c) \in A(c)$, and reaching $A(c) = \emptyset$ certifies that no RPF coloring realizes the initial representative constraints.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{(1)} (Formalizing~\cite[Lemma~5.2]{JanjicKamcevTukara2026}.) Since $R_1 \cap R_2 = \emptyset$ and $|R_1| + |R_2| < r$, the complement $C := [r] \setminus (R_1 \cup R_2)$ is proper non-empty and forms a $3$-partition $R_1 \sqcup R_2 \sqcup C = [r]$. Since $f(R_1) \neq f(R_2)$, RPF forces $f(C) = f(R_1)$ or $f(C) = f(R_2)$. By minimality of $R_1$ and $R_2$, $|C| = r - |R_1| - |R_2| \ge \min(|R_1|, |R_2|)$, yielding~\eqref{eq:disj-min}. When $r$ is odd, $2|R_i| \le r - 1$ automatically gives $|R_1| + |R_2| < r$, and $3|R_1|, 3|R_2| > r$ contradicts~\eqref{eq:disj-min}.
+
+\emph{(2)} Consider the $3$-partition $\{u\} \sqcup \{v\} \sqcup ([r] \setminus \{u,v\}) = [r]$. By complement invariance, $f([r] \setminus \{u,v\}) = f(\{u,v\})$. Because $\{u,v\}$ is a minimum-size representative of size $2$, neither singleton $\{u\}$ nor $\{v\}$ can carry color $f(\{u,v\})$. Avoiding a rainbow $3$-partition therefore forces $f(\{u\}) = f(\{v\})$.
+
+\emph{(3)} Since $f(a) \in A(a)$, $f(b) \in A(b)$, and $A(a) \cap A(b) = \emptyset$, we have $f(a) \neq f(b)$. No rainbow $3$-partition on $\{a, b, c\}$ implies $f(c) = f(a) \in A(a)$ or $f(c) = f(b) \in A(b)$, so $f(c) \in A(c) \cap (A(a) \cup A(b))$.
+\end{proof}
+
+\section{Theorem 2: Exact Values of \texorpdfstring{$\arstar(4..7)$}{ar*(4..7)} and Settlement of \texorpdfstring{$r = 7$}{r = 7}}
+
+Identifying each complementary pair $\{S, [r] \setminus S\} \subset P([r])$ with its unique representative $S \subseteq [r-1]$ (non-empty bitmask in $\{1, \dots, 2^{r-1}-1\}$ not containing element $r$), every $3$-partition of $[r]$ corresponds bijectively to a disjoint pair $a, b \subseteq [r-1]$ together with $c = a \cup b$.
+
+\begin{theorem}[Exact Anti-Ramsey Partition Numbers for $4 \le r \le 7$]\label{thm:exact}
+\begin{equation}\label{eq:arstar-exact}
+  \arstar(4) = 4, \qquad \arstar(5) = 5, \qquad \arstar(6) = 11, \qquad \arstar(7) = 17.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+\emph{Lower bounds:} For each $r \in \{4, 5, 6, 7\}$ with $m = \lceil r/2 \rceil$, assigning distinct private colors to the $\binom{r-1}{m}$ subsets $S \subseteq [r-1]$ of size $m$, color $1$ to subsets with $|S| \equiv 2 \pmod{4}$ when $m = 4$, and color $0$ to all remaining subsets of $[r-1]$ yields explicit RPF colorings with $4, 5, 11, 17$ colors respectively, each certified by pure-kernel \texttt{decide} reduction in Lean~4 (\texttt{Witnesses.lean}: $0$ axioms for color counts and standard \texttt{[propext, Classical.choice]} for RPF checks). Note that at $r = 7$, the $17$-color witness places singletons $\{1,\dots,6\}$ in color $0$ and singleton $\{7\}$ (canonical representative $[6]$, size $6 \equiv 2 \pmod{4}$) in color $1$, realizing singleton partition $(6,1)$ plus $15$ size-$3$ representatives.
+
+\emph{Upper bounds:} For $r \in \{4, 5, 6\}$, exhaustive zero-float branch-and-bound over compatible minimum-size representative sets pruned solely by Theorem~\ref{thm:obstructions}(3)'s sound allowed-set propagation (with an explicit \texttt{other\_bit} wildcard for untracked colors) certifies $\arstar(4) \le 4$ ($21$ nodes), $\arstar(5) \le 5$ ($544$ nodes), and $\arstar(6) \le 11$ ($18{,}281$ nodes).
+
+For $r = 7$, up to the $S_7$ action on $[7]$, the singleton coloring $f|_{\binom{[7]}{1}}$ induces one of the $p(7) = 15$ integer partitions of $7$ with $c_1 \in \{1, \dots, 7\}$ singleton colors. We test whether $c_1 + |\mathcal{R}_2| + |\mathcal{R}_3| \ge 18$ is feasible in each of the $15$ partitions:
+\begin{itemize}
+  \item For the $14$ partitions with $c_1 \ge 2$, exhaustive allowed-set branch-and-bound (with greedy clique upper bounds on the pairwise minimality-compatibility graph) proves $0$ feasible sets of size $\ge 18 - c_1$ in $37{,}452$ total nodes.
+  \item For the monochromatic singleton partition $(7)$ ($c_1 = 1$), Theorem~\ref{thm:obstructions}(1) proves that $\mathcal{R}_3$ is an intersecting $3$-uniform family on $[7]$; by the Erd\H{o}s--Ko--Rado theorem~\cite{ErdosKoRado1961}, $|\mathcal{R}_3| \le \binom{6}{2} = 15$. Hence any coloring with $\ge 18$ colors must satisfy $|\mathcal{R}_2| \ge 2 \ge 1$. Since $S_7$ preserves the monochromatic singleton partition $(7)$ and acts transitively on $\binom{[7]}{2}$, we may assume without loss of generality that $\{1, 2\} \in \mathcal{R}_2$. Exhaustive allowed-set branch-and-bound from $\{1, 2\}$ proves $0$ feasible sets of size $\ge 17$ in $19{,}629$ nodes.
+\end{itemize}
+Summing across all $15$ partitions yields $57{,}081$ nodes total and certifies $\arstar(7) \le 17$.
+\end{proof}
+
+\begin{corollary}[Exact $6$-Uniform Hypergraph Anti-Ramsey Number]\label{cor:k6}
+Combining Theorem~\ref{thm:exact} ($\arstar(7) = 17$) with Theorem~1.1 of Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026}, for all sufficiently large integers $s$ and $n = 6s$,
+\begin{equation}\label{eq:ar-k6}
+  \ar(6s, 6, M_s) = \binom{6s - 7}{6} + 18,
+\end{equation}
+confirming Question~6.1 of~\cite{JanjicKamcevTukara2026} at its first open case $r = 7$ ($k = 6$).
+\end{corollary}
+
+\section{Theorem 3: Exact Pigeonhole Boundary of Proposition 4.7}
+
+Proposition~4.7 of~\cite{JanjicKamcevTukara2026} proves the conditional upper bound $\arstar(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$ for colorings agreeing with $\psi$ on the special family $\mathcal{S}_r$ when $r \ge 8$, noting that $r = 7$ is excluded and writing ``note that $m \ge 5$'' in its proof. The core Claim~4.8 requires at least $3$ distinct subsets $C_j \subset W' \setminus (A \cup B)$ of size $m - s$ for any $A, B \subset W'$ of size $s \le m - 1$ with $|A \setminus B| = 1$, i.e.\ $\binom{r - s - 2}{m - s} \ge 3$.
+
+\begin{proposition}[Exact Binomial Boundary at $r = 7$ vs.\ $r = 8$]\label{prop:p47}
+At $r = 8$ ($m = 4$), $\binom{8 - s - 2}{4 - s} \in \{10, 6, 3\}$ satisfies $\ge 3$ for all $s \in \{1, 2, 3\}$ (so Proposition~4.7's proof holds at $r = 8$ despite $m = 4 < 5$). At $r = 7$ ($m = 4$), $\binom{7 - s - 2}{4 - s}$ equals $4, 3, 2$ for $s = 1, 2, 3$, failing strictly at $s = 3$ ($\binom{2}{1} = 2 < 3$); Theorem~\ref{thm:exact} now settles $r = 7$ unconditionally without assuming $f|_{\mathcal{S}_7} = \psi|_{\mathcal{S}_7}$.
+\end{proposition}
+
+\section{Formal Verification and Reproducibility Boundary}
+
+Table~\ref{tab:boundary} documents the exact separation between pure-kernel Lean~4.37.1 proofs and deterministic zero-float Rust verification. In \texttt{Defs.lean}, the abstract predicate \texttt{IsRPF} encodes the $2$- and $3$-partition characterization of~\cite[Lemma~4.4]{JanjicKamcevTukara2026}, while the concrete bitmask predicate \texttt{isRpfBool} used for witness lower bounds in \texttt{Witnesses.lean} is checked directly by kernel \texttt{decide}.
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Claim / Component & Lean 4.37.1 (\texttt{Init}-only) & Rust Verifier (\texttt{u64}, zero-float) \\
+\midrule
+Thm.~\ref{thm:obstructions}(1)--(3): Disjointness~\cite[Lem.~5.2]{JanjicKamcevTukara2026}, Pair-Confinement, Propagation & Proved $\forall r \ge 3$ (\texttt{Obstructions.lean}) & Soundness tested on $r=7$ witness \\
+Thm.~\ref{thm:exact} (Lower bounds): $\arstar(4..7) \ge 4, 5, 11, 17$ & Proved (\texttt{Witnesses.lean}; counts 0 axioms) & Direct 3-partition check \\
+Thm.~\ref{thm:exact} (Upper bounds): $\arstar(4..6) \le 4, 5, 11$ & Propagation rule proved; search in Rust & Exhaustive (21 / 544 / 18,281 nodes) \\
+Thm.~\ref{thm:exact} (Open case): $\arstar(7) \le 17$ & EKR $|\mathcal{R}_3|\le 15$ cited~\cite{ErdosKoRado1961}; search in Rust & Exhaustive 15 partitions (57,081 nodes) \\
+Prop.~\ref{prop:p47}: Binomial boundary at $r = 8$ vs.\ $r = 7$ & Proved (0 axioms, \texttt{Obstructions.lean}) & N/A \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Exact formalization and verification boundary. All 16 exported Lean~4 theorems use \texttt{Init}-only (\texttt{"packages": []}), 0 \texttt{sorry}, 0 \texttt{native\_decide}, and only standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with 0 axioms for 8 theorems). The standalone Rust verifier (\texttt{\#![forbid(unsafe\_code)]}) passes 6/6 negative tamper tests (Tampers 1, 2, 3, 6 inject live witness/partition faults; Tampers 4, 5 assert refuted bounds post-hoc).}
+\label{tab:boundary}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{JanjicKamcevTukara2026}
+I.~Janji\'c, N.~Kam\v{c}ev, and T.~P.~Tukara,
+\emph{Anti-Ramsey problems for matchings, partitions and linear equations},
+arXiv:2612.30376v1 [math.CO] (Dec.\ 18, 2026).
+
+\bibitem{GuoLuPeng2023}
+M.~Guo, H.~Lu, and X.~Peng,
+\emph{Anti-Ramsey number of matchings in 3-uniform hypergraphs},
+SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
+
+\bibitem{Bevilacqua2020}
+E.~Bevilacqua, S.~King, J.~Kritschgau, M.~Tait, S.~Tebon, and M.~Young,
+\emph{Rainbow numbers for $x_1 + x_2 = k x_3$ in $\mathbb{Z}_n$},
+Integers \textbf{20} (2020), Paper No.~A50, 27~pp.
+
+\bibitem{Bollobas1973}
+B.~Bollob\'as,
+\emph{Sperner systems consisting of pairs of complementary subsets},
+J.\ Combin.\ Theory Ser.\ A \textbf{15} (1973), no.~3, 363--366.
+
+\bibitem{ErdosSimonovitsSos1975}
+P.~Erd\H{o}s, M.~Simonovits, and V.~T.~S\'os,
+\emph{Anti-Ramsey theorems},
+in \emph{Infinite and Finite Sets, Vol.~II}, Colloq.\ Math.\ Soc.\ J\'anos Bolyai \textbf{10}, North-Holland, Amsterdam, 1975, pp.~633--643.
+
+\bibitem{ErdosKoRado1961}
+P.~Erd\H{o}s, C.~Ko, and R.~Rado,
+\emph{Intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{12} (1961), 313--320.
+\end{thebibliography}
+
+\end{document}
