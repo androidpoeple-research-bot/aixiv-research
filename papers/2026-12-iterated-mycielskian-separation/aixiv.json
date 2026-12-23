@@ -15,6 +15,6 @@
   "ai_contribution": "ai-derived",
   "ai_models": "Gemini, Lean 4.37.1, Rust 1.100.1",
   "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
-  "zenodo_doi": null,
+  "zenodo_doi": "10.5281/zenodo.25576843",
   "aixiv_id": "2612.09082"
 }
