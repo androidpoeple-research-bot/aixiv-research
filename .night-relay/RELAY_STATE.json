@@ -1,22 +1,15 @@
 {
-  "schema_version": 2,
-  "mode": "SINGLE_TOPIC",
-  "topic_slug": "2026-12-half-duplex-fooling-obstructions",
-  "branch": "night/2026-12-23-half-duplex-fooling-obstructions",
+  "schema_version": "2.0",
+  "branch": "night/2026-12-23-anti-ramsey-partition-exact",
+  "topic_slug": "2026-12-anti-ramsey-partition-exact",
+  "category": "math.CO",
   "status": "READY_FOR_REVIEW",
-  "updated_at_cst": "2026-12-23T06:24:00+08:00",
-  "paper_dir": "papers/2026-12-half-duplex-fooling-obstructions",
-  "primary_anchor": "arXiv:2612.14026v1",
-  "lean_tier": "Tier A (Init-only, zero Mathlib, 17/17 theorems)",
+  "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "subagent_slots_used_this_wakeup": 9,
+  "subagent_slots_used_this_tick": 9,
   "wave1_referee_verdict": "CONDITIONAL_APPROVE",
-  "wave3_tavern_verdict": "APPROVE_AFTER_PATCH (all 5 mandatory patches applied)",
-  "wave3_gates": {
-    "lean_theorems": 17,
-    "lean_axioms_audit": "PASS",
-    "rust_tamper_tests": "6/6 PASS",
-    "preflight_audit": "PASS",
-    "aixiv_dry_run": "PASS"
-  }
+  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCHES",
+  "aixiv_dry_run_ok": true,
+  "derived_seeds": ["SEED-09", "SEED-10"],
+  "updated_at_utc": "2026-12-22T23:58:00Z"
 }
