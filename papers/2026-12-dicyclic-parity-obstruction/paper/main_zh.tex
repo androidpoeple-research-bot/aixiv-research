@@ -42,11 +42,11 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 
 群指标副本配分函数 $Z_G(\rho; g_1, \dots, g_q)$~\cite{GaddeKrishnaSharma2023,GaddeJainKulkarni2026} 为多体量子纠缠的局域酉多项式不变量提供了统一的代数框架。继 Jansma 于 2026 年 12 月否证 $n \ge 3, q > 3$ 下阿贝尔 R\'enyi 多熵的子系统合并单调性猜想~\cite{Jansma2026} 以及 Gadde 与 Jain 完成边凸单调量的 Coxeter 分类~\cite{GaddeJain2026} 之后，非阿贝尔副本族受到广泛关注：三体（$q=3$）二面体不变量 $Z_{D_{2m}}$ 精确对应 R\'enyi 反射熵~\cite{Harper2025,BerthiereGaudin2026}，而 Su~\cite{Su2026} 将二面体-Gram 单调性提升至任意 $q \ge 4$ 的 $D_{2m}\times\mathbb{Z}_2^{q-3}$，并系统研究了阶数为 $4m$ 的\textbf{非对合}二循环群 $\Dic_m = \langle r, s \mid r^{2m}=1,\, s^2=r^m,\, srs^{-1}=r^{-1}\rangle$（含四元数群 $Q_8 = \Dic_2$）。
 
-文献~\cite{Su2026} 利用陪集反转平方和证明了对所有 $m \ge 1$ 与任意有限维厄米矩阵 $\rho_{AB}$ 均有 $|Z_{\Dic_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$，通过 $Z_{\Dic_1}(W(1,1)) = -2 < 0$ 否证了 $m=1$ 的厄米非负性，并将以下猜想~4 留作开放问题：
+文献~\cite{Su2026} 利用陪集反转平方和证明了对所有 $m \ge 1$ 与任意有限维厄米矩阵 $\rho_{AB}$ 均有 $|Z_{\Dic_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$，通过一个显式 4 非零元实对称矩阵 $W_0$（与下文满足 $Z_{\Dic_1}(W(1,1))=4$ 的 $W(a,b)$ 不同）给出 $Z_{\Dic_1}(W_0; s^2, s, 1) = -2 < 0$ 从而否证了 $m=1$ 的厄米非负性，并将以下猜想~4 留作开放问题：
 \begin{equation}\label{eq:conj4}
   0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^m \qquad (\forall m \ge 2,\ \rho_{AB}^\dagger = \rho_{AB}).
 \end{equation}
-文献~\cite{Su2026} 在高斯整数精确采样中对 $Q_8$（$m=2$）测试了 $2{,}000$ 个随机不定厄米 $4\times 4$ 矩阵、对 $\Dic_3$（$m=3$）测试了 $100$ 个随机矩阵，均未发现违例。
+文献~\cite{Su2026} 在高斯整数精确采样中对 $Q_8$（$m=2$）测试了 $2{,}000$ 个随机不定厄米 $4\times 4$ 矩阵、对 $\Dic_3$（$m=3$）测试了 $100$ 个随机不定厄米 $4\times 4$ 矩阵，均未发现违例。
 
 本文证明 $m=3$ 处的表面非负性仅为采样假象：\textbf{猜想~4 在不定厄米矩阵上对每一个奇数 $m \ge 3$ 均不成立}。更进一步，我们揭示了奇偶 $m$ 分岔的精确结构根源：将 $4m$ 副本缩并重组为 $d_A^4 \times d_A^4$ 四股转移矩阵 $\mathcal{L}$ 后，非对合关系 $s^2 = r^m$ 并未破坏实值性——$\mathcal{L}$ 在 Mostafazadeh~\cite{Mostafazadeh2002} 意义下满足 $P$-伪厄米律（$\mathcal{L}^\dagger = P\mathcal{L}P$），迫使非实特征值成共轭对出现并保证 $Z_{\Dic_m} \in \mathbb{R}$。然而 $\mathcal{L}$ 不必半正定：在 $\Pi_{\mathrm{swap}}=-1$ 扇区中，负实特征值与共轭复对以 $(-1)^m$ 因子进入迹中，在奇偶 $m$ 之间翻转符号。对每个奇数 $m \ge 3$，调节单个非对角耦合 $b$ 与无迹对角劈裂 $\pm a$ 即可使负宇称扇区压倒正宇称迹，迫使 $Z_{\Dic_m} < 0$；而在同一矩阵族上，对每个偶数 $m = 2k \ge 2$，所有二项展开项均非负，故 $Z_{\Dic_{2k}}(W(a,b)) \ge 4a^{8k} \ge 0$。
 
@@ -87,7 +87,7 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[证明概要（完整形式化证明见 \texttt{TransferMatrix.lean}）]
+\begin{proof}[证明概要（已在 \texttt{TransferMatrix.lean} 中于 {$\mathbb{Z}[i]$} 上完成形式化证明；相同环论论证直接适用于 $\mathbb{C}$）]
 置换 $\sigma_B$ 将 $4m$ 个副本划分为 $m$ 个互不相交的 4-循环：对每个 $k \in \{0, \dots, m-1\}$，
 \[
   k \xrightarrow{\sigma_B} 2m+k \xrightarrow{\sigma_B} m+k \xrightarrow{\sigma_B} 3m+k \xrightarrow{\sigma_B} k.
@@ -150,7 +150,7 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 \begin{equation}\label{eq:AsAa-exp}
   \Tr(A_s^m) + \Tr(A_a^m) = \sum_{j=0}^{m} \binom{m}{j} (u^2)^{m-j}\, S_j(u,v),
 \end{equation}
-其中 $S_j(u,v) := \Tr(N_s^j) + \Tr(N_a^j) \ge 0$（由 \texttt{BinomialBounds.lean} 中的纯自然数递推 \texttt{SD\_nat} 精确刻画，满足 $S_0=4$、$S_1=0$、$S_2=2v^4$、$S_3=6u^2 v^4$、$S_4=2v^8+16u^4 v^4$）。另一方面，
+其中 $S_j(u,v) := \Tr(N_s^j) + \Tr(N_a^j) \ge 0$（由 \texttt{BinomialBounds.lean} 中的纯自然数递推 \texttt{SD\_nat} 精确刻画，满足 $S_0=4$、$S_1=0$、$S_2=2v^4$、$S_3=12u^2 v^4$、$S_4=2v^8+16u^4 v^4$）。另一方面，
 \[
   2\Tr(B_+^m) - 2\Tr(B_-^m) = (-1)^m \sum_{\substack{0 \le j \le m \\ j \equiv 2 \pmod 4}} 8 \binom{m}{j} (u^2)^{m-j} (uv)^j.
 \]
@@ -160,13 +160,13 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
   \;<\;
   \sum_{\substack{2 \le j \le m \\ j \equiv 2 \pmod 4}} 8 \binom{m}{j} (u^2)^{m-j} (uv)^j.
 \end{equation}
-取 $u = 3m$、$v = 4$、$U := u^2 = 9m^2$，令参考尺度 $B := U^m = (9m^2)^m$。对所有 $m \ge 27$（即 $26m \le 27(m-1)$），右端仅保留单个 $j=2$ 项即有 $\mathrm{RHS}_{j=2} = \frac{64}{9}\frac{m-1}{m}B \ge \frac{1664}{243}B$，在公分母 $D := 1{,}476{,}225 = 6075 \times 243 = 225 \times 6561$ 下给出 $D\cdot\mathrm{RHS}_{j=2} \ge 10{,}108{,}800\,B$。左端令 $f(j) := \binom{m}{j} U^{m-j} S_j(3m,4)$，在 \texttt{BinomialBounds.lean} 中证明的精确整数界给出 $D\cdot f(0) = 5{,}904{,}900\,B$、$f(1)=0$、$D\cdot f(2)\le 6{,}400\,B$、$D\cdot f(3)\le 345{,}600\,B$、$D\cdot f(4)\le 3{,}110{,}425\,B$、$D\cdot f(5)\le 125\,B$ 以及纯整数几何尾界 $225 \sum_{j=6}^{m} f(j) \le 112\, B$（即 $D\sum_{j=6}^m f(j)\le 734{,}832\,B$），合并得
+取 $u = 3m$、$v = 4$、$U := u^2 = 9m^2$，令参考尺度 $B := U^m = (9m^2)^m$。对所有 $m \ge 27$（即 $26m \le 27(m-1)$），式~\eqref{eq:odd-ineq} 右端仅保留单个 $j=2$ 项即有 $\mathrm{RHS}_{j=2} = \frac{64}{9}\frac{m-1}{m}B \ge \frac{1664}{243}B$，在公分母 $D := 1{,}476{,}225 = 6075 \times 243 = 225 \times 6561$ 下给出 $D\cdot\mathrm{RHS}_{j=2} \ge 10{,}108{,}800\,B$。式~\eqref{eq:odd-ineq} 左端令 $f(j) := \binom{m}{j} U^{m-j} S_j(3m,4)$，在 \texttt{BinomialBounds.lean} 中证明的精确整数界给出 $D\cdot f(0) = 5{,}904{,}900\,B$、$f(1)=0$、$D\cdot f(2)\le 6{,}400\,B$、$D\cdot f(3)\le 345{,}600\,B$、$D\cdot f(4)\le 3{,}110{,}425\,B$、$D\cdot f(5)\le 125\,B$ 以及纯整数几何尾界 $225 \sum_{j=6}^{m} f(j) \le 112\, B$（即 $D\sum_{j=6}^m f(j)\le 734{,}832\,B$），合并得
 \[
   D \cdot \mathrm{LHS} \le 10{,}102{,}282\, B \;<\; 10{,}108{,}800\, B \le D \cdot \mathrm{RHS}_{j=2} \le D \cdot \mathrm{RHS}
 \]
 对所有奇数 $m \ge 27$ 成立。其余 $12$ 个有限奇数情形 $m \in \{3, 5, 7, \dots, 25\}$ 由纯整数内核计算（\texttt{ParityObstruction.lean} 中的 \texttt{decide}）直接封闭。因此对所有奇数 $m \ge 3$ 均有 $P_m(3m,4) < 0$。
 
-\textbf{(2C)：} 直接代入 $(u,v) = (1,1)$ 得 $\Tr(A_s^3) = 24$、$\Tr(A_a^3) = -10$、$2\Tr(B_+^3) = -16$、$-2\Tr(B_-^3) = 0$，故 $Z_{\Dic_3}(W(1,1)) = 24 - 10 - 16 = -2 < 0$。
+\textbf{(2C)：} 直接将 $(u,v) = (1,1)$ 代入式~\eqref{eq:Pm-def} 得 $\Tr(A_s^3) = 27$、$\Tr(A_a^3) = -5$、$2\Tr(B_+^3) = -16$、$-2\Tr(B_-^3) = -8$，故 $Z_{\Dic_3}(W(1,1)) = 27 - 5 - 16 - 8 = -2 < 0$。
 \end{proof}
 
 \section{尖锐宇称二分与精确标度极限}
@@ -200,7 +200,7 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 在 $u=m, v=\alpha$ 处，$A_s/m^2$ 的特征值为 $1 \pm \sqrt{2}\,\alpha/m + O(m^{-2})$，$A_a/m^2$ 为 $1 \pm i\sqrt{2}\,\alpha/m + O(m^{-2})$，$B_+/m^2$ 为 $-(1 \pm \alpha/m)$，$B_-/m^2$ 为 $-(1 \pm i\alpha/m)$。对奇数 $m$ 取 $m$ 次幂并令 $m \to \infty$ 即得~\eqref{eq:scaling-limit}。
 \end{proof}
 
-在 $\alpha = 4/3$（对应定理~\ref{thm:odd-disproof} 中的 $v/u = 4/(3m)$）处，式~\eqref{eq:scaling-limit} 右端约为 $-0.0686 < 0$，印证 $(u,v) = (3m,4)$ 严格落在负值瓣 $\alpha \in (0, \alpha_0)$（$\alpha_0 \approx 1.78$）内部。
+式~\eqref{eq:scaling-limit} 右端函数 $f(\alpha)$ 满足 $f(0)=4>0$ 且在 $\alpha = 4/3$（对应定理~\ref{thm:odd-disproof} 中的 $v/u = 4/(3m)$）处约为 $-1.0507 < 0$，印证 $(u,v) = (3m,4)$ 严格落在负值瓣 $\alpha \in (\alpha_1, \alpha_2) \approx (1.1225, 2.2122)$（最小值位于 $\alpha \approx 1.78$ 附近）内部。
 
 \section{形式化验证边界与剩余开放前沿}
 
@@ -213,18 +213,18 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 \toprule
 命题 / 模块 & Lean 4.37.1（仅 \texttt{Init}） & Rust 验证器（\texttt{i128} / \texttt{BigInt}） \\
 \midrule
-定理~\ref{thm:transfer}：$Z_{\Dic_m} = \Tr(\Pi_{\mathrm{swap}}\mathcal{L}^m)$、$\mathcal{L}^\dagger=P\mathcal{L}P$、实值性 & 全维全 $m\ge 1$ 已证（\texttt{TransferMatrix.lean}） & $d_A=d_B=2, m=1,2$ 复厄米精确核对 \\
+定理~\ref{thm:transfer}：$Z_{\Dic_m} = \Tr(\Pi_{\mathrm{swap}}\mathcal{L}^m)$、$\mathcal{L}^\dagger=P\mathcal{L}P$、实值性 & 全维全 $m\ge 1$ 于 {$\mathbb{Z}[i]$} 上已证（\texttt{GInt}，\texttt{TransferMatrix.lean}） & $d_A=d_B=2, m=1,2$ 复厄米精确核对 \\
 定理~\ref{thm:odd-disproof}(2A)：$Z_{\Dic_m}(W(a,b)) = P_m(a^2,b^2)$ & 全 $a,b\in\mathbb{Z}, m\ge 1$ 已证（\texttt{BlockDecomp.lean}） & $(a,b)\in[-2,2]^2, m=1..6$ 精确一致 \\
-定理~\ref{thm:odd-disproof}(2B)：$P_m(3m,4) < 0$（$\forall\text{奇数 }m\ge 3$） & 全奇数 $m\ge 3$ 已证（\texttt{ParityObstruction.lean}） & 全部奇数 $m = 3..51$ 精确验证 \\
+定理~\ref{thm:odd-disproof}(2B)：$P_m(3m,4) < 0$（$\forall\text{奇数 }m\ge 3$） & 全奇数 $m\ge 3$ 证得 $P_m(3m,4)<0$（\texttt{ParityObstruction.lean}）；$W(\sqrt{3m},2)$ 经定理~2A 于 $\mathbb{R}$ 上桥接 & 全部奇数 $m = 3..51$ 精确验证 \\
 定理~\ref{thm:odd-disproof}(2C)：$Z_{\Dic_3}(W(1,1)) = -2$ & 已证（\texttt{BlockDecomp.lean}、\texttt{ParityObstruction.lean}） & 精确一致 + $W(2,1)<0$（$m=5,7,9$） \\
-定理~\ref{thm:even-pos}(3A)--(3B)：$P_{2k}(u,v)\ge 4u^{4k}$、$m=2$ 饱和 & 全 $k\ge 1, u,v\in\mathbb{N}$ 已证（\texttt{ParityObstruction.lean}） & $k=1..12$ + $m=2$ 上界饱和验证 \\
+定理~\ref{thm:even-pos}(3A)--(3B)：$P_{2k}(u,v)\ge 4u^{4k}$、$m=2$ 饱和 & 全 $k,u,v\in\mathbb{N}$ 及 $a,b\in\mathbb{Z}$ 已证（\texttt{ParityObstruction.lean}） & $k=1..12$ + $m=2$ 上界饱和验证 \\
 推论~\ref{cor:scaling}：奇数 $m$ 标度极限~\eqref{eq:scaling-limit} & 解析证明（第 4 节） & 与 $P_m(3m,4)$ 负号一致 \\
 开放：偶数 $m$ 厄米非负性（$Q_8, \Dic_4, \dots$） & 开放问题 & 0/4{,}000 违例（$m=2,4$ 不定厄米） \\
 开放：全 $m$ 半正定密度矩阵 $\rho_{AB}\succeq 0$ & 开放问题 & 0/4{,}000 违例（$m=3,5$ 半正定态） \\
 \bottomrule
 \end{tabular}%
 }
-\caption{精确形式化与确定性验证边界。全部 11 条导出 Lean~4 定理仅依赖 \texttt{Init}（\texttt{"packages": []}），零 \texttt{sorry}、零 \texttt{native\_decide}，仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。独立 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}，零浮点）通过 6/6 负向篡改测试。}
+\caption{精确形式化与确定性验证边界。全部 11 条导出 Lean~4 定理仅依赖 \texttt{Init}（\texttt{"packages": []}），零 \texttt{sorry}、零 \texttt{native\_decide}，仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。独立 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}，零浮点）通过 6/6 负向篡改测试（分别篡改 $P$-共轭、$\Pi_{\mathrm{swap}}$、$B_-$ 符号、$W(1,1)$ 对角元、非厄米输入及 $m=2$ 饱和输入）。}
 \label{tab:boundary}
 \end{table}
 

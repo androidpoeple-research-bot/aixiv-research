@@ -729,11 +729,15 @@ fn main() {
     if z_bad.re >= 0 {
         tamper_caught += 1;
     }
-    if !p_val_big(4, 12, 4, false).is_neg() {
+    let mut rho_non_herm = rho_cx.clone();
+    rho_non_herm[0][1] = GInt::of(1, 2); // break Hermiticity
+    let l_non_herm = build_transfer_l(2, 2, &rho_non_herm);
+    if !check_pseudo_hermitian(2, &l_non_herm, false) {
         tamper_caught += 1;
     }
-    let z2_w20 = trace_pi_l_pow(2, &build_transfer_l(2, 2, &build_w(2, 0, false)), 2);
-    if z2_w20.re != 4 * 2i128.pow(8) - 1 {
+    let w_sat_bad = build_w(2, 1, false); // inject off-diagonal b=1 into m=2 saturation witness
+    let z2_sat_bad = trace_pi_l_pow(2, &build_transfer_l(2, 2, &w_sat_bad), 2);
+    if z2_sat_bad.re != 4 * 2i128.pow(8) {
         tamper_caught += 1;
     }
     assert_eq!(tamper_caught, 6, "Expected 6/6 tamper tests caught");

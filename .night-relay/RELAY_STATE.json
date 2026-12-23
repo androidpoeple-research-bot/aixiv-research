@@ -5,9 +5,9 @@
   "paper_dir": "papers/2026-12-dicyclic-parity-obstruction",
   "slug": "dicyclic-parity-obstruction",
   "category": "quant-ph",
-  "state": "WAVE2_DONE",
+  "state": "READY_FOR_REVIEW",
   "offload_pending": false,
-  "subagents_used_this_wakeup": 4,
-  "updated_utc": "2026-12-23T21:22:00Z",
-  "notes": "Wave 2 complete: pure-kernel Lean 4.37.1 (9 files, 11 theorems, Init-only, 0 sorry/native_decide, [propext, Classical.choice, Quot.sound]), zero-unsafe zero-float Rust verifier (6/6 tamper tests, 0/4000 even-m Herm + 0/4000 odd-m PSD), EN/ZH PDFs (0 missing glyphs), preflight PASS, aixiv --dry-run ok:true."
+  "subagents_used_this_wakeup": 0,
+  "updated_utc": "2026-12-23T21:57:00Z",
+  "notes": "READY_FOR_REVIEW: Wave 3 Doc Tavern v5 blind audit (D1-D4, E1 + Cold Arbiter -> APPROVE_AFTER_PATCHES, P1-P6 applied & re-verified). Pure-kernel Lean 4.37.1 (9 files, 11 theorems, Init-only, 0 sorry/native_decide, [propext, Classical.choice, Quot.sound]), zero-unsafe zero-float Rust verifier (6/6 live fault-injection tampers, 0/4000 even-m Herm + 0/4000 odd-m PSD), EN/ZH PDFs (0 missing glyphs), preflight PASS, aixiv --dry-run ok:true, SEED-11 & SEED-12 added to PROBLEM_BACKLOG.md, DISCUSSION_DRAFT.md ready."
 }
