@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
-"""Sync aiXiv preprint badges into the top of README.md.
+"""Sync aiXiv preprint and Zenodo archival DOI badges into README.md.
 
 Zero external dependencies (Python 3 stdlib only).
 Scans `papers/*/aixiv.json`, queries the public aiXiv API
 (`https://aixiv.online/api/v1/papers/<id>`), and idempotently updates the
 `<!-- AIXIV-BADGES:START --> ... <!-- AIXIV-BADGES:END -->` block at the top
-of README.md:
-  - Listed papers (`listed: true`) receive a bright-green badge:
-      [![aiXiv:2612.07486](https://img.shields.io/badge/aiXiv-2612.07486-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07486)
+of README.md inside a default-collapsed `<details>` drawer so the badge wall
+stays compact as the paper catalog grows:
+  - Listed papers (`listed: true`) receive a bright-green badge.
   - Papers still under automated check (`listed: false`) receive an amber
     `checking` badge and automatically flip to green once listed.
+  - Papers that have passed both internal Tavern v5 review and aiXiv review
+    and minted a Zenodo DOI (`"zenodo_doi": "10.5281/zenodo.<id>"`) also
+    receive an archival Zenodo DOI badge inside the collapsed drawer.
 """
 
 from __future__ import annotations
@@ -68,19 +71,61 @@ def format_badge(aixiv_id: str, listed: bool, listed_only: bool = False) -> str 
     return f"[![{alt}]({badge_url})]({abs_url})"
 
 
+def format_zenodo_badge(zenodo_doi: str) -> str | None:
+    """Format a Zenodo DOI badge for an archival minted DOI."""
+    doi = zenodo_doi.strip()
+    if not doi:
+        return None
+    return f"[![DOI:{doi}](https://zenodo.org/badge/DOI/{doi}.svg)](https://doi.org/{doi})"
+
+
 def render_badges_block(records: list[dict[str, Any]], listed_only: bool = False) -> str:
-    """Render the full marker-bounded badge block for README.md."""
-    badges: list[str] = []
+    """Render the marker-bounded, default-collapsed `<details>` badge drawer."""
+    aixiv_badges: list[str] = []
+    doi_badges: list[str] = []
+    listed_count = 0
+
     for rec in records:
         aixiv_id = str(rec.get("aixiv_id") or "").strip()
         if not aixiv_id:
             continue
-        badge = format_badge(aixiv_id, bool(rec.get("listed")), listed_only=listed_only)
+        is_listed = bool(rec.get("listed"))
+        badge = format_badge(aixiv_id, is_listed, listed_only=listed_only)
         if badge:
-            badges.append(badge)
-    if badges:
-        return f"{START_MARKER}\n" + " ".join(badges) + f"\n{END_MARKER}"
-    return f"{START_MARKER}\n{END_MARKER}"
+            aixiv_badges.append(badge)
+            if is_listed:
+                listed_count += 1
+        zenodo_doi = str(rec.get("zenodo_doi") or "").strip()
+        if zenodo_doi:
+            z_badge = format_zenodo_badge(zenodo_doi)
+            if z_badge:
+                doi_badges.append(z_badge)
+
+    if not aixiv_badges and not doi_badges:
+        return f"{START_MARKER}\n{END_MARKER}"
+
+    summary = (
+        f"<strong>aiXiv Preprints &amp; Zenodo DOIs "
+        f"({len(aixiv_badges)} aiXiv · {listed_count} listed · {len(doi_badges)} DOIs)</strong>"
+        f" — click to expand"
+    )
+    lines = [
+        START_MARKER,
+        "<details>",
+        f"<summary>{summary}</summary>",
+        "",
+    ]
+    if aixiv_badges:
+        lines.append("**aiXiv Preprints:** " + " ".join(aixiv_badges))
+    if doi_badges:
+        lines.append("")
+        lines.append("**Zenodo Archival DOIs:** " + " ".join(doi_badges))
+    lines.extend([
+        "",
+        "</details>",
+        END_MARKER,
+    ])
+    return "\n".join(lines)
 
 
 def update_readme_content(readme_text: str, block: str) -> str:
@@ -93,7 +138,7 @@ def update_readme_content(readme_text: str, block: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Sync aiXiv badges into README.md")
+    parser = argparse.ArgumentParser(description="Sync aiXiv and Zenodo DOI badges into README.md")
     parser.add_argument("--papers-dir", default="papers")
     parser.add_argument("--readme", default="README.md")
     parser.add_argument("--listed-only", action="store_true", help="Only render badges once listed=true")
@@ -107,9 +152,10 @@ def main(argv: list[str] | None = None) -> int:
         records.append({
             "aixiv_id": aid,
             "listed": bool(status.get("listed")),
+            "zenodo_doi": str(m.get("zenodo_doi") or "").strip(),
             "error": status.get("error"),
         })
-        print(f"[aixiv-badge] {aid}: listed={bool(status.get('listed'))}")
+        print(f"[aixiv-badge] {aid}: listed={bool(status.get('listed'))}, zenodo_doi={m.get('zenodo_doi') or 'none'}")
 
     readme_path = pathlib.Path(args.readme)
     old_text = readme_path.read_text(encoding="utf-8")
@@ -118,7 +164,7 @@ def main(argv: list[str] | None = None) -> int:
         readme_path.write_text(new_text, encoding="utf-8")
         print(f"Updated {readme_path}.")
     else:
-        print(f"No changes needed in {readme_path}.")
+        print(f"{readme_path} already up to date.")
     return 0
 
 

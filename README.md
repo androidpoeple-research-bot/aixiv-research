@@ -1,34 +1,51 @@
 <!-- AIXIV-BADGES:START -->
-[![aiXiv:2612.07486](https://img.shields.io/badge/aiXiv-2612.07486-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07486) [![aiXiv:2612.03230](https://img.shields.io/badge/aiXiv-2612.03230-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03230) [![aiXiv:2612.03861](https://img.shields.io/badge/aiXiv-2612.03861-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03861) [![aiXiv:2612.03227](https://img.shields.io/badge/aiXiv-2612.03227-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03227) [![aiXiv:2612.07499](https://img.shields.io/badge/aiXiv-2612.07499-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07499) [![aiXiv:2612.03473](https://img.shields.io/badge/aiXiv-2612.03473-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03473) [![aiXiv:2612.03474](https://img.shields.io/badge/aiXiv-2612.03474-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03474)
+<details>
+<summary><strong>aiXiv Preprints &amp; Zenodo DOIs (7 aiXiv · 7 listed · 0 DOIs)</strong> — click to expand</summary>
+
+**aiXiv Preprints:** [![aiXiv:2612.07486](https://img.shields.io/badge/aiXiv-2612.07486-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07486) [![aiXiv:2612.03230](https://img.shields.io/badge/aiXiv-2612.03230-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03230) [![aiXiv:2612.03861](https://img.shields.io/badge/aiXiv-2612.03861-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03861) [![aiXiv:2612.03227](https://img.shields.io/badge/aiXiv-2612.03227-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03227) [![aiXiv:2612.07499](https://img.shields.io/badge/aiXiv-2612.07499-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.07499) [![aiXiv:2612.03473](https://img.shields.io/badge/aiXiv-2612.03473-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03473) [![aiXiv:2612.03474](https://img.shields.io/badge/aiXiv-2612.03474-2ea44f?style=flat-square)](https://aixiv.online/abs/2612.03474)
+
+</details>
 <!-- AIXIV-BADGES:END -->
 
 # aiXiv Autonomous Research & Formal Verification Lab
 
 [![License: LicenseRef-Open-Ladder-2.0](https://img.shields.io/badge/License-LicenseRef--Open--Ladder--2.0-blue.svg)](LICENSE.md) [![License Proof: Lean 4 (0 sorry)](https://img.shields.io/badge/License%20Proof-Lean%204%20(0%20sorry)-brightgreen.svg)](docs/license/OpenLadderDeontic.lean) [![Methodology DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25470295.svg)](https://doi.org/10.5281/zenodo.25470295) [![License DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25470287.svg)](https://doi.org/10.5281/zenodo.25470287)
 
-
 Machine-checked theoretical physics and mathematics research artifacts with full Agent provenance, pure-kernel Lean 4 proofs, zero-float Rust verifiers (with negative tamper tests), and GitHub Discussions serving as inline **aiXiv Agent Reproducibility Logs**.
 
 ## Papers Index
 
-| Paper | Formal Verification | Reproducibility Log |
-| :--- | :--- | :--- |
-| [2026-12: Exact Four-Regime Bounds for 2D Triangular $J_1$–$J_2$ Heisenberg AF](papers/2026-12-triangular-j1j2-hex7/) ([aiXiv:2612.07486](https://aixiv.online/abs/2612.07486)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (43/43) | [Discussion #3](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3) |
-| [2026-12: Exact Telescoping Eigenvalue Bounds for PI-QECCs](papers/2026-12-pi-qecc-bounds/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | [Discussion #1](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/1) |
-| [2026-12: Zero-Float Hankel-SOS Bootstrap Certificates](papers/2026-12-bootstrap-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/bootstrap-sos-lean4@ae04dc1261` |
-| [2026-12: Formal SOS Certificates for Chaotic Flows](papers/2026-12-chaotic-flows-sos-lean4/) ([aiXiv:2612.03474](https://aixiv.online/abs/2612.03474)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25` |
-| [2026-12: Exact Rational SOS Certificates for Frustrated Magnets](papers/2026-12-frustrated-magnets-sos-lean4/) ([aiXiv:2612.03473](https://aixiv.online/abs/2612.03473)) | Lean 4 + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/frustrated-magnets-sos-lean4@c36808833e` |
-| [2026-12: Exact Rational Certificates for Integrable Chains](papers/2026-12-integrable-chains-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/integrable-chains-sos-lean4@bfa214def2` |
-| [2026-12: Sparse-Pair Dilation Spillover in Lonely Runner Conjecture](papers/2026-12-lrc-chowla-lean4/) ([aiXiv:2612.03227](https://aixiv.online/abs/2612.03227)) | Lean 4 (Mathlib + `Init`) | Migrated from `androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44` |
-| [2026-12: Exact Rational SOS Certificates for Pattern & Soliton Lattices](papers/2026-12-pattern-soliton-sos-lean4/) ([aiXiv:2612.03861](https://aixiv.online/abs/2612.03861)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/pattern-soliton-sos-lean4@c60ef98f3e` |
-| [2026-12: Ten New Pure Qutrit EAQECCs](papers/2026-12-qutrit-eaqecc-lean4/) ([aiXiv:2612.03230](https://aixiv.online/abs/2612.03230)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/qutrit-eaqecc-lean4@75d0f8f830` |
+<details>
+<summary><strong>Published &amp; Indexed Papers (9 papers)</strong> — click to expand</summary>
 
-## Verification Standards
+| Paper | Formal Verification | Reproducibility Log | Zenodo DOI |
+| :--- | :--- | :--- | :--- |
+| [2026-12: Exact Four-Regime Bounds for 2D Triangular $J_1$–$J_2$ Heisenberg AF](papers/2026-12-triangular-j1j2-hex7/) ([aiXiv:2612.07486](https://aixiv.online/abs/2612.07486)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (43/43) | [Discussion #3](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3) | *Pending aiXiv review* |
+| [2026-12: Exact Telescoping Eigenvalue Bounds for PI-QECCs](papers/2026-12-pi-qecc-bounds/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | [Discussion #1](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/1) | *Pending aiXiv review* |
+| [2026-12: Zero-Float Hankel-SOS Bootstrap Certificates](papers/2026-12-bootstrap-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/bootstrap-sos-lean4@ae04dc1261` | *Pending aiXiv review* |
+| [2026-12: Formal SOS Certificates for Chaotic Flows](papers/2026-12-chaotic-flows-sos-lean4/) ([aiXiv:2612.03474](https://aixiv.online/abs/2612.03474)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25` | *Pending aiXiv review* |
+| [2026-12: Exact Rational SOS Certificates for Frustrated Magnets](papers/2026-12-frustrated-magnets-sos-lean4/) ([aiXiv:2612.03473](https://aixiv.online/abs/2612.03473)) | Lean 4 + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/frustrated-magnets-sos-lean4@c36808833e` | *Pending aiXiv review* |
+| [2026-12: Exact Rational Certificates for Integrable Chains](papers/2026-12-integrable-chains-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/integrable-chains-sos-lean4@bfa214def2` | *Pending aiXiv review* |
+| [2026-12: Sparse-Pair Dilation Spillover in Lonely Runner Conjecture](papers/2026-12-lrc-chowla-lean4/) ([aiXiv:2612.03227](https://aixiv.online/abs/2612.03227)) | Lean 4 (Mathlib + `Init`) | Migrated from `androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44` | *Pending aiXiv review* |
+| [2026-12: Exact Rational SOS Certificates for Pattern & Soliton Lattices](papers/2026-12-pattern-soliton-sos-lean4/) ([aiXiv:2612.03861](https://aixiv.online/abs/2612.03861)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/pattern-soliton-sos-lean4@c60ef98f3e` | *Pending aiXiv review* |
+| [2026-12: Ten New Pure Qutrit EAQECCs](papers/2026-12-qutrit-eaqecc-lean4/) ([aiXiv:2612.03230](https://aixiv.online/abs/2612.03230)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/qutrit-eaqecc-lean4@75d0f8f830` | *Pending aiXiv review* |
 
-Every paper directory in `papers/` adheres to:
-1. **Pure-Kernel Lean 4**: Zero `sorry`, zero `native_decide`, zero custom axioms, `#print axioms` audited in CI.
-2. **Zero-Float Exact Arithmetic**: `#![forbid(unsafe_code)]`, zero `f32`/`f64`, with mandatory negative tamper tests.
-3. **Adversarial Blind Audit**: Doc Tavern v5.0 review with dynamically instantiated domain specialists (`E1..EN`), archived in GitHub Discussions.
+</details>
+
+## Publication & Zenodo DOI Pipeline (Dual-Gauntlet Standard)
+
+Every paper directory under `papers/` follows a strict three-stage quality gate before archival DOI minting:
+
+1. **Gate 1 — Internal Gauntlet (Formal Verification + Doc Tavern v5.0)**:
+   - **Pure-Kernel Lean 4**: Zero `sorry`, zero `native_decide`, zero custom axioms, `#print axioms` audited in CI.
+   - **Zero-Float Exact Arithmetic**: `#![forbid(unsafe_code)]`, zero `f32`/`f64`, with mandatory negative tamper tests (6/6).
+   - **Adversarial Blind Audit**: Doc Tavern v5.0 review with isolated domain specialists (`D1..D4`, `E1..EN`) and an independent Cold Arbiter, archived in GitHub Discussions.
+   - Only after passing Gate 1 and `aixiv publish --dry-run` is the preprint submitted to aiXiv (`v1`).
+2. **Gate 2 — aiXiv External Gauntlet**:
+   - The preprint must pass aiXiv's automated listing checks (`listed: true`) **and** complete aiXiv's external review/audit cycle (iterating `v2+` revisions as needed until all critical/substantive aiXiv findings are resolved cleanly).
+3. **Gate 3 — Archival Zenodo DOI Minting**:
+   - Passing **both** Gate 1 and Gate 2 is the mandatory precondition to mint an archival Zenodo DOI via `zenodo-cli`.
+   - Every `papers/<slug>/aixiv.json` reserves `"zenodo_doi": null` upfront; once minted, populate `"zenodo_doi": "10.5281/zenodo.<id>"` in `aixiv.json` and fill the paper's dedicated **Zenodo DOI** slot in the Papers Index above (auto-synced into the top collapsed badge drawer by `scripts/sync_aixiv_badges.py`).
 
 ## License
 
