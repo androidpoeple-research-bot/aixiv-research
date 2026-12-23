@@ -1,20 +1,15 @@
 {
   "schema_version": "2.0",
-  "branch": "night/2026-12-23-nonabelian-gram-multientropy",
-  "topic_slug": "2026-12-nonabelian-gram-multientropy",
-  "category": "math-ph",
+  "branch": "night/2026-12-23-anti-ramsey-partition-exact",
+  "topic_slug": "2026-12-anti-ramsey-partition-exact",
+  "category": "math.CO",
   "status": "READY_FOR_REVIEW",
   "lean_tier": "TIER_A_INIT_STD",
-  "lean_theorems_exported": 15,
-  "rust_tamper_tests_passed": "6/6",
   "offload_pending": false,
   "subagent_slots_used_this_tick": 9,
-  "wave1_referee_verdict": "APPROVE",
-  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCH",
+  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
+  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCHES",
   "aixiv_dry_run_ok": true,
-  "derivative_seeds_added": [
-    "SEED-07",
-    "SEED-08"
-  ],
-  "updated_at_utc": "2026-12-22T23:17:00Z"
+  "derived_seeds": ["SEED-09", "SEED-10"],
+  "updated_at_utc": "2026-12-22T23:58:00Z"
 }
