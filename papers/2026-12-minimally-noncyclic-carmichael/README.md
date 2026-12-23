@@ -44,6 +44,8 @@ lualatex -interaction=nonstopmode main_zh.tex && lualatex -interaction=nonstopmo
 rm -f *.aux *.log *.out *.toc
 ```
 
-## Open Conjecture
+## Open Conjectures
 
-Are `{561, 6601}` the only minimally non-cyclic Carmichael numbers across all $k \ge 3$? (Weaker form: does $\min\{\delta(n) : \omega(n)=k,\, n\text{ Carmichael}\} \to \infty$ as $k \to \infty$?)
+- **Main Conjecture (OEIS A263350)**: Are `{561, 6601}` the only minimally non-cyclic Carmichael numbers across all $k \ge 3$ (equivalently, are $n = 1, 6$ the only indices with `A263350(n) = 1`)?
+- **Strictly weaker targets**: (1) *Finiteness Conjecture* — only finitely many Carmichael numbers satisfy $\delta(n) = 1$ (equivalent to no solutions for $k \ge K_0$ by fixed-$k$ finiteness); (2) *Even-$k$ Emptiness Conjecture* — no minimally non-cyclic Carmichael number exists for any even $k \ge 4$.
+- **Parallel asymptotic divergence question (logically incomparable with the Main Conjecture)**: Does $\min\{\delta(n) : \omega(n)=k,\, n\text{ Carmichael}\} \to \infty$ as $k \to \infty$?

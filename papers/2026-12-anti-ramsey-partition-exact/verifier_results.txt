@@ -1,0 +1,14 @@
+=== 1. EXPLICIT RPF WITNESSES (ar*(4)>=4, ar*(5)>=5, ar*(6)>=11, ar*(7)>=17) ===
+  [PASS] r=4: verified RPF witness with 4 distinct colors.
+  [PASS] r=5: verified RPF witness with 5 distinct colors.
+  [PASS] r=6: verified RPF witness with 11 distinct colors.
+  [PASS] r=7: verified RPF witness with 17 distinct colors.
+=== 2. ALLOWED-SET PROPAGATION SOUNDNESS CHECK ON VALID r=7 17-COLOR WITNESS ===
+  [PASS] Valid 17-color witness rep set accepted by check_feasible (soundness intact).
+=== 3. EXHAUSTIVE UPPER BOUNDS FOR r = 4, 5, 6 ===
+  [PASS] ar*(4) <= 4 certified exhaustively (21 nodes).
+  [PASS] ar*(5) <= 5 certified exhaustively (544 nodes).
+  [PASS] ar*(6) <= 11 certified exhaustively (18281 nodes).
+=== 4. EXHAUSTIVE PROOF OF ar*(7) <= 17 (ALL 15 PARTITIONS OF 7) ===
+  [PASS] ar*(7) <= 17 certified exhaustively across all 15 partitions (57081 nodes).
+ALL VERIFICATION CHECKS PASSED (zero unsafe, zero float, exact u64 bitmasks).

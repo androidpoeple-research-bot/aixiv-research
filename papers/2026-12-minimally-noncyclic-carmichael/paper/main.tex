@@ -78,6 +78,8 @@ We say that $n$ is \emph{minimally non-cyclic} if $\delta(n) = 1$, i.e., if $\gc
 
 Equivalently, $\delta(n) = 1$ holds if and only if every odd Sylow subgroup of $(\mathbb{Z}/n\mathbb{Z})^\times$ is cyclic and at most one prime factor satisfies $p_i \equiv 1 \pmod{4}$ (so that at most one $d_i$ is even). Notice that the two smallest \emph{minimally non-cyclic} Carmichael numbers, $561 = 3 \cdot 11 \cdot 17$ ($d = (1,5,8)$) and $6601 = 7 \cdot 23 \cdot 41$ ($d = (3,11,20)$), are minimally non-cyclic, whereas the second Carmichael number $1105 = 5 \cdot 13 \cdot 17$ ($d = (2,6,8)$, $\delta = 4$) and the Hardy--Ramanujan number $1729 = 7 \cdot 13 \cdot 19$ ($d = (3,6,9)$, $\delta = 9$) are not.
 
+In the existing literature, Israel~\cite{Israel2015} introduced OEIS sequence A263350, defined as the maximum of $\gcd((p-1)/2, (q-1)/2)$ over distinct prime factors $p, q$ of the $n$-th Carmichael number $C_n$ (so $\mathrm{A263350}(n) = 1$ is equivalent to $\delta(C_n) = 1$), and recorded numerically that for $n \le 246{,}683$ (covering $C_n \le 10^{16}$) only $n = 1$ ($561$) and $n = 6$ ($6601$) satisfy $\mathrm{A263350}(n) = 1$, without structural proofs or fixed-$k$ classification. By contrast, Wright~\cite{Wright2024,Wright2026} studied the \emph{global} greatest common divisor $K = \gcd(p_1 - 1, \dots, p_k - 1)$ and proved, assuming a strong conjecture on the least prime in an arithmetic progression, that infinitely many Carmichael numbers satisfy $K = 2$ (extending the result to $(a,a)$-Carmichael numbers in \cite{Wright2026}, including the dual Lucas--Carmichael setting $a = -1$). This highlights a sharp structural contrast: the \emph{global} condition $\gcd(p_1 - 1, \dots, p_k - 1) = 2$ is expected to hold infinitely often, whereas the \emph{pairwise} condition $\gcd(p_i - 1, p_j - 1) = 2$ for all $i \ne j$ ($\delta(n) = 1$) appears to admit only $561$ and $6601$.
+
 Throughout this paper, we use the multiplier
 \[
 m := \frac{n - 1}{\lambda(n)} = \frac{n - 1}{2d_1 \cdots d_k} \in \mathbb{Z}_{\ge 1}.
@@ -368,21 +370,29 @@ All four verifiers (\texttt{verify\_minimally\_noncyclic.rs}, \texttt{verify\_k6
 
 {\sloppy All source files and verification scripts are archived at \url{\RepoURL}.\par}
 
-\section{Open Conjecture}
+\section{Open Conjectures}
 
-The complete emptiness at $k = 4$ (even without primality), $k = 5$, and $k = 6$, together with the unconditional polynomial family no-go theorem and the collapse of the $k = 7$ all-odd, $3 \nmid D$ subfamily, motivates the following conjecture.
+The complete emptiness at $k = 4$ (even without primality), $k = 5$, and $k = 6$, together with the unconditional polynomial family no-go theorem and the collapse of the $k = 7$ all-odd, $3 \nmid D$ subfamily, motivates the following conjecture (equivalently, that $n = 1$ and $n = 6$ are the only indices with $\mathrm{A263350}(n) = 1$ in \cite{Israel2015}).
 
 \begin{conjecture}[Minimally non-cyclic Carmichael numbers]\label{conj:main}
 The integers $561 = 3 \cdot 11 \cdot 17$ and $6601 = 7 \cdot 23 \cdot 41$ are the only minimally non-cyclic Carmichael numbers across all $k \ge 3$.
 \end{conjecture}
 
-A weaker asymptotic form asks whether the minimum reduced non-cyclicity defect diverges with the number of prime factors:
+Two strictly weaker consequences of Conjecture~\ref{conj:main} provide natural intermediate targets:
+\begin{itemize}
+\item \textbf{Finiteness Conjecture:} Only finitely many Carmichael numbers satisfy $\delta(n) = 1$. By fixed-$k$ finiteness (Theorem~\ref{thm:finiteness}(2)), this is logically equivalent to the existence of a threshold $K_0$ such that no minimally non-cyclic Carmichael number has $k \ge K_0$ prime factors.
+\item \textbf{Even-$k$ Emptiness Conjecture:} No minimally non-cyclic Carmichael number has an even number of prime factors $k \ge 4$. Because every even-$k$ solution is subject to the Mod-4 and Mod-3 parity locks of Theorem~\ref{thm:parity-lock} (forcing $p_i \equiv 3 \pmod{4}$ and even $m$), this subfamily is structurally cleaner than odd $k$.
+\end{itemize}
+
+In parallel, one may ask whether the minimum reduced non-cyclicity defect diverges as the number of prime factors grows:
+\begin{conjecture}[Asymptotic divergence of $\delta(n)$]\label{conj:asymp}
 \[
 \lim_{k \to \infty} \min\bigl\{\delta(n) : \omega(n) = k,\ n \text{ Carmichael}\bigr\} = \infty.
 \]
-Resolving either statement requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond fixed-$k$ branch-and-bound and modular parity locks.
+\end{conjecture}
+Note that Conjecture~\ref{conj:asymp} is \emph{logically incomparable} with Conjecture~\ref{conj:main} rather than strictly weaker: Conjecture~\ref{conj:main} only asserts $\min_{\omega(n)=k} \delta(n) \ge 2$ for $k \ge 4$ and permits $\min \delta(n)$ to remain bounded by a constant $C \ge 2$ for infinitely many $k$, whereas Conjecture~\ref{conj:asymp} rules out every bounded defect $\delta(n) \le C$ for sufficiently large $k$ while leaving finitely many intermediate $k$ unclassified. Both Conjecture~\ref{conj:main} and Conjecture~\ref{conj:asymp} imply the Finiteness Conjecture above, and resolving any of them requires controlling divisibility obstructions among pairwise-coprime $d_i$ in \eqref{eq:egyptian} beyond fixed-$k$ branch-and-bound and modular parity locks.
 
-\begin{thebibliography}{10}
+\begin{thebibliography}{13}
 
 \bibitem{Korselt1899}
 A. Korselt, \emph{Probl\`eme chinois}, L'Interm\'ediaire des Math\'ematiciens \textbf{6} (1899), 142--143.
@@ -399,17 +409,26 @@ W. R. Alford, A. Granville, and C. Pomerance, \emph{There are infinitely many Ca
 \bibitem{Pinch2005}
 R. G. E. Pinch, \emph{The Carmichael numbers up to $10^{17}$}, arXiv:math/0504119v1 (2005).
 
+\bibitem{Israel2015}
+R. Israel, \emph{Sequence A263350: Maximum gcd of $(p-1)/2$ and $(q-1)/2$ for distinct prime factors $p$ and $q$ of the $n$-th Carmichael number}, The On-Line Encyclopedia of Integer Sequences (Oct.~16, 2015), \url{https://oeis.org/A263350}.
+
 \bibitem{Wright2018}
 T. Wright, \emph{There are infinitely many elliptic Carmichael numbers}, Bull. London Math. Soc. \textbf{50} (2018), no.~5, 791--800 (arXiv:1609.00231).
 
 \bibitem{deMouraUllrich2021}
 L. de Moura and S. Ullrich, \emph{The Lean 4 Theorem Prover and Programming Language}, in CADE 28, LNCS 12699, Springer, 2021, pp.~625--635.
 
+\bibitem{Wright2024}
+T. Wright, \emph{Carmichael numbers and least common multiples of $p - 1$}, arXiv:2409.16397v2 (Oct.~2024).
+
 \bibitem{Larsen2025}
 D. Larsen, \emph{Carmichael Numbers in All Possible Arithmetic Progressions}, arXiv:2504.09056v2 (2025).
 
 \bibitem{ShallueWebster2026}
 A. Shallue and J. Webster, \emph{Algorithms for Carmichael numbers}, arXiv:2506.09903v3 (2025--2026).
+
+\bibitem{Wright2026}
+T. Wright, \emph{$(a,a)$-Carmichael numbers and greatest common divisors of $p - a$}, Integers \textbf{26} (2026), Paper \#A123 (arXiv:2607.02738).
 
 \bibitem{Su2026}
 M. Su, \emph{Formalization of Carmichael Numbers and 561 in Lean 4}, Zenodo (Sep.~10, 2026), DOI: \href{https://doi.org/10.5281/zenodo.22683622}{10.5281/zenodo.22683622}.

@@ -1,0 +1,242 @@
+name: Remote Compute Offload (Matrix Zero-Float Rust & Tier-B/C Lean 4)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Offload execution mode: matrix-sharded zero-float Rust or Tier-B/C Lean 4 check"
+        required: true
+        default: "rust-shard"
+        type: choice
+        options:
+          - rust-shard
+          - lean-check
+      target_path:
+        description: "Repo-relative path under papers/ or offload/ (.rs file or Cargo dir for rust-shard; Lean dir for lean-check)"
+        required: true
+        type: string
+      shards:
+        description: "Total micro-shards for rust-shard (1-128; over-partition e.g. 64-128 for cross-runner work-stealing)"
+        required: false
+        default: "4"
+        type: string
+      max_parallel:
+        description: "Maximum concurrent GitHub Actions runners (1-20; default 16)"
+        required: false
+        default: "16"
+        type: string
+      extra_args:
+        description: "Optional safe CLI flags forwarded to the Rust binary (e.g. --mode=lucas-k6)"
+        required: false
+        default: ""
+        type: string
+      artifact_prefix:
+        description: "Alphanumeric/hyphen prefix for uploaded result artifacts"
+        required: false
+        default: "offload"
+        type: string
+      timeout_minutes:
+        description: "Per-job timeout in minutes (5-360)"
+        required: false
+        default: "60"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Validate Offload Inputs & Build Matrix Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      target_path: ${{ steps.plan.outputs.target_path }}
+      shards: ${{ steps.plan.outputs.shards }}
+      shards_json: ${{ steps.plan.outputs.shards_json }}
+      max_parallel: ${{ steps.plan.outputs.max_parallel }}
+      extra_args_json: ${{ steps.plan.outputs.extra_args_json }}
+      artifact_prefix: ${{ steps.plan.outputs.artifact_prefix }}
+      timeout_minutes: ${{ steps.plan.outputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate inputs and generate shard matrix
+        id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_TARGET_PATH: ${{ inputs.target_path }}
+          INPUT_SHARDS: ${{ inputs.shards }}
+          INPUT_MAX_PARALLEL: ${{ inputs.max_parallel }}
+          INPUT_EXTRA_ARGS: ${{ inputs.extra_args }}
+          INPUT_ARTIFACT_PREFIX: ${{ inputs.artifact_prefix }}
+          INPUT_TIMEOUT_MINUTES: ${{ inputs.timeout_minutes }}
+        run: python3 scripts/compute_offload_policy.py plan
+
+  rust-shard:
+    name: Zero-Float Rust Shard ${{ matrix.shard }}
+    needs: plan
+    if: needs.plan.outputs.mode == 'rust-shard'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJson(needs.plan.outputs.timeout_minutes) }}
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ fromJson(needs.plan.outputs.max_parallel) }}
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards_json) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Audit, compile, and run zero-float Rust shard
+        env:
+          TARGET_PATH: ${{ needs.plan.outputs.target_path }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.plan.outputs.shards }}
+          EXTRA_ARGS_JSON: ${{ needs.plan.outputs.extra_args_json }}
+        run: |
+          python3 scripts/compute_offload_policy.py run-rust-shard \
+            --target-path "$TARGET_PATH" \
+            --shard-index "$SHARD_INDEX" \
+            --shard-count "$SHARD_COUNT" \
+            --extra-args-json "$EXTRA_ARGS_JSON" \
+            --output-dir /tmp/offload-shard-out
+      - name: Upload shard artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ needs.plan.outputs.artifact_prefix }}-shard-${{ matrix.shard }}
+          path: /tmp/offload-shard-out
+          if-no-files-found: warn
+          retention-days: 14
+
+  aggregate-rust-shards:
+    name: Aggregate Rust Shard Results
+    needs: [plan, rust-shard]
+    if: always() && needs.plan.outputs.mode == 'rust-shard' && needs.rust-shard.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: ${{ needs.plan.outputs.artifact_prefix }}-shard-*
+          path: /tmp/all-shards
+          merge-multiple: false
+      - name: Merge shard metadata and results
+        env:
+          TARGET_PATH: ${{ needs.plan.outputs.target_path }}
+          SHARD_COUNT: ${{ needs.plan.outputs.shards }}
+        run: |
+          python3 - << 'PY'
+          import json, os, pathlib
+
+          root = pathlib.Path("/tmp/all-shards")
+          out_dir = pathlib.Path("/tmp/offload-summary")
+          out_dir.mkdir(parents=True, exist_ok=True)
+
+          metas = []
+          results = []
+          for meta_file in sorted(root.rglob("shard_*_meta.json")):
+              metas.append(json.loads(meta_file.read_text(encoding="utf-8")))
+          for res_file in sorted(root.rglob("shard_*.json")):
+              if res_file.name.endswith("_meta.json"):
+                  continue
+              results.append({
+                  "file": res_file.name,
+                  "data": json.loads(res_file.read_text(encoding="utf-8")),
+              })
+
+          metas.sort(key=lambda m: m.get("shard_index", -1))
+          summary = {
+              "target_path": os.environ["TARGET_PATH"],
+              "expected_shards": int(os.environ["SHARD_COUNT"]),
+              "observed_shards": len(metas),
+              "all_passed": len(metas) == int(os.environ["SHARD_COUNT"]) and all(m.get("returncode") == 0 for m in metas),
+              "shards": metas,
+              "results": results,
+          }
+          (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+          lines = [
+              "## Remote Compute Offload Summary",
+              f"- Target: `{summary['target_path']}`",
+              f"- Shards: `{summary['observed_shards']}/{summary['expected_shards']}`",
+              f"- All passed: `{summary['all_passed']}`",
+          ]
+          summary_md = "\n".join(lines) + "\n"
+          (out_dir / "summary.md").write_text(summary_md, encoding="utf-8")
+          gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if gh_summary:
+              with open(gh_summary, "a", encoding="utf-8") as fh:
+                  fh.write(summary_md)
+          PY
+      - name: Upload merged summary artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ needs.plan.outputs.artifact_prefix }}-summary
+          path: /tmp/offload-summary
+          retention-days: 14
+
+  lean-check:
+    name: Targeted Lean 4 Verification (Tier A/B/C)
+    needs: plan
+    if: needs.plan.outputs.mode == 'lean-check'
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ fromJson(needs.plan.outputs.timeout_minutes) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Audit Lean imports and forbidden constructs
+        env:
+          TARGET_PATH: ${{ needs.plan.outputs.target_path }}
+        run: python3 scripts/audit_lean_imports_and_axioms.py "$TARGET_PATH"
+      - name: Install elan matching target lean-toolchain
+        env:
+          TARGET_PATH: ${{ needs.plan.outputs.target_path }}
+        run: |
+          set -euo pipefail
+          TOOLCHAIN="leanprover/lean4:v4.37.1"
+          if [ -f "$TARGET_PATH/lean-toolchain" ]; then
+            TOOLCHAIN=$(tr -d '[:space:]' < "$TARGET_PATH/lean-toolchain")
+          fi
+          echo "Installing Lean toolchain: $TOOLCHAIN"
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build Lean 4 target with targeted cache fetch and axiom check
+        env:
+          TARGET_PATH: ${{ needs.plan.outputs.target_path }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/offload-lean-out
+          LOG="/tmp/offload-lean-out/lean_build.log"
+          MODS=$(python3 scripts/audit_lean_imports_and_axioms.py --print-mathlib-imports "$TARGET_PATH")
+          (
+            cd "$TARGET_PATH"
+            if [ -n "$MODS" ]; then
+              echo "Targeted Mathlib imports: $MODS"
+              lake exe cache get $MODS || lake exe cache get
+            elif grep -qi 'physlib' lakefile.* 2>/dev/null; then
+              echo "Fetching Physlib cache..."
+              lake exe get_cache || true
+            fi
+            lake build
+            if [ -f Verify.lean ]; then
+              echo "=== lake env lean Verify.lean ==="
+              lake env lean Verify.lean
+            fi
+          ) 2>&1 | tee "$LOG"
+          if grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler' "$LOG"; then
+            echo "::error::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected!"
+            exit 1
+          fi
+      - name: Upload Lean build log artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ needs.plan.outputs.artifact_prefix }}-lean-log
+          path: /tmp/offload-lean-out
+          if-no-files-found: warn
+          retention-days: 14
