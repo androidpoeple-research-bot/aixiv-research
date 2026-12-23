@@ -2,5 +2,6 @@
   "category": "math.NT",
   "aixiv_id": "2612.03227",
   "short_title": "2026-12: Sparse-Pair Dilation Spillover in the Lonely Runner Conjecture",
-  "migrated_from": "https://github.com/androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44"
+  "migrated_from": "https://github.com/androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44",
+  "zenodo_doi": "10.5281/zenodo.25578367"
 }
