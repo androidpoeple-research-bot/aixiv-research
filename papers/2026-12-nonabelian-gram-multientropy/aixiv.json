@@ -17,5 +17,6 @@
   "license": "CC BY 4.0",
   "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
   "short_title": "2026-12: Non-Abelian Dihedral-Gram Multi-Entropy & Dicyclic Bounds",
-  "zenodo_doi": null
+  "zenodo_doi": null,
+  "auto_publish": true
 }

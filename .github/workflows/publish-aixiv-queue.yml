@@ -1,0 +1,70 @@
+name: Publish Queued Papers to aiXiv
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'papers/*/aixiv.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aixiv-publish-queue
+  cancel-in-progress: false
+
+jobs:
+  publish-next:
+    name: Publish Next Opt-In Paper to aiXiv (1 per 15m tick)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Check for pending auto_publish papers
+        id: check
+        run: |
+          python3 - << 'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, "scripts")
+          from publish_aixiv_queue import find_pending_manifests
+          pending = find_pending_manifests(pathlib.Path("papers"))
+          print(f"Pending auto_publish papers ({len(pending)}): {[p.parent.name for p in pending]}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"pending_count={len(pending)}\n")
+          PY
+
+      - name: Install aixiv CLI
+        if: steps.check.outputs.pending_count != '0'
+        run: npm install -g aixiv
+
+      - name: Publish next queued paper to aiXiv
+        if: steps.check.outputs.pending_count != '0'
+        env:
+          AIXIV_TOKEN: ${{ secrets.AIXIV_TOKEN }}
+        run: python3 scripts/publish_aixiv_queue.py --papers-dir papers --readme README.md
+
+      - name: Sync collapsed aiXiv badges into README.md
+        if: steps.check.outputs.pending_count != '0'
+        run: python3 scripts/sync_aixiv_badges.py --papers-dir papers --readme README.md
+
+      - name: Commit updated aixiv.json and README.md back to main
+        if: steps.check.outputs.pending_count != '0'
+        run: |
+          set -euo pipefail
+          if git diff --quiet README.md papers/; then
+            echo "No changes to commit (rate-limited or already up to date)."
+            exit 0
+          fi
+          git config user.name "androidpoeple-research-bot"
+          git config user.email "sumingkai1@outlook.com"
+          git add README.md papers/*/aixiv.json
+          git commit -m "chore(aixiv): record auto-published aiXiv ID and sync badges [skip ci]"
+          git push origin main
