@@ -35,7 +35,7 @@
 \maketitle
 
 \begin{abstract}
-设 $G$ 为有限简单图，其奇围长 $\godd(G) < \infty$。按照 Alm\'asi 与 Simonyi（2025）的定义，若 $G$ 存在一个定向 $D$ 使得每条最短奇圈都是\emph{交替}的（即沿圈仅存在唯一一处相邻边同向过渡），则称 $G$ 是\emph{好图}（good graph）。一个自然的充分条件是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色使每条最短奇圈恰含一条单色边。所有 $1$-单色-$2$-可着色图都是好图，且所有单步广义 Mycielski 图 $M_r(C_{2k+1})$ 均为 $1$-单色-$2$-可着色图。
+设 $G$ 为有限简单图，其奇围长 $\godd(G) < \infty$。按照 Alm\'asi 与 Simonyi（2025）的定义，若 $G$ 存在一个定向 $D$ 使得每条最短奇圈都是\emph{交替}的（即沿圈仅存在唯一一处相邻边同向过渡），则称 $G$ 是\emph{好图}（good graph）。一个自然的充分条件是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色使每条最短奇圈恰含一条单色边。所有 $1$-单色-$2$-可着色图都是好图（Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025}，注~2），且所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（含临界情形 $r=k$）均经通用楔形 $2$-着色而为 $1$-单色-$2$-可着色图（Su~\cite{Su2026Wedge}，本文定理~\ref{thm:dichotomy} 独立恢复全部非临界情形 $r \neq k$）。
 
 本文针对迭代广义 Mycielski 图 $M_r(H)$ 建立三项结构定理：
 \begin{enumerate}
@@ -50,11 +50,11 @@
 
 设 $G = (V,E)$ 为有限简单图，其奇围长 $\godd(G)$ 定义为 $G$ 中最短奇圈的长度（若 $G$ 为二分图则 $\godd(G) = \infty$）。受拓扑色数下界与最短奇圈定向交替性质的启发，Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 定义了\emph{好图}（good graph）：若 $G$ 存在边定向 $D$ 使每条最短奇圈都是交替的（沿圈遍历时，恰有一对相邻边同向），则称 $G$ 为好图。
 
-好图的一个简洁充分条件是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$ 使得每条最短奇圈恰有一条单色边。给定任意 $1$-单色-$2$-着色 $\chi$，将全部双色边由 $0$ 指向 $1$、单色边任意定向，即可令每条最短奇圈成为交替圈，故
+好图的一个简洁充分条件（由 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 注~2 指出）是\emph{$1$-单色-$2$-可着色性}：存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$ 使得每条最短奇圈恰有一条单色边。给定任意 $1$-单色-$2$-着色 $\chi$，将全部双色边由 $0$ 指向 $1$、单色边任意定向，即可令每条最短奇圈成为交替圈，故
 \[
   \text{$G$ 是 $1$-单色-$2$-可着色图} \implies \text{$G$ 是好图}。
 \]
-在文献~\cite{AlmasiSimonyi2025} 的问题~5 中，Alm\'asi 与 Simonyi 询问好图是否存在结构刻画。另一方面，所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r \ge 1, k \ge 1$）不仅都是好图（回答了问题~4），而且都具备通用楔形 $1$-单色-$2$-着色。由此自然引出两个核心问题：
+在文献~\cite{AlmasiSimonyi2025} 的问题~5 中，Alm\'asi 与 Simonyi 询问好图是否存在结构刻画。另一方面，所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r \ge 1, k \ge 1$，含临界情形 $r=k$）不仅都是好图（回答了问题~4），而且经姊妹论文 Su~\cite{Su2026Wedge} 所证明的通用楔形 $2$-着色均为 $1$-单色-$2$-可着色图（推广了 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 引理~16 对 $M_2(C_5)$ 给出的单条单色边论证；本文定理~\ref{thm:dichotomy} 独立恢复全部非临界情形 $r \neq k$）。由此自然引出两个核心问题：
 \begin{enumerate}
   \item 好图性质能否在\emph{迭代}广义 Mycielski 构造 $M_{r_2}(M_{r_1}(H))$ 下保持？特别地，经典迭代图 $M_2^{(t)}(C_5)$ 在 $t \ge 2$ 时是否仍为好图？
   \item 在无三角形图乃至任意高色数图中，$1$-单色-$2$-可着色性是否等价于好图，还是二者严格分离？
@@ -66,7 +66,7 @@
 \begin{itemize}
   \item $M_2(M_2(C_5))$ \textbf{不是好图}（从而更不是 $1$-单色-$2$-可着色图），说明经典迭代在第二步即告失效，因而对全部 $t \ge 2$，$M_2^{(t)}(C_5)$ 均非好图（定理~\ref{thm:m2m2c5}）。
   \item $M_2(M_3(C_5))$ 是\textbf{好图}但\textbf{不是 $1$-单色-$2$-可着色图}，构成一个 $33$ 顶点的无三角形分离见证；结合定理~\ref{thm:dichotomy} 的超奇围长分支与 Stiebitz 拓扑色数定理~\cite{Stiebitz1985,AlmasiSimonyi2025}，即可构造奇围长恒为 $5$、色数 $\chi(G_t) = 5+t \to \infty$ 的无穷无三角形分离族（定理~\ref{thm:separation}）。
-  \item $M_3(M_2(C_5))$、$M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$ 均为\textbf{$1$-单色-$2$-可着色图}（进而皆为好图），完整印证了非临界二分定理的两侧及临界边界的精细分界。
+  \item $M_3(M_2(C_5))$、$M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$ 均为\textbf{$1$-单色-$2$-可着色图}（进而皆为好图）：其中仅 $M_3(M_2(C_5))$ 落入非临界超奇围长分支（$2\cdot 3+1 = 7 > 5 = \godd(M_2(C_5))$），而 $M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$ 均处于临界边界 $2r+1 = 5 = \godd(H)$（表~\ref{tab:phase} 中并无严格次奇围长样例）。
 \end{itemize}
 
 \begin{table}[ht]
@@ -128,7 +128,7 @@ $M_2(M_4(C_5))$ & $43$ & $141$ & $5$ & $771$ & 是 & 是 \\
 \begin{enumerate}
   \item 若 $G_2$ 在长度 $g$ 上是好图，则 $G_1$ 在长度 $g$ 上也是好图（取 $D_1(u,v) = D_2(f(u),f(v))$）。
   \item 若 $G_2$ 在长度 $g$ 上是 $1$-单色-$2$-可着色的，则 $G_1$ 在长度 $g$ 上也是 $1$-单色-$2$-可着色的（取 $\chi_1 = \chi_2 \circ f$）。
-  \item 对任意图 $G$，若 $G$ 在长度 $g$ 上是 $1$-单色-$2$-可着色的，则 $G$ 在长度 $g$ 上是好图。
+  \item 对任意图 $G$，若 $G$ 在长度 $g$ 上是 $1$-单色-$2$-可着色的，则 $G$ 在长度 $g$ 上是好图（参见 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 注~2；其引理~16 并给出了 $M_2(C_5)$ 上的单条单色边论证）。
 \end{enumerate}
 \end{lemma}
 
@@ -173,7 +173,7 @@ $G_1$ 中任意闭 $g$-游走 $w$ 经 $f$ 映为 $G_2$ 中的闭 $g$-游走 $f \
 \end{theorem}
 
 \begin{proof}
-\textbf{(1) 严格次奇围长：}由引理~\ref{lem:anatomy} 得 $\godd(M_r(H)) = 2r+1$。在层奇偶着色 $\chi$ 下，全部层间边与锥顶边均为双色边，仅第 $0$ 层边为单色边。任取 $M_r(H)$ 中闭 $(2r+1)$-游走 $w$：因 $2r+1 < \godd(H)$，引理~\ref{lem:anatomy}(3) 迫使 $w$ 经过 $\omega$；由引理~\ref{lem:anatomy}(1)，$w$ 至少含一条第 $0$ 层边。若 $w$ 含两条不同第 $0$ 层边，则离开 $\omega$ 降至第 $0$ 层至少 $r$ 步、由第 $0$ 层升回 $\omega$ 至少 $r$ 步，再加至少 $2$ 条第 $0$ 层边，将致 $L \ge 2r+2 > 2r+1$，矛盾。故 $w$ 恰含一条第 $0$ 层边，即 $\mu(\chi,w)=1$。
+\textbf{(1) 严格次奇围长：}由引理~\ref{lem:anatomy} 得 $\godd(M_r(H)) = 2r+1$。在层奇偶着色 $\chi$ 下，全部层间边与锥顶边均为双色边，仅第 $0$ 层边为单色边。任取 $M_r(H)$ 中闭 $(2r+1)$-游走 $w$：因 $2r+1 < \godd(H)$，引理~\ref{lem:anatomy}(3) 迫使 $w$ 经过 $\omega$；由引理~\ref{lem:anatomy}(1)，$w$ 至少经过一条第 $0$ 层边。反设 $w$ 至少两次经过第 $0$ 层边（不必互异）。离开 $\omega$ 后，降至首个第 $0$ 层顶点至少需 $r$ 条非第 $0$ 层边，由末个第 $0$ 层顶点升回 $\omega$ 至少需 $r$ 条非第 $0$ 层边，故非第 $0$ 层步数合计至少 $2r$；再计入至少 $2$ 次经过第 $0$ 层边，将致 $L \ge 2r+2 > 2r+1$，矛盾。故 $w$ 恰一次经过第 $0$ 层边，即 $\mu(\chi,w)=1$。
 
 \textbf{(2) 严格超奇围长：}记 $g = \godd(H) < 2r+1$。由引理~\ref{lem:anatomy}(2)，$M_r(H)$ 中一切闭 $g$-游走均避开 $\omega$，落在 $M_r(H)\setminus\{\omega\}$ 内。第 $0$ 层嵌入 $\iota : H \hookrightarrow M_r(H)$ 与引理~\ref{lem:pullback}(1)--(2) 立即给出 $(\Rightarrow)$ 方向。反之，利用同态投影 $\pi : M_r(H)\setminus\{\omega\} \to H$：若 $D_H$ 为 $H$ 的好定向，令 $D((u,i),(v,j)) = D_H(u,v)$ 并将所有锥顶边任意定向，则任意闭 $g$-游走满足 $\tau(D,w) = \tau(D_H, \pi \circ w) = 1$；同理，将 $H$ 的 $1$-单色-$2$-着色 $\chi_H$ 沿 $\pi$ 拉回并置 $\chi(\omega)=0$，即得 $\mu(\chi,w) = \mu(\chi_H, \pi \circ w) = 1$。
 \end{proof}
@@ -218,8 +218,17 @@ $G_1$ 中任意闭 $g$-游走 $w$ 经 $f$ 映为 $G_2$ 中的闭 $g$-游走 $f \
 \textbf{色数增长 $\chi(G_t) = 5 + t$：}鉴于 Tardif~\cite{Tardif2001} 已指出对一般非拓扑图 $G$ 当 $r \ge 3$ 时 $\chi(M_r(G))$ 未必严格递增，此处必须借助\emph{拓扑色数}。五圈 $C_5$ 的拓扑色数为 $3$（盒复形 $\mathrm{Hom}(K_2,C_5) \simeq S^1$，Lov\'asz~\cite{Lovasz1978}；亦见 Simonyi--Tardos~\cite{SimonyiTardos2011}）。由 Stiebitz 定理~\cite{Stiebitz1985}（参见 Gy\'arf\'as--Jensen--Stiebitz~\cite{GyarfasJensenStiebitz2004} 与 Alm\'asi--Simonyi~\cite{AlmasiSimonyi2025} 第~2.2 节），对任意 $r \ge 2$ 施加 $M_r$ 均使邻域/盒复形的 $\mathbb{Z}_2$-余指标至少加 $1$，而另一方面显然有 $\chi(M_r(G)) \le \chi(G) + 1$。由此归纳得 $\chi(M_3(C_5))=4$、$\chi(G_0)=5$，以及对一切 $t \ge 0$ 有 $\chi(G_t) = 5 + t$。
 \end{proof}
 
-\begin{remark}[对 Alm\'asi--Simonyi 问题~5 的意义]
-定理~\ref{thm:separation} 排除了“$1$-单色-$2$-可着色性”作为好图刻画的可能性，即使限定在任意高色数的无三角形图类中亦不成立。对照表~\ref{tab:phase} 中其余三类正例：$M_3(M_2(C_5))$ 与 $M_2(M_2(C_7))$ 分别直接落入定理~\ref{thm:dichotomy} 的超奇围长与次奇围长分支，而 $M_2(M_4(C_5))$ 处于临界边界 $2\cdot 2 + 1 = 5 = \godd(M_4(C_5))$ 却仍保持 $1$-单色-$2$-可着色性。
+\begin{remark}[对 Alm\'asi--Simonyi 问题~5 的意义与表~\ref{tab:phase} 手算核验]
+定理~\ref{thm:separation} 排除了“$1$-单色-$2$-可着色性”作为好图刻画的可能性，即使限定在任意高色数的无三角形图类中亦不成立。对照表~\ref{tab:phase} 中其余三类正例（$M_3(M_2(C_5))$、$M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$），它们均为 $1$-单色-$2$-可着色图，但仅 $M_3(M_2(C_5))$ 属非临界情形：
+\begin{itemize}
+  \item $M_3(M_2(C_5))$ 落入严格超奇围长分支（$2\cdot 3 + 1 = 7 > 5 = \godd(M_2(C_5))$），其 $1$-单色-$2$-可着色性由定理~\ref{thm:dichotomy}(2) 结合 $M_2(C_5)$ 的 $1$-单色-$2$-可着色性推出；后者属临界情形（$r=k=2$），不在定理~\ref{thm:dichotomy} 覆盖范围内，而由姊妹论文 Su~\cite{Su2026Wedge} 经通用楔形 $2$-着色证明（亦见 Alm\'asi--Simonyi~\cite{AlmasiSimonyi2025} 引理~16 的单条单色边论证）。
+  \item 由引理~\ref{lem:anatomy}，$\godd(M_2(C_7)) = \min(7, 5) = 5$（与表~\ref{tab:phase} 一致），故 $M_2(M_2(C_7))$ 与 $M_2(M_4(C_5))$（$2\cdot 2 + 1 = 5 = \godd(M_4(C_5))$）一样均位于\emph{临界边界} $2\cdot 2 + 1 = 5 = \godd(H)$ 上；定理~\ref{thm:dichotomy} 对两者皆不适用，其 $1$-单色-$2$-可着色性系由本文计算直接建立。表~\ref{tab:phase} 中无任何样例落入严格次奇围长分支 $2r+1 < \godd(H)$。
+\end{itemize}
+作为表~\ref{tab:phase} 的手算核验，对任意奇围长为 $5$ 的无三角形图 $H$，$M_2(H)$ 的五圈数满足
+\[
+  c_5(M_2(H)) = 11\,c_5(H) + \sum_{uv \in E(H)} \deg_H(u)\deg_H(v)
+\]
+（$H$ 中每条五圈按 $C_5$ 的独立集恰好有 $11$ 种避开 $\omega$ 的提升，而每条边 $uv \in E(H)$ 贡献 $\deg_H(u)\deg_H(v)$ 个经锥顶五圈 $(u,0)\text{--}(v,0)\text{--}(x,1)\text{--}\omega\text{--}(y,1)\text{--}(u,0)$，其中 $x \in N_H(v)$，$y \in N_H(u)$）。该式与表~\ref{tab:phase} 中全部四项 $r_2 = 2$ 条目完全吻合：$M_2(M_2(C_5))$ 为 $11\cdot 31 + 275 = 616$，$M_2(M_3(C_5))$ 为 $11\cdot 16 + 435 = 611$，$M_2(M_2(C_7))$ 为 $11\cdot 28 + 427 = 735$，$M_2(M_4(C_5))$ 为 $11\cdot 16 + 595 = 771$。
 \end{remark}
 
 \section{形式化验证与可复现性}
@@ -264,6 +273,13 @@ N.~Alm\'asi and G.~Simonyi,
 \emph{Alternating odd cycles and orientations of Kneser-like graphs},
 arXiv:2508.18487v1 [math.CO] (August 25, 2025),
 \url{https://arxiv.org/abs/2508.18487}.
+
+\bibitem{Su2026Wedge}
+M.~Su,
+\emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
+aiXiv:2612.09079 (2026),
+\url{https://aixiv.online/abs/2612.09079};
+Zenodo DOI \href{https://doi.org/10.5281/zenodo.25550061}{10.5281/zenodo.25550061}.
 
 \bibitem{Tomar2026}
 T.~S.~Tomar,
