@@ -18,7 +18,6 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\godd}{g_{\mathrm{odd}}}
-\newcommand{\M}{\mathrm{M}}
 
 \title{\textbf{Complete Classification of $1$-Mono-$2$-Colorability for Doubly Iterated Generalized Mycielskians of Odd Cycles}}
 
@@ -33,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-A finite simple graph $G$ of odd girth $\godd(G) = 2\ell + 1$ is \emph{$1$-mono-$2$-colorable} if it admits a vertex $2$-coloring under which every shortest odd cycle (and in our strong formalization, every closed walk of length $\godd(G)$) contains \emph{exact} count $1$ of monochromatic edges. Every $1$-mono-$2$-colorable graph is \emph{good} in the sense of Alm\'asi and Simonyi (2025), since orienting all bichromatic edges from color $0$ to color $1$ makes every shortest odd cycle alternating. Prior work established that every single-step generalized Mycielskian $M_r(C_{2k+1})$ ($r, k \ge 1$) is $1$-mono-$2$-colorable, and characterized non-critical steps via sub-girth and super-girth reductions, while leaving doubly iterated generalized Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$ open across both equal-level sub-girth regimes ($r_1 = r_2 < k$) and the critical boundary ($r_2 = k \le r_1$).
+A finite simple graph $G$ of odd girth $\godd(G) = 2\ell + 1$ is \emph{$1$-mono-$2$-colorable} if it admits a vertex $2$-coloring under which every shortest odd cycle (and in our strong formalization, every closed walk of length $\godd(G)$) contains exactly $1$ monochromatic edge. Every $1$-mono-$2$-colorable graph admits an orientation in which every shortest odd cycle is alternating (a property called \emph{good} in~\cite{Su2026Separation}, following Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025}), since orienting all bichromatic edges from color $0$ to color $1$ produces such an orientation. Prior work established that every single-step generalized Mycielskian $M_r(C_{2k+1})$ ($r, k \ge 1$) is $1$-mono-$2$-colorable, and characterized non-critical steps via sub-girth and super-girth reductions, while leaving doubly iterated generalized Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$ open across both equal-level sub-girth regimes ($r_1 = r_2 < k$) and the critical boundary ($r_2 = k \le r_1$).
 
 We resolve the entire three-parameter family $(r_1, r_2, k) \in \mathbb{Z}_{\ge 1}^3$ completely:
 \begin{enumerate}
@@ -41,12 +40,12 @@ We resolve the entire three-parameter family $(r_1, r_2, k) \in \mathbb{Z}_{\ge 
   \item \textbf{Exact Critical-Boundary Threshold Theorem (Theorem~\ref{thm:threshold}).} For all $r \ge 1$ and $r_1 \ge r$, $M_r(M_{r_1}(C_{2r+1}))$ has odd girth $2r + 1$ and is $1$-mono-$2$-colorable \emph{if and only if} $r_1 \ge 2r$. Sufficiency is witnessed by an explicit 2D staircase-wedge coloring supported on $a + b \le r_1 - 1$, $b \le v \le 2r - 2 - b$, $v \equiv b \pmod 2$. Necessity on $r \le r_1 \le 2r - 1$ is proved by a two-leg apex-forcing obstruction coupled with an explicit Type~I peak $(2r+1)$-walk.
   \item \textbf{Complete Classification (Corollary~\ref{cor:classification}).} For all $r_1, r_2, k \ge 1$, $M_{r_2}(M_{r_1}(C_{2k+1}))$ is $1$-mono-$2$-colorable at its odd girth $\min(2k+1, 2r_1+1, 2r_2+1)$ \emph{if and only if} $\neg(r_2 = k \wedge k \le r_1 \le 2k - 1)$.
 \end{enumerate}
-Every theorem and corollary in this paper is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only) and independently cross-verified by a zero-float, \texttt{\#![forbid(unsafe\_code)]} Rust verifier covering all simple shortest odd cycles through $151$ vertices ($28{,}057$ $7$-cycles) and $6$ negative tamper tests.
+Every $1$-mono-$2$-colorability theorem and corollary in this paper is machine-checked at the walk level in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only) and independently cross-verified by a zero-float, \texttt{\#![forbid(unsafe\_code)]} Rust verifier covering all simple shortest odd cycles through $151$ vertices ($28{,}057$ $7$-cycles) and $6$ negative tamper tests.
 \end{abstract}
 
 \section{Introduction}
 
-In their study of alternating odd cycles in Kneser-like graphs, Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025} call a finite simple graph $G$ of finite odd girth $\godd(G)$ \emph{good} if $G$ admits an edge orientation under which every shortest odd cycle is \emph{alternating} (i.e., contains exactly one pair of consecutive edges directed consistently around the cycle). A natural sufficient condition noted in~\cite[Remark~2]{AlmasiSimonyi2025} is \emph{$1$-mono-$2$-colorability}: $G$ admits a vertex $2$-coloring $\chi : V(G) \to \{0,1\}$ under which every shortest odd cycle contains \emph{exact} monochromatic edge count $1$ (orienting all bichromatic edges from color $0$ to color $1$ and monochromatic edges arbitrarily yields a good orientation). While every $1$-mono-$2$-colorable graph is good, the converse fails in general, even among triangle-free graphs of arbitrarily high chromatic number~\cite{Su2026Separation}.
+In their study of alternating odd cycles and orientations of Kneser-like graphs, Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025} investigate finite simple graphs $G$ of finite odd girth $\godd(G)$ that admit an edge orientation under which every shortest odd cycle is \emph{alternating} (i.e., contains exactly one pair of consecutive edges directed consistently around the cycle); following the terminology of~\cite{Su2026Separation}, we call such a graph \emph{good}. Equivalently to the bipartite-subgraph sufficient condition in~\cite[Remark~2]{AlmasiSimonyi2025}, we say that $G$ is \emph{$1$-mono-$2$-colorable} if it admits a vertex $2$-coloring $\chi : V(G) \to \{0,1\}$ under which every shortest odd cycle contains exactly $1$ monochromatic edge (orienting all bichromatic edges from color $0$ to color $1$ and monochromatic edges arbitrarily yields a good orientation). While every $1$-mono-$2$-colorable graph is good, the converse fails in general, even among triangle-free graphs of arbitrarily high chromatic number~\cite{Su2026Separation}.
 
 For a finite simple graph $G$ and integer $r \ge 1$, the \emph{generalized Mycielskian} (or \emph{cone over $G$ of height $r$}, introduced by Stiebitz~\cite{Stiebitz1985}) $M_r(G)$ has vertex set
 \[
@@ -88,14 +87,17 @@ A graph $G$ is \emph{$1$-mono-$2$-colorable at length $L$} (written $\mathrm{IsO
 
 Because every closed walk of length $\godd(G)$ in a graph of odd girth $\godd(G)$ is necessarily a simple cycle (any repeated vertex would split the walk into two shorter closed walks, one of which has odd length strictly less than $\godd(G)$), $\mathrm{IsOneMonoAt}(G, \godd(G))$ coincides with the cycle-level notion on all graphs of odd girth $L$. Formulating the definition directly on closed walks makes our Lean~4 proofs completely elementary and free of cycle-decomposition overhead.
 
-For a generalized Mycielskian $M_r(H)$, define the \emph{level} $\ell : V(M_r(H)) \to \{0, \dots, r\}$ by $\ell(v, b) = b$ and $\ell(\omega) = r$. Every edge changes $\ell$ by $\pm 1$, except base edges at $\ell = 0$ which keep $\ell = 0$. Consequently:
+For a generalized Mycielskian $M_r(H)$ ($r \ge 1$), define the \emph{level} $\ell : V(M_r(H)) \to \{0, \dots, r\}$ by $\ell(v, b) = b$ and $\ell(\omega) = r$. Every edge changes $\ell$ by $\pm 1$, except base edges at $\ell = 0$ which keep $\ell = 0$.
 \begin{lemma}[Level-0 and Apex-Walk Structure]\label{lem:apex}
-Let $w$ be a closed walk of odd length $L$ in $M_r(H)$.
+Let $r \ge 1$ and let $w$ be a closed walk of odd length $L$ in $M_r(H)$.
 \begin{enumerate}
   \item There exists an index $i_0 \in \mathbb{Z}/L\mathbb{Z}$ with $\ell(w(i_0)) = \ell(w(i_0 + 1)) = 0$.
   \item If $w$ visits the apex $\omega$ at index $t_0$, then $L \ge 2r + 1$. Moreover, if $L = 2r + 1$, then $w$ visits $\omega$ at $t_0$ only, descends monotonically $\ell(w(t_0 + s)) = r - s$ for $0 \le s \le r$, crosses the unique level-$0$ edge at $t_0 + r \to t_0 + r + 1$, and ascends monotonically $\ell(w(t_0 + r + 1 + s)) = s$ for $0 \le s \le r$.
 \end{enumerate}
 \end{lemma}
+\begin{proof}
+For (1), if no edge kept $\ell = 0$, then $\ell(w(i)) \bmod 2$ would alternate at every step around the odd closed walk $w$, which is impossible. For (2), descending from $\ell(w(t_0)) = r$ to $\ell(w(i_0)) = 0$ and ascending from $\ell(w(i_0 + 1)) = 0$ back to $\ell(w(t_0)) = r$ requires at least $r + 1 + r = 2r + 1$ steps; equality at $L = 2r + 1$ forces exact monotonicity on both legs, a unique level-$0$ edge at $t_0 + r \to t_0 + r + 1$, and a unique visit to $\omega$ at $t_0$.
+\end{proof}
 
 A direct consequence of Lemma~\ref{lem:apex}(2) is a general criterion for Type~II (apex-visiting) $(2r+1)$-walks that we reuse in both the single-step wedge proof and Theorem~\ref{thm:threshold}.
 \begin{lemma}[Monotone-Support Apex Criterion]\label{lem:monotone_f}
@@ -133,24 +135,22 @@ Let $r \ge 1$ and let $H$ be a finite simple graph with $E(H) \neq \emptyset$ an
 \begin{proof}
 Define the effective height $h : V(M_r(M_r(H))) \to \{0, \dots, r\}$ by $h(v, a, b) = \max(a, b)$ and $h(\omega_1, b) = h(\omega_2) = r$, so $\chi(x) = h(x) \bmod 2$. Note that $h$ is symmetric in the inner level $a \in \{0, \dots, r\}$ (with $a(\omega_1, b) = r$) and outer level $b \in \{0, \dots, r\}$ (with $b(\omega_2) = r$). Let $w$ be any closed walk of length $2r + 1$ in $M_r(M_r(H))$.
 
-We establish the following leg-crossing parity invariant: suppose a coordinate sequence $(p_j, q_j)_{j=0}^r$ satisfies $p_j = j$ for all $0 \le j \le r$, $q_r \le r$, and across each step $j \to j+1$ ($0 \le j \le r - 1$) either $|q_{j+1} - q_j| = 1$ or $q_j = q_{j+1} = 0$ (and if $q_r = r$ then $q_{r-1} = r - 1$). Then the number of steps $0 \le j \le r - 1$ at which $\max(j, q_j) \equiv \max(j+1, q_{j+1}) \pmod 2$ equals $q_0 \bmod 2$. Indeed:
+We establish the following leg-crossing parity invariant (matching \texttt{rising\_leg\_mono\_count} in \texttt{SubGirthDouble.lean}): let $r \ge 1$ and let $(q_j)_{j=0}^r$ be integers satisfying $0 \le q_j \le r$ for all $0 \le j \le r$, such that across every interior step $j \to j + 1$ ($0 \le j \le r - 2$) either $|q_{j+1} - q_j| = 1$ or $q_j = q_{j+1} = 0$ (no step constraint is needed at the final step $j = r - 1$). Then the number of steps $0 \le j \le r - 1$ at which $\max(j, q_j) \equiv \max(j + 1, q_{j+1}) \pmod 2$ equals $q_0 \bmod 2$. Indeed:
 \begin{itemize}
-  \item When $q_j \le j$, any step $q_j \to q_{j+1}$ satisfies $q_{j+1} \le j + 1$, so $\max(j, q_j) = j$ and $\max(j+1, q_{j+1}) = j + 1$ have opposite parity ($0$ monochromatic steps).
-  \item When $q_j > j$, we have $q_j \ge 1$, so $q_{j+1} = q_j \pm 1$. Thus the gap $d_j = q_j - j > 0$ changes by either $0$ (if $q_{j+1} = q_j + 1$) or $-2$ (if $q_{j+1} = q_j - 1$). Since $d_r = q_r - r \le 0$:
-    \begin{itemize}
-      \item If $q_0$ is even (including $q_0 = 0$), $d_j$ starts even and decreases by steps of $0$ or $-2$, so it reaches $0$ without ever passing through $1$. Consequently $\max(j, q_j)$ strictly flips parity at every step, contributing $0$ monochromatic edges.
-      \item If $q_0$ is odd, $d_j$ starts odd and decreases by steps of $0$ or $-2$, so it hits $d_{j^*} = 1$ at a unique crossing step where $q_{j^*} = j^* + 1$ and $q_{j^*+1} = j^*$. At this unique step $\max(j^*, q_{j^*}) = j^* + 1 = \max(j^*+1, q_{j^*+1})$, contributing $1$ monochromatic edge, while all other steps strictly flip parity.
-    \end{itemize}
+  \item For every $0 \le j \le r - 2$: if $q_j \le j$, then $q_{j+1} \le j + 1$, so $\max(j, q_j) = j$ and $\max(j+1, q_{j+1}) = j + 1$ have opposite parity ($0$ monochromatic steps). If $q_j > j$, then $q_j \ge 1$, so $q_{j+1} = q_j \pm 1$ and the positive gap $d_j = q_j - j > 0$ changes by either $0$ (when $q_{j+1} = q_j + 1$) or $-2$ (when $q_{j+1} = q_j - 1$).
+  \item At the final step $j = r - 1$, since $q_{r-1} \le r$ and $q_r \le r$, we have $\max(r, q_r) = r$ and $d_{r-1} = q_{r-1} - (r - 1) \le 1$.
+  \item If $q_0$ is even (including $q_0 = 0$), induction along $0 \le j \le r - 1$ shows that whenever $d_j > 0$, $d_j$ is even. Hence $d_j$ never equals $1$ for $0 \le j \le r - 2$, and since $d_{r-1} \le 1$ cannot be a positive even integer, we must have $q_{r-1} \le r - 1$. Therefore $\max(r-1, q_{r-1}) = r - 1 \not\equiv r = \max(r, q_r) \pmod 2$, and every step $0 \le j \le r - 1$ strictly flips parity ($0$ monochromatic edges).
+  \item If $q_0$ is odd, then while $d_j > 0$ on $0 \le j \le r - 1$, $d_j$ remains odd. Either $d_j$ crosses from $1$ to $-1$ at a unique interior step $j^* \le r - 2$ (where $q_{j^*} = j^* + 1$, $q_{j^*+1} = j^*$, so $\max(j^*, q_{j^*}) = j^* + 1 = \max(j^*+1, q_{j^*+1})$ contributes $1$ monochromatic edge, after which $q_j \le j$ through $j = r - 1$ so step $r - 1 \to r$ flips $r - 1 \to r$), or $d_{r-1} > 0$ is odd and $\le 1$, forcing $q_{r-1} = r$ (in which case all interior steps flip parity and the final step $r - 1 \to r$ satisfies $\max(r - 1, r) = r = \max(r, q_r)$, contributing $1$ monochromatic edge regardless of $q_r \le r$).
 \end{itemize}
 Now split into two exhaustive cases for $w$:
 
-\textbf{Case 1: $w$ avoids $\omega_2$.} The inner projection $w_1$ is a closed walk of length $2r + 1$ in $M_r(H)$. Since $\godd(H) > 2r + 1$, $w_1$ cannot avoid $\omega_1$ (otherwise projecting to $H$ would produce a $(2r+1)$-walk in $H$). By Lemma~\ref{lem:apex}(2), $w_1$ visits $\omega_1$ at a unique index $t_0$, with inner level $a(t_0 + s) = r - s$ ($0 \le s \le r$) and $a(t_0 + r + 1 + s) = s$ ($0 \le s \le r$), and unique inner level-$0$ edge at $t_0 + r \to t_0 + r + 1$. Applying the leg-crossing invariant to the left leg ($j = 0, \dots, r$ from $t_0 + r$ to $t_0$, with $q_0 = b_{\mathrm{L}} = b(t_0 + r)$ and $q_r = b(t_0) \le r - 1$) and the right leg ($j = 0, \dots, r$ from $t_0 + r + 1$ to $t_0$, with $q_0 = b_{\mathrm{R}} = b(t_0 + r + 1)$), the two legs contribute $(b_{\mathrm{L}} \bmod 2)$ and $(b_{\mathrm{R}} \bmod 2)$ monochromatic edges respectively. On the bottom edge $t_0 + r \to t_0 + r + 1$ (where $a = 0$ on both endpoints), $\max(0, b_{\mathrm{L}}) \equiv \max(0, b_{\mathrm{R}}) \pmod 2$ holds if and only if $b_{\mathrm{L}} = b_{\mathrm{R}} = 0$ (as otherwise $|b_{\mathrm{L}} - b_{\mathrm{R}}| = 1$). Summing all three parts gives
+\textbf{Case 1: $w$ avoids $\omega_2$.} The inner projection $w_1$ is a closed walk of length $2r + 1$ in $M_r(H)$. Since $\godd(H) > 2r + 1$, $w_1$ cannot avoid $\omega_1$ (otherwise projecting to $H$ would produce a $(2r+1)$-walk in $H$). By Lemma~\ref{lem:apex}(2), $w_1$ visits $\omega_1$ at a unique index $t_0$, with inner level $a(t_0 + s) = r - s$ ($0 \le s \le r$) and $a(t_0 + r + 1 + s) = s$ ($0 \le s \le r$), and unique inner level-$0$ edge at $t_0 + r \to t_0 + r + 1$. Applying the leg-crossing invariant to the left leg ($j = 0, \dots, r$ from $t_0 + r$ to $t_0$, with $q_0 = b_{\mathrm{L}} = b(t_0 + r)$ and $q_j \le r - 1$) and the right leg ($j = 0, \dots, r$ from $t_0 + r + 1$ to $t_0$, with $q_0 = b_{\mathrm{R}} = b(t_0 + r + 1)$), the two legs contribute $(b_{\mathrm{L}} \bmod 2)$ and $(b_{\mathrm{R}} \bmod 2)$ monochromatic edges respectively. On the bottom edge $t_0 + r \to t_0 + r + 1$ (where $a = 0$ on both endpoints), $\max(0, b_{\mathrm{L}}) \equiv \max(0, b_{\mathrm{R}}) \pmod 2$ holds if and only if $b_{\mathrm{L}} = b_{\mathrm{R}} = 0$ (as otherwise $|b_{\mathrm{L}} - b_{\mathrm{R}}| = 1$). Summing all three parts gives
 \[
   \mathrm{mono}(\chi, w) = (b_{\mathrm{L}} \bmod 2) + \mathbf{1}[b_{\mathrm{L}} = 0 \wedge b_{\mathrm{R}} = 0] + (b_{\mathrm{R}} \bmod 2) = 1,
 \]
 since either $b_{\mathrm{L}} = b_{\mathrm{R}} = 0$ ($0 + 1 + 0 = 1$) or $|b_{\mathrm{L}} - b_{\mathrm{R}}| = 1$ ($1 + 0 + 0 = 1$ or $0 + 0 + 1 = 1$).
 
-\textbf{Case 2: $w$ visits $\omega_2$ at some index $t_0$.} By Lemma~\ref{lem:apex}(2) applied to the outer $M_r$, the outer level $b$ satisfies $b(t_0 + s) = r - s$ and $b(t_0 + r + 1 + s) = s$ ($0 \le s \le r$), with unique outer level-$0$ edge at $t_0 + r \to t_0 + r + 1$. Swapping the roles of $a$ and $b$ in the leg-crossing invariant (taking $a(\omega_1, b) = r$, where any neighbor of $(\omega_1, b)$ has $a = r - 1$ or is $\omega_2$, and noting that if $w(t_0 \pm 1) = (\omega_1, r-1)$ then the step $\omega_2 \sim (\omega_1, r-1)$ has $h = r \to r$ while $a$ stays at $r$ only on that apex edge; explicitly in \texttt{SubGirthDouble.lean}, the case $a(t_0 \pm 1) = r$ is handled uniformly by setting $q_{r-1} = r, q_r = r$ only at $j = r-1$ where $q_0 \bmod 2$ still counts the exact monochromatic edge at the top or crossing), we obtain
+\textbf{Case 2: $w$ visits $\omega_2$ at some index $t_0$.} By Lemma~\ref{lem:apex}(2) applied to the outer $M_r$, the outer level $b$ satisfies $b(t_0 + s) = r - s$ and $b(t_0 + r + 1 + s) = s$ ($0 \le s \le r$), with unique outer level-$0$ edge at $t_0 + r \to t_0 + r + 1$. Define $q_j$ on each leg to be the inner level $a \in \{0, \dots, r\}$ (with $a(\omega_1, b) = r$ and $a(\omega_2) = r$). Along every interior step $0 \le j \le r - 2$, both endpoints avoid $\omega_2$, so adjacency in $M_r(M_r(H))$ implies adjacency of their inner projections in $M_r(H)$, hence $|q_{j+1} - q_j| = 1$ or $q_j = q_{j+1} = 0$. At the final step $j = r - 1$ touching $\omega_2$, no step constraint is needed by the leg-crossing invariant (which uniformly covers $w(t_0 \pm 1) = (\omega_1, r - 1)$ where $q_{r-1} = q_r = r$). On the bottom edge $t_0 + r \to t_0 + r + 1$ ($b = 0$ on both endpoints), adjacency in $M_r(H)$ forces either $a_{\mathrm{L}} = a_{\mathrm{R}} = 0$ or $|a_{\mathrm{L}} - a_{\mathrm{R}}| = 1$ (as $\omega_1 \not\sim \omega_1$). Summing all three parts yields
 \[
   \mathrm{mono}(\chi, w) = (a_{\mathrm{L}} \bmod 2) + \mathbf{1}[a_{\mathrm{L}} = 0 \wedge a_{\mathrm{R}} = 0] + (a_{\mathrm{R}} \bmod 2) = 1.
 \]
@@ -284,7 +284,7 @@ Partition $\mathbb{Z}_{\ge 1}^3$ into four exhaustive regimes according to $r_2$
 
 \subsection{Pure-Kernel Tier A Lean 4 Formalization}
 
-All main results are formally verified in Lean~4.37.1 using \emph{only} \texttt{Init} (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero compiler warnings). Table~\ref{tab:lean} summarizes the verified module architecture and exported theorems; \texttt{\#print axioms} confirms every theorem depends exclusively on the standard Lean~4 kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+All $1$-mono-$2$-colorability results in Theorems~\ref{thm:subgirth}--\ref{thm:threshold} and Corollary~\ref{cor:classification} are formally verified in Lean~4.37.1 using \emph{only} \texttt{Init} (zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero compiler warnings). Specifically, the Lean development certifies the walk-level property $\mathrm{IsOneMonoAt}$ at the target odd-girth parameter $\texttt{oddGirthTriple}(r_1, r_2, k) = \min(2k+1, 2r_1+1, 2r_2+1)$ together with the lower-bound lemmas \texttt{no\_odd\_walk\_below\_genMyc} and \texttt{no\_odd\_walk\_below\_cycle} (the elementary existence of a shortest odd cycle of length $\min(2k+1, 2r_1+1, 2r_2+1)$ and the cycle-vs-walk equivalence at odd girth are treated in prose in Section~2). Table~\ref{tab:lean} summarizes the verified module architecture and exported theorems; \texttt{\#print axioms} confirms every theorem depends exclusively on the standard Lean~4 kernel axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[h]
 \centering
@@ -333,15 +333,15 @@ $6$ Negative Tamper Tests (apex flip, cutoff drop, sub-threshold, \texttt{min}) 
 
 Two natural directions arise immediately from Corollary~\ref{cor:classification}:
 \begin{enumerate}
-  \item \emph{Critical-boundary goodness threshold:} While $M_r(M_{r_1}(C_{2r+1}))$ is $1$-mono-$2$-colorable iff $r_1 \ge 2r$, prior work~\cite{Su2026Separation} shows that $M_2(M_2(C_5))$ is not good whereas $M_2(M_3(C_5))$ is already good (yet not $1$-mono-$2$-colorable). What is the exact threshold $r_1^{\mathrm{good}}(r) \in [r+1, 2r]$ at which $M_r(M_{r_1}(C_{2r+1}))$ becomes good in the sense of~\cite{AlmasiSimonyi2025}?
+  \item \emph{Critical-boundary goodness threshold:} While $M_r(M_{r_1}(C_{2r+1}))$ is $1$-mono-$2$-colorable iff $r_1 \ge 2r$, prior work~\cite{Su2026Separation} shows that $M_2(M_2(C_5))$ is not good whereas $M_2(M_3(C_5))$ is already good (yet not $1$-mono-$2$-colorable). What is the exact threshold $r_1^{\mathrm{good}}(r) \in [r+1, 2r]$ at which $M_r(M_{r_1}(C_{2r+1}))$ becomes good?
   \item \emph{Higher iteration depth $t \ge 3$:} For triply and $t$-fold iterated generalized Mycielskians $M_{r_t}(\cdots M_{r_1}(C_{2k+1})\cdots)$, does the $2$-step staircase barrier generalize to a sharp threshold on the inner tuple $(r_1, \dots, r_{t-1})$?
 \end{enumerate}
 
 \begin{thebibliography}{9}
 
 \bibitem{AlmasiSimonyi2025}
-G.~Alm\'asi and G.~Simonyi,
-\emph{Alternating odd cycles in Kneser-like graphs},
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
 arXiv:2508.18487v1, 2025.
 \url{https://arxiv.org/abs/2508.18487}
 
@@ -353,13 +353,13 @@ Habilitationsschrift, Technische Hochschule Ilmenau, 1985.
 \bibitem{Su2026Wedge}
 M.~Su,
 \emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
-aiXiv:2612.09079, December 2026.
+aiXiv:2612.09079 (DOI: 10.5281/zenodo.25550061), December 2026.
 \url{https://aixiv.online/abs/2612.09079}
 
 \bibitem{Su2026Separation}
 M.~Su,
 \emph{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability},
-aiXiv:2612.09082, December 2026.
+aiXiv:2612.09082 (DOI: 10.5281/zenodo.25576843), December 2026.
 \url{https://aixiv.online/abs/2612.09082}
 
 \end{thebibliography}

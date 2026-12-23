@@ -34,7 +34,7 @@
 \maketitle
 
 \begin{abstract}
-设 $G$ 为奇围长 $\godd(G) = 2\ell + 1$ 的有限简单图。若存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$，使得 $G$ 中每一条最短奇圈（在本文强形式化中，每一条长为 $\godd(G)$ 的闭游走）都恰含 $1$ 条单色边，则称 $G$ 是\emph{$1$-单色边-$2$-可着色的}（$1$-mono-$2$-colorable）。此类图必然在 Alm\'asi 与 Simonyi（2025）意义下是好图（good）。已有工作证明了所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r,k \ge 1$）均为 $1$-单色边-$2$-可着色的，并刻画了非临界步的次围长与超围长约化，但二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 在等层数次围长区域（$r_1 = r_2 < k$）与临界边界（$r_2 = k \le r_1$）上尚未解决。
+设 $G$ 为奇围长 $\godd(G) = 2\ell + 1$ 的有限简单图。若存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$，使得 $G$ 中每一条最短奇圈（在本文强形式化中，每一条长为 $\godd(G)$ 的闭游走）都恰含 $1$ 条单色边，则称 $G$ 是\emph{$1$-单色边-$2$-可着色的}（$1$-mono-$2$-colorable）。此类图必然存在使每条最短奇圈均为交替圈的边定向（沿用文献~\cite{Su2026Separation} 术语称作\emph{好图}，源于 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 的研究）。已有工作证明了所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r,k \ge 1$）均为 $1$-单色边-$2$-可着色的，并刻画了非临界步的次围长与超围长约化，但二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 在等层数次围长区域（$r_1 = r_2 < k$）与临界边界（$r_2 = k \le r_1$）上尚未解决。
 
 本文彻底解决整个三参数族 $(r_1, r_2, k) \in \mathbb{Z}_{\ge 1}^3$：
 \begin{enumerate}
@@ -42,21 +42,21 @@
   \item \textbf{临界边界精确阈值定理（定理~\ref{thm:zh-threshold}）：}对一切 $r \ge 1$ 与 $r_1 \ge r$，$M_r(M_{r_1}(C_{2r+1}))$ 的奇围长为 $2r + 1$，且它是 $1$-单色边-$2$-可着色的\textbf{当且仅当} $r_1 \ge 2r$。充分性由支集为 $a + b \le r_1 - 1$、$b \le v \le 2r - 2 - b$、$v \equiv b \pmod 2$ 的显式二维阶梯楔形着色构造；必要性（$r \le r_1 \le 2r - 1$）通过双腿顶点强迫引理与显式 I 型峰值 $(2r+1)$-闭游走给出矛盾。
   \item \textbf{完全分类（推论~\ref{cor:zh-classification}）：}对一切 $r_1, r_2, k \ge 1$，$M_{r_2}(M_{r_1}(C_{2k+1}))$ 在其奇围长 $\min(2k+1, 2r_1+1, 2r_2+1)$ 处是 $1$-单色边-$2$-可着色的\textbf{当且仅当} $\neg(r_2 = k \wedge k \le r_1 \le 2k - 1)$。
 \end{enumerate}
-本文全部定理均在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅标准内核公理）中完成形式化认证，并由零浮点、\texttt{\#![forbid(unsafe\_code)]} 的 Rust 验证器对至多 $151$ 顶点（$28{,}057$ 条 $7$-圈）的所有简单最短奇圈及 $6$ 项负向篡改测试交叉验证通过。
+本文全部 $1$-单色边-$2$-可着色性定理均已在游走级别通过纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅标准内核公理）形式化认证，并由零浮点、\texttt{\#![forbid(unsafe\_code)]} 的 Rust 验证器对至多 $151$ 顶点（$28{,}057$ 条 $7$-圈）的所有简单最短奇圈及 $6$ 项负向篡改测试交叉验证通过。
 \end{abstract}
 
 \section{引言}
 
-Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交替奇圈时，称奇围长有限的简单图 $G$ 为\emph{好图}（good），若 $G$ 存在边定向使每条最短奇圈均为交替圈（沿圈仅有一对相邻边同向）。文献~\cite{AlmasiSimonyi2025} 注~2 指出，$1$-单色边-$2$-可着色性（即存在顶点 $2$-着色 $\chi$ 使每条最短奇圈恰含 $1$ 条单色边）是好图的自然充分条件（将双色边由 $0$ 指向 $1$ 即得交替定向），而逆命题一般不成立~\cite{Su2026Separation}。
+Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交替奇圈与边定向时，考察了满足如下性质的有限奇围长简单图 $G$：存在边定向使每条最短奇圈均为交替圈（沿圈仅有一对相邻边同向）；沿用文献~\cite{Su2026Separation} 的术语，我们称此类图为\emph{好图}（good）。与文献~\cite{AlmasiSimonyi2025} 注~2 的二分生成子图充分条件等价，称 $G$ 为\emph{$1$-单色边-$2$-可着色的}，若存在顶点 $2$-着色 $\chi$ 使每条最短奇圈恰含 $1$ 条单色边（将双色边由 $0$ 指向 $1$ 即得交替定向）。所有 $1$-单色边-$2$-可着色图必然是好图，而逆命题一般不成立~\cite{Su2026Separation}。
 
 对有限简单图 $G$ 与整数 $r \ge 1$，Stiebitz~\cite{Stiebitz1985} 引入的广义 Mycielski 图 $M_r(G)$ 的顶点集为 $(V(G) \times \{0, \dots, r-1\}) \cup \{\omega\}$，边集由底层拷贝 $(u,0)\sim(v,0)$、相邻层 $(u,b)\sim(v,b+1)$（$u \sim_G v$）以及顶点 $\omega \sim (v, r-1)$ 组成。文献~\cite{Su2026Wedge} 证明了所有单步图 $M_r(C_{2k+1})$ 均为 $1$-单色边-$2$-可着色的；文献~\cite{Su2026Separation} 建立了非临界二分性（次围长 $2r+1 < \godd(H)$ 时恒成立，超围长 $2r+1 > \godd(H)$ 时当且仅当底图 $H$ 成立）。然而，对于二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$，等层数次围长区域（$r_1 = r_2 < k$）与临界边界（$r_2 = k \le r_1$）均无法直接由单步约化解决。本文完整解决这两个区域，从而给出全体 $(r_1, r_2, k) \in \mathbb{Z}_{\ge 1}^3$ 的精确当且仅当分类。
 
 \section{预备知识与游走级形式化}
 
-设 $w : \mathbb{Z}/L\mathbb{Z} \to V(G)$ 为长为 $L$ 的闭游走，$\mathrm{mono}(\chi, w) = |\{i \in \mathbb{Z}/L\mathbb{Z} : \chi(w(i)) = \chi(w(i+1))\}|$。称 $G$ 在长度 $L$ 处 $1$-单色边-$2$-可着色，若存在 $\chi : V(G) \to \{0,1\}$ 使一切长为 $L$ 的闭游走满足 $\mathrm{mono}(\chi, w) = 1$。在 $M_r(H)$ 中定义层高 $\ell(v,b) = b$、$\ell(\omega) = r$，则每条边使 $\ell$ 改变 $\pm 1$ 或保持 $0 \to 0$。
+设 $w : \mathbb{Z}/L\mathbb{Z} \to V(G)$ 为长为 $L$ 的闭游走，$\mathrm{mono}(\chi, w) = |\{i \in \mathbb{Z}/L\mathbb{Z} : \chi(w(i)) = \chi(w(i+1))\}|$。称 $G$ 在长度 $L$ 处 $1$-单色边-$2$-可着色，若存在 $\chi : V(G) \to \{0,1\}$ 使一切长为 $L$ 的闭游走满足 $\mathrm{mono}(\chi, w) = 1$。在 $M_r(H)$（$r \ge 1$）中定义层高 $\ell(v,b) = b$、$\ell(\omega) = r$，则每条边使 $\ell$ 改变 $\pm 1$ 或保持 $0 \to 0$。
 
 \begin{lemma}[零层边与过顶点游走结构]\label{lem:zh-apex}
-设 $w$ 为 $M_r(H)$ 中长为奇数 $L$ 的闭游走，则：（1）存在 $i_0$ 使 $\ell(w(i_0)) = \ell(w(i_0+1)) = 0$；（2）若 $w$ 在 $t_0$ 处经过顶点 $\omega$，则 $L \ge 2r + 1$；且当 $L = 2r + 1$ 时，$w$ 仅在 $t_0$ 经过 $\omega$，左腿单调降至零层，跨过唯一零层边后再单调升回 $\omega$。
+设 $r \ge 1$，$w$ 为 $M_r(H)$ 中长为奇数 $L$ 的闭游走，则：（1）存在 $i_0$ 使 $\ell(w(i_0)) = \ell(w(i_0+1)) = 0$；（2）若 $w$ 在 $t_0$ 处经过顶点 $\omega$，则 $L \ge 2r + 1$；且当 $L = 2r + 1$ 时，$w$ 仅在 $t_0$ 经过 $\omega$，左腿单调降至零层，跨过唯一零层边后再单调升回 $\omega$。
 \end{lemma}
 
 \begin{lemma}[单调支集过顶点判定准则]\label{lem:zh-monotone}
@@ -78,11 +78,13 @@ Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交�
 实现 $1$-单色边-$2$-着色。
 \end{theorem}
 \begin{proof}
-设 $w$ 为 $M_r(M_r(H))$ 中任一长为 $2r + 1$ 的闭游走。若 $w$ 避开外顶点 $\omega_2$，则其内层投影 $w_1$ 为 $M_r(H)$ 中的 $(2r+1)$-闭游走；由 $\godd(H) > 2r + 1$，$w_1$ 必经过内顶点 $\omega_1$。于是由引理~\ref{lem:zh-apex}，内层高 $a$ 呈严格 V 形 $r \to 0 \to 0 \to r$。沿每条腿 $a(j) = j$（$j=0,\dots,r$）追踪外层高 $b(j)$ 与 $a(j)$ 的差值：因 $b(r) < r$ 且每步 $b(j) - j$ 改变 $0$ 或 $-2$，当且仅当 $b(0)$ 为奇数时，差值会在穿越 $0$ 前恰经一次 $(b(j)=j+1, b(j+1)=j)$，从而使 $\max(a,b)$ 保持不变贡献 $1$ 条单色边；若 $b(0)$ 为偶数（含 $0$），该腿贡献 $0$ 条单色边。因此整条游走的单色边总数为
+先建立一般腿穿越奇偶不变式：设整数序列 $(q_j)_{j=0}^r$ 满足 $0 \le q_j \le r$，且仅对内部步 $0 \le j \le r - 2$ 要求 $|q_{j+1} - q_j| = 1$ 或 $q_j = q_{j+1} = 0$（对最后一步 $j = r - 1$ 无需步长限制）。令 $d_j = q_j - j$：当 $q_0$ 为偶数时，只要 $d_j > 0$ 则 $d_j$ 恒为偶数，故 $d_{r-1} \le 1$ 迫使 $q_{r-1} \le r - 1$，全部 $r$ 步（含 $r-1 \to r$）均翻转 $\max(j, q_j) \bmod 2$，贡献 $0$ 条单色边；当 $q_0$ 为奇数时，要么在唯一内部步 $j^* \le r - 2$ 处经 $(q_{j^*}=j^*+1, q_{j^*+1}=j^*)$ 产生 $1$ 条单色边且此后 $q_j \le j$，要么 $d_{r-1} = 1$ 即 $q_{r-1} = r$，从而在最终步 $\max(r-1, r) = r = \max(r, q_r)$ 处贡献 $1$ 条单色边（无论 $q_r \le r$ 取何值）。故该腿单色边数恒为 $q_0 \bmod 2$。
+
+设 $w$ 为 $M_r(M_r(H))$ 中任一长为 $2r + 1$ 的闭游走。若 $w$ 避开外顶点 $\omega_2$，则内层投影 $w_1$ 必经过 $\omega_1$（否则投影至 $H$ 与 $\godd(H) > 2r+1$ 矛盾），由引理~\ref{lem:zh-apex}，内层高 $a$ 呈严格 V 形，对左右两腿应用上述不变式并加底边得
 \[
   \mathrm{mono}(\chi, w) = (b_{\mathrm{L}} \bmod 2) + \mathbf{1}[b_{\mathrm{L}} = 0 \wedge b_{\mathrm{R}} = 0] + (b_{\mathrm{R}} \bmod 2) = 1.
 \]
-若 $w$ 经过外顶点 $\omega_2$，由内外层坐标对称性，交换 $a$ 与 $b$ 的角色即得 $\mathrm{mono}(\chi, w) = (a_{\mathrm{L}} \bmod 2) + \mathbf{1}[a_{\mathrm{L}} = 0 \wedge a_{\mathrm{R}} = 0] + (a_{\mathrm{R}} \bmod 2) = 1$。
+若 $w$ 经过外顶点 $\omega_2$，则外层高 $b$ 呈严格 V 形；在全部内部步 $0 \le j \le r - 2$ 上端点避开 $\omega_2$，内层坐标 $q_j = a$ 满足步长条件，而接触 $\omega_2$ 的最终步（含 $w(t_0 \pm 1) = (\omega_1, r-1)$ 时 $q_{r-1} = q_r = r$）已由上述不变式统一覆盖；底边（$b=0$）邻接关系迫使 $a_{\mathrm{L}}=a_{\mathrm{R}}=0$ 或 $|a_{\mathrm{L}}-a_{\mathrm{R}}|=1$，从而 $\mathrm{mono}(\chi, w) = (a_{\mathrm{L}} \bmod 2) + \mathbf{1}[a_{\mathrm{L}} = 0 \wedge a_{\mathrm{R}} = 0] + (a_{\mathrm{R}} \bmod 2) = 1$。
 \end{proof}
 
 \section{定理 2：临界边界精确阈值定理}
@@ -118,7 +120,7 @@ Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交�
 按 $r_2$ 与 $\min(r_1, k)$ 的大小关系分为四类：$r_2 > \min(r_1,k)$ 归约至单步楔形定理；$r_2 < \min(r_1,k)$ 由次围长层奇偶定理成立；$r_2 = r_1 < k$ 由定理~\ref{thm:zh-subgirth} 成立；$r_2 = k \le r_1$ 由定理~\ref{thm:zh-threshold} 给出精确阈值 $r_1 \ge 2k$。
 \end{proof}
 
-全部定理已在纯内核 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零警告、仅标准内核公理 \texttt{[propext, Classical.choice, Quot.sound]}）中机检通过，并经零浮点、无 \texttt{unsafe} 的 Rust 验证器独立交叉核验（表~\ref{tab:zh-rust}）。
+上述全部 $1$-单色边-$2$-可着色性结论已在游走级别于纯内核 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零警告、仅标准内核公理 \texttt{[propext, Classical.choice, Quot.sound]}）中机检认证（精确核验目标奇围长参数 \texttt{oddGirthTriple} 处的 \texttt{IsOneMonoAt} 性质及奇围长下界引理 \texttt{no\_odd\_walk\_below\_genMyc}/\texttt{no\_odd\_walk\_below\_cycle}；最短奇圈的存在性与游走-简单圈等价性见正文第~2 节），并经零浮点、无 \texttt{unsafe} 的 Rust 验证器独立交叉核验（表~\ref{tab:zh-rust}）。
 
 \begin{table}[h]
 \centering
@@ -143,8 +145,8 @@ $6$ 项负向篡改测试 & $11$--$109$ & $6/6$ 捕获（$3$--$82$ 条错圈） 
 \begin{thebibliography}{9}
 
 \bibitem{AlmasiSimonyi2025}
-G.~Alm\'asi and G.~Simonyi,
-\emph{Alternating odd cycles in Kneser-like graphs},
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
 arXiv:2508.18487v1, 2025.
 \url{https://arxiv.org/abs/2508.18487}
 
@@ -156,13 +158,13 @@ Habilitationsschrift, Technische Hochschule Ilmenau, 1985.
 \bibitem{Su2026Wedge}
 M.~Su,
 \emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
-aiXiv:2612.09079, December 2026.
+aiXiv:2612.09079 (DOI: 10.5281/zenodo.25550061), December 2026.
 \url{https://aixiv.online/abs/2612.09079}
 
 \bibitem{Su2026Separation}
 M.~Su,
 \emph{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability},
-aiXiv:2612.09082, December 2026.
+aiXiv:2612.09082 (DOI: 10.5281/zenodo.25576843), December 2026.
 \url{https://aixiv.online/abs/2612.09082}
 
 \end{thebibliography}
