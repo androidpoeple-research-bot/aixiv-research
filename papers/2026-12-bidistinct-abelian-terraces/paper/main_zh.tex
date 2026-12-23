@@ -1,0 +1,264 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fontspec}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{有限阿贝尔群双异有向梯列的二次提升障碍与群结构分离}
+\author{苏铭楷 (MingKai Su)}
+\date{2026年12月24日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $(G, +)$ 为 $n \ge 2$ 阶有限阿贝尔群。若 $G$ 的一个排列 $a = (a_0, a_1, \dots, a_{n-1})$ 同时满足其 $n-1$ 个相邻差 $d_i = a_{i+1} - a_i$ 两两互异，且其 $n-1$ 个相邻和 $s_i = a_{i+1} + a_i$（$0 \le i \le n-2$）亦两两互异，则称 $a$ 为 $G$ 上的\textbf{双异有向梯列}（bi-distinct directed terrace）。Gordon 在 1961 年证明，有限阿贝尔群存在仅要求相邻差互异的哈密顿路（可排序群）当且仅当其恰有一个二阶元（唯一对合）；然而，同时施加相邻和互异条件会触发刚性的二阶矩障碍。通过将平移归一化与群同态 $\varphi : G \to \Z_m$ 上的模平行四边形提升相结合，本文建立三项核心结果：
+\begin{enumerate}
+  \item \textbf{有限阿贝尔群普适障碍（定理~\ref{thm:universal}）：} 若 $G$ 存在双异有向梯列，则经平移 $a_i \mapsto a_i - a_0$ 归一化后必有 $a_0 = 0$、$a_{n-1} = \sum_{g \in G} g \neq 0$，且 $\{d_i\} = \{s_i\} = G \setminus \{0\}$（\textbf{零缺失和定律}）。进一步，$G$ 不存在以奇数纤维 $F$ 满射到 $\Z_{2^e}$（$e \ge 2$）且将唯一对合 $t$ 映至 $2^{e-1}$ 的同态，亦不存在以不被 $3$ 整除的纤维 $F$ 满射到 $\Z_{3^r}$（$r \ge 1$）且将 $t$ 映至 $0$ 的同态。由此推出 $G$ 的 Sylow $2$-子群必同构于 $\Z_2$（即 $|G| \equiv 2 \pmod{4}$），且其 Sylow $3$-子群不能为非平凡循环群。
+  \item \textbf{循环群模 12 尖锐二分（定理~\ref{thm:mod12}）：} 对任意整数 $n \ge 2$，循环群 $\Z_n$ 存在双异有向梯列仅当 $n \equiv 2 \text{ 或 } 10 \pmod{12}$。
+  \item \textbf{18 阶尖锐群结构分离（定理~\ref{thm:sep18}）：} 在 18 阶处，循环群 $\Z_{18}$ 不存在双异有向梯列，而同阶非循环阿贝尔群 $\Z_2 \times \Z_3 \times \Z_3$ 存在显式双异有向梯列。
+\end{enumerate}
+本文全部 17 个导出核心定理及构造性见证（$\Z_2$、$\Z_{10}$、$\Z_{14}$、$\Z_{22}$、$\Z_{26}$ 与 $\Z_2 \times \Z_3 \times \Z_3$）均已在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成形式化证明，并辅以独立编写的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器，完整核验了 $2 \le n \le 14$ 的穷举归一化计数、所有阶数 $\le 12$ 的非循环阿贝尔群的不存在性，以及 $6/6$ 组实时故障注入负向篡改拒收测试。
+\end{abstract}
+
+\section{引言}
+
+利用相邻差与相邻和对有限群元素进行组合排序具有悠久的经典脉络。Gordon~\cite{Gordon1961} 提出了\emph{可排序群}（sequenceable groups）的概念——即存在排列 $(a_0, \dots, a_{n-1})$ 使得相邻差 $a_{i+1} - a_i$ 两两互异（在 Ollis~\cite{Ollis2025} 的术语中对应于\emph{有向梯列} directed terrace），并证明有限阿贝尔群可排序当且仅当其具有唯一二阶元（唯一对合）。在加法侧，路径与圈的和谐标号~\cite{Gallian2026} 以及有限群中的和谐序列~\cite{JavaheriDeWolf2024} 要求相邻和 $a_{i+1} + a_i$ 两两互异。
+
+本文研究有限阿贝尔群哈密顿路上这两种条件的同时交集。
+
+\begin{definition}[双异有向梯列]\label{def:terrace}
+设 $(G, +)$ 为 $n \ge 2$ 阶有限阿贝尔群。$G$ 的排列 $a = (a_0, a_1, \dots, a_{n-1})$ 称为\textbf{双异有向梯列}，若同时满足：
+\begin{enumerate}
+  \item $n-1$ 个相邻差 $d_i = a_{i+1} - a_i$（$0 \le i \le n-2$）在 $G$ 中两两互异；
+  \item $n-1$ 个相邻和 $s_i = a_{i+1} + a_i$（$0 \le i \le n-2$）在 $G$ 中两两互异。
+\end{enumerate}
+若 $a_0 = 0$，则称 $a$ 为\textbf{归一化}双异有向梯列。
+\end{definition}
+
+与仅取决于对合个数的经典可排序性（任意偶数阶循环群 $\Z_{2k}$ 均可排序）不同，同时要求相邻差与相邻和互异会引发强烈的算术刚性。其根源在于每对相邻元素 $(a_{i+1}, a_i)$ 满足平行四边形恒等式
+\[
+(a_{i+1} + a_i)^2 + (a_{i+1} - a_i)^2 = 2(a_{i+1}^2 + a_i^2)。
+\]
+通过任意群同态 $\varphi : G \to \Z_m$ 将该恒等式提升至相容的二次模 $M \in \{m, 2m\}$，即可把群上的二阶矩 $\sum_{x \in G} \varphi(x)^2$ 与唯一对合 $t = \sum_{g \in G} g$ 的像直接耦合。当 $m = 2^e$（$e \ge 2$）时，平方映射可由 $\bmod\,2^e$ 无损提升至 $\bmod\,2^{e+1}$，在奇数纤维 $F$ 下导出奇偶矛盾；当 $m = 3^r$（$r \ge 1$）时，Faulhaber 公式 $6 \sum_{j=0}^{m-1} j^2 = m(m-1)(2m-1)$ 中的分母 $6$ 在 $3 \nmid F$ 时导出 $3$-进矛盾。
+
+尤为引人注目的是，当 Sylow $3$-子群为非循环群（如 $\Z_3 \times \Z_3$）时，任意映至 $\Z_3$ 的同态纤维皆被 $3$ 整除，Sylow-$3$ 障碍随之消失。在循环与非循环唯一对合阿贝尔群首次分叉的最小阶数 $n = 18$ 处，这一分离是尖锐的：$\Z_{18}$ 无解，而 $\Z_2 \times \Z_3 \times \Z_3$ 有解。
+
+\section{结构归一化与零缺失和定律}
+
+记 $S(G) := \sum_{g \in G} g$ 为有限阿贝尔群 $G$ 全体元素之和。
+
+\begin{lemma}[平移不变性]\label{lem:shift}
+若 $a = (a_0, \dots, a_{n-1})$ 为 $G$ 的双异有向梯列，则对任意 $c \in G$，平移序列 $a'_i = a_i - c$ 亦为双异有向梯列。特别地，$G$ 存在双异有向梯列当且仅当其存在归一化双异有向梯列（$a_0 = 0$）。
+\end{lemma}
+
+\begin{proof}
+因 $G$ 为阿贝尔群，平移保持互异性，相邻差不变（$a'_{i+1} - a'_i = a_{i+1} - a_i$），相邻和整体平移常数 $-2c$（$a'_{i+1} + a'_i = (a_{i+1} + a_i) - 2c$），由群消去律保持两两互异。取 $c = a_0$ 即得 $a'_0 = 0$。
+\end{proof}
+
+\begin{theorem}[定理~1(a)：唯一对合与零缺失和定律]\label{thm:1a}
+设 $a = (a_0, \dots, a_{n-1})$ 为 $n \ge 2$ 阶有限阿贝尔群 $G$ 的归一化（$a_0 = 0$）双异有向梯列，则：
+\begin{enumerate}
+  \item 对所有 $0 \le i \le n-2$ 均有 $d_i \neq 0$，故 $\{d_0, \dots, d_{n-2}\} = G \setminus \{0\}$；
+  \item $a_{n-1} = S(G) \neq 0$，故 $G$ 恰有唯一对合 $t = S(G)$；
+  \item 对所有 $0 \le i \le n-2$ 均有 $s_i \neq 0$，故 $\{s_0, \dots, s_{n-2}\} = G \setminus \{0\}$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) 若 $d_i = a_{i+1} - a_i = 0$，则 $a_{i+1} = a_i$，与排列互异性矛盾。$n-1$ 个互异非零元必覆盖 $G \setminus \{0\}$。
+
+(2) 对相邻差裂项求和得
+\[
+a_{n-1} = a_{n-1} - a_0 = \sum_{i=0}^{n-2} d_i = \sum_{g \in G \setminus \{0\}} g = S(G)。
+\]
+由 $n \ge 2$ 且 $a_0 = 0$，互异性推出 $S(G) = a_{n-1} \neq 0$。将有限阿贝尔群中互为逆元的元素配对消去可知 $S(G)$ 等于全体对合之和，故 $S(G) \neq 0$ 当且仅当 $G$ 恰有唯一对合（参见~\cite{Gordon1961}）。
+
+(3) $s_0, \dots, s_{n-2}$ 为 $G$ 中 $n-1$ 个两两互异元素，故恰缺失唯一元素 $m \in G$，满足 $\sum_{i=0}^{n-2} s_i + m = S(G)$。另一方面，直接展开相邻和之和得
+\[
+\sum_{i=0}^{n-2} (a_{i+1} + a_i) + (a_0 + a_{n-1}) = 2 \sum_{i=0}^{n-1} a_i = 2 S(G)。
+\]
+代入 $a_0 = 0$ 与 $a_{n-1} = S(G)$ 得 $\sum_{i=0}^{n-2} s_i + S(G) = 2 S(G)$，消去 $S(G)$ 即得 $\sum_{i=0}^{n-2} s_i = S(G)$。再与 $\sum_{i=0}^{n-2} s_i + m = S(G)$ 比较消去即得 $m = 0$，因此所有 $s_i \neq 0$。
+\end{proof}
+
+\section{主二次提升恒等式与普适障碍定理}
+
+对任意正整数 $m \ge 1$，定义离散二阶矩
+\[
+S_2(m) := \sum_{j=0}^{m-1} j^2, \qquad 6 S_2(m) = m(m-1)(2m-1)。
+\]
+
+\begin{lemma}[模平行四边形律]\label{lem:para}
+设正整数 $m, M \ge 1$ 满足平方映射由 $\bmod\,m$ 到 $\bmod\,M$ 的相容性：
+\begin{equation}\label{eq:sqcompat}
+\forall u, v \in \mathbb{N}, \quad u \equiv v \pmod{m} \implies u^2 \equiv v^2 \pmod{M}。
+\end{equation}
+则对任意满足 $s \equiv x + y \pmod{m}$ 且 $d + y \equiv x \pmod{m}$ 的 $x, y, s, d \in \mathbb{N}$，有
+\[
+s^2 + d^2 \equiv 2(x^2 + y^2) \pmod{M}。
+\]
+\end{lemma}
+
+\begin{proof}
+令 $x' := x + m y \ge y$，则 $x' \equiv x \pmod{m}$、$s \equiv x' + y \pmod{m}$ 且 $d \equiv x' - y \pmod{m}$。由~\eqref{eq:sqcompat} 及自然数恒等式 $(x'+y)^2 + (x'-y)^2 = 2((x')^2 + y^2)$ 立得
+\[
+s^2 + d^2 \equiv (x'+y)^2 + (x'-y)^2 = 2((x')^2 + y^2) \equiv 2(x^2 + y^2) \pmod{M}。\qedhere
+\]
+\end{proof}
+
+\begin{remark}
+条件~\eqref{eq:sqcompat} 对 $M = m$ 平凡成立；更重要的是，当 $m = 2q$ 为偶数时可提升至 $M = 2m = 4q$，因为 $(2qt + r)^2 = 4q(qt^2 + tr) + r^2 \equiv r^2 \pmod{4q}$。
+\end{remark}
+
+\begin{theorem}[主二次同态恒等式]\label{thm:master}
+设 $n \ge 2$ 阶有限阿贝尔群 $G$ 存在双异有向梯列。设 $\varphi : G \to \mathbb{N}$ 满足 $\varphi(0) = 0$ 且对所有 $x, y \in G$ 有 $\varphi(x + y) \equiv \varphi(x) + \varphi(y) \pmod{m}$，并设 $M \ge 1$ 满足~\eqref{eq:sqcompat}。记 $Q(\varphi) := \sum_{x \in G} \varphi(x)^2$，则
+\begin{equation}\label{eq:master}
+2 Q(\varphi) + 2 \varphi(S(G))^2 \equiv 4 Q(\varphi) \pmod{M}。
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+由引理~\ref{lem:shift} 可设 $a$ 已归一化（$a_0 = 0$），从而由定理~\ref{thm:1a} 有 $a_{n-1} = S(G)$ 与 $\{d_i\} = \{s_i\} = G \setminus \{0\}$。因 $\varphi(0) = 0$，将 $\varphi(s_i)^2 + \varphi(d_i)^2$ 对 $0 \le i \le n-2$ 求和即得 $2 Q(\varphi)$。另一方面，由于 $\varphi(d_i) + \varphi(a_i) \equiv \varphi(a_{i+1}) \pmod{m}$，逐点应用引理~\ref{lem:para} 并求和得
+\[
+2 Q(\varphi) \equiv \sum_{i=0}^{n-2} 2\bigl(\varphi(a_{i+1})^2 + \varphi(a_i)^2\bigr) \pmod{M}。
+\]
+两端同时加上端点项 $2(\varphi(a_0)^2 + \varphi(a_{n-1})^2) = 2\varphi(S(G))^2$，右端即化为 $4 \sum_{i=0}^{n-1} \varphi(a_i)^2 = 4 Q(\varphi)$，证毕。
+\end{proof}
+
+由此可直接导出本文核心的有限阿贝尔群普适障碍定理。
+
+\begin{theorem}[有限阿贝尔群普适障碍]\label{thm:universal}
+设 $n \ge 2$ 阶有限阿贝尔群 $G$ 存在双异有向梯列，则：
+\begin{enumerate}
+  \item[\textup{(a)}] $G$ 恰有唯一对合 $t = S(G) \neq 0$，且任意归一化梯列满足 $a_{n-1} = t$ 与 $\{d_i\} = \{s_i\} = G \setminus \{0\}$。
+  \item[\textup{(b)}] \textbf{Sylow-$2$ 二次提升障碍：} 不存在满足 $\varphi(0) = 0$、$\varphi(x+y) \equiv \varphi(x)+\varphi(y) \pmod{2^e}$（$e \ge 2$）、$Q(\varphi) = F \cdot S_2(2^e)$（$F$ 为奇数）且 $\varphi(t) = 2^{e-1}$ 的同态 $\varphi$。特别地，$G$ 的 Sylow $2$-子群必同构于 $\Z_2$，从而 $|G| \equiv 2 \pmod{4}$。
+  \item[\textup{(c)}] \textbf{循环 Sylow-$3$ 二次障碍：} 不存在满足 $\varphi(0) = 0$、$\varphi(x+y) \equiv \varphi(x)+\varphi(y) \pmod{3^r}$（$r \ge 1$）、$Q(\varphi) = F \cdot S_2(3^r)$（$3 \nmid F$）且 $\varphi(t) = 0$ 的同态 $\varphi$。特别地，$G$ 的 Sylow $3$-子群不能为非平凡循环群 $\Z_{3^r}$（$r \ge 1$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) 即定理~\ref{thm:1a}。
+
+对 (b)，取 $m = 2^e$ 并由~\eqref{eq:sqcompat} 提升至 $M = 2^{e+1}$。因 $e \ge 2$，有 $2(2^{e-1})^2 = 2^{2e-1} \equiv 0 \pmod{2^{e+1}}$。又因 $(2^e - 1)$ 与 $(2^{e+1} - 1)$ 均为奇数，故 $3 \cdot 2 S_2(2^e) = 2^e (2^e - 1)(2^{e+1} - 1) \equiv 2^e \pmod{2^{e+1}}$。由 $\gcd(3, 2^{e+1}) = 1$ 及 $3 \cdot 2^e \equiv 2^e \pmod{2^{e+1}}$ 推出 $2 S_2(2^e) \equiv 2^e \pmod{2^{e+1}}$。当 $Q(\varphi) = F \cdot S_2(2^e)$ 且 $F$ 为奇数时，\eqref{eq:master} 左端模 $2^{e+1}$ 余 $F \cdot 2^e + 0 \equiv 2^e$，而右端模 $2^{e+1}$ 余 $2F \cdot 2^e \equiv 0$，矛盾。由有限阿贝尔群结构定理，唯一对合蕴含 Sylow $2$-子群为循环群 $\Z_{2^e}$（$e \ge 1$），向其投影恰得奇数纤维 $F = |G|/2^e$ 且 $\varphi(t) = 2^{e-1}$，故排除所有 $e \ge 2$。
+
+对 (c)，在~\eqref{eq:master} 中取 $m = M = 3^r$。因 $\varphi(t) = 0$，得 $2 F S_2(3^r) \equiv 4 F S_2(3^r) \pmod{3^r}$，故 $3^r \mid 2 F S_2(3^r)$。两边乘以 $3$ 得
+\[
+3^{r+1} \mid 6 F S_2(3^r) = F \cdot 3^r (3^r - 1)(2 \cdot 3^r - 1)，
+\]
+消去 $3^r$ 得 $3 \mid F(3^r - 1)(2 \cdot 3^r - 1)$。但 $3^r - 1 \equiv 2 \pmod{3}$、$2 \cdot 3^r - 1 \equiv 2 \pmod{3}$ 且 $3 \nmid F$，矛盾。若 $G$ 的 Sylow $3$-子群为非平凡循环群 $\Z_{3^r}$（$r \ge 1$），向该直和项投影的纤维 $F = |G|/3^r$ 与 $3$ 互素，且将二阶元 $t$ 映至 $0 \in \Z_{3^r}$，故不可能。
+\end{proof}
+
+\section{循环群模 12 尖锐二分与 18 阶群结构分离}
+
+\begin{theorem}[定理~2：循环群模 12 尖锐二分]\label{thm:mod12}
+对任意整数 $n \ge 2$，若循环群 $\Z_n$ 存在双异有向梯列，则必有 $n \equiv 2 \text{ 或 } 10 \pmod{12}$。
+\end{theorem}
+
+\begin{proof}
+若 $n$ 为奇数，则 $S(\Z_n) = \frac{n(n-1)}{2} \equiv 0 \pmod{n}$，与定理~\ref{thm:1a} 矛盾。故 $n = 2k$（$k \ge 1$）且 $S(\Z_{2k}) = k$。对恒等映射 $\varphi(x) = x \in \{0, \dots, 2k-1\}$ 取 $m = 2k$ 与提升模 $M = 4k$ 应用定理~\ref{thm:master}，得
+\[
+2 S_2(2k) + 2k^2 \equiv 4 S_2(2k) \pmod{4k}。
+\]
+同余式及模数同乘 $3$ 并代入 $6 S_2(2k) = 2k(2k-1)(4k-1)$ 得
+\[
+2k\bigl((2k-1)(4k-1) + 3k\bigr) \equiv 2k \cdot 2(2k-1)(4k-1) \pmod{12k}。
+\]
+消去公因子 $2k$ 即得 $(2k-1)(4k-1) \equiv 3k \pmod{6}$。逐一检验 $k \bmod 6 \in \{0, 1, 2, 3, 4, 5\}$ 可知当且仅当 $k \equiv 1 \text{ 或 } 5 \pmod{6}$ 时成立，等价于 $n = 2k \equiv 2 \text{ 或 } 10 \pmod{12}$。
+\end{proof}
+
+\begin{theorem}[定理~3：18 阶尖锐群结构分离]\label{thm:sep18}
+在 18 阶处：
+\begin{enumerate}
+  \item 循环群 $\Z_{18}$ 不存在双异有向梯列（因 $18 \equiv 6 \pmod{12}$）；
+  \item 非循环阿贝尔群 $\Z_2 \times \Z_3 \times \Z_3$ 存在双异有向梯列。在混合基数双射 $x \mapsto (\lfloor x/9 \rfloor, \lfloor x/3 \rfloor \bmod 3, x \bmod 3) \in \Z_2 \times \Z_3 \times \Z_3$（唯一对合为 $9 \leftrightarrow (1,0,0)$）下，一个显式归一化见证为
+  \[
+  (0, 1, 3, 2, 6, 11, 5, 15, 10, 8, 14, 13, 16, 7, 17, 4, 12, 9)。
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{精确计数、构造性见证与机器核验}
+
+表~\ref{tab:counts} 汇总了所有循环群 $\Z_n$（$2 \le n \le 14$）及所有阶数 $\le 12$ 的非循环阿贝尔群在 $a_0 = 0$ 归一化下的精确穷举计数，以及 $\Z_{22}$、$\Z_{26}$ 和 $\Z_2 \times \Z_3 \times \Z_3$ 的内核核验见证。
+
+\begin{table}[ht]
+\centering
+\caption{归一化（$a_0 = 0$）双异有向梯列的精确计数与显式内核见证。}
+\label{tab:counts}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+群 $G$ & 计数（$a_0=0$） & 状态 / 显式见证 \\
+\midrule
+$\Z_2$ & $1$ & $(0, 1)$ \\
+$\Z_3, \dots, \Z_9$ & $0$ & 定理~\ref{thm:mod12} 与穷举核验排除 \\
+$\Z_2^2, \Z_2^3, \Z_2 \times \Z_4, \Z_3^2, \Z_2^2 \times \Z_3$ & $0$ & 定理~\ref{thm:universal} 与穷举核验排除 \\
+$\Z_{10}$ & $8$ & $(0, 1, 4, 3, 9, 7, 2, 6, 8, 5)$ \\
+$\Z_{11}, \Z_{12}, \Z_{13}$ & $0$ & 定理~\ref{thm:mod12} 与穷举核验排除 \\
+$\Z_{14}$ & $60$ & $(0, 1, 4, 3, 8, 2, 11, 9, 13, 10, 6, 12, 5, 7)$ \\
+$\Z_{18}$ & $0$ & 定理~\ref{thm:mod12} 排除（$18 \equiv 6 \pmod{12}$） \\
+$\Z_2 \times \Z_3 \times \Z_3$ & $\ge 1$ & $(0, 1, 3, 2, 6, 11, 5, 15, 10, 8, 14, 13, 16, 7, 17, 4, 12, 9)$ \\
+$\Z_{22}$ & $\ge 1$ & $(0, 1, 3, 2, 6, 13, 7, 10, 5, 16, 8, 17, 14, 4, 9, 19, 15, 21, 12, 20, 18, 11)$ \\
+$\Z_{26}$ & $\ge 1$ & $(0, 1, 3, 2, 5, 9, 6, 14, 10, 19, 4, 17, 8, 20, 15, 7, 12, 22, 16, 23, 21, 11, 25, 18, 24, 13)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4.37.1 形式化与 Rust 独立验证}
+\begin{itemize}
+  \item \textbf{纯内核 Lean~4.37.1（\texttt{lean/AbTerrace/}）：} 包含 5 个模块化源码文件（\texttt{Defs.lean}、\texttt{Structure.lean}、\texttt{QuotientObstruction.lean}、\texttt{CyclicMod12.lean}、\texttt{Witnesses.lean}）及 \texttt{Verify.lean}，仅依赖 \texttt{Init}（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）。全部 17 个导出定理（含 \texttt{sumAll\_ne\_zero}、\texttt{sums\_nonzero}、\texttt{terrace\_quad\_hom\_identity}、\texttt{sylow2\_quotient\_obstruction}、\texttt{sylow3\_quotient\_obstruction}、\texttt{cyclic\_mod12\_obstruction} 与 \texttt{order18\_group\_structure\_separation}）均无警告编译通过，公理审计仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+  \item \textbf{无 unsafe 零浮点 Rust 验证器（\texttt{rust/verify\_bidistinct\_terraces.rs}）：} 在 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{-D warnings} 下编译，无代数剪枝地独立穷举认证全部 13 个循环群计数（$2 \le n \le 14$）、5 个小阶非循环阿贝尔群、6 个构造性见证，以及 $6/6$ 组实时故障注入负向篡改拒收（包含将 $\Z_2 \times \Z_3 \times \Z_3$ 见证置于 $\Z_{18}$ 群运算下触发冲突拒收）。
+\end{itemize}
+
+\section{开放猜想}
+
+本文建立的障碍与构造性见证表明，定理~\ref{thm:universal} 与定理~\ref{thm:mod12} 很可能不仅是必要条件，而且构成完备刻画：
+
+\begin{conjecture}[循环群充分性]\label{conj:cyclic}
+对任意满足 $n \equiv 2 \text{ 或 } 10 \pmod{12}$ 的整数 $n \ge 2$，循环群 $\Z_n$ 均存在双异有向梯列。
+\end{conjecture}
+
+\begin{conjecture}[有限阿贝尔群完备分类]\label{conj:abelian}
+$n \ge 2$ 阶有限阿贝尔群 $G$ 存在双异有向梯列，当且仅当其 Sylow $2$-子群同构于 $\Z_2$ 且其 Sylow $3$-子群不是非平凡循环群。
+\end{conjecture}
+
+\begin{thebibliography}{9}
+
+\bibitem{Gordon1961}
+B.~Gordon, \emph{Sequences in groups with distinct partial products}, Pacific Journal of Mathematics \textbf{11} (1961), no.~4, 1309--1313. \href{https://doi.org/10.2140/pjm.1961.11.1309}{doi:10.2140/pjm.1961.11.1309}.
+
+\bibitem{Ollis2025}
+M.~A.~Ollis, \emph{Sequenceable Groups and Related Topics}, The Electronic Journal of Combinatorics \textbf{32}(1) (2025), \#DS10v3 (updated February 14, 2025). \href{https://doi.org/10.37236/30}{doi:10.37236/30}.
+
+\bibitem{Gallian2026}
+J.~A.~Gallian, \emph{A Dynamic Survey of Graph Labeling}, The Electronic Journal of Combinatorics (2026), \#DS6 (Twenty-ninth edition, November 6, 2026).
+
+\bibitem{JavaheriDeWolf2024}
+M.~Javaheri and L.~de~Wolf, \emph{Harmonious sequences in groups with a unique involution}, arXiv:2408.16207 [math.GR], August 29, 2024. \href{https://doi.org/10.48550/arXiv.2408.16207}{doi:10.48550/arXiv.2408.16207}.
+
+\end{thebibliography}
+
+\end{document}

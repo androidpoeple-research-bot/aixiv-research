@@ -5,9 +5,22 @@
   "paper_dir": "papers/2026-12-bidistinct-abelian-terraces",
   "slug": "bidistinct-abelian-terraces",
   "category": "math.CO",
-  "state": "WAVE1_DONE",
+  "state": "WAVE2_DONE",
   "offload_pending": false,
   "subagents_used_this_wakeup": 4,
-  "updated_utc": "2026-12-23T22:57:00Z",
-  "notes": "Wave 1 complete: Scout A + D0 original proposal (Bi-Distinct Directed Terraces in Finite Abelian Groups) + Blind Referee (PASS_WITH_FIXES) + D3 Lean 4 Architect (5-module Init-only blueprint)."
+  "updated_utc": "2026-12-23T23:20:30Z",
+  "notes": "Wave 1 complete: Scout A + D0 original proposal (Bi-Distinct Directed Terraces in Finite Abelian Groups) + Blind Referee (PASS_WITH_FIXES) + D3 Lean 4 Architect (5-module Init-only blueprint).",
+  "wave2_summary": {
+    "lean_version": "v4.37.1",
+    "lean_tier": "Tier A (Init-only, zero Mathlib, zero sorry, zero native_decide)",
+    "lean_theorems_audited": 17,
+    "rust_checks": "13/13 cyclic counts (2<=n<=14), 5/5 non-cyclic (<=12), 6/6 witnesses, 6/6 live fault-injection tampers",
+    "pdfs": [
+      "paper/main.pdf",
+      "paper/main_zh.pdf"
+    ],
+    "zh_missing_glyphs": 0,
+    "preflight": "PASS",
+    "aixiv_dry_run": "PASS (ok: true, pdflatex)"
+  }
 }

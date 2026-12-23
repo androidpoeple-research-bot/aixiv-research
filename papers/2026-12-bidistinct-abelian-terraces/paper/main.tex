@@ -1,0 +1,268 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{Quadratic-Lift Obstructions and Group-Structure Separation for Bi-Distinct Directed Terraces in Finite Abelian Groups}
+\author{MingKai Su}
+\date{December 24, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A permutation $a = (a_0, a_1, \dots, a_{n-1})$ of a finite abelian group $(G, +)$ of order $n \ge 2$ is called a \emph{bi-distinct directed terrace} if both its $n-1$ consecutive differences $d_i = a_{i+1} - a_i$ and its $n-1$ consecutive sums $s_i = a_{i+1} + a_i$ ($0 \le i \le n-2$) are pairwise distinct in $G$. While Gordon's 1961 characterization shows that a finite abelian group admits a difference-distinct Hamiltonian path (sequencing) if and only if it has a unique involution, imposing simultaneous sum-distinctness introduces a rigid second-moment obstruction. By combining translation normalization with a modular parallelogram lift applied to group homomorphisms $\varphi : G \to \Z_m$, we establish three main results:
+\begin{enumerate}
+  \item \textbf{Universal Finite Abelian Obstruction (Theorem~\ref{thm:universal}):} If $G$ admits a bi-distinct directed terrace, then after translating $a_i \mapsto a_i - a_0$, we have $a_0 = 0$, $a_{n-1} = \sum_{g \in G} g \neq 0$, and $\{d_i\} = \{s_i\} = G \setminus \{0\}$ (the \emph{Zero-Missing-Sum Law}). Furthermore, $G$ admits no surjective homomorphism onto $\Z_{2^e}$ ($e \ge 2$) with odd fiber $F$ sending the unique involution $t$ to $2^{e-1}$, and no surjective homomorphism onto $\Z_{3^r}$ ($r \ge 1$) with fiber $F$ ($3 \nmid F$) sending $t$ to $0$. Consequently, the Sylow $2$-subgroup of $G$ must be $\Z_2$ (forcing $|G| \equiv 2 \pmod{4}$), and the Sylow $3$-subgroup of $G$ cannot be a non-trivial cyclic group.
+  \item \textbf{Sharp Cyclic Mod-12 Dichotomy (Theorem~\ref{thm:mod12}):} For every integer $n \ge 2$, the cyclic group $\Z_n$ admits a bi-distinct directed terrace only if $n \equiv 2 \text{ or } 10 \pmod{12}$.
+  \item \textbf{Sharp Order-18 Group-Structure Separation (Theorem~\ref{thm:sep18}):} At order $18$, $\Z_{18}$ admits no bi-distinct directed terrace, whereas the non-cyclic abelian group $\Z_2 \times \Z_3 \times \Z_3$ of the same order admits an explicit bi-distinct directed terrace.
+\end{enumerate}
+All 17 exported core theorems and constructive witnesses ($\Z_2$, $\Z_{10}$, $\Z_{14}$, $\Z_{22}$, $\Z_{26}$, and $\Z_2 \times \Z_3 \times \Z_3$) are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), paired with an independent \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier certifying exhaustive normalized counts for $2 \le n \le 14$, non-existence across all non-cyclic abelian groups of order $\le 12$, and $6/6$ live fault-injection tamper rejections.
+\end{abstract}
+
+\section{Introduction}
+
+The combinatorial ordering of finite groups by consecutive differences and consecutive sums has a rich classical lineage. Gordon~\cite{Gordon1961} introduced \emph{sequenceable groups}---groups whose elements admit an ordering $(a_0, \dots, a_{n-1})$ with pairwise distinct consecutive differences (or quotients) $a_{i+1} - a_i$, equivalently a \emph{directed terrace} in the terminology of Ollis~\cite{Ollis2025}---and proved that a finite abelian group is sequenceable if and only if it possesses a unique element of order $2$ (a unique involution). On the additive side, harmonious labelings of paths and cycles~\cite{Gallian2026} and harmonious sequences in finite groups~\cite{JavaheriDeWolf2024} require consecutive sums $a_{i+1} + a_i$ to be distinct.
+
+In this paper, we study the simultaneous intersection of these two conditions on a Hamiltonian path in a finite abelian group.
+
+\begin{definition}[Bi-Distinct Directed Terrace]\label{def:terrace}
+Let $(G, +)$ be a finite abelian group of order $n \ge 2$. A permutation $a = (a_0, a_1, \dots, a_{n-1})$ of $G$ is a \emph{bi-distinct directed terrace} if:
+\begin{enumerate}
+  \item the $n-1$ consecutive differences $d_i = a_{i+1} - a_i$ ($0 \le i \le n-2$) are pairwise distinct in $G$; and
+  \item the $n-1$ consecutive sums $s_i = a_{i+1} + a_i$ ($0 \le i \le n-2$) are pairwise distinct in $G$.
+\end{enumerate}
+We say $a$ is \emph{normalized} if $a_0 = 0$.
+\end{definition}
+
+Unlike pure sequenceability, which depends only on the number of involutions (so $\Z_{2k}$ is sequenceable for every $k \ge 1$), simultaneous difference- and sum-distinctness creates a sharp arithmetic rigidity. Specifically, because every adjacent pair $(a_{i+1}, a_i)$ satisfies the parallelogram identity
+\[
+(a_{i+1} + a_i)^2 + (a_{i+1} - a_i)^2 = 2(a_{i+1}^2 + a_i^2),
+\]
+lifting this identity through any homomorphism $\varphi : G \to \Z_m$ to an appropriate quadratic modulus $M \in \{m, 2m\}$ couples the second moment $\sum_{x \in G} \varphi(x)^2$ directly to the image of the unique involution $t = \sum_{g \in G} g$. When $m = 2^e$ ($e \ge 2$), the square map lifts cleanly from $\bmod\,2^e$ to $\bmod\,2^{e+1}$, yielding a parity contradiction whenever the fiber size $F$ is odd. When $m = 3^r$ ($r \ge 1$), the denominator $6$ in Faulhaber's formula $6 \sum_{j=0}^{m-1} j^2 = m(m-1)(2m-1)$ forces a $3$-adic contradiction whenever $3 \nmid F$.
+
+Remarkably, the Sylow-$3$ obstruction disappears precisely when the Sylow $3$-subgroup is non-cyclic (e.g., $\Z_3 \times \Z_3$), because every homomorphism $\varphi : \Z_3 \times \Z_3 \to \Z_3$ has fiber divisible by $3$. At the smallest order $n = 18$ where cyclic and non-cyclic abelian groups with a unique involution diverge, this obstruction is sharp: $\Z_{18}$ admits no bi-distinct directed terrace, while $\Z_2 \times \Z_3 \times \Z_3$ does.
+
+\section{Structural Normalization and the Zero-Missing-Sum Law}
+
+Let $S(G) := \sum_{g \in G} g$ denote the sum of all elements of a finite abelian group $G$.
+
+\begin{lemma}[Translation Invariance]\label{lem:shift}
+If $a = (a_0, \dots, a_{n-1})$ is a bi-distinct directed terrace of $G$, then for every $c \in G$, the shifted sequence $a'_i = a_i - c$ is also a bi-distinct directed terrace of $G$. In particular, $G$ admits a bi-distinct directed terrace if and only if it admits a normalized one ($a_0 = 0$).
+\end{lemma}
+
+\begin{proof}
+Since $G$ is abelian, $a'_i = a'_j \iff a_i = a_j$, the differences are unchanged ($a'_{i+1} - a'_i = a_{i+1} - a_i$), and the sums shift by a constant ($a'_{i+1} + a'_i = (a_{i+1} + a_i) - 2c$), which preserves pairwise distinctness by cancellation in $G$. Setting $c = a_0$ yields $a'_0 = 0$.
+\end{proof}
+
+\begin{theorem}[Theorem~1(a): Unique-Involution and Zero-Missing-Sum Law]\label{thm:1a}
+Let $a = (a_0, \dots, a_{n-1})$ be a normalized ($a_0 = 0$) bi-distinct directed terrace of a finite abelian group $G$ of order $n \ge 2$. Then:
+\begin{enumerate}
+  \item $d_i \neq 0$ for all $0 \le i \le n-2$, so $\{d_0, \dots, d_{n-2}\} = G \setminus \{0\}$;
+  \item $a_{n-1} = S(G) \neq 0$, so $G$ possesses a unique involution $t = S(G)$;
+  \item $s_i \neq 0$ for all $0 \le i \le n-2$, so $\{s_0, \dots, s_{n-2}\} = G \setminus \{0\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $d_i = a_{i+1} - a_i = 0$, then $a_{i+1} = a_i$, contradicting that $a$ is a permutation. Since $n-1$ distinct elements of $G$ avoid $0$, they exhaust $G \setminus \{0\}$.
+
+(2) Telescoping the consecutive differences gives
+\[
+a_{n-1} = a_{n-1} - a_0 = \sum_{i=0}^{n-2} d_i = \sum_{g \in G \setminus \{0\}} g = S(G).
+\]
+Since $n \ge 2$ and $a_0 = 0$, distinctness of $a$ implies $S(G) = a_{n-1} \neq 0$. In any finite abelian group, pairing each $g \neq -g$ with its inverse shows $S(G)$ is the sum of all involutions; $S(G) \neq 0$ holds if and only if $G$ has a unique involution (cf.~\cite{Gordon1961}).
+
+(3) Since $s_0, \dots, s_{n-2}$ are $n-1$ pairwise distinct elements of $G$, there exists a unique missing element $m \in G$ such that $\{s_0, \dots, s_{n-2}\} = G \setminus \{m\}$. Thus
+\[
+\sum_{i=0}^{n-2} s_i + m = S(G).
+\]
+On the other hand, expanding the sum of consecutive sums gives
+\[
+\sum_{i=0}^{n-2} (a_{i+1} + a_i) + (a_0 + a_{n-1}) = 2 \sum_{i=0}^{n-1} a_i = 2 S(G).
+\]
+Substituting $a_0 = 0$ and $a_{n-1} = S(G)$ yields $\sum_{i=0}^{n-2} s_i + S(G) = 2 S(G)$, hence $\sum_{i=0}^{n-2} s_i = S(G)$. Comparing with $\sum_{i=0}^{n-2} s_i + m = S(G)$ and canceling $S(G)$ gives $m = 0$. Therefore $s_i \neq 0$ for all $i$.
+\end{proof}
+
+\section{The Master Quadratic-Lift Identity and Universal Obstructions}
+
+For any integer $m \ge 1$, define the discrete second moment
+\[
+S_2(m) := \sum_{j=0}^{m-1} j^2, \qquad \text{satisfying } 6 S_2(m) = m(m-1)(2m-1).
+\]
+
+\begin{lemma}[Modular Parallelogram Law]\label{lem:para}
+Let $m \ge 1$ and $M \ge 1$ be integers such that the squaring map is well-defined from $\bmod\,m$ to $\bmod\,M$:
+\begin{equation}\label{eq:sqcompat}
+\forall u, v \in \mathbb{N}, \quad u \equiv v \pmod{m} \implies u^2 \equiv v^2 \pmod{M}.
+\end{equation}
+Then for all $x, y, s, d \in \mathbb{N}$ satisfying $s \equiv x + y \pmod{m}$ and $d + y \equiv x \pmod{m}$,
+\[
+s^2 + d^2 \equiv 2(x^2 + y^2) \pmod{M}.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $x' := x + m y \ge y$. Then $x' \equiv x \pmod{m}$, $s \equiv x' + y \pmod{m}$, and $d \equiv x' - y \pmod{m}$. By~\eqref{eq:sqcompat} and the natural-number identity $(x'+y)^2 + (x'-y)^2 = 2((x')^2 + y^2)$,
+\[
+s^2 + d^2 \equiv (x'+y)^2 + (x'-y)^2 = 2((x')^2 + y^2) \equiv 2(x^2 + y^2) \pmod{M}. \qedhere
+\]
+\end{proof}
+
+\begin{remark}
+Condition~\eqref{eq:sqcompat} holds trivially for $M = m$, and crucially also lifts to $M = 2m = 4q$ whenever $m = 2q$ is even, because $(2qt + r)^2 = 4q(qt^2 + tr) + r^2 \equiv r^2 \pmod{4q}$.
+\end{remark}
+
+\begin{theorem}[Master Quadratic Homomorphism Identity]\label{thm:master}
+Let $G$ be a finite abelian group of order $n \ge 2$ admitting a bi-distinct directed terrace. Let $\varphi : G \to \mathbb{N}$ satisfy $\varphi(0) = 0$ and $\varphi(x + y) \equiv \varphi(x) + \varphi(y) \pmod{m}$ for all $x, y \in G$, and let $M \ge 1$ satisfy~\eqref{eq:sqcompat}. Writing $Q(\varphi) := \sum_{x \in G} \varphi(x)^2$, we have
+\begin{equation}\label{eq:master}
+2 Q(\varphi) + 2 \varphi(S(G))^2 \equiv 4 Q(\varphi) \pmod{M}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:shift}, assume $a$ is normalized ($a_0 = 0$), so $a_{n-1} = S(G)$ and $\{d_i\} = \{s_i\} = G \setminus \{0\}$ by Theorem~\ref{thm:1a}. Since $\varphi(0) = 0$, summing $\varphi(s_i)^2 + \varphi(d_i)^2$ over $0 \le i \le n-2$ yields $2 Q(\varphi)$. On the other hand, since $\varphi(d_i) + \varphi(a_i) \equiv \varphi(a_{i+1}) \pmod{m}$, applying Lemma~\ref{lem:para} pointwise and summing over $0 \le i \le n-2$ gives
+\[
+2 Q(\varphi) \equiv \sum_{i=0}^{n-2} 2\bigl(\varphi(a_{i+1})^2 + \varphi(a_i)^2\bigr) \pmod{M}.
+\]
+Adding the endpoint term $2(\varphi(a_0)^2 + \varphi(a_{n-1})^2) = 2\varphi(S(G))^2$ to both sides turns the right-hand side into $4 \sum_{i=0}^{n-1} \varphi(a_i)^2 = 4 Q(\varphi)$, establishing~\eqref{eq:master}.
+\end{proof}
+
+We now derive the two universal prime-power obstructions in Theorem~\ref{thm:universal}.
+
+\begin{theorem}[Universal Finite Abelian Obstruction]\label{thm:universal}
+Let $G$ be a finite abelian group of order $n \ge 2$ admitting a bi-distinct directed terrace. Then:
+\begin{enumerate}
+  \item[\textup{(a)}] $G$ has a unique involution $t = S(G) \neq 0$, and every normalized terrace satisfies $a_{n-1} = t$ and $\{d_i\} = \{s_i\} = G \setminus \{0\}$.
+  \item[\textup{(b)}] \textbf{Sylow-$2$ Quadratic-Lift Obstruction:} There is no homomorphism $\varphi : G \to \{0, \dots, 2^e - 1\}$ ($e \ge 2$) with $\varphi(0) = 0$, $\varphi(x+y) \equiv \varphi(x)+\varphi(y) \pmod{2^e}$, equal-fiber quadratic sum $Q(\varphi) = F \cdot S_2(2^e)$ for an odd integer $F$, and $\varphi(t) = 2^{e-1}$. In particular, the Sylow $2$-subgroup of $G$ must be $\Z_2$, so $|G| \equiv 2 \pmod{4}$.
+  \item[\textup{(c)}] \textbf{Cyclic Sylow-$3$ Quadratic Obstruction:} There is no homomorphism $\varphi : G \to \{0, \dots, 3^r - 1\}$ ($r \ge 1$) with $\varphi(0) = 0$, $\varphi(x+y) \equiv \varphi(x)+\varphi(y) \pmod{3^r}$, $Q(\varphi) = F \cdot S_2(3^r)$ with $3 \nmid F$, and $\varphi(t) = 0$. In particular, the Sylow $3$-subgroup of $G$ cannot be a non-trivial cyclic group $\Z_{3^r}$ ($r \ge 1$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(a) is Theorem~\ref{thm:1a}.
+
+For Part~(b), set $m = 2^e$ and lift to $M = 2^{e+1}$ via~\eqref{eq:sqcompat}. Since $e \ge 2$, we have $2(2^{e-1})^2 = 2^{2e-1} \equiv 0 \pmod{2^{e+1}}$. Meanwhile, $3 \cdot 2 S_2(2^e) = 2^e (2^e - 1)(2^{e+1} - 1) \equiv 2^e \pmod{2^{e+1}}$ because both $(2^e - 1)$ and $(2^{e+1} - 1)$ are odd. Since $\gcd(3, 2^{e+1}) = 1$ and $3 \cdot 2^e \equiv 2^e \pmod{2^{e+1}}$, it follows that $2 S_2(2^e) \equiv 2^e \pmod{2^{e+1}}$. With $Q(\varphi) = F \cdot S_2(2^e)$ and $F$ odd, the left-hand side of~\eqref{eq:master} evaluates to $F \cdot 2^e + 0 \equiv 2^e \pmod{2^{e+1}}$, whereas the right-hand side evaluates to $2F \cdot 2^e \equiv 0 \pmod{2^{e+1}}$, a contradiction. By the structure theorem for finite abelian groups, a unique involution forces the Sylow $2$-subgroup to be cyclic $\Z_{2^e}$ ($e \ge 1$); projecting onto it gives an odd fiber $F = |G|/2^e$ and $\varphi(t) = 2^{e-1}$, ruling out all $e \ge 2$.
+
+For Part~(c), set $m = M = 3^r$ in~\eqref{eq:master}. Since $\varphi(t) = 0$, we obtain $2 F S_2(3^r) \equiv 4 F S_2(3^r) \pmod{3^r}$, so $3^r \mid 2 F S_2(3^r)$. Multiplying by $3$ gives
+\[
+3^{r+1} \mid 6 F S_2(3^r) = F \cdot 3^r (3^r - 1)(2 \cdot 3^r - 1),
+\]
+and canceling $3^r$ yields $3 \mid F(3^r - 1)(2 \cdot 3^r - 1)$. However, $3^r - 1 \equiv 2 \pmod{3}$, $2 \cdot 3^r - 1 \equiv 2 \pmod{3}$, and $3 \nmid F$, a contradiction. If the Sylow $3$-subgroup of $G$ is a non-trivial cyclic group $\Z_{3^r}$ ($r \ge 1$), projecting onto this direct summand has fiber $F = |G|/3^r$ coprime to $3$ and sends the unique involution $t$ (of order $2$) to $0 \in \Z_{3^r}$, which is impossible.
+\end{proof}
+
+\section{Sharp Cyclic Mod-12 Dichotomy and Order-18 Separation}
+
+\begin{theorem}[Theorem~2: Sharp Cyclic Mod-12 Dichotomy]\label{thm:mod12}
+For every integer $n \ge 2$, if the cyclic group $\Z_n$ admits a bi-distinct directed terrace, then $n \equiv 2 \text{ or } 10 \pmod{12}$.
+\end{theorem}
+
+\begin{proof}
+If $n$ is odd, then $S(\Z_n) = \frac{n(n-1)}{2} \equiv 0 \pmod{n}$, contradicting Theorem~\ref{thm:1a}. Thus $n = 2k$ with $k \ge 1$ and $S(\Z_{2k}) = k$. Applying Theorem~\ref{thm:master} to the identity map $\varphi(x) = x \in \{0, \dots, 2k-1\}$ with $m = 2k$ and lifted modulus $M = 4k$ gives
+\[
+2 S_2(2k) + 2k^2 \equiv 4 S_2(2k) \pmod{4k}.
+\]
+Multiplying the congruence and modulus by $3$ and substituting $6 S_2(2k) = 2k(2k-1)(4k-1)$ yields
+\[
+2k\bigl((2k-1)(4k-1) + 3k\bigr) \equiv 2k \cdot 2(2k-1)(4k-1) \pmod{12k}.
+\]
+Canceling $2k$ gives $(2k-1)(4k-1) + 3k \equiv 2(2k-1)(4k-1) \pmod{6}$, i.e.,
+\[
+(2k-1)(4k-1) \equiv 3k \pmod{6}.
+\]
+Testing $k \bmod 6 \in \{0, 1, 2, 3, 4, 5\}$ shows this holds if and only if $k \equiv 1 \text{ or } 5 \pmod{6}$, equivalently $n = 2k \equiv 2 \text{ or } 10 \pmod{12}$.
+\end{proof}
+
+\begin{theorem}[Theorem~3: Sharp Order-18 Group-Structure Separation]\label{thm:sep18}
+At order $18$:
+\begin{enumerate}
+  \item $\Z_{18}$ admits no bi-distinct directed terrace (since $18 \equiv 6 \pmod{12}$);
+  \item the non-cyclic abelian group $\Z_2 \times \Z_3 \times \Z_3$ admits a bi-distinct directed terrace. Under the mixed-radix bijection $x \mapsto (\lfloor x/9 \rfloor, \lfloor x/3 \rfloor \bmod 3, x \bmod 3) \in \Z_2 \times \Z_3 \times \Z_3$ (with unique involution $9 \leftrightarrow (1,0,0)$), an explicit normalized witness is
+  \[
+  (0, 1, 3, 2, 6, 11, 5, 15, 10, 8, 14, 13, 16, 7, 17, 4, 12, 9).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Counts, Witnesses, and Machine Verification}
+
+Table~\ref{tab:counts} summarizes our exact normalized ($a_0 = 0$) enumeration for all cyclic groups $\Z_n$ ($2 \le n \le 14$) and all non-cyclic abelian groups of order $\le 12$, together with explicit kernel-verified witnesses for $\Z_{22}$, $\Z_{26}$, and $\Z_2 \times \Z_3 \times \Z_3$.
+
+\begin{table}[ht]
+\centering
+\caption{Normalized ($a_0 = 0$) bi-distinct directed terrace counts and explicit kernel-verified witnesses.}
+\label{tab:counts}
+\begin{tabular}{@{}lcl@{}}
+\toprule
+Group $G$ & Count ($a_0=0$) & Status / Explicit Witness \\
+\midrule
+$\Z_2$ & $1$ & $(0, 1)$ \\
+$\Z_3, \dots, \Z_9$ & $0$ & Ruled out by Thm.~\ref{thm:mod12} \& exhaustive search \\
+$\Z_2^2, \Z_2^3, \Z_2 \times \Z_4, \Z_3^2, \Z_2^2 \times \Z_3$ & $0$ & Ruled out by Thm.~\ref{thm:universal} \& exhaustive search \\
+$\Z_{10}$ & $8$ & $(0, 1, 4, 3, 9, 7, 2, 6, 8, 5)$ \\
+$\Z_{11}, \Z_{12}, \Z_{13}$ & $0$ & Ruled out by Thm.~\ref{thm:mod12} \& exhaustive search \\
+$\Z_{14}$ & $60$ & $(0, 1, 4, 3, 8, 2, 11, 9, 13, 10, 6, 12, 5, 7)$ \\
+$\Z_{18}$ & $0$ & Ruled out by Thm.~\ref{thm:mod12} ($18 \equiv 6 \pmod{12}$) \\
+$\Z_2 \times \Z_3 \times \Z_3$ & $\ge 1$ & $(0, 1, 3, 2, 6, 11, 5, 15, 10, 8, 14, 13, 16, 7, 17, 4, 12, 9)$ \\
+$\Z_{22}$ & $\ge 1$ & $(0, 1, 3, 2, 6, 13, 7, 10, 5, 16, 8, 17, 14, 4, 9, 19, 15, 21, 12, 20, 18, 11)$ \\
+$\Z_{26}$ & $\ge 1$ & $(0, 1, 3, 2, 5, 9, 6, 14, 10, 19, 4, 17, 8, 20, 15, 7, 12, 22, 16, 23, 21, 11, 25, 18, 24, 13)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4.37.1 Formalization and Rust Independent Verification}
+\begin{itemize}
+  \item \textbf{Pure-kernel Lean~4.37.1 (\texttt{lean/AbTerrace/}):} Five modular files (\texttt{Defs.lean}, \texttt{Structure.lean}, \texttt{QuotientObstruction.lean}, \texttt{CyclicMod12.lean}, \texttt{Witnesses.lean}) plus \texttt{Verify.lean}, using \texttt{Init} only (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}). All 17 exported theorems---including \texttt{sumAll\_ne\_zero}, \texttt{sums\_nonzero}, \texttt{terrace\_quad\_hom\_identity}, \texttt{sylow2\_quotient\_obstruction}, \texttt{sylow3\_quotient\_obstruction}, \texttt{cyclic\_mod12\_obstruction}, and \texttt{order18\_group\_structure\_separation}---compile cleanly and depend only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Zero-unsafe Rust Verifier (\texttt{rust/verify\_bidistinct\_terraces.rs}):} Compiled under \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, and \texttt{-D warnings}, independently certifying all 13 exhaustive cyclic counts ($2 \le n \le 14$) without algebraic pruning, all 5 small non-cyclic abelian groups ($\le 12$), all 6 constructive witnesses, and $6/6$ live fault-injection negative tamper rejections (including evaluating the $\Z_2 \times \Z_3 \times \Z_3$ witness under $\Z_{18}$ arithmetic).
+\end{itemize}
+
+\section{Open Conjectures}
+
+Our obstructions and computational witnesses suggest that Theorems~\ref{thm:universal} and~\ref{thm:mod12} are not merely necessary, but complete:
+
+\begin{conjecture}[Cyclic Sufficiency]\label{conj:cyclic}
+For every integer $n \ge 2$ with $n \equiv 2 \text{ or } 10 \pmod{12}$, the cyclic group $\Z_n$ admits a bi-distinct directed terrace.
+\end{conjecture}
+
+\begin{conjecture}[Complete Abelian Classification]\label{conj:abelian}
+A finite abelian group $G$ of order $n \ge 2$ admits a bi-distinct directed terrace if and only if its Sylow $2$-subgroup is isomorphic to $\Z_2$ and its Sylow $3$-subgroup is not a non-trivial cyclic group.
+\end{conjecture}
+
+\begin{thebibliography}{9}
+
+\bibitem{Gordon1961}
+B.~Gordon, \emph{Sequences in groups with distinct partial products}, Pacific Journal of Mathematics \textbf{11} (1961), no.~4, 1309--1313. \href{https://doi.org/10.2140/pjm.1961.11.1309}{doi:10.2140/pjm.1961.11.1309}.
+
+\bibitem{Ollis2025}
+M.~A.~Ollis, \emph{Sequenceable Groups and Related Topics}, The Electronic Journal of Combinatorics \textbf{32}(1) (2025), \#DS10v3 (updated February 14, 2025). \href{https://doi.org/10.37236/30}{doi:10.37236/30}.
+
+\bibitem{Gallian2026}
+J.~A.~Gallian, \emph{A Dynamic Survey of Graph Labeling}, The Electronic Journal of Combinatorics (2026), \#DS6 (Twenty-ninth edition, November 6, 2026).
+
+\bibitem{JavaheriDeWolf2024}
+M.~Javaheri and L.~de~Wolf, \emph{Harmonious sequences in groups with a unique involution}, arXiv:2408.16207 [math.GR], August 29, 2024. \href{https://doi.org/10.48550/arXiv.2408.16207}{doi:10.48550/arXiv.2408.16207}.
+
+\end{thebibliography}
+
+\end{document}

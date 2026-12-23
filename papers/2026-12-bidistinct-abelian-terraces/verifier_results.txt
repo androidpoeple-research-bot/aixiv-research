@@ -1,0 +1,41 @@
+=== Bi-Distinct Directed Terraces: Exact Zero-Float Verifier ===
+
+[1] Exhaustive normalized (a_0 = 0) counts in Z_n (2 <= n <= 14):
+  Z_2  : count = 1    (expected 1   ) [OK]
+  Z_3  : count = 0    (expected 0   ) [OK]
+  Z_4  : count = 0    (expected 0   ) [OK]
+  Z_5  : count = 0    (expected 0   ) [OK]
+  Z_6  : count = 0    (expected 0   ) [OK]
+  Z_7  : count = 0    (expected 0   ) [OK]
+  Z_8  : count = 0    (expected 0   ) [OK]
+  Z_9  : count = 0    (expected 0   ) [OK]
+  Z_10 : count = 8    (expected 8   ) [OK]
+  Z_11 : count = 0    (expected 0   ) [OK]
+  Z_12 : count = 0    (expected 0   ) [OK]
+  Z_13 : count = 0    (expected 0   ) [OK]
+  Z_14 : count = 60   (expected 60  ) [OK]
+
+[2] Exhaustive non-existence on non-cyclic abelian groups of order <= 12:
+  Z_2 x Z_2          (order 4 ) : count = 0 [OK]
+  Z_2 x Z_2 x Z_2    (order 8 ) : count = 0 [OK]
+  Z_2 x Z_4          (order 8 ) : count = 0 [OK]
+  Z_3 x Z_3          (order 9 ) : count = 0 [OK]
+  Z_2 x Z_2 x Z_3    (order 12) : count = 0 [OK]
+
+[3] Explicit witness verification (including Theorem 1(a) endpoint & zero-missing-sum law):
+  Z_2              (order 2 ) : VALID, a_last = sum(G) = 1 [OK]
+  Z_10             (order 10) : VALID, a_last = sum(G) = 5 [OK]
+  Z_14             (order 14) : VALID, a_last = sum(G) = 7 [OK]
+  Z_22             (order 22) : VALID, a_last = sum(G) = 11 [OK]
+  Z_26             (order 26) : VALID, a_last = sum(G) = 13 [OK]
+  Z_2 x Z_3 x Z_3  (order 18) : VALID, a_last = sum(G) = 9 [OK]
+
+[4] Live fault-injection negative tamper tests (6/6):
+  Tamper 1 (duplicate vertex in Z_10)              -> rejected (Err(DuplicateVertex(4))) [PASS]
+  Tamper 2 (swap entries in Z_14)                  -> rejected (Err(DuplicateSum(5))) [PASS]
+  Tamper 3 (swap entries in Z_22)                  -> rejected (Err(DuplicateSum(4))) [PASS]
+  Tamper 4 (Z_2xZ_3^2 witness evaluated in Z_18)   -> rejected (Err(DuplicateSum(4))) [PASS]
+  Tamper 5 (swap entries in Z_2 x Z_3 x Z_3)       -> rejected (Err(DuplicateSum(4))) [PASS]
+  Tamper 6 (+1 shift of Z_26: valid unnorm, fails a_0=0) -> rejected (Err(NotNormalizedZero)) [PASS]
+
+ALL CHECKS PASSED (13/13 cyclic counts, 5/5 small non-cyclic, 6/6 witnesses, 6/6 live tampers).
