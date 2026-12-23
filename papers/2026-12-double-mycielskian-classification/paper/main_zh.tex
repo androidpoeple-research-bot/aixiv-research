@@ -1,0 +1,170 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\godd}{g_{\mathrm{odd}}}
+
+\title{\textbf{奇圈二重广义 Mycielski 图的 $1$-单色边-$2$-可着色性完全分类}}
+
+\author{
+  苏铭楷（MingKai Su）\\
+  \small 独立研究者\\
+  \small \texttt{ORCID: 0009-0008-0381-8065}
+}
+\date{2026 年 12 月 24 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $G$ 为奇围长 $\godd(G) = 2\ell + 1$ 的有限简单图。若存在顶点 $2$-着色 $\chi : V(G) \to \{0,1\}$，使得 $G$ 中每一条最短奇圈（在本文强形式化中，每一条长为 $\godd(G)$ 的闭游走）都恰含 $1$ 条单色边，则称 $G$ 是\emph{$1$-单色边-$2$-可着色的}（$1$-mono-$2$-colorable）。此类图必然在 Alm\'asi 与 Simonyi（2025）意义下是好图（good）。已有工作证明了所有单步广义 Mycielski 图 $M_r(C_{2k+1})$（$r,k \ge 1$）均为 $1$-单色边-$2$-可着色的，并刻画了非临界步的次围长与超围长约化，但二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 在等层数次围长区域（$r_1 = r_2 < k$）与临界边界（$r_2 = k \le r_1$）上尚未解决。
+
+本文彻底解决整个三参数族 $(r_1, r_2, k) \in \mathbb{Z}_{\ge 1}^3$：
+\begin{enumerate}
+  \item \textbf{万有次围长二重 Mycielski 定理（定理~\ref{thm:zh-subgirth}）：}对任意 $r \ge 1$ 及任意满足 $E(H) \neq \emptyset$ 且 $\godd(H) > 2r + 1$ 的有限简单图 $H$（特别地，所有非空二分图及 $k > r$ 的奇圈 $C_{2k+1}$），$M_r(M_r(H))$ 的奇围长为 $2r + 1$，且由显式高度奇偶着色 $\chi(v, a, b) = \max(a, b) \bmod 2$，$\chi(\omega_1, b) = \chi(\omega_2) = r \bmod 2$ 给出 $1$-单色边-$2$-着色。该结论在迭代深度 $t = 2$ 处严格尖锐，因为 $M_r^{(3)}(K_2) \cong M_r(M_r(C_{2r+1}))$ 对一切 $r \ge 1$ 均不可 $1$-单色边-$2$-着色。
+  \item \textbf{临界边界精确阈值定理（定理~\ref{thm:zh-threshold}）：}对一切 $r \ge 1$ 与 $r_1 \ge r$，$M_r(M_{r_1}(C_{2r+1}))$ 的奇围长为 $2r + 1$，且它是 $1$-单色边-$2$-可着色的\textbf{当且仅当} $r_1 \ge 2r$。充分性由支集为 $a + b \le r_1 - 1$、$b \le v \le 2r - 2 - b$、$v \equiv b \pmod 2$ 的显式二维阶梯楔形着色构造；必要性（$r \le r_1 \le 2r - 1$）通过双腿顶点强迫引理与显式 I 型峰值 $(2r+1)$-闭游走给出矛盾。
+  \item \textbf{完全分类（推论~\ref{cor:zh-classification}）：}对一切 $r_1, r_2, k \ge 1$，$M_{r_2}(M_{r_1}(C_{2k+1}))$ 在其奇围长 $\min(2k+1, 2r_1+1, 2r_2+1)$ 处是 $1$-单色边-$2$-可着色的\textbf{当且仅当} $\neg(r_2 = k \wedge k \le r_1 \le 2k - 1)$。
+\end{enumerate}
+本文全部定理均在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅标准内核公理）中完成形式化认证，并由零浮点、\texttt{\#![forbid(unsafe\_code)]} 的 Rust 验证器对至多 $151$ 顶点（$28{,}057$ 条 $7$-圈）的所有简单最短奇圈及 $6$ 项负向篡改测试交叉验证通过。
+\end{abstract}
+
+\section{引言}
+
+Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交替奇圈时，称奇围长有限的简单图 $G$ 为\emph{好图}（good），若 $G$ 存在边定向使每条最短奇圈均为交替圈（沿圈仅有一对相邻边同向）。文献~\cite{AlmasiSimonyi2025} 注~2 指出，$1$-单色边-$2$-可着色性（即存在顶点 $2$-着色 $\chi$ 使每条最短奇圈恰含 $1$ 条单色边）是好图的自然充分条件（将双色边由 $0$ 指向 $1$ 即得交替定向），而逆命题一般不成立~\cite{Su2026Separation}。
+
+对有限简单图 $G$ 与整数 $r \ge 1$，Stiebitz~\cite{Stiebitz1985} 引入的广义 Mycielski 图 $M_r(G)$ 的顶点集为 $(V(G) \times \{0, \dots, r-1\}) \cup \{\omega\}$，边集由底层拷贝 $(u,0)\sim(v,0)$、相邻层 $(u,b)\sim(v,b+1)$（$u \sim_G v$）以及顶点 $\omega \sim (v, r-1)$ 组成。文献~\cite{Su2026Wedge} 证明了所有单步图 $M_r(C_{2k+1})$ 均为 $1$-单色边-$2$-可着色的；文献~\cite{Su2026Separation} 建立了非临界二分性（次围长 $2r+1 < \godd(H)$ 时恒成立，超围长 $2r+1 > \godd(H)$ 时当且仅当底图 $H$ 成立）。然而，对于二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$，等层数次围长区域（$r_1 = r_2 < k$）与临界边界（$r_2 = k \le r_1$）均无法直接由单步约化解决。本文完整解决这两个区域，从而给出全体 $(r_1, r_2, k) \in \mathbb{Z}_{\ge 1}^3$ 的精确当且仅当分类。
+
+\section{预备知识与游走级形式化}
+
+设 $w : \mathbb{Z}/L\mathbb{Z} \to V(G)$ 为长为 $L$ 的闭游走，$\mathrm{mono}(\chi, w) = |\{i \in \mathbb{Z}/L\mathbb{Z} : \chi(w(i)) = \chi(w(i+1))\}|$。称 $G$ 在长度 $L$ 处 $1$-单色边-$2$-可着色，若存在 $\chi : V(G) \to \{0,1\}$ 使一切长为 $L$ 的闭游走满足 $\mathrm{mono}(\chi, w) = 1$。在 $M_r(H)$ 中定义层高 $\ell(v,b) = b$、$\ell(\omega) = r$，则每条边使 $\ell$ 改变 $\pm 1$ 或保持 $0 \to 0$。
+
+\begin{lemma}[零层边与过顶点游走结构]\label{lem:zh-apex}
+设 $w$ 为 $M_r(H)$ 中长为奇数 $L$ 的闭游走，则：（1）存在 $i_0$ 使 $\ell(w(i_0)) = \ell(w(i_0+1)) = 0$；（2）若 $w$ 在 $t_0$ 处经过顶点 $\omega$，则 $L \ge 2r + 1$；且当 $L = 2r + 1$ 时，$w$ 仅在 $t_0$ 经过 $\omega$，左腿单调降至零层，跨过唯一零层边后再单调升回 $\omega$。
+\end{lemma}
+
+\begin{lemma}[单调支集过顶点判定准则]\label{lem:zh-monotone}
+设 $f : V(M_r(H)) \to \{0,1\}$ 满足 $f(\omega) = 0$、跨层向下单调性（$u \sim_H v$ 且 $f(v, b+1) = 1 \implies f(u, b) = 1$）与零层独立性（$u \sim_H v \implies \neg(f(u,0)=1 \wedge f(v,0)=1)$）。令 $\chi(x) = f(x) \oplus ((r - \ell(x)) \bmod 2)$，则一切经过 $\omega$ 的长为 $2r+1$ 的闭游走均满足 $\mathrm{mono}(\chi, w) = 1$。
+\end{lemma}
+\begin{proof}
+由引理~\ref{lem:zh-apex}，游走分为左腿 $L_j$（$L_r = 0$）、底边 $(L_0, R_0)$ 与右腿 $R_j$（$R_r = 0$）。向下单调性保证 $L, R$ 单调不增，故左、右腿跃迁数分别为 $L_0, R_0 \in \{0,1\}$。因此 $\mathrm{mono}(\chi, w) = L_0 + \mathbf{1}[L_0 = R_0] + R_0$。由零层独立性 $(L_0, R_0) \neq (1,1)$，其余三种情形之和恒等于 $1$。
+\end{proof}
+
+\section{定理 1：万有次围长二重 Mycielski 定理}
+
+将 $M_{r_2}(M_{r_1}(H))$ 的顶点记为 $(v, a, b)$（内层 $a$、外层 $b$）、$(\omega_1, b)$ 及外顶点 $\omega_2$。
+
+\begin{theorem}[万有次围长二重 Mycielski 定理]\label{thm:zh-subgirth}
+对任意 $r \ge 1$ 及任意非空边有限简单图 $H$，若 $\godd(H) > 2r + 1$，则 $M_r(M_r(H))$ 的奇围长为 $2r + 1$，且由高度奇偶着色
+\[
+  \chi(v, a, b) = \max(a, b) \bmod 2, \qquad \chi(\omega_1, b) = \chi(\omega_2) = r \bmod 2
+\]
+实现 $1$-单色边-$2$-着色。
+\end{theorem}
+\begin{proof}
+设 $w$ 为 $M_r(M_r(H))$ 中任一长为 $2r + 1$ 的闭游走。若 $w$ 避开外顶点 $\omega_2$，则其内层投影 $w_1$ 为 $M_r(H)$ 中的 $(2r+1)$-闭游走；由 $\godd(H) > 2r + 1$，$w_1$ 必经过内顶点 $\omega_1$。于是由引理~\ref{lem:zh-apex}，内层高 $a$ 呈严格 V 形 $r \to 0 \to 0 \to r$。沿每条腿 $a(j) = j$（$j=0,\dots,r$）追踪外层高 $b(j)$ 与 $a(j)$ 的差值：因 $b(r) < r$ 且每步 $b(j) - j$ 改变 $0$ 或 $-2$，当且仅当 $b(0)$ 为奇数时，差值会在穿越 $0$ 前恰经一次 $(b(j)=j+1, b(j+1)=j)$，从而使 $\max(a,b)$ 保持不变贡献 $1$ 条单色边；若 $b(0)$ 为偶数（含 $0$），该腿贡献 $0$ 条单色边。因此整条游走的单色边总数为
+\[
+  \mathrm{mono}(\chi, w) = (b_{\mathrm{L}} \bmod 2) + \mathbf{1}[b_{\mathrm{L}} = 0 \wedge b_{\mathrm{R}} = 0] + (b_{\mathrm{R}} \bmod 2) = 1.
+\]
+若 $w$ 经过外顶点 $\omega_2$，由内外层坐标对称性，交换 $a$ 与 $b$ 的角色即得 $\mathrm{mono}(\chi, w) = (a_{\mathrm{L}} \bmod 2) + \mathbf{1}[a_{\mathrm{L}} = 0 \wedge a_{\mathrm{R}} = 0] + (a_{\mathrm{R}} \bmod 2) = 1$。
+\end{proof}
+
+\section{定理 2：临界边界精确阈值定理}
+
+\begin{theorem}[临界边界精确阈值]\label{thm:zh-threshold}
+对一切 $r \ge 1$ 与 $r_1 \ge r$，$M_r(M_{r_1}(C_{2r+1}))$ 的奇围长为 $2r + 1$，且它是 $1$-单色边-$2$-可着色的当且仅当 $r_1 \ge 2r$。
+\end{theorem}
+
+\begin{proof}[充分性（$r_1 \ge 2r$）]
+定义二维阶梯楔形支集函数 $f(v, a, b) = \mathbf{1}[a + b \le r_1 - 1 \wedge b \le v \le 2r - 2 - b \wedge (v - b) \equiv 0 \pmod 2]$，$f(\omega_1, b) = f(\omega_2) = 0$，以及着色 $\chi_{r,r_1}(x) = f(x) \oplus ((r - \ell_{\mathrm{out}}(x)) \bmod 2)$。
+\begin{itemize}
+  \item \textbf{II 型游走（经过 $\omega_2$）：}直接验证 $f$ 满足引理~\ref{lem:zh-monotone} 的全部三条性质：当 $f(y, b+1) = 1$ 时 $a_y \le r_1 - 2$，故邻居 $x$ 不可能为 $\omega_1$，且 $a_x + b \le a_y + b + 1 \le r_1 - 1$，同时 $1 \le v_y \le 2r - 3$ 避免奇圈回绕，从而 $f(x, b) = 1$；零层独立性亦由 $v_x$ 偶数且 $\le 2r - 2$ 直接成立。
+  \item \textbf{I 型游走（避开 $\omega_2$）：}其内层投影 $w_1$ 为 $M_{r_1}(C_{2r+1})$ 中的 $(2r+1)$-闭游走。由引理~\ref{lem:zh-apex}，$w_1$ 必经过内层 $0$；因圆周距离不超过 $r$，处处有 $a(i) \le r < 2r \le r_1$，故 $w_1$ 必避开 $\omega_1$。又因 $b(i) \le r - 1$，处处满足 $a(i) + b(i) \le 2r - 1 \le r_1 - 1$。因此 $\chi_{r,r_1}$ 在 $w$ 的每个顶点上与单步楔形着色 $\chi^{\mathrm{single}}_r(v(i), b(i))$ 完全重合，由单步非顶点楔形定理即得 $\mathrm{mono}(\chi_{r,r_1}, w) = 1$。
+\end{itemize}
+\end{proof}
+
+\begin{proof}[必要性（$r \le r_1 \le 2r - 1$）]
+反设存在 $1$-单色边-$2$-着色 $\chi$。
+\begin{itemize}
+  \item 当 $r = r_1 = 1$ 时，$\{((0,0),0), ((1,0),0), ((2,0),0), (\omega_1,0), \omega_2\}$ 导出 $K_5$，由抽屉原理必含单色三角形（$\mathrm{mono} = 3 \neq 1$），矛盾。
+  \item 当 $r \ge 2$ 时，不妨设 $\chi(\omega_2) = 0$，令 $f(x) = \chi(x) \oplus ((r - \ell_{\mathrm{out}}(x)) \bmod 2)$。由经过 $\omega_2$ 的双腿游走可得两条强迫性质：（a）零层支集 $S = \{x : f(x,0)=1\}$ 是 $H = M_{r_1}(C_{2r+1})$ 的独立集；（b）若 $H$ 中路 $x_0, \dots, x_{r-1}$ 满足 $f(x_0, 0) = 0$ 且 $x_0$ 有邻居 $y_0$，则配以弹跳右腿 $y_0, x_0, y_0, \dots$ 必强迫 $f(x_j, j) = 0$ 对所有 $0 \le j \le r - 1$ 成立。
+  \item 限制到底圈 $C_0$ 得唯一单色边 $(v(2r-1), v(2r))$，由（a）两端均有 $f = 0$。对任意满足 $0 \le a_{\mathrm{peak}} \le r$ 且 $a_{\mathrm{peak}} < r_1$ 的整数 $a_{\mathrm{peak}}$，构造显式 I 型峰值游走 $W_{\mathrm{peak}}(t) = (v(t), A(t), B(t))$：外层 $B(t)$ 从 $0$ 升至 $B(r-1)=r-1$ 再降至 $B(2r-2)=0$ 并经 $B(2r-1)=B(2r)=0$；内层 $A(t)$ 相应升至 $A(r-1) = a_{\mathrm{peak}}$ 再回落至 $0$。因边 $2r-1 \to 2r$ 已单色，其余 $2r$ 条边均须异色，从而先推得 $f(W_{\mathrm{peak}}(0)) = 1$，再沿升段归纳强迫 $f(v(r-1), a_{\mathrm{peak}}, r-1) = 1$。
+  \item 最后按 $f(\omega_1, 0)$ 分两种情形：若 $f(\omega_1, 0) = 0$，取从 $\omega_1$ 下降 $r-1$ 步到 $(v(r-1), r_1 - r + 1)$ 的路，由（b）得 $f = 0$，与 $a^* = r_1 - r + 1 \in [1, \min(r, r_1-1)]$ 处的峰值强迫矛盾；若 $f(\omega_1, 0) = 1$，由（a）得 $f((v(0), r_1-1), 0) = 0$，再下降 $r-1$ 步至 $(v(r-1), r_1 - r)$ 由（b）得 $f = 0$，与 $a^{**} = r_1 - r \in [0, r-1]$ 处的峰值强迫矛盾。
+\end{itemize}
+\end{proof}
+
+\section{推论 3：全参数完全分类与机检验证}
+
+\begin{corollary}[全参数完全分类]\label{cor:zh-classification}
+对一切 $r_1, r_2, k \ge 1$，$M_{r_2}(M_{r_1}(C_{2k+1}))$ 在其奇围长 $\min(2k+1, 2r_1+1, 2r_2+1)$ 处是 $1$-单色边-$2$-可着色的当且仅当 $\neg(r_2 = k \wedge k \le r_1 \le 2k - 1)$。
+\end{corollary}
+\begin{proof}
+按 $r_2$ 与 $\min(r_1, k)$ 的大小关系分为四类：$r_2 > \min(r_1,k)$ 归约至单步楔形定理；$r_2 < \min(r_1,k)$ 由次围长层奇偶定理成立；$r_2 = r_1 < k$ 由定理~\ref{thm:zh-subgirth} 成立；$r_2 = k \le r_1$ 由定理~\ref{thm:zh-threshold} 给出精确阈值 $r_1 \ge 2k$。
+\end{proof}
+
+全部定理已在纯内核 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零警告、仅标准内核公理 \texttt{[propext, Classical.choice, Quot.sound]}）中机检通过，并经零浮点、无 \texttt{unsafe} 的 Rust 验证器独立交叉核验（表~\ref{tab:zh-rust}）。
+
+\begin{table}[h]
+\centering
+\caption{独立零浮点 Rust 验证摘要（正例均 $0$ 错圈；临界以下穷举回溯均为 \texttt{false}；$6/6$ 负向篡改测试均被捕获）。}
+\label{tab:zh-rust}
+\begin{tabular}{lrr}
+\toprule
+图实例 & 顶点数 $|V|$ & 验证结果 \\
+\midrule
+$M_r(M_r(K_2))$（$r=1..4$），$M_2(M_2(C_7))$ & $4$--$37$ & $4, 31, 169, 823, 735$ 圈，均 $0$ 错 \\
+$M_1(M_{2,3}(C_3))$，$M_2(M_{4,5}(C_5))$，$M_3(M_{6,7}(C_7))$ & $8$--$151$ & 至多 $28{,}057$ 条 $7$-圈，均 $0$ 错 \\
+$M_1(M_1(C_3))$，$M_2(M_{2,3}(C_5))$，$M_3(M_{3,4,5}(C_7))$ & $5$--$109$ & 穷举回溯：\texttt{false}（$0$ 合法着色） \\
+$6$ 项负向篡改测试 & $11$--$109$ & $6/6$ 捕获（$3$--$82$ 条错圈） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{开放问题}
+
+由推论~\ref{cor:zh-classification} 自然引出两项后续问题：（1）已知 $M_2(M_2(C_5))$ 非好图而 $M_2(M_3(C_5))$ 已是好图但非 $1$-单色边-$2$-可着色~\cite{Su2026Separation}，对一般 $r \ge 2$，$M_r(M_{r_1}(C_{2r+1}))$ 成为好图的精确阈值 $r_1^{\mathrm{good}}(r) \in [r+1, 2r]$ 是多少？（2）对 $t \ge 3$ 重迭代广义 Mycielski 图 $M_{r_t}(\cdots M_{r_1}(C_{2k+1})\cdots)$，二维阶梯障碍如何推广至高维元组 $(r_1, \dots, r_{t-1})$？
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+G.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles in Kneser-like graphs},
+arXiv:2508.18487v1, 2025.
+\url{https://arxiv.org/abs/2508.18487}
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitationsschrift, Technische Hochschule Ilmenau, 1985.
+
+\bibitem{Su2026Wedge}
+M.~Su,
+\emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
+aiXiv:2612.09079, December 2026.
+\url{https://aixiv.online/abs/2612.09079}
+
+\bibitem{Su2026Separation}
+M.~Su,
+\emph{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability},
+aiXiv:2612.09082, December 2026.
+\url{https://aixiv.online/abs/2612.09082}
+
+\end{thebibliography}
+
+\end{document}
