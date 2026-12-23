@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\title{\textbf{半双工通信愚弄集的障碍定理：Horn 闭包坍塌、深度 3 非自适应精确上限与张量幂对偶壁垒}}
+\author{苏铭楷（MingKai Su）\\ \small Qedium Research}
+\date{2026 年 12 月 23 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Dektiarev（\texttt{arXiv:2612.14026v1}，2026 年 12 月）近期首次建立了对抗性半双工通信复杂度 $D^{\mathrm{hd}}_a(f)$ 与经典 $1$-愚弄集下界之间的线性分离：任何拥有 $1$-愚弄集 $F$ 的全布尔函数 $f$ 均满足 $|F| \le (29/12)^{D^{\mathrm{hd}}_a(f)}$，而其构造的 $5 \times 5$ 两轮 Phase-1 AND 小器件 $f_0$ 达到底数 $\sqrt{5} \approx 2.2361$；最优底数 $c \in [\sqrt{5}, 29/12]$ 仍为开放问题（开放问题~2）。此外，Dektiarev 构造了 12 个两两可分离的 3 轮非静默结果三元组（命题~3），证明仅靠两两可分离框架无法突破 $12^{1/3} \approx 2.2894$。
+
+本文针对推进开放问题~2 的两条自然路径建立了具体的结构障碍：
+（1）\textbf{对抗不变性 Horn 闭包障碍}：对任意深度 $d \ge 1$，对抗信道下的函数全定义性强制要求每个非自适应 Phase-1 AND 小器件满足单调 Horn 闭包；在 Dektiarev 命题~3 的 12 个三元组上，尽管全部 $66/66$ 个无序对均两两可分离（且全部 $48/132$ 个有向交叉一致对均含静默轮），Horn 闭包仍导致全部 $66/66$ 个无序对完全坍塌，穷举全部 $2^{12}-1 = 4095$ 个非空子集证明最大 Horn 合法子集规模为~$4$（恰有 $51$ 个，$0$ 个规模 $\ge 5$）。
+（2）\textbf{深度 3 非自适应无静默对角精确上限}：在全部 $512 = 8^3$ 个非静默 3 轮结果三元组上，两两 Horn 合法图 $H_3^{\mathrm{pair}}$ 有 $88{,}480$ 条边且精确团数 $\omega(H_3^{\mathrm{pair}}) = 12$，但在完整单调 Horn 闭包下，不存在规模 $k \ge 11$ 的非自适应无静默对角 3 轮 Phase-1 AND 小器件；精确上限为 $k_{\max}^{\mathrm{na}}(3) = 10$（由乘积小器件 $f_0 \wedge \mathrm{EQ}_1$ 达到），严格低于 $\lfloor (29/12)^3 \rfloor = 14$、Dektiarev 无静默命题~1 界 $\lfloor (7/3)^3 \rfloor = 12$ 以及 $\lfloor \sqrt{5}^3 \rfloor = 11$。
+（3）\textbf{形式化张量幂整数对偶壁垒}：我们在纯核 Lean~4 中形式化了 Dektiarev 命题~2 的精确整数对偶证书（$S = 1392$，$H = 58$，$29 \cdot 1392 = 12 \cdot 58^2$），并证明其任意 $d \ge 1$ 阶 Kronecker 张量幂对偶在强乘积图 $G_1^{\boxtimes d}$ 所有可混淆对上精确抵消且比值恒为 $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$（$d=2$ 时显式验证 $S^{(2)} = 1{,}937{,}664$，$H^{(2)} = 3364$，$1392^2/58^4 = 144/841$），从内核层面认证强乘积张量提升 $G_1^{\boxtimes d}$ 无法突破底数 $29/12$。
+
+全部 17 条导出核心定理均在纯核 Lean~4.37.1（仅依赖 \texttt{Init}，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成机器验证；深度 3 穷举团搜索与 Horn 分支定界（$85{,}267{,}610$ 与 $97{,}189{,}943$ 个 Tomita 节点）以及命题~3 子集穷举由独立 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器复核，并通过 $6/6$ 项负向篡改测试。
+\end{abstract}
+
+\section{引言}
+
+在 Yao 的两方通信复杂度模型~\cite{Yao1979,KushilevitzNisan1997} 中，确定性复杂度 $D(f)$ 满足 $D(f) \ge \log_2 |F|$，其中 $F$ 为任意单色愚弄集。在 Hoover、Impagliazzo、Mihajlin 与 Smal~\cite{Hoover2018} 提出的\emph{对抗性半双工通信模型}（后续研究见~\cite{Dementiev2021,VereshchaginDektiarev2025,Kuptsov2026a,Kuptsov2026b,Dektiarev2026a}）中，每轮 Alice 与 Bob 独立选择发送比特（$s_0, s_1$）或接收（$r$）：一方发一方收时正常传输；双方同发时消息丢失（消耗轮）；双方同收时进入\emph{静默轮}，由对抗者向双方分别注入任意比特。协议必须对\emph{所有}对抗者比特选择均正确输出 $f(x, y)$。
+
+Dektiarev~\cite{Dektiarev2026b} 近期首次证明 $D^{\mathrm{hd}}_a(f)$ 可以线性小于经典 $1$-愚弄集下界 $\log_2 |F|$：
+\begin{itemize}
+\item \textbf{底数下界}（\cite{Dektiarev2026b} 定理~1）：基于 $5 \times 5$ 两轮非自适应 Phase-1 AND 小器件 $f_0$，$n$ 重合取 $g_n = f_0^{\wedge n}$ 满足 $2n+1 \le D^{\mathrm{hd}}_a(g_n) \le 2n+2$ 且有规模 $5^n$ 的 $1$-愚弄集，对应底数 $\sqrt{5} \approx 2.2361$ 与渐近比值 $2/\log_2 5 < 0.8614$。
+\item \textbf{底数上界}（\cite{Dektiarev2026b} 定理~2）：利用单轮可混淆图 $G_1$ 在 $\mathbb{R}^8$ 中的 12 向量正交表示（引理~5，$\gamma = \sqrt{3/29}$），任意全布尔函数均满足 $|F| \le (29/12)^{D^{\mathrm{hd}}_a(f)}$（$29/12 \approx 2.4167$）；若 $F$ 上无静默轮，命题~1 进一步将底数收紧至 $7/3 \approx 2.3333$。
+\item \textbf{双侧壁垒}：命题~2 给出精确整数对偶证书证明 $\gamma = \sqrt{3/29}$ 对单轮正交表示最优；命题~3 给出 12 个两两可分离的 3 轮非静默结果三元组，证明仅凭推论~2 与引理~4 无法突破 $12^{1/3} \approx 2.2894$。
+\end{itemize}
+\cite{Dektiarev2026b} 的开放问题~2 询问满足 $|F| \le c^{D^{\mathrm{hd}}_a(f)}$ 的最小常数 $c \in [\sqrt{5}, 29/12]$。
+
+\paragraph{主要贡献与严格适用边界。}
+本文并未改变区间 $[\sqrt{5}, 29/12]$ 本身，而是对推进开放问题~2 的两条自然路径给出精确结构障碍：（1）对所有深度 $d \ge 1$ 建立非自适应 Phase-1 AND 小器件的对抗不变性 Horn 闭包障碍，并证明 Dektiarev 命题~3 在 Horn 闭包下 $66/66$ 完全坍塌、最大合法子集规模为 $4$（定理~\ref{thm:horn}）；（2）在全部 $512 = 8^3$ 个非静默 3 轮三元组上精确求解非自适应无静默对角深度 3 上限 $k_{\max}^{\mathrm{na}}(3) = 10 < 12 = \omega(H_3^{\mathrm{pair}})$，且 $k=10$ 由乘积小器件 $f_0 \wedge \mathrm{EQ}_1$（$5 \times 2$）实现（定理~\ref{thm:depth3}）；（3）纯核形式化 Dektiarev 命题~2 整数对偶及其任意 $d \ge 1$ 阶 Kronecker 张量幂壁垒，认证强乘积 $G_1^{\boxtimes d}$ 锁定于底数 $29/12$（定理~\ref{thm:dual}）。
+
+定理~\ref{thm:horn} 与定理~\ref{thm:depth3} 严格适用于全布尔函数的\emph{非自适应、无静默对角 Phase-1 AND 小器件}，不排除自适应半双工决策树、含静默对角协议或非 AND 第二阶段组合器；定理~\ref{thm:dual} 严格适用于强乘积 $G_1^{\boxtimes d}$ 的正交表示，不排除协议感知或自适应 SDP 上界。
+
+\section{模型与单调 Horn 闭包}
+
+沿用~\cite{Dektiarev2026b} 记号，设局部事件集 $E = \{s_0, s_1, r_0, r_1\}$，单轮动作集 $A = \{\mathrm{send}_0, \mathrm{send}_1, \mathrm{recv}\}$。12 个一致联合符号 $\Sigma$ 包含 8 个非静默\emph{结果} $O = \{s_{00}, s_{01}, s_{10}, s_{11}, \mathrm{SR}_0, \mathrm{SR}_1, \mathrm{RS}_0, \mathrm{RS}_1\}$ 与 4 个\emph{静默符号} $\mathrm{sil}_{uv} = (r_u, r_v)$（$u,v \in \{0,1\}$）。两个不同符号\emph{可混淆}当且仅当它们同属模式 $SS = \{s_0, s_1\}^2$ 或某个模式 $D_{uv} = \{s_v, r_u\} \times \{s_u, r_v\}$。在 $\binom{12}{2} = 66$ 个无序对中，恰有 $30$ 对可混淆、$36$ 对可分离（\texttt{model\_confusable\_count}、\texttt{model\_separated\_count}）。
+
+对单轮动作 $a, b \in A$，令 $\mathrm{Runs}_1(a,b) \subseteq \Sigma$ 表示对抗一致符号集：当 $(a,b) \neq (\mathrm{recv}, \mathrm{recv})$ 时为单元素集；当 $a = b = \mathrm{recv}$ 时为 $\{\mathrm{sil}_{00}, \mathrm{sil}_{01}, \mathrm{sil}_{10}, \mathrm{sil}_{11}\}$。对非自适应 $d$ 轮动作序列 $a_i, b_j \in A^d$，对抗一致运行集合 $\mathrm{Runs}(a_i, b_j) = \prod_{r=1}^d \mathrm{Runs}_1(a_{i,r}, b_{j,r})$ 恒为笛卡尔积 $U(a_i, b_j) \times V(a_i, b_j) \subseteq E^d \times E^d$。
+
+\begin{definition}[非自适应 Phase-1 AND 小器件]
+规模为 $k$ 的全布尔 $d$ 轮非自适应 Phase-1 AND 小器件由动作序列 $a_i, b_i \in A^d$、对角视角 $(u_i^*, v_i^*) \in \mathrm{Runs}(a_i, b_i)$、局部布尔判定规则 $\alpha_i, \beta_i : E^d \to \{0,1\}$ 及全布尔函数 $f : [k] \times [k] \to \{0,1\}$ 组成，满足：（1）$\forall i, f(i,i)=1$；（2）$\forall i, j$ 及所有 $(u,v) \in \mathrm{Runs}(a_i, b_j)$，$\alpha_i(u) \wedge \beta_j(v) = f(i,j)$；（3）$\forall i \neq j$，$f(i,j)=0$ 或 $f(j,i)=0$。若对角符号均属于 $O$，则称其\emph{无静默对角}。
+\end{definition}
+
+\begin{definition}[对抗不变性单调 Horn 闭包]
+由 $(a_i, b_i, u_i^*, v_i^*)_{i=1}^k$ 诱导的最小不动点 $(\mathsf{ForcedA}_i, \mathsf{ForcedB}_j, \mathsf{ForcedPair})$ 按下述规则生成：（初值）$u_i^* \in \mathsf{ForcedA}_i$，$v_j^* \in \mathsf{ForcedB}_j$；（触发）若存在 $(u,v) \in \mathrm{Runs}(a_i, b_j)$ 使 $u \in \mathsf{ForcedA}_i$ 且 $v \in \mathsf{ForcedB}_j$，则 $(i,j) \in \mathsf{ForcedPair}$；（扩散）若 $(i,j) \in \mathsf{ForcedPair}$，则对\emph{所有} $(u',v') \in \mathrm{Runs}(a_i, b_j)$ 均有 $u' \in \mathsf{ForcedA}_i$ 且 $v' \in \mathsf{ForcedB}_j$。若不存在不同对 $i \neq j$ 同时满足 $(i,j), (j,i) \in \mathsf{ForcedPair}$，则称该族\emph{Horn 合法}。
+\end{definition}
+
+\begin{theorem}[Horn 闭包障碍与命题~3 完全坍塌]
+\label{thm:horn}
+\leavevmode
+\begin{enumerate}
+\item \textbf{一般深度健全性（$\forall d \ge 1$）：}在任意全布尔 $d$ 轮非自适应 Phase-1 AND 小器件中，$u \in \mathsf{ForcedA}_i \implies \alpha_i(u)=1$，$v \in \mathsf{ForcedB}_j \implies \beta_j(v)=1$，且 $(i,j) \in \mathsf{ForcedPair} \implies f(i,j)=1$。因此合法小器件不可能出现不同对 $i \neq j$ 双向强制。
+\item \textbf{Dektiarev 命题~3 的完全坍塌：}对~\cite{Dektiarev2026b} 命题~3 的 12 个三元组 $(\mathrm{RS}_a, \mathrm{SR}_b, s_{ab})$、$(\mathrm{SR}_b, s_{ab}, \mathrm{RS}_{1-a})$、$(s_{ab}, \mathrm{RS}_{1-a}, \mathrm{SR}_{1-b})$（$a,b \in \{0,1\}$），全部 $66/66$ 个无序对两两可分离，全部 $48/132$ 个有向交叉一致对均含静默轮；但单调 Horn 闭包导致全部 $66/66$ 个无序对双向强制（完全坍塌）。穷举全部 $2^{12}-1 = 4095$ 个非空子集证明最大 Horn 合法子集规模为 $4$，恰有 $51$ 个（规模 $\ge 5$ 者为 $0$）。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）对互递归定义作结构归纳即可，已在 Lean~4 中完整形式化为 \texttt{horn\_closure\_sound} 与 \texttt{horn\_no\_mutual\_forced}。（2）$66/66$ 两两分离与可执行闭包 \texttt{hornClosure3} 的 $66/66$ Horn 坍塌已由 Lean~4 内核直接归约证明（\texttt{prop3\_all\_66\_separated}、\texttt{prop3\_horn\_collapse\_66}）；$48/132$ 静默交叉统计与全部 $4095$ 子集穷举由独立零浮点 Rust 验证器认证。
+\end{proof}
+
+\section{深度 3 非自适应无静默对角精确上限}
+
+\begin{theorem}[深度 3 非自适应精确上限]
+\label{thm:depth3}
+设 $H_3^{\mathrm{pair}}$ 为定义在全部 $512 = 8^3$ 个非静默 3 轮结果三元组上的两两 Horn 合法图。则：
+\begin{enumerate}
+\item $H_3^{\mathrm{pair}}$ 恰有 $88{,}480$ 条边，且其精确团数为 $\omega(H_3^{\mathrm{pair}}) = 12$。
+\item 在完整单调 Horn 闭包下，非自适应无静默对角 3 轮 Phase-1 AND 小器件的最大规模精确为 $k_{\max}^{\mathrm{na}}(3) = 10$：不存在任何规模 $k \ge 11$ 的 Horn 合法子集，而 $k=10$ 由乘积小器件 $f_0 \wedge \mathrm{EQ}_1$ 显式实现。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ 取 Dektiarev 的 $f_0$ 五条两轮对角结果——$(\mathrm{SR}_0, s_{01})$、$(s_{01}, \mathrm{SR}_1)$、$(\mathrm{SR}_1, s_{11})$、$(s_{11}, \mathrm{SR}_0)$ 与 $(\mathrm{RS}_0, \mathrm{RS}_0)$——并与第 3 轮的 $\{\mathrm{SR}_0, \mathrm{SR}_1\}$ 作笛卡尔乘积，其 Horn 合法性与完整全布尔 \texttt{Phase1Gadget 3 10} 规范已在 Lean~4 中直接证明（\texttt{witness10\_horn\_valid}、\texttt{witness10\_exists}；无静默对角性质由所用 5 个非静默基符号直接可见）。
+
+上界方面，由于单调 Horn 闭包具有遗传性（向集合添加三元组只会单调扩大 $\mathsf{ForcedA}$、$\mathsf{ForcedB}$ 与 $\mathsf{ForcedPair}$），任意 Horn 合法集合 $S$ 的所有子集 $T \subseteq S$ 均必为 Horn 合法；因此任意规模 $k$ 的 Horn 合法集必为 $H_3^{\mathrm{pair}}$ 中的 $k$-团，且搜索路径上的每个前缀必为 Horn 合法。此外，若候选集 $C$ 在 $H_3^{\mathrm{pair}}$ 中有 $c$-正常着色，则其中任何团的规模不超过 $c$，故 $|\mathrm{cur}| + c \le |\mathrm{best}|$ 剪枝严格保真。利用预计算的 $27 \times 27$ 笛卡尔积 64 位视角掩码，在零 unsafe、零浮点 Rust 中执行 Tomita 贪心着色分支定界：无全局 Horn 剪枝时遍历 $85{,}267{,}610$ 个节点证明 $\omega(H_3^{\mathrm{pair}}) = 12$；启用全局 Horn 剪枝（以 $k=10$ 构造初始化）遍历 $97{,}189{,}943$ 个节点，证明规模 $\ge 11$ 的合法集合数为 $0$。
+\end{proof}
+
+\begin{remark}
+精确上限 $k_{\max}^{\mathrm{na}}(3) = 10$ 严格低于深度 3 处的全部三条基准：一般上界 $\lfloor (29/12)^3 \rfloor = 14$、无静默命题~1 界 $\lfloor (7/3)^3 \rfloor = 12$，甚至低于突破 $f_0$ 渐近底数 $\sqrt{5}$ 所需的阈值 $\lfloor (\sqrt{5})^3 \rfloor = 11$。这说明在深度 3 处若要超越 $\sqrt{5}$，必须引入自适应分支、静默对角轮或非 AND 第二阶段组合器。
+\end{remark}
+
+\section{上界壁垒：形式化整数对偶与张量幂标度}
+
+Dektiarev 命题~2~\cite{Dektiarev2026b} 在 $\Sigma = \{s_{ab}, \mathrm{SR}_a, \mathrm{RS}_b, \mathrm{sil}_{uv}\}$ 上构造了五组整数系数向量：
+\begin{align*}
+v_0 &: (6, 8, 8, 1), &
+v_A &: (6(-1)^a, -8(-1)^a, 0, (-1)^v), &
+v_B &: (6(-1)^b, 0, -8(-1)^b, (-1)^u), \\
+v_{AB} &: (2(-1)^{a+b}, 0, 0, -(-1)^{u+v}), &
+v_{\mathrm{diff}} &: (0, 1, -1, 0),
+\end{align*}
+构成半正定对称整数对偶矩阵
+\[
+M(\sigma, \tau) = v_0(\sigma) v_0(\tau) + v_A(\sigma) v_A(\tau) + v_B(\sigma) v_B(\tau) + 9\,v_{AB}(\sigma) v_{AB}(\tau) + 64\,v_{\mathrm{diff}}(\sigma) v_{\mathrm{diff}}(\tau),
+\]
+其 $d$ 阶 Kronecker 张量幂记为 $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = \prod_{r=1}^d M(\sigma_r, \tau_r)$。
+
+\begin{theorem}[形式化整数对偶（Dektiarev~\cite{Dektiarev2026b} 命题~2）与 $d$ 阶张量幂壁垒]
+\label{thm:dual}
+\leavevmode
+\begin{enumerate}
+\item \textbf{单轮证书（形式化~\cite{Dektiarev2026b} 命题~2）：}对 $G_1$ 中全部 $30$ 对可混淆不同符号，均有 $M(\sigma, \tau) = 0$；对角和 $S = 1392$，加权手柄和为 $116 = 2 \cdot 58$，且 $29 \cdot 1392 = 12 \cdot 58^2 = 40{,}368$。对任意满足可分离对正交与 $\langle h, \psi(\sigma)\rangle \ge w_\sigma \gamma$（结果 $w_\sigma=2$、静默 $w_\sigma=1$）的单位向量，$v_0 > 0$ 与 $M - v_0 v_0^\top \succeq 0$ 给出
+\[
+1392 = S \ge \Bigl\|\sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\|^2 \ge \Bigl\langle h, \sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\rangle^2 \ge (58 \cdot 2\gamma)^2,
+\]
+即 $(2\gamma)^2 \le 1392/58^2 = 12/29$。
+\item \textbf{$d$ 阶强乘积壁垒（与 Lov\'asz~\cite{Lovasz1979} 一致）：}对所有 $d \ge 1$ 及强乘积图 $G_1^{\boxtimes d}$ 中任意不同可混淆元组 $(\boldsymbol{\sigma}, \boldsymbol{\tau})$，均有 $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = 0$；由 $M \succeq 0$ 得 $M^{\otimes d} - (v_0^{\otimes d})(v_0^{\otimes d})^\top \succeq 0$，且精确标度恒等式 $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ 对一切 $d \ge 1$ 成立；特别在 $d=2$ 时，$S^{(2)} = 1{,}937{,}664$，$H^{(2)} = 3364$，$841 \cdot 1{,}937{,}664 = 144 \cdot 3364^2 = 1{,}629{,}575{,}424$，即 $(2\gamma_2)^2 \le 144/841 = (12/29)^2$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+（1）由 Lean~4 内核直接验证（\texttt{prop2\_confusable\_zero}、\texttt{prop2\_diag\_sum}、\texttt{prop2\_handle\_sum}、\texttt{prop2\_exact\_ratio}），结合 Cauchy--Schwarz 不等式即得。（2）若 $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ 在 $G_1^{\boxtimes d}$ 中可混淆，则在首个相异坐标 $r$ 处有 $M(\sigma_r, \tau_r) = 0$，故乘积恒为零（\texttt{dualMList\_confusable\_zero}）；比值恒等式对 $d$ 作数学归纳即得（\texttt{dualMd\_exact\_ratio}），$d=2$ 亦单独显式验证（\texttt{dualM2\_confusable\_zero}、\texttt{dualM2\_diag\_sum}、\texttt{dualM2\_exact\_ratio}）。
+\end{proof}
+
+\begin{remark}
+与 Lov\'asz $\vartheta$ 函数在强乘积下的可乘性~\cite{Lovasz1979,Shannon1956,Knuth1994} 一致，定理~\ref{thm:dual} 为“沿 $G_1^{\boxtimes d}$ 提升单轮正交表示无法突破底数 $29/12$”提供了纯核机器证书。突破 $29/12$ 上界需要超越 $G_1^{\boxtimes d}$ 的协议感知或自适应约束。
+\end{remark}
+
+\section{形式化验证汇总与显式信任边界}
+
+表~\ref{tab:boundary_zh} 给出了纯核 Lean~4.37.1（全部 17 条导出定理，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）与零 unsafe 零浮点 Rust 验证器的职责划分。
+
+\begin{table}[h]
+\centering
+\caption{验证矩阵与显式形式化边界。}
+\label{tab:boundary_zh}
+\begin{tabular}{@{}lll@{}}
+\toprule
+结论 & 验证引擎 & 精确认证指标 / 定理标识符 \\
+\midrule
+12 符号模型（$30$ 混淆 / $36$ 分离） & Lean~4 + Rust & \texttt{model\_confusable\_count}, \texttt{model\_separated\_count} \\
+一般深度 $d$ Horn 闭包健全性 & Lean~4（仅 \texttt{Init}） & \texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced} \\
+命题~3：$66/66$ 分离与 $66/66$ 坍塌 & Lean~4 + Rust & \texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66} \\
+命题~3：最大合法子集 $= 4$（$51$ 个） & Rust（穷举 $2^{12}$） & $4095$ 非空子集，$0$ 个 $\ge 5$ \\
+深度 3 下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_horn\_valid}, \texttt{witness10\_exists} \\
+精确 $\omega(H_3^{\mathrm{pair}}) = 12$（$88{,}480$ 边） & Rust（Tomita B\&B） & $85{,}267{,}610$ 节点，12-团见证 \\
+精确上限 $k_{\max}^{\mathrm{na}}(3) = 10$ & Rust（Tomita B\&B） & $97{,}189{,}943$ 节点，$0$ 个 $\ge 11$ \\
+命题~2 对偶（$d=1$，$1392/58^2=12/29$） & Lean~4 + Rust & \texttt{prop2\_confusable\_zero}, \texttt{prop2\_diag\_sum}, \\
+ & & \texttt{prop2\_handle\_sum}, \texttt{prop2\_exact\_ratio} \\
+$d$ 阶与 $d=2$ 张量幂对偶 & Lean~4 + Rust & \texttt{dualMList\_confusable\_zero}, \texttt{dualMd\_exact\_ratio}, \\
+ & & \texttt{dualM2\_confusable\_zero}, \texttt{dualM2\_diag\_sum}, \texttt{dualM2\_exact\_ratio} \\
+负向篡改套件（$6/6$ 拒绝） & Rust（无 unsafe） & T1--T6（见下文），全部拦截 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{信任边界补充说明。}
+（1）\texttt{horn\_closure\_sound} 证明了互递归谓词 \texttt{ForcedA}/\texttt{ForcedB}/\texttt{ForcedPair} 的健全性，而 \texttt{prop3\_horn\_collapse\_66} 与 \texttt{witness10\_horn\_valid} 在内核中以 \texttt{rfl} 归约可执行位掩码循环 \texttt{hornClosure3}；两者等价性通过人工审计确认，未另设 Lean 桥接定理。
+（2）\texttt{dualMd\_exact\_ratio} 从内核验证的 $d=1$ 基准和（及内核显式验证的 $d=2$ 对角和 \texttt{dualM2\_diag\_sum}）出发证明乘法标度恒等式。
+（3）Rust 负向篡改套件（T1--T6）：T1 扰动命题~2 权重 $9 \to 10$；T2 宣称命题~3 存在规模 5 的合法子集；T3 穷举测试 $f_0 \wedge \mathrm{EQ}_1$ 的全部 502 个单三元组扩展；T4 复制规模 10 见证中的一个三元组；T5 扰动 $M^{\otimes 2}$ 的一个可混淆对元素；T6 宣称 $(2\gamma)^2 \ge 5/12 > 12/29$（被 $12 \cdot 1392 = 16{,}704 < 5 \cdot 58^2 = 16{,}820$ 拦截）。
+
+\begin{thebibliography}{12}
+
+\bibitem{Yao1979}
+A.~C.-C.~Yao, \emph{Some Complexity Questions Related to Distributive Computing (Preliminary Report)}, Proc.\ 11th Annual ACM Symposium on Theory of Computing (STOC 1979), pp.~209--213, ACM, 1979.
+
+\bibitem{KushilevitzNisan1997}
+E.~Kushilevitz and N.~Nisan, \emph{Communication Complexity}, Cambridge University Press, 1997.
+
+\bibitem{Hoover2018}
+K.~Hoover, R.~Impagliazzo, I.~Mihajlin, and A.~V.~Smal, \emph{Half-Duplex Communication Complexity}, ISAAC 2018, LIPIcs~123, pp.~10:1--10:12, 2018; full version: ECCC TR18-089.
+
+\bibitem{Dementiev2021}
+Y.~Dementiev, A.~Ignatiev, V.~Sidelnik, A.~Smal, and M.~Ushakov, \emph{New Bounds on the Half-Duplex Communication Complexity}, SOFSEM 2021, LNCS~12607, pp.~233--248, Springer, 2021; preprint: ECCC TR20-117.
+
+\bibitem{VereshchaginDektiarev2025}
+N.~K.~Vereshchagin and M.~V.~Dektiarev, \emph{Half-Duplex Communication Complexity with Adversary Can Be Less Than the Classical Communication Complexity}, Sb.\ Math.~216(6):742--779, 2025, doi:10.4213/sm10159e; preprint: ECCC TR23-011 / \texttt{arXiv:2405.16881}.
+
+\bibitem{Kuptsov2026a}
+T.~Kuptsov, \emph{Rank Bounds for Half-Duplex Communication and a Linear Separation of Adversaries}, arXiv preprint \texttt{arXiv:2611.36181}, 2026.
+
+\bibitem{Kuptsov2026b}
+T.~Kuptsov, \emph{A Linear Separation Between Classical and Adversarial Half-Duplex Communication Complexity for Total Boolean Predicates}, arXiv preprint \texttt{arXiv:2612.08850}, 2026.
+
+\bibitem{Dektiarev2026a}
+M.~Dektiarev, \emph{Tight Half-Duplex Communication Bounds with Adversary}, arXiv preprint \texttt{arXiv:2612.04697}, 2026.
+
+\bibitem{Dektiarev2026b}
+M.~Dektiarev, \emph{Fooling Sets in Half-Duplex Communication with an Adversary: A Linear Separation and an Upper Bound}, \texttt{arXiv:2612.14026v1} [cs.CC], Dec~8, 2026.
+
+\bibitem{Lovasz1979}
+L.~Lov\'asz, \emph{On the Shannon Capacity of a Graph}, IEEE Trans.\ Inform.\ Theory~25(1):1--7, 1979.
+
+\bibitem{Knuth1994}
+D.~E.~Knuth, \emph{The Sandwich Theorem}, Electron.\ J.\ Combin.~1, A1, 1994.
+
+\bibitem{Shannon1956}
+C.~E.~Shannon, \emph{The Zero Error Capacity of a Noisy Channel}, IRE Trans.\ Inform.\ Theory~IT-2(3):8--19, 1956.
+
+\end{thebibliography}
+
+\end{document}
