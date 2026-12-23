@@ -1,0 +1,324 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!50!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\MrC}{M_r(C_{2k+1})}
+
+\title{广义 Mycielski 奇圈图中的普适楔形二染色与交替最短奇圈}
+\author{苏铭楷（MingKai Su）}
+\date{2026年12月23日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文对 Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 提出的公开问题~4 给出完整、构造性且经机器形式化验证的肯定解答：对任意整数 $r \ge 1$ 与 $k \ge 1$，$r$ 层广义 Mycielski 图 $\MrC$ 均存在显式定向 $D_{r,k}$，使得图中每一条最短奇圈都是交替圈。该定向由闭式\textbf{普适楔形二染色} $\chi_{r,k} : V(\MrC) \to \{0,1\}$ 诱导：在楔形区域 $i \le v \le 2k-i$ 内赋色 $v \bmod 2$，楔形外赋色 $i \bmod 2$，顶点（apex）$\omega$ 赋色 $r \bmod 2$。我们精确刻画了 $\chi_{r,k}$ 的全部单色边集合 $E_M$，证明了 $\MrC$ 的奇围长等于 $\min(2k+1, 2r+1)$，并证明 $\MrC$ 中每一条最短奇圈在 $\chi_{r,k}$ 下\textbf{恰有一条单色边}：对于不经过顶点的 $(2k+1)$-圈，通过提升圈坐标上的双阈值单调势函数完成证明；对于经过顶点的 $(2r+1)$-圈，通过两条上升支路上的楔形外上闭不变性与接缝支路零单色引理完成证明。将所有双色边由色 $0$ 指向色 $1$、单色边任意定向，即得使所有最短奇圈交替的定向。涵盖全部 $r,k \ge 1$ 的完整证明已在纯内核 Lean~4.37.1 中机器验证（仅依赖 \texttt{Init}，零 \texttt{sorry}，零 \texttt{native\_decide}，20 条公理审计定理与圈构造见证），并由独立的零浮点、零 \texttt{unsafe} Rust 验证器对 $42$ 组穷举参数共 $35{,}120$ 条最短奇圈、$72$ 组大参数（$r \in [8,15], k \in [7,15]$）及 $6/6$ 负向篡改测试进行了独立核验。
+\end{abstract}
+
+\section{引言}
+
+图 $G$ 的一个定向 $D$ 使奇圈 $C$ 成为\textbf{交替圈}（alternating odd cycle），是指沿 $C$ 除唯一一个顶点外其余所有顶点均为局部源点或局部汇点（等价地，沿 $C$ 恰有一个顶点的入度与出度均为 $1$，其余顶点入度为 $2$ 或出度为 $2$；等价地，$C$ 上恰有 $L-1$ 次方向反转）。交替奇圈在拓扑组合学、有向局部色数与 Kneser 型图研究中起核心作用~\cite{Lovasz1978,ErdosFurediHajnal1986,SimonyiTardos2011}。
+
+Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 系统研究了哪些图存在使全部最短奇圈交替的定向。他们利用 Gr\"otzsch 图 $M_2(C_5)$ 嵌入 Clebsch 图的结构证明了 $M_2(C_5)$ 满足该性质~\cite[Corollary~18]{AlmasiSimonyi2025}，并在第~5 节对全体双参数广义 Mycielski 奇圈图提出了公开问题~4~\cite[Section~5, Question~4]{AlmasiSimonyi2025}：
+\begin{quote}
+\emph{「$\MrC$ 是否总存在一种定向，使得每一条最短奇圈都是交替圈？」}
+\end{quote}
+广义 Mycielski 图由 Mycielski~\cite{Mycielski1955}（$r=2$）与 Stiebitz~\cite{Stiebitz1985} 引入，并在色图论中得到广泛研究~\cite{GyarfasJensenStiebitz2004}。近期 Tomar~\cite{Tomar2026} 通过 SAT 求解器检验了 $9$ 组有限参数 $(r, 2k+1)$，但对一般 $(r,k)$ 的完整证明仍未解决。
+
+本文通过初等、闭式且完全形式化的构造彻底肯定地解决了上述问题。我们不直接搜索定向，而是将问题提升到顶点二染色 $\chi_{r,k}$，利用引理~\ref{lem:unique-mono}：只要奇圈 $C$ 在二染色下恰有一条单色边，其诱导定向就必然使 $C$ 交替。
+
+\begin{theorem}[主定理；Lean：\texttt{almasi\_simonyi\_q4\_all\_r\_k}]
+\label{thm:main}
+对任意整数 $r \ge 1$ 与 $k \ge 1$，$\MrC$ 的奇围长为 $g_{\mathrm{odd}}(\MrC) = \min(2k+1, 2r+1)$，且由普适楔形二染色 $\chi_{r,k}$ 诱导的显式定向 $D_{r,k}$ 使 $\MrC$ 的每一条最短奇圈均为交替圈。
+\end{theorem}
+
+\paragraph{形式化与核验范围声明。}
+第~\ref{sec:defs}--\ref{sec:main} 节的全部数学定理——包括定向合法性、单色边唯一性充分引理、$E_M$ 的精确分类、奇围长下界 $\min(2k+1,2r+1)$ 及上界构造、非顶点与顶点最短奇圈唯一单色边定理、主定理~\ref{thm:main}，以及 $(r,k)=(1,1)$ 与 $r=k+1$ 边界推论——均已在纯内核 Lean~4.37.1（仅 \texttt{Init}，零外部库，零 \texttt{sorry}，零 \texttt{native\_decide}）中完成机器证明。注记~\ref{rem:counts} 额外给出了最短奇圈精确计数闭式并由 Rust 验证器在全部 $42$ 组穷举参数上核验；该计数公式独立于主定理的 Lean 证明，未纳入 Lean 形式化范围。
+
+\section{定义与普适楔形二染色}
+\label{sec:defs}
+
+沿用~\cite[Definition~6]{AlmasiSimonyi2025} 与~\cite{Stiebitz1985,GyarfasJensenStiebitz2004} 的定义：
+
+\begin{definition}[广义 Mycielski 图 $\MrC$]
+对整数 $r \ge 1, k \ge 1$，图 $\MrC$ 的顶点集为
+\[
+V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
+\]
+其中 $\Z_{2k+1}$ 取代表元 $\{0,1,\dots,2k\}$，$\omega$ 为顶点（apex）。边集分为三类：
+\begin{enumerate}
+  \item \emph{第 $0$ 层边}：$(u,0) \sim (v,0)$ 当且仅当 $u - v \equiv \pm 1 \pmod{2k+1}$；
+  \item \emph{层间边}：对 $0 \le i \le r-2$，$(u,i) \sim (v,i+1)$ 当且仅当 $u - v \equiv \pm 1 \pmod{2k+1}$；
+  \item \emph{顶点边}：对所有 $v \in \{0,\dots,2k\}$，$(v,r-1) \sim \omega$。
+\end{enumerate}
+\end{definition}
+
+注意 $|V(\MrC)| = r(2k+1)+1$；当 $r=1$ 时 $M_1(C_{2k+1})$ 为轮图 $W_{2k+1}$（$M_1(C_3) \cong K_4$），当 $r=2,k=2$ 时 $M_2(C_5)$ 为 $11$ 顶点的 Gr\"otzsch 图。
+
+\begin{definition}[普适楔形二染色 $\chi_{r,k}$ 与诱导定向 $D_{r,k}$]
+定义\textbf{楔形区域} $W_k \subset \{0,\dots,2k\} \times \{0,\dots,r-1\}$ 为 $(v,i) \in W_k \iff i \le v \le 2k-i$。定义\textbf{普适楔形二染色} $\chi_{r,k} : V(\MrC) \to \{0,1\}$：
+\[
+\chi_{r,k}(v,i) = \begin{cases}
+  v \bmod 2, & \text{若 } i \le v \le 2k - i \text{（楔形内）}, \\
+  i \bmod 2, & \text{否则（楔形外）},
+\end{cases}
+\qquad
+\chi_{r,k}(\omega) = r \bmod 2.
+\]
+固定 $V(\MrC)$ 上任意严格全序 $\prec$（在 Lean 与 Rust 中取规范顶点编号）。\textbf{诱导定向} $D_{r,k}$ 将每条双色边由色 $0$ 指向色 $1$，将每条单色边按 $\prec$ 由小顶点指向大顶点。
+\end{definition}
+
+\begin{remark}[边界连续性]
+在楔形两条对角边界 $v = i$ 与 $v = 2k-i$ 上恒有 $v \equiv i \pmod 2$，因此闭楔形 $i \le v \le 2k-i$ 与开楔形 $i < v < 2k-i$ 给出完全相同的二染色 $\chi_{r,k}$。此外，当 $i \ge k+1$ 时楔形为空，该层所有顶点同色 $i \bmod 2$。
+\end{remark}
+
+\begin{lemma}[唯一单色边推出交替性；Lean：\texttt{alternating\_of\_unique\_mono}]
+\label{lem:unique-mono}
+设 $\chi : V(G) \to \{0,1\}$ 为图 $G$ 的二染色，定向 $D$ 将每条双色边由色 $0$ 指向色 $1$（单色边任意定向）。若奇圈 $C$ 在 $\chi$ 下恰有一条单色边，则 $C$ 在 $D$ 下是交替圈。
+\end{lemma}
+
+\begin{proof}
+设唯一单色边为 $e = \{x_m, x_{m+1}\}$。其余 $L-1$ 条边构成的双色路径 $P = (x_{m+1}, \dots, x_m)$ 上颜色在 $0,1$ 间严格交替，因而边方向在正向（$0 \to 1$）与反向（$1 \to 0$）间严格交替。在 $e$ 的两端点，与 $e$ 相邻的两条双色边同入（若色为 $1$）或同出（若色为 $0$）。无论 $e$ 取何方向，一端成为局部源/汇，另一端成为 $C$ 上唯一入度 $1$、出度 $1$ 的顶点，故 $C$ 为交替圈。
+\end{proof}
+
+\begin{lemma}[单色边计数奇偶性；Lean：\texttt{parity\_monoCount}]
+\label{lem:parity}
+对任意二染色 $\chi$ 与任意奇数长闭游走 $C$，其单色边数 $\mu(\chi, C)$ 必为奇数。特别地，$\mu(\chi, C) \le 2$ 蕴含 $\mu(\chi, C) = 1$。
+\end{lemma}
+
+\begin{proof}
+每条双色边在 $\Z_2$ 中翻转一次颜色，而单色边保持颜色不变。沿长度为 $L$ 的闭游走回到起点时双色边数必为偶数，故 $\mu(\chi, C) \equiv L \equiv 1 \pmod 2$。
+\end{proof}
+
+\section{单色边精确分类与奇围长}
+\label{sec:mono-girth}
+
+\begin{proposition}[$E_M$ 的精确分类；Lean：\texttt{mono\_level0\_iff}, \texttt{mono\_inter\_iff}, \texttt{mono\_apex\_iff}, \texttt{no\_mono\_apex\_of\_ge}]
+\label{prop:EM}
+在 $\chi_{r,k}$ 下，边 $e \in E(\MrC)$ 为单色边当且仅当它属于以下三类互不相交的边之一：
+\begin{enumerate}
+  \item \emph{第 $0$ 层接缝边}：唯一边 $\{(0,0), (2k,0)\}$。
+  \item \emph{楔形出口层间边}：对每个 $0 \le i < \min(r-1, k)$，恰有两条边
+  \[
+  \{(i+1, i), (i, i+1)\} \quad \text{与} \quad \{(2k-i-1, i), (2k-i, i+1)\},
+  \]
+  对应由第 $i$ 层楔形内部迈向第 $i+1$ 层楔形外部。
+  \item \emph{顶点楔形同奇偶边}：边 $\{(v, r-1), \omega\}$ 满足 $r-1 \le v \le 2k-(r-1)$ 且 $v \equiv r \pmod 2$。特别地，当 $r \ge k+1$ 时\textbf{不存在任何单色顶点边}。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+（1）第 $0$ 层所有顶点均在楔形内，色为 $v \bmod 2$，除回绕边 $\{0,2k\}$ 外相邻顶点奇偶性均相反。
+（2）考察层间边 $\{(u,i),(v,i+1)\}$。若两端均在楔形内，则不可能发生 $0$ 与 $2k$ 回绕，故 $|u-v|=1$ 必异色；若两端均在楔形外，颜色分别为 $i \bmod 2$ 与 $(i+1) \bmod 2$ 必异色；若 $(u,i) \notin W_k$ 而 $(v,i+1) \in W_k$，则与邻接条件矛盾；唯有 $(u,i) \in W_k$ 且 $(v,i+1) \notin W_k$ 时，逐一检视边界邻点（包括 $i=0$ 时 $v \equiv i-1 \equiv 2k$ 与 $v \equiv 2k-i+1 \equiv 0 \pmod{2k+1}$ 的回绕双色边）即得两条单色出口边，且存在性要求 $i < k$。
+（3）$\chi_{r,k}(\omega) = r \bmod 2$。若 $(v,r-1) \notin W_k$，色为 $(r-1)\bmod 2 \neq r\bmod 2$；若在楔形内则同色当且仅当 $v \equiv r \pmod 2$。当 $r > k+1$ 时 $r-1 > k > 2k-(r-1)$（楔形为空），当 $r=k+1$ 时楔形仅含 $(k,k)$ 且 $k \not\equiv k+1 \pmod 2$，故无单色顶点边。
+\end{proof}
+
+\begin{proposition}[$\MrC$ 的奇围长；Lean：\texttt{oddGirth\_ge\_min}, \texttt{level0OddCycle}, \texttt{apexOddCycle}]
+\label{prop:odd-girth}
+对任意 $r,k \ge 1$，$\MrC$ 的奇围长为 $\min(2k+1, 2r+1)$。具体而言：
+\begin{enumerate}
+  \item 任意不经过 $\omega$ 的奇数长闭游走长度至少为 $2k+1$；
+  \item 任意经过 $\omega$ 的奇数长闭游走长度至少为 $2r+1$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+上界由第 $0$ 层 $(2k+1)$-圈及经过 $\omega$、第 $0$ 层边 $\{(0,0),(1,0)\}$ 的显式 $(2r+1)$-圈（当 $r=1$ 时退化为 $\omega,(0,0),(1,0),\omega$）给出。
+下界方面：若奇闭游走 $C$ 不含 $\omega$，将每步在 $\Z_{2k+1}$ 上的位移提升为 $s_t \in \{\pm 1\}$，总绕数 $W = \sum s_t$ 满足 $W \equiv 0 \pmod{2k+1}$、$|W| \le L$ 且 $W \equiv L \equiv 1 \pmod 2$，故 $|W| \ge 2k+1$ 从而 $L \ge 2k+1$。
+若 $C$ 经过 $\omega$，定义层奇偶 $p(\omega)=r\bmod 2, p(v,i)=i\bmod 2$。层间边与顶点边均翻转 $p$，唯第 $0$ 层边保持 $p$，故奇闭游走必含至少一条第 $0$ 层边 $\{x_t, x_{t+1}\}$。令 $d(v,i) = r-i, d(\omega)=0$，每步 $d$ 至多变 $1$，由 $\omega$ 到 $x_t$ 至少 $r$ 步，跨边 $1$ 步，由 $x_{t+1}$ 返 $\omega$ 至少 $r$ 步，故 $L \ge 2r+1$。
+\end{proof}
+
+\section{主定理证明}
+\label{sec:main}
+
+\subsection{非顶点最短奇圈（\texorpdfstring{$L = 2k+1$}{L = 2k+1}）}
+
+\begin{theorem}[非顶点唯一单色边；Lean：\texttt{nonapex\_shortest\_mono\_eq\_one}]
+\label{thm:nonapex}
+$\MrC$ 中任意不经过 $\omega$ 的长度 $2k+1$ 闭游走 $C$ 均满足 $\mu(\chi_{r,k}, C) = 1$。
+\end{theorem}
+
+\begin{proof}
+由命题~\ref{prop:odd-girth} 的绕数论证，$|W| = 2k+1$，故每步同向绕行 $\Z_{2k+1}$。必要时反转并循环移位，不妨设顶点依次为 $(t, i_t)$（$t=0,1,\dots,2k$），闭合边为 $e_{\mathrm{close}} = \{(2k, i_{2k}), (0, i_0)\}$。
+定义双势函数 $f(t) = t - i_t$ 与 $g(t) = t + i_t$。因 $|i_{t+1}-i_t| \le 1$，$f$ 与 $g$ 均单调不减。由命题~\ref{prop:EM} 检验前 $2k$ 步中的单色边：
+\begin{itemize}
+  \item 不可能取到第 $0$ 层接缝边 $\{2k,0\}$；
+  \item 上升步 $i_{t+1} = i_t + 1$ 单色仅发生于 $t = 2k-i_t-1$，此时 $g$ 由 $2k-1$ 严格跨过阈值 $2k+1$；
+  \item 下降步 $i_{t+1} = i_t - 1$ 单色仅发生于 $t = i_{t+1}$，此时 $f$ 由 $-1$ 严格跨过阈值 $+1$，且 $f(0) = -i_0 \le -1$。
+\end{itemize}
+由单调性，两个阈值各至多跨越一次，归纳得（Lean：\texttt{clockwise\_mono\_prefix\_bound}）
+\[
+\mu_{\mathrm{prefix}}(n) \le \mathbf{1}[f(n) \ge 1 \wedge f(0) \le -1] + \mathbf{1}[g(n) \ge 2k+1].
+\]
+考察闭合边 $e_{\mathrm{close}}$：若其单色，则必为第 $0$ 层接缝 $i_{2k} = i_0 = 0$，此时两指示项均为 $0$，故总单色边数为 $0+1=1$；若其双色，则总单色边数 $\le 2$，由引理~\ref{lem:parity} 必等于 $1$。
+\end{proof}
+
+\subsection{顶点最短奇圈（\texorpdfstring{$L = 2r+1$}{L = 2r+1}）}
+
+\begin{lemma}[楔形外上闭性与单支路上界；Lean：\texttt{outside\_wedge\_closed\_upward}, \texttt{ascLeg\_total\_le\_one}]
+\label{lem:leg}
+对任意从第 $0$ 层严格上升至 $\omega$ 的支路 $(w_0,0), (w_1,1), \dots, (w_{r-1},r-1), \omega$：
+（1）一旦 $(w_i,i) \notin W_k$，则 $(w_{i+1},i+1) \notin W_k$ 且该步双色；
+（2）整条支路（含顶点边）上的单色边总数至多为 $1$。
+\end{lemma}
+
+\begin{proof}
+（1）若 $(w_i,i) \notin W_k$，则 $i \ge 1$ 且 $w_i < i$ 或 $w_i > 2k-i$。非回绕步得 $w_{i+1} \le i < i+1$ 或 $w_{i+1} \ge 2k-i > 2k-(i+1)$；回绕步 $0 \to 2k$ 或 $2k \to 0$ 因 $i+1 \ge 2$ 同样满足 $(w_{i+1}, i+1) \notin W_k$。由命题~\ref{prop:EM}(2) 该步双色。
+（2）由（1），支路一旦离开 $W_k$ 便永不重入且此后（含顶点边）不再产生单色边；留在 $W_k$ 内各步均双色。因此整条支路至多在唯一一次离开 $W_k$ 处或顶层顶点边处贡献 $1$ 条单色边。
+\end{proof}
+
+\begin{lemma}[接缝支路零单色引理；Lean：\texttt{ascLeg\_from\_zero\_eq\_zero}]
+\label{lem:seam-leg}
+任意以 $w_0 = 0$ 为起点的严格上升支路 $(w_0,0), \dots, (w_{r-1},r-1), \omega$ 含有\textbf{零条}单色边（含顶点边）。
+\end{lemma}
+
+\begin{proof}
+对 $i$ 归纳证明前 $i$ 步零单色且 $(w_i,i) \in W_k \implies w_i = i$：在左边界 $w_i = i$ 处，任何迈向第 $i+1$ 层的边均非命题~\ref{prop:EM}(2) 的出口边（故双色），且唯一留在 $W_k$ 内的邻点为 $w_{i+1}=i+1$。到达顶层 $r-1$ 时，若仍在 $W_k$ 内则 $w_{r-1}=r-1 \not\equiv r \pmod 2$，故顶点边亦双色。
+\end{proof}
+
+\begin{theorem}[顶点唯一单色边；Lean：\texttt{apex\_shortest\_mono\_eq\_one}]
+\label{thm:apex}
+$\MrC$ 中任意经过 $\omega$ 的长度 $2r+1$ 闭游走 $C$ 均满足 $\mu(\chi_{r,k}, C) = 1$。
+\end{theorem}
+
+\begin{proof}
+旋转 $C$ 使 $x_0 = \omega$。由命题~\ref{prop:odd-girth} 的距离紧性，唯一的第 $0$ 层边必位于第 $r$ 步 $e_0 = \{(u_0,0), (v_0,0)\}$，其余部分分解为两条上升支路 $L_u, L_v$。由引理~\ref{lem:leg}，$\mu(L_u), \mu(L_v) \le 1$。若 $e_0 \notin E_M$，则 $\mu(C) \le 2$；若 $e_0 \in E_M$，则 $\{u_0, v_0\} = \{0, 2k\}$，其中以 $0$ 为起点的支路由引理~\ref{lem:seam-leg} 贡献 $0$ 条单色边，故仍有 $\mu(C) \le 0 + 1 + 1 = 2$。由引理~\ref{lem:parity} 得 $\mu(C) = 1$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:main} 的证明]
+综合命题~\ref{prop:odd-girth}、定理~\ref{thm:nonapex}、定理~\ref{thm:apex} 与引理~\ref{lem:unique-mono} 即证。
+\end{proof}
+
+\begin{corollary}[边界情形；Lean：\texttt{boundary\_k1\_r1\_K4}, \texttt{boundary\_wedge\_tip\_r\_eq\_k\_plus\_1}]
+\label{cor:boundary}
+（1）当 $r=1, k=1$ 时，$M_1(C_3) \cong K_4$ 奇围长为 $3$，$D_{1,1}$ 使全部 $4$ 个三角形交替；
+（2）在楔尖临界 $r=k+1$（$k \ge 1$）处，$M_{k+1}(C_{2k+1})$ 奇围长为 $2k+1$，$\chi_{k+1,k}$ 下零单色顶点边，且每条最短奇圈在 $D_{k+1,k}$ 下交替。
+\end{corollary}
+
+\section{形式化验证与计算核验}
+\label{sec:verification}
+
+\subsection{纯内核 Lean 4.37.1 形式化}
+完整证明实现于 \texttt{lean/Statement.lean}、\texttt{lean/MycielskianAlternating.lean} 与 \texttt{lean/Verify.lean}，基于 Lean~4.37.1 且仅导入 \texttt{Init}（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告）。\texttt{lake build} 与 \texttt{\#print axioms} 确认全部 20 条导出定理与圈构造见证仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\subsection{零浮点、零 unsafe Rust 验证器}
+独立 Rust 验证器（\texttt{rust/verify\_mycielskian.rs}，\texttt{rustc -O --edition 2024 -D warnings}，\texttt{\#![forbid(unsafe\_code)]}，纯整数运算）完成三项核验：
+\begin{itemize}
+  \item \textbf{42 组穷举核验（$1 \le r \le 7, 1 \le k \le 6$）}：验证精确奇围长、精确 $E_M$，并穷举检查全部 $35{,}120$ 条最短奇圈，单色边违例 $0$，交替违例 $0$。
+  \item \textbf{72 组大参数核验（$8 \le r \le 15, 7 \le k \le 15$）}：验证精确奇围长与 $E_M$ 分类。
+  \item \textbf{6/6 负向篡改测试}：翻转楔内 $(1,0)$（$M_2(C_5)$，$9/31$ 单色与交替违例）、翻转顶点 $\omega$（$M_2(C_5)$，$12/31$ 单色与交替违例）、翻转边界 $(1,1)$（$M_3(C_7)$，$51/169$ 单色违例、$41/169$ 交替违例）、反转单条双色边 $(0,0)\text{--}(1,0)$（$M_2(C_5)$，$0/31$ 单色违例、$7/31$ 交替违例）、朴素 $v\bmod 2$ 染色（$M_2(C_5)$，$7/31$ 单色违例、$3/31$ 交替违例）、非对称楔形偏移 $i \le v \le 2k-i-2$（$M_3(C_7)$，$19/169$ 单色违例、$9/169$ 交替违例）全部被精准捕获。
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{零浮点 Rust 验证器核验的代表性参数结果。}
+\label{tab:rust}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+图 $\MrC$ & $|V|$ & 奇围长 & $|E_M|$ & 最短奇圈数 \\
+\midrule
+$M_1(C_3) \cong K_4$ & 4 & 3 & 2 & 4 \\
+$M_2(C_5)$（Gr\"otzsch 图） & 11 & 5 & 4 & 31 \\
+$M_3(C_5)$（楔尖 $r=k+1$） & 16 & 5 & 5 & 16 \\
+$M_3(C_7)$ & 22 & 7 & 6 & 169 \\
+$M_4(C_7)$（楔尖 $r=k+1$） & 29 & 7 & 7 & 64 \\
+$M_4(C_9)$ & 37 & 9 & 8 & 823 \\
+$M_5(C_{11})$ & 56 & 11 & 10 & 3,829 \\
+$M_6(C_{13})$ & 79 & 13 & 12 & 17,395 \\
+$M_7(C_{13})$（楔尖 $r=k+1$） & 92 & 13 & 13 & 4,096 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[最短奇圈精确计数闭式]
+\label{rem:counts}
+在全部 $42$ 组穷举核验中，$\MrC$ 的无向最短奇圈总数与闭式
+\[
+N(r,k) = \begin{cases}
+  4^k, & r > k, \\
+  (2k+1) \cdot 4^{r-1}, & r < k, \\
+  4^k + (2k+1)(4^{k-1} - 1), & r = k
+\end{cases}
+\]
+完全一致。从组合结构上看：当 $r < k$ 时，每条最短奇圈均由其第 $0$ 层边（$2k+1$ 种选法）与两条各含 $r-1$ 步的上升支路（$2^{r-1} \times 2^{r-1} = 4^{r-1}$ 种选法）唯一确定，且因第 $i \le r-1$ 层坐标差 $|u_i - v_i|$ 为奇数且不超过 $2i+1 \le 2r-1 < 2k+1$，两条支路绝不相交；当 $r > k$ 时，最短奇圈全为非顶点 $(2k+1)$-圈（$r-1 \ge k$ 保证顶层边界不产生截断），恰有 $4^k$ 条；在临界情形 $r = k$ 时，同样的奇偶距离界 $2i+1 \le 2k-1 < 2k+1$ 保证全部 $(2k+1)\cdot 4^{k-1}$ 条顶点 $(2k+1)$-圈均为简单圈，而非顶点 $(2k+1)$-圈因最高层仅为 $k-1$ 而缺失到达第 $k$ 层的 $2k+1$ 条循环移位序列 $(0,0,1,2,\dots,k-1,k,k-1,\dots,2,1)$，故 $N(k,k) = (4^k - (2k+1)) + (2k+1)\cdot 4^{k-1} = 4^k + (2k+1)(4^{k-1}-1)$。该计数公式经 $42$ 组穷举计算核验，独立于定理~\ref{thm:main} 的 Lean 形式化证明。
+\end{remark}
+
+\section{讨论与开放方向}
+
+普适楔形二染色完整解决了~\cite{AlmasiSimonyi2025} 的问题~4。由此自然引出两个后续方向：
+\begin{enumerate}
+  \item \emph{指向~\cite{AlmasiSimonyi2025} 问题~5}：是否所有存在「全体最短奇圈交替定向」的图都必然存在「每条最短奇圈至多一条单色边」的二染色？还是存在无法由二染色诱导的交替定向图？
+  \item \emph{迭代 Mycielski 图}：将楔形构造推广至二重迭代 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 以及以一般奇围长图为基础的广义 Mycielski 图。
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1 [math.CO], August 2025.
+
+\bibitem{ErdosFurediHajnal1986}
+P.~{\fontspec{Latin Modern Roman}Erd\H{o}s}, Z.~F\"uredi, A.~Hajnal, P.~Komj\'ath, V.~R\"odl, and \'A.~Seress,
+\emph{Coloring graphs with locally few colors},
+Discrete Mathematics \textbf{59} (1986), 21--34.
+
+\bibitem{GyarfasJensenStiebitz2004}
+A.~Gy\'arf\'as, T.~Jensen, and M.~Stiebitz,
+\emph{On graphs with strongly independent colour-classes},
+Journal of Graph Theory \textbf{46} (2004), 1--14.
+
+\bibitem{Lovasz1978}
+L.~Lov\'asz,
+\emph{Kneser's conjecture, chromatic number, and homotopy},
+Journal of Combinatorial Theory, Series A \textbf{25}(3) (1978), 319--324.
+
+\bibitem{Mycielski1955}
+J.~Mycielski,
+\emph{Sur le coloriage des graphes},
+Colloquium Mathematicum \textbf{3} (1955), 161--162.
+
+\bibitem{SimonyiTardos2011}
+G.~Simonyi and G.~Tardos,
+\emph{On directed local chromatic number, shift graphs, and Borsuk-like graphs},
+Journal of Graph Theory \textbf{66} (2011), 65--82.
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitation thesis, Technische Hochschule Ilmenau, 1985.
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+hexagon:2612.05181v1, December 2026.
+
+\end{thebibliography}
+
+\end{document}

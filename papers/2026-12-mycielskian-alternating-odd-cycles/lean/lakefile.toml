@@ -1,0 +1,12 @@
+name = "mycielskian_alternating"
+version = "0.1.0"
+defaultTargets = ["Statement", "MycielskianAlternating", "Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "MycielskianAlternating"
+
+[[lean_lib]]
+name = "Verify"

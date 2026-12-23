@@ -1,0 +1,40 @@
+=== Wave 1 Exact Zero-Float Probe: Universal Wedge 2-Coloring on M_r(C_{2k+1}) ===
+M_1(C_ 3) | |V|= 4 | |E|=  6 | odd_girth= 3 | #cycles=    4 | bad_mono=0 | bad_alt=0
+M_2(C_ 3) | |V|= 7 | |E|= 12 | odd_girth= 3 | #cycles=    4 | bad_mono=0 | bad_alt=0
+M_3(C_ 3) | |V|=10 | |E|= 18 | odd_girth= 3 | #cycles=    4 | bad_mono=0 | bad_alt=0
+M_1(C_ 5) | |V|= 6 | |E|= 10 | odd_girth= 3 | #cycles=    5 | bad_mono=0 | bad_alt=0
+M_2(C_ 5) | |V|=11 | |E|= 20 | odd_girth= 5 | #cycles=   31 | bad_mono=0 | bad_alt=0
+M_3(C_ 5) | |V|=16 | |E|= 30 | odd_girth= 5 | #cycles=   16 | bad_mono=0 | bad_alt=0
+M_4(C_ 5) | |V|=21 | |E|= 40 | odd_girth= 5 | #cycles=   16 | bad_mono=0 | bad_alt=0
+M_1(C_ 7) | |V|= 8 | |E|= 14 | odd_girth= 3 | #cycles=    7 | bad_mono=0 | bad_alt=0
+M_2(C_ 7) | |V|=15 | |E|= 28 | odd_girth= 5 | #cycles=   28 | bad_mono=0 | bad_alt=0
+M_3(C_ 7) | |V|=22 | |E|= 42 | odd_girth= 7 | #cycles=  169 | bad_mono=0 | bad_alt=0
+M_4(C_ 7) | |V|=29 | |E|= 56 | odd_girth= 7 | #cycles=   64 | bad_mono=0 | bad_alt=0
+M_5(C_ 7) | |V|=36 | |E|= 70 | odd_girth= 7 | #cycles=   64 | bad_mono=0 | bad_alt=0
+M_1(C_ 9) | |V|=10 | |E|= 18 | odd_girth= 3 | #cycles=    9 | bad_mono=0 | bad_alt=0
+M_2(C_ 9) | |V|=19 | |E|= 36 | odd_girth= 5 | #cycles=   36 | bad_mono=0 | bad_alt=0
+M_3(C_ 9) | |V|=28 | |E|= 54 | odd_girth= 7 | #cycles=  144 | bad_mono=0 | bad_alt=0
+M_4(C_ 9) | |V|=37 | |E|= 72 | odd_girth= 9 | #cycles=  823 | bad_mono=0 | bad_alt=0
+M_5(C_ 9) | |V|=46 | |E|= 90 | odd_girth= 9 | #cycles=  256 | bad_mono=0 | bad_alt=0
+M_6(C_ 9) | |V|=55 | |E|=108 | odd_girth= 9 | #cycles=  256 | bad_mono=0 | bad_alt=0
+M_1(C_11) | |V|=12 | |E|= 22 | odd_girth= 3 | #cycles=   11 | bad_mono=0 | bad_alt=0
+M_2(C_11) | |V|=23 | |E|= 44 | odd_girth= 5 | #cycles=   44 | bad_mono=0 | bad_alt=0
+M_3(C_11) | |V|=34 | |E|= 66 | odd_girth= 7 | #cycles=  176 | bad_mono=0 | bad_alt=0
+M_4(C_11) | |V|=45 | |E|= 88 | odd_girth= 9 | #cycles=  704 | bad_mono=0 | bad_alt=0
+M_5(C_11) | |V|=56 | |E|=110 | odd_girth=11 | #cycles= 3829 | bad_mono=0 | bad_alt=0
+M_6(C_11) | |V|=67 | |E|=132 | odd_girth=11 | #cycles= 1024 | bad_mono=0 | bad_alt=0
+M_7(C_11) | |V|=78 | |E|=154 | odd_girth=11 | #cycles= 1024 | bad_mono=0 | bad_alt=0
+M_1(C_13) | |V|=14 | |E|= 26 | odd_girth= 3 | #cycles=   13 | bad_mono=0 | bad_alt=0
+M_2(C_13) | |V|=27 | |E|= 52 | odd_girth= 5 | #cycles=   52 | bad_mono=0 | bad_alt=0
+M_3(C_13) | |V|=40 | |E|= 78 | odd_girth= 7 | #cycles=  208 | bad_mono=0 | bad_alt=0
+M_4(C_13) | |V|=53 | |E|=104 | odd_girth= 9 | #cycles=  832 | bad_mono=0 | bad_alt=0
+M_5(C_13) | |V|=66 | |E|=130 | odd_girth=11 | #cycles= 3328 | bad_mono=0 | bad_alt=0
+M_6(C_13) | |V|=79 | |E|=156 | odd_girth=13 | #cycles=17395 | bad_mono=0 | bad_alt=0
+M_7(C_13) | |V|=92 | |E|=182 | odd_girth=13 | #cycles= 4096 | bad_mono=0 | bad_alt=0
+M_8(C_13) | |V|=105 | |E|=208 | odd_girth=13 | #cycles= 4096 | bad_mono=0 | bad_alt=0
+SUMMARY: 33 pairs verified, 38768 shortest odd cycles certified, 0 failures.
+TAMPER [flip apex z color]: caught bad_mono=80
+TAMPER [flip seam (0,0) color]: caught bad_mono=30
+TAMPER [flip interior (3,1) color]: caught bad_mono=51
+TAMPER [flip edge (0,0)-(1,0) orientation]: caught bad_alt=27
+TAMPER GATE: 4/4 negative tamper tests caught.
