@@ -1,0 +1,193 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[english,provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{chinese}
+\babelfont[chinese]{rm}[ItalicFont={Noto Serif CJK SC}]{Noto Serif CJK SC}
+\usepackage[hidelinks,
+  pdftitle={偏党八进制博弈 0.53:0.31 与 0.55:0.31 的无条件上星三态单计数器 SPA 分类},
+  pdfauthor={苏铭楷 (MingKai Su)}]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+
+\sloppy
+
+\title{偏党八进制博弈 \code{0.53:0.31} 与 \code{0.55:0.31} 的\\无条件上星三态单计数器 SPA 分类}
+
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者（Qedium） \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{2026 年 12 月 25 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+在《偏党八进制博弈的预算层级》（\texttt{arXiv:2612.33204v1}）中，Liang 在混合预算层级与已验证结果 DFA 之外留下了 $46$ 个非平凡两位偏党八进制博弈（Problem~8.1），仅用单计数器半线性 Parikh 自动机（SPA）解决了 \code{0.45:0.22}。姊妹工作进一步无条件解决了 $5$ 个开放博弈（\code{0.45:0.23}、\code{0.47:0.22}、\code{0.47:0.23}、\code{0.57:0.33} 及斜率 $1$ 的 \code{0.57:0.31}），将 Problem~8.1 从 $45$ 个开放博弈缩减至 $40$ 个，同时发现第二矩形块其余四个博弈 $\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$ 因单堆 $\oP$-异常而突破了纯 $1$ 比特奇偶 SPA 规则。
+
+本文揭示整个 \code{:0.31} 列的精确组合博弈机制，并对 \code{0.53:0.31} 与 \code{0.55:0.31} 给出所有有限正整数堆多重集的全 $h$ 无条件分类。两者均受\textbf{上星（$\uparrow*$）三态单计数器 SPA} $(W(M), p(M), c(M)) \in \mathbb{Z} \times \{0,1\} \times \{0,1,2\}$ 支配，将斜率 $1$ 整数计数器 $W$ 与耦合奇偶位 $p = (W + n_1) \bmod 2$ 及上限为 $2$ 的无穷小重数计数器 $c$ 结合（定理~\ref{thm:abstract}）。在 \code{0.53:0.31} 中，堆 $h=4$ 是精确隐形 $\oP$-堆，所有 $h \ge 4$ 等价于 $(h-4)\cdot(\uparrow*)$，而 $h=3$ 在 $(W,p)=(1,1)$ 处呈现尖锐的重数 $2$ 阈值；在 \code{0.55:0.31} 中，堆 $h=5$ 是精确隐形 $\oP$-堆且 $h=4$ 贡献 $(w,c)=(1,2)$（定理~\ref{thm:games}）。两博弈均不存在有限状态结果 DFA 且不属于部分预算型（定理~\ref{thm:barriers}），将 Problem~8.1 由 $40$ 个开放博弈缩减至 $38$ 个。全部 $9$ 条导出定理均在纯内核 \texttt{Init}-only Lean~4.37.1 中机器验证（$17$ 个编译任务、零 Mathlib、零 \texttt{sorry}），并由无 \texttt{unsafe}、零浮点 Rust 验证器在 $N \le 28$ 全部 $18{,}460$ 个分拆上独立复核（$23\,\mathrm{ms}$，$6/6$ 实时篡改测试全部捕获）。
+\end{abstract}
+
+\section{引言}
+
+八进制博弈由 Guy 与 Smith~\cite{GuySmith1956} 提出，其偏党（partizan）推广由 Fraenkel 与 Kotzig~\cite{FraenkelKotzig1987} 引入，组合博弈论基础详见~\cite{BerlekampConwayGuy1982,Siegel2013}。Liang~\cite{Liang2026Budget} 近期建立了正规玩法下两位偏党八进制博弈的预算层级，并结合有限自动机结果判定器~\cite{Liang2026DFA}，在预算层级与已验证 DFA 之外留下了 $46$ 个非平凡博弈（Problem~8.1），其中仅 \code{0.45:0.22} 在原文中得到无条件刻画。
+
+在姊妹工作中，我们利用 $1$ 比特奇偶单计数器 SPA 准则无条件解决了 $6$ 个博弈（含 \code{0.45:0.22} 与新发现的斜率 $1$ 博弈 \code{0.57:0.31}），将 Problem~8.1 开放博弈数由 $45$ 降至 $40$；但第二矩形块其余四博弈 $\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$ 存在单堆 $\oP$-异常（$h=4$ 与 $h=5$），无法被纯标量阈值刻画。本文完整攻克整个 \code{:0.31} 列：
+\begin{enumerate}
+  \item \textbf{上星三态 SPA 抽象认证准则（定理~\ref{thm:abstract}）：} 针对耦合三元组 $(W, p, c) \in \mathbb{Z} \times \{0,1\} \times \{0,1,2\}$，按总石子数强归纳证明四项局部走法义务即给出精确正规玩法结果。
+  \item \textbf{\code{0.53:0.31} 与 \code{0.55:0.31} 的全 $h$ 分类与隐形 $\oP$-堆（定理~\ref{thm:games}）：} 证明两博弈精确服从上星三态 SPA 规则，且 $h=4$（\code{0.53:0.31}）与 $h=5$（\code{0.55:0.31}）为严格隐形 $\oP$-堆，将 Problem~8.1 开放博弈由 $40$ 缩减至 $38$。
+  \item \textbf{非正则性与预算层级排除（定理~\ref{thm:barriers}）：} 通过 Myhill--Nerode 见证 $(5,2)$ 与 $(6,2)$（满足 $o = \oL \iff n - m \ge 2$）及单堆 $\oR$ 缺失性，证明两博弈严格落入 Problem~8.1 情形~(iii)。
+  \item \textbf{纯内核形式化与独立审计：} 全部 $9$ 条定理在零 Mathlib 的 \texttt{Init}-only Lean~4.37.1 中形式化，并由无 \texttt{unsafe} 零浮点 Rust 验证器在 $N \le 28$ 全部 $18{,}460$ 个分拆上 $23\,\mathrm{ms}$ 零失配通过（含 $6/6$ 实时篡改测试与 \code{:0.33} 兄弟博弈对比）。
+\end{enumerate}
+
+\section{预备知识与上星三态 SPA 认证准则}
+
+两位偏党八进制码 $0.d_1 d_2 : 0.e_1 e_2$（$d_k, e_k \in \{0,\dots,7\}$）按二进制 $d_k = b_0 + 2b_1 + 4b_2$ 定义单堆 $h \in \mathbb{N}^+$ 的合法操作（取走 $k \in \{1,2\}$ 枚后消去整堆、留单堆或拆成两正堆）。局面为正整数有限列表 $M$，总石子数 $|M|_{\mathrm{tok}} = \sum_{h\in M} h$，每次走法严格减少 $|M|_{\mathrm{tok}}$。正规玩法先手必胜谓词 $\mathrm{WinsL}(M)$ 与 $\mathrm{WinsR}(M)$ 唯一确定结果类 $\oL, \oR, \oN, \oP$。
+
+\begin{definition}[上星三态单计数器 SPA 规范]
+\label{def:upstar}
+\textbf{上星 SPA 规范} $\Phi = (w, \mathrm{isOne}, \mathrm{cwt})$ 由整数权重 $w : \mathbb{N} \to \mathbb{Z}$、布尔谓词 $\mathrm{isOne} : \mathbb{N} \to \mathrm{Bool}$ 与无穷小权重 $\mathrm{cwt} : \mathbb{N} \to \mathbb{N}$ 组成。对任意正整数有限列表 $M$，定义
+\begin{align*}
+  W(M) &:= \sum_{h \in M} w(h) \in \mathbb{Z}, \qquad
+  n_1(M) := |\{h \in M : \mathrm{isOne}(h)\}|, \\
+  p(M) &:= (W(M) + n_1(M)) \bmod 2 \in \{0,1\}, \qquad
+  c(M) := \min\!\Big(2,\; \sum_{h \in M} \mathrm{cwt}(h)\Big) \in \{0,1,2\}。
+\end{align*}
+定义预测胜负谓词
+\begin{align*}
+  \mathrm{LWin}_\Phi(M) &:\equiv (W \ge 1) \vee \big(W = 0 \wedge (p = 1 \vee c \ge 1)\big) \vee (W = -1 \wedge p = 1), \\
+  \mathrm{RWin}_\Phi(M) &:\equiv (W \le -1) \vee (W = 0 \wedge p = 1) \vee (W = 1 \wedge p = 1 \wedge c \le 1),
+\end{align*}
+并据此定义 $\mathrm{upStarOutcome}_\Phi(M)$。
+\end{definition}
+
+\begin{theorem}[抽象上星三态 SPA 认证准则]
+\label{thm:abstract}
+设 $\mathcal{G}$ 为两位偏党八进制博弈，$\Phi$ 为上星 SPA 规范。若对任意正整数有限列表 $M$ 均满足：
+\begin{enumerate}
+  \item[\textbf{(L-Win)}] $\mathrm{LWin}_\Phi(M) \implies \exists M' \in \mathcal{L}(M),\; \neg\mathrm{RWin}_\Phi(M')$；
+  \item[\textbf{(L-Loss)}] $\neg \mathrm{LWin}_\Phi(M) \implies \forall M' \in \mathcal{L}(M),\; \mathrm{RWin}_\Phi(M')$；
+  \item[\textbf{(R-Win)}] $\mathrm{RWin}_\Phi(M) \implies \exists M' \in \mathcal{R}(M),\; \neg\mathrm{LWin}_\Phi(M')$；
+  \item[\textbf{(R-Loss)}] $\neg \mathrm{RWin}_\Phi(M) \implies \forall M' \in \mathcal{R}(M),\; \mathrm{LWin}_\Phi(M')$，
+\end{enumerate}
+则对任意正整数有限列表 $M$，均有 $\mathrm{WinsL}(M) \iff \mathrm{LWin}_\Phi(M)$、$\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$ 及 $o(M) = \mathrm{upStarOutcome}_\Phi(M)$。
+\end{theorem}
+
+\begin{proof}
+对总石子数 $|M|_{\mathrm{tok}}$ 施加强归纳，结合四项局部义务直接推出双向等价与结果相等。
+\end{proof}
+
+\section{\code{0.53:0.31} 与 \code{0.55:0.31} 的无条件全 \texorpdfstring{$h$}{h} 分类}
+
+取 $\mathrm{isOne}(h) \equiv (h=1)$，定义两套具体上星 SPA 规范：
+\begin{itemize}
+  \item \textbf{\code{0.53:0.31}（$\Phi_{53}$）：} $w(1)=0, w(2)=-1, w(3)=0, w(h)=h-4$（$h \ge 4$）；$\mathrm{cwt}(3)=1$（其余为 $0$）。
+  \item \textbf{\code{0.55:0.31}（$\Phi_{55}$）：} $w(1)=0, w(2)=-1, w(3)=0, w(4)=1, w(h)=h-5$（$h \ge 5$）；$\mathrm{cwt}(3)=1, \mathrm{cwt}(4)=2$（其余为 $0$）。
+\end{itemize}
+
+\begin{lemma}[全局单堆走法增量界]
+\label{lem:deltas}
+对 \code{0.53:0.31}（$\Phi_{53}$）与 \code{0.55:0.31}（$\Phi_{55}$），任意合法左方走法满足 $\Delta W \le +1$（且 $\Delta W=+1$ 仅在 $2 \mapsto ()$ 取得并翻转 $p$；$\Delta W=0, \Delta p=0$ 仅在 $3 \mapsto (1,1)$ 取得）；任意合法右方走法满足 $\Delta W \ge -1$（且 $\Delta W=-1$ 必翻转 $p$ 且使 $\sum\mathrm{cwt}$ 至多减 $1$）。
+\end{lemma}
+
+\begin{theorem}[\code{0.53:0.31} 与 \code{0.55:0.31} 的全 \texorpdfstring{$h$}{h} 无条件分类]
+\label{thm:games}
+对任意正整数有限多重集 $M$：
+\begin{enumerate}
+  \item 在 \code{0.53:0.31} 中，$o(M) = \mathrm{upStarOutcome}_{\Phi_{53}}(M)$，且 $h=4$ 为严格隐形 $\oP$-堆：$o((4)+M) = o(M)$。
+  \item 在 \code{0.55:0.31} 中，$o(M) = \mathrm{upStarOutcome}_{\Phi_{55}}(M)$，且 $h=5$ 为严格隐形 $\oP$-堆：$o((5)+M) = o(M)$。
+\end{enumerate}
+连同 \code{0.57:0.31}，本文完整解决整个 \code{:0.31} 列 $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}\}$，将~\cite[Problem~8.1]{Liang2026Budget} 的未分类博弈由 $40$ 个缩减至 $38$ 个。
+\end{theorem}
+
+\begin{proof}[证明概要（已在 \texttt{UpStarOctal/Games.lean} 中完全形式化）]
+结合引理~\ref{lem:deltas} 与各边界情形的显式必胜走法构造，逐项验证定理~\ref{thm:abstract} 的四项义务。由于 $\Phi_{53}$ 在 $h=4$ 及 $\Phi_{55}$ 在 $h=5$ 处的权重三元组均为 $(0,\mathrm{false},0)$，插入对应堆不改变 $(W,p,c)$，立得隐形 $\oP$-堆推论。
+\end{proof}
+
+\section{非正则性与非部分预算型障碍}
+
+\begin{theorem}[无结果 DFA 与预算层级排除]
+\label{thm:barriers}
+设 $\mathcal{G} \in \{\code{0.53:0.31}, \code{0.55:0.31}\}$，并分别取 $h_+ = 5$（\code{0.53:0.31}）与 $h_+ = 6$（\code{0.55:0.31}）。
+\begin{enumerate}
+  \item \textbf{无结果 DFA（Myhill--Nerode 无限指标）：} 对所有 $n, m \ge 1$，局面 $n \cdot (h_+) + m \cdot (2)$ 满足 $W = n-m$、$p=(n-m)\bmod 2$ 与 $c=0$，故其结果为 $\oL$ 当且仅当 $n - m \ge 2$。由鸽巢原理推知不存在任何有限状态数 $k \in \mathbb{N}$ 的 DFA 能判定 $\mathcal{G}$ 的结果。
+  \item \textbf{预算层级之外：} 对所有 $h \ge 1$ 均有 $o((h)) \ne \oR$（$w(h)=-1$ 仅在 $h=2$ 处取到且 $p=1 \Rightarrow \oN$），故 $\mathcal{G}$ 不存在混合配对预算，不属于部分预算型博弈。
+\end{enumerate}
+\end{theorem}
+
+\section{纯内核形式化与独立计算审计}
+
+\subsection{Lean~4.37.1 纯内核形式化}
+
+全部三条主定理及隐形 $\oP$-堆推论均在 \texttt{papers/2026-12-upstar-octal-spa/lean/} 中基于 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\ul decide}）完成形式化。执行 \texttt{lake build UpStarOctal Verify} 共 $17$ 个编译任务零错误零警告通过；全部 $9$ 条导出定理（\texttt{upstar\ul soundness\ul and\ul completeness}、$2$ 条 \texttt{thm\ul *}、$2$ 条 \texttt{p\ul heap\ul invisible\ul *}、$2$ 条 \texttt{no\ul dfa\ul *} 与 $2$ 条 \texttt{no\ul single\ul heap\ul R\ul *}）仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}，且 \texttt{audit\ul lean\ul imports\ul and\ul axioms.py} 对全部 $5$ 个文件零违规通过。
+
+\subsection{无 \texttt{unsafe} 零浮点 Rust 独立验证与兄弟博弈对比}
+
+独立验证程序 \texttt{scripts/verify\ul upstar\ul octal\ul spa.rs}（\texttt{\#![forbid(unsafe\ul code)]}、零浮点、\texttt{rustc -O -D warnings}、总耗时 $23\,\mathrm{ms}$）完成六项审计：
+\begin{enumerate}
+  \item \textbf{穷举正规玩法 DP（$0 \le N \le 24$ 与 $0 \le N \le 28$）：} 覆盖 $N \le 24$ 全部 $7{,}338$ 个分拆与 $N \le 28$ 全部 $18{,}460$ 个分拆，两博弈均为 $0$ 失配（表~\ref{tab:dp}）。
+  \item \textbf{单堆走法增量审计（$1 \le h \le 100$）：} \code{0.53:0.31} 检查 $2{,}550$ 条左方走法与 $101$ 条右方走法，\code{0.55:0.31} 检查 $4{,}853$ 条左方走法与 $101$ 条右方走法，均满足 $\max\Delta W_L=+1$、$\min\Delta W_R=-1$，零违规且零单堆 $\oR$。
+  \item \textbf{隐形 $\oP$-堆穷举复核（$N+h_0 \le 28$）：} \code{0.53:0.31}（$+[4]$，$7{,}338$ 对）与 \code{0.55:0.31}（$+[5]$，$5{,}763$ 对）均为 $0$ 差异。
+  \item \textbf{Myhill--Nerode 见证（$1 \le n, m \le 4$）：} 两博弈各 $16/16$ 对全部通过精确 DP 核验。
+  \item \textbf{兄弟 \code{:0.33} 博弈对比（$0 \le N \le 18$，$1{,}597$ 个分拆）：} \code{0.53:0.33}（$256$ 处失配，含 $[6,2] \mapsto \oR$）与 \code{0.55:0.33}（$682$ 处失配，且 $[6] \mapsto \oR$ 出现单堆 $\oR$ 结果）表明恢复右方 $e_2$ 的 $b_1$ 位会打破纯上星斜率 $1$ 结构。
+  \item \textbf{负向篡改测试：} $6/6$ 实时故障注入测试（扰动 $h-4 \to h-3$、关闭 $p$、将 $c$ 上限截断为 $1$ 捕获 $[5,3,3]$、将 \code{0.55:0.31} 的 $\mathrm{cwt}(4)$ 置零捕获 $[4]$、以及篡改八进制码）均被实时捕获。
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{$0 \le N \le 28$ 全部 $18{,}460$ 个分拆（$N \le 24$ 为 $7{,}338$ 个）的穷举正规玩法 DP 分布与 SPA 失配数。}
+\label{tab:dp}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+博弈 & 上星 SPA 规范 & $\oL$ & $\oR$ & $\oN$ & $\oP$ & 失配 \\
+\midrule
+\code{0.53:0.31} & $\Phi_{53}$（上星，$h_0=4$，$c \le 2$） & $13{,}841$ & $2{,}780$ & $1{,}578$ & $261$ & $0$ \\
+\code{0.55:0.31} & $\Phi_{55}$（上星，$h_0=5$，$c \le 2$） & $13{,}601$ & $3{,}064$ & $1{,}611$ & $184$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{讨论}
+
+连同 \code{0.57:0.31}，定理~\ref{thm:games} 完整解决了 Problem~8.1 第二矩形块的整个 \code{:0.31} 列，并揭示了单计数器 SPA 内部由纯标量规则向上星（$\uparrow*$）耦合三态规则演化的清晰代数机制。另一方面，\code{0.55:0.33} 在 $h=6$ 处出现单堆 $\oR$ 结果，提示其在剩余 $38$ 个未分类博弈中可能服从不同的混合预算或非上星机制，值得作为下一步重点突破对象。
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}

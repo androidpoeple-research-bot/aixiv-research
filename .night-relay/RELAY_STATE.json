@@ -6,11 +6,26 @@
   "worktree": "/home/spark/worktrees/wt-20261225-upstar-octal-spa",
   "paper_dir": "papers/2026-12-upstar-octal-spa",
   "category": "math.CO",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "offload_pending": false,
   "lean_tier": "TIER_A_INIT_STD",
   "aixiv_auth_ready": true,
-  "updated_at_cst": "2026-12-25T06:31:00+08:00",
+  "updated_at_cst": "2026-12-25T06:44:00+08:00",
   "primary_anchor": "arXiv:2612.33204v1",
-  "summary": "Wave 1 complete (APPROVE): discovered exact up-star 3-state one-counter SPA (W, p, c in {0,1,2}) unconditionally classifying 0.53:0.31 and 0.55:0.31 (0 mismatches across 18,460 partitions up to N=28, completing the :0.31 column and reducing Problem 8.1 from 40 to 38). Chaining into Wave 2."
+  "wave2_verification": {
+    "lean_version": "4.37.1",
+    "lean_jobs": 17,
+    "lean_exported_theorems": 9,
+    "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "lean_audit_pass": true,
+    "rust_max_n": 28,
+    "rust_partitions_checked": 18460,
+    "rust_mismatches": 0,
+    "rust_tampers_caught": "6/6",
+    "rust_runtime_ms": 23,
+    "en_pdf_compiled": true,
+    "zh_pdf_compiled": true,
+    "aixiv_dry_run_ok": true
+  },
+  "summary": "Wave 2 complete: pure-kernel Init-only Lean 4.37.1 formalization (17 jobs, 9 exported theorems, 0 sorry, 0 Mathlib, audit PASS), zero-unsafe zero-float Rust verifier (18,460 partitions up to N=28, 0 mismatches, 6/6 tampers PASS, 23ms), EN/ZH PDFs compiled cleanly, aixiv dry-run PASS. Yielding cleanly with 6/10 slots used so next hourly wake-up (07:20 CST) runs full Wave 3 blind audit."
 }
