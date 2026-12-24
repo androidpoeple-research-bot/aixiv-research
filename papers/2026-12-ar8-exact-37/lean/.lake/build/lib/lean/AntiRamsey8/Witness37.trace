@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["728216bda5b6c451.olean"],
+  "m": false,
+  "i": "0a3e21cfd3ab4bf2.ilean",
+  "c": "8ea5eff3bd0779c4.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/lib/lean /usr/local/elan/toolchains/leanprover--lean4---v4.37.1/bin/lean /home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/AntiRamsey8/Witness37.lean -o /home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/lib/lean/AntiRamsey8/Witness37.olean -i /home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/lib/lean/AntiRamsey8/Witness37.ilean -c /home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/ir/AntiRamsey8/Witness37.c --setup /home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/ir/AntiRamsey8/Witness37.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["AntiRamsey8/AntiRamsey8:extraDep", "3bbcb9642bf89ff6"],
+    ["imports",
+     [["AntiRamsey8.Obstructions transitive imports (legacy)",
+       "597b602fa6aefc2c"],
+      ["AntiRamsey8.Obstructions:importAllArts", "64402e4817880f55"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.37.1, commit 6be762c4573d467cf3159beda61a8e74cc269a36",
+   "485c9e081f019b16"],
+  ["/home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/AntiRamsey8/Witness37.lean",
+   "9a588f1260003ad5"],
+  ["options", "00000000000006bb"],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: AntiRamsey8.Witness37", "cf8100237f7023ab"],
+  ["Package.id?: (some AntiRamsey8)", "5a766105414a94dc"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "de8b905b989bd542"}

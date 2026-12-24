@@ -1,65 +1,50 @@
 {
-  "campaign_id": "2026-12-coloring-channel-sunflower-t4",
-  "title": "Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels (arXiv:2612.27023v1, Conjecture VII.14) and Advancing the t=5, 6 Frontiers",
-  "primary_source": "https://arxiv.org/html/2612.27023v1",
-  "created_at_utc": "2026-12-20T16:50:00Z",
-  "updated_at_utc": "2026-12-20T17:20:00Z",
+  "campaign_id": "2026-12-ar8-exact-37",
+  "title": "Exact Determination and Extremal Uniqueness of the Anti-Ramsey Partition Number ar*(8) = 37",
+  "seed_id": "SEED-09",
+  "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1 & Proposition 4.7)",
+  "branch": "campaign/2026-12-ar8-exact-37",
+  "status": "ACTIVE",
+  "max_nights": 5,
+  "nights_spent": 1,
+  "consecutive_zero_progress_ticks": 0,
+  "offload_pending": false,
   "nodes": [
     {
-      "id": "N1_finite_t4_c11_20",
-      "statement": "Exhaustive zero-float certification of Conjecture VII.14 for t=4, c=11..20 (0 CE, 0 ties, 35.4s)",
-      "status": "PROBED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/PROBE_DATA.md"
+      "id": "N1",
+      "title": "Exact R3-R4 Coupling Bound on [8] (EXACT_MAX_R4[0..=21] & (5,8)-biregular incidence)",
+      "status": "DONE",
+      "evidence": "Global max(|R3|+|R4|)=35 uniquely at |R3|=0, <=31 for all |R3|>=1; 72,523 B&B nodes (10 ms) + brute-force k<=4 cross-check; Lean 4 pure-kernel proofs for r3_r4_forbid_law, (5,8)-regularity, and r3_r4_small_k_bound."
     },
     {
-      "id": "N2_finite_t5_t6",
-      "statement": "Exhaustive 100% Mobius-Descartes certification for t=5, c=4..7 (3.23s) and t=6, c=2,3 (11ms, first solved t=6 case)",
-      "status": "PROBED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/PROBE_DATA.md"
+      "id": "N2",
+      "title": "S_8 Stabilizer Symmetry-Broken Solver on [6,1,1] and [6,2]",
+      "status": "DONE",
+      "evidence": "CLOSED locally at TARGET=38 ([6,1,1]: 34,688 nodes; [6,2]: 54,722 nodes) and TARGET=37 ([6,1,1]: 56,850 nodes including all 36 r2=0 |R4|>=34 checks; [6,2]: 105,483 nodes)."
     },
     {
-      "id": "N3_pillar1_asymptotic_cap",
-      "statement": "Uniform proof that zeta_4(c) < 66/125 for all c >= 21 via x*(c) = floor((3c+5)/10)",
-      "status": "LEAN_PROVED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/lean/SunflowerT4.lean"
+      "id": "N3",
+      "title": "S_8 Stabilizer Symmetry-Broken Solver on [7,1] and [8]",
+      "status": "DONE",
+      "evidence": "CLOSED locally at TARGET=38 ([7,1]: 90,101 nodes; [8]: 135,085 nodes) and TARGET=37 ([7,1]: 131,992 nodes; [8] with |R2|>=2: 232,955 nodes). All 22/22 partitions CLOSED locally without requiring Actions offload."
     },
     {
-      "id": "N4_pillar2_nested_chain",
-      "statement": "Nested-chain positivity induction + all 14 proper induced subsets (|U|=1,2 analytic; |U|=3 3,887 closed boxes, 0 uncertified)",
-      "status": "LEAN_PROVED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/lean/SunflowerT4.lean"
+      "id": "N4",
+      "title": "Production Zero-Unsafe Zero-Float Rust Verifier & 6/6 Negative Tamper Tests",
+      "status": "DONE",
+      "evidence": "papers/2026-12-ar8-exact-37/code/src/main.rs passes all 5 blocks (403,620 nodes at 38; 668,850 nodes uniqueness at 37; 580,929-node positive control; 6/6 live fault-injection tampers) in 11.31 s."
     },
     {
-      "id": "N5_pillar3_local_cone",
-      "statement": "Sound scaled-Int interval engine + zero-axiom certification that all 10 transverse partials >= 1/40 on B_eps",
-      "status": "LEAN_PROVED",
-      "dependencies": ["N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain"],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/lean/SunflowerT4.lean"
+      "id": "N5",
+      "title": "Pure-Kernel Tier A Lean 4.37.1 Formalization (Init-only, 0 Mathlib, 0 sorry, 0 native_decide)",
+      "status": "DONE",
+      "evidence": "lake build AntiRamsey8 Verify (15 jobs, 0 errors/warnings); audit_lean_imports_and_axioms.py PASS; 24 exported theorems audited in Verify.lean with standard/zero axioms."
     },
     {
-      "id": "N6_pillar4_global_6d_closure",
-      "statement": "100% closure of Delta_4 \\ B_eps (0 uncertified, 0 CE, 170ms): 2D degree-4 shell (238 boxes) + 5D S_4 Lagrange dual with Lean-proved Walsh-Hadamard matching bound & exact s_3^2 cancellation (332,777 boxes) + boundary margin audit",
-      "status": "LEAN_PROVED",
-      "dependencies": ["N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain", "N5_pillar3_local_cone"],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/rust/pillar4_verifier.rs"
-    },
-    {
-      "id": "N7_lean4_tier_a",
-      "statement": "Pure-kernel Tier A Lean 4.37.1 formalization (Init only, 20/20 theorems, 0 sorry, 0 native_decide, #print axioms clean)",
-      "status": "LEAN_PROVED",
-      "dependencies": ["N2_finite_t5_t6", "N3_pillar1_asymptotic_cap", "N4_pillar2_nested_chain", "N5_pillar3_local_cone", "N6_pillar4_global_6d_closure"],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/lean/SunflowerT4.lean"
-    },
-    {
-      "id": "N8_bilingual_preprints_and_audit",
-      "statement": "Standalone EN (5p) & ZH (4p) PDFs + aixiv.json built cleanly; awaiting Wave 3 Doc Tavern v5 blind audit & aixiv --dry-run",
-      "status": "PROBED",
-      "dependencies": ["N1_finite_t4_c11_20", "N7_lean4_tier_a"],
-      "artifact_path": "papers/2026-12-coloring-channel-sunflower-t4/paper/main.pdf"
+      "id": "N6",
+      "title": "Standalone EN/ZH LaTeX PDFs, Wave 3 Blind Audit, Problem Backlog & aixiv --dry-run",
+      "status": "IN_PROGRESS",
+      "evidence": "Standalone EN (main.pdf, 350 KB) and ZH (main_zh.pdf, 312 KB) compiled cleanly; awaiting next full 10-slot hourly wake-up for isolated 6-slot Wave 3 blind audit, patches, backlog extraction, and aixiv publish --dry-run."
     }
   ]
 }
