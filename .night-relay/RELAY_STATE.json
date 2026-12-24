@@ -1,15 +1,15 @@
 {
-  "date_anchor": "2026-12-24",
-  "branch": "night/2026-12-24-double-mycielskian-classification",
-  "paper_dir": "papers/2026-12-double-mycielskian-classification",
-  "status": "READY_FOR_REVIEW",
-  "formalization_tier": "TIER_A_INIT_STD",
+  "schema_version": 2,
+  "mode": "SINGLE_NIGHT",
+  "slug": "2026-12-partizan-octal-spa",
+  "branch": "night/2026-12-25-partizan-octal-spa",
+  "worktree": "/home/spark/worktrees/wt-20261225-partizan-octal-spa",
+  "paper_dir": "papers/2026-12-partizan-octal-spa",
+  "category": "math.CO",
+  "status": "WAVE1_DONE",
   "offload_pending": false,
-  "seed_id": "SEED-04",
-  "wave1_subagents_used": 2,
-  "wave3_subagents_used": 6,
-  "total_subagents_used": 8,
-  "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES (P1-P5 applied & re-verified)",
-  "derivative_seeds": ["SEED-09", "SEED-10"],
-  "updated_at_cst": "2026-12-24T04:17:00+08:00"
+  "lean_tier": "TIER_A_INIT_STD",
+  "updated_at_cst": "2026-12-25T04:25:30+08:00",
+  "primary_anchor": "arXiv:2612.33204v1",
+  "summary": "Wave 1 approved: unconditional all-h one-counter SPA classification for 6 partizan octal games (0.45:0.22, 0.45:0.23, 0.47:0.22, 0.47:0.23, 0.57:0.33, plus newly discovered slope-1 0.57:0.31), settling 5 open games of Liang (2026) Problems 8.1-8.2, plus Myhill-Nerode no-DFA and non-partial-budgetary barriers in pure-kernel Init-only Lean 4.37.1."
 }
