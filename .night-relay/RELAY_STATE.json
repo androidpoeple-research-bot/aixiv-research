@@ -1,15 +1,16 @@
 {
-  "date_anchor": "2026-12-24",
-  "branch": "night/2026-12-24-double-mycielskian-classification",
-  "paper_dir": "papers/2026-12-double-mycielskian-classification",
-  "status": "READY_FOR_REVIEW",
-  "formalization_tier": "TIER_A_INIT_STD",
+  "schema_version": 2,
+  "mode": "SINGLE_NIGHT",
+  "slug": "2026-12-upstar-octal-spa",
+  "branch": "night/2026-12-25-upstar-octal-spa",
+  "worktree": "/home/spark/worktrees/wt-20261225-upstar-octal-spa",
+  "paper_dir": "papers/2026-12-upstar-octal-spa",
+  "category": "math.CO",
+  "status": "WAVE1_DONE",
   "offload_pending": false,
-  "seed_id": "SEED-04",
-  "wave1_subagents_used": 2,
-  "wave3_subagents_used": 6,
-  "total_subagents_used": 8,
-  "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES (P1-P5 applied & re-verified)",
-  "derivative_seeds": ["SEED-09", "SEED-10"],
-  "updated_at_cst": "2026-12-24T04:17:00+08:00"
+  "lean_tier": "TIER_A_INIT_STD",
+  "aixiv_auth_ready": true,
+  "updated_at_cst": "2026-12-25T06:31:00+08:00",
+  "primary_anchor": "arXiv:2612.33204v1",
+  "summary": "Wave 1 complete (APPROVE): discovered exact up-star 3-state one-counter SPA (W, p, c in {0,1,2}) unconditionally classifying 0.53:0.31 and 0.55:0.31 (0 mismatches across 18,460 partitions up to N=28, completing the :0.31 column and reducing Problem 8.1 from 40 to 38). Chaining into Wave 2."
 }
