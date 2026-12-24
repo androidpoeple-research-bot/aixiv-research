@@ -6,10 +6,10 @@
   "worktree": "/home/spark/worktrees/wt-20261225-partizan-octal-spa",
   "paper_dir": "papers/2026-12-partizan-octal-spa",
   "category": "math.CO",
-  "status": "WAVE2_DONE",
+  "status": "READY_FOR_REVIEW",
   "offload_pending": false,
   "lean_tier": "TIER_A_INIT_STD",
-  "updated_at_cst": "2026-12-25T04:41:30+08:00",
+  "updated_at_cst": "2026-12-25T06:01:00+08:00",
   "primary_anchor": "arXiv:2612.33204v1",
   "wave2_verification": {
     "lean_version": "4.37.1",
@@ -26,5 +26,21 @@
     "zh_pdf_compiled": true,
     "aixiv_dry_run_ok": true
   },
-  "summary": "Wave 2 complete: pure-kernel Init-only Lean 4.37.1 formalization (17 jobs, 19 exported theorems, 0 sorry, 0 Mathlib, audit PASS), zero-unsafe zero-float Rust verifier (18,460 partitions up to N=28, 0 mismatches, 6/6 tampers PASS, 0.114s), EN/ZH PDFs compiled, aixiv dry-run PASS. Ready for Wave 3 blind audit on next full 10-slot wake-up."
+  "wave3_audit": {
+    "subagent_slots_used": 7,
+    "blind_reviewers": {
+      "D1_bib_metadata": "PASS",
+      "D2_lean_rust_repro": "PASS",
+      "D3_statement_fidelity": "MINOR_PATCH",
+      "D4_en_zh_parity_layout": "MINOR_PATCH",
+      "E1_cgt_formal_lang": "MINOR_PATCH"
+    },
+    "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES",
+    "patches_applied": ["P1_LWin_FamII_III", "P2_RLoss_RWin_subcases", "P3_MyhillNerode_indexing", "P4_ZH_parity", "P5_LaTeX_hbox_font"],
+    "derivative_seeds": ["SEED-16", "SEED-17"],
+    "discussion_draft_written": true,
+    "post_patch_pdf_clean": true,
+    "post_patch_aixiv_dry_run_ok": true
+  },
+  "summary": "READY_FOR_REVIEW: Wave 3 blind audit (5 reviewers + Cold Arbiter APPROVE_AFTER_PATCHES) complete; patches P1-P5 applied to EN/ZH LaTeX with 0 warnings/overfulls; SEED-16 & SEED-17 appended to PROBLEM_BACKLOG.md; bilingual DISCUSSION_DRAFT.md written; aixiv --dry-run PASS; zero offload needed."
 }

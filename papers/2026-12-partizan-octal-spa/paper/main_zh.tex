@@ -6,7 +6,7 @@
 \usepackage{float}
 \usepackage[english,provide=*]{babel}
 \babelprovide[import, onchar=ids fonts]{chinese}
-\babelfont[chinese]{rm}{Noto Serif CJK SC}
+\babelfont[chinese]{rm}[ItalicFont={Noto Serif CJK SC}]{Noto Serif CJK SC}
 \usepackage[hidelinks,
   pdftitle={六个偏党八进制博弈的无条件单计数器半线性自动机分类},
   pdfauthor={苏铭楷 (MingKai Su)}]{hyperref}
@@ -128,7 +128,7 @@
 \end{theorem}
 
 \begin{proof}[证明概要（已在 \texttt{Families.lean} 中完全形式化）]
-结合引理~\ref{lem:deltas} 与各族显式必胜走法构造，逐一验证定理~\ref{thm:abstract} 的四项义务：当 $W \le -2$ 时左方走法至多使 $W$ 增 $1$，而 $\oP$-态下左方仅能消去奇偶堆使 $W: 0 \to -1$，证得 (L-Loss)；当 $W \ge 0$ 时右方走法至多使 $W$ 减 $1$ 且不会将非空大堆或正 $W$ 局面清空至 $\oP$-态，证得 (R-Loss)；当 $\mathrm{LWin}_\Phi(M)$ 成立时，左方按 $p=1$、$q>0$、$H$ 优先级给出显式走法使 $W' \ge 0$，证得 (L-Win)；当 $W \le -1$ 时，右方优先缩减正权大堆（或将零权大堆化为 $q$-堆、或清空孤立奇偶堆入 $\oP$-态），证得 (R-Win)。
+结合引理~\ref{lem:deltas} 与各族显式必胜走法构造，逐一验证定理~\ref{thm:abstract} 的四项义务：当 $W \le -2$ 时左方走法至多使 $W$ 增 $1$，而 $\oP$-态下左方仅能消去奇偶堆使 $W: 0 \to -1$，证得 (L-Loss)；当 $W \ge 0$ 时右方走法至多使 $W$ 减 $1$ 且不会将非空大堆或正 $W$ 局面清空至 $\oP$-态，证得 (R-Loss)；当 $\mathrm{LWin}_\Phi(M)$ 成立时，左方按 $p=1$、$q>0$、$H$ 优先级给出显式走法使 $W' \ge 0$，证得 (L-Win)；当 $W \le -1$ 时，右方优先缩减正权大堆（或将零权大堆化为 $q$-堆、或在 $W=-1$ 及 $W=-2, p=q=1$ 时清空入 $\oP$-态，其余 $W \le -2$ 情形保持 $W' \le -2$），证得 (R-Win)。
 \end{proof}
 
 \section{非正则性与非部分预算型障碍}

@@ -84,3 +84,17 @@
 - **Origin**: Distilled via `D0` from `2026-12-double-mycielskian-classification` (Theorem 1 sharpness at depth $t = 2$ and Theorem 2 linear threshold $r_1 \ge 2r$).
 - **Open Question**: For $t$-fold iterated generalized Mycielskians $M_{r_t}(\cdots M_{r_1}(C_{2k+1}) \cdots)$ ($t \ge 3$), characterize the exact set of tuples $(r_1, \dots, r_t, k) \in \mathbb{Z}_{\ge 1}^{t+1}$ that are $1$-mono-$2$-colorable at odd girth $\min(2k+1, 2r_1+1, \dots, 2r_t+1)$. Does the sub-girth equal-height depth barrier remain $t = 2$ for arbitrary non-bipartite bases of odd girth $> 2r+1$, and how does the $r_1 \ge 2r$ linear barrier generalize to the critical tuple $(r_1, \dots, r_{t-1})$ when $r_t = k$?
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (zero-float Rust phase-map explorer + `Init`-only Lean 4 walk-level formalization).
+
+## [SEED-16] Anomaly-Extended One-Counter SPA Classification of `{0.53, 0.55} × {0.31, 0.33}`
+
+- **Origin**: Distilled by `D0` from `papers/2026-12-partizan-octal-spa/` (`night/2026-12-25-partizan-octal-spa`), where `0.57:0.31` (slope-1) and `0.57:0.33` (slope-1/2) were unconditionally settled while the sibling block `{0.53, 0.55} × {0.31, 0.33}` failed pure 1-bit parity SPA rules (`[4]` for `0.53:*`, `[1,4]`/`[5]` for `0.55:*`).
+- **Conjecture**: For every game $G \in \{0.53, 0.55\} \times \{0.31, 0.33\}$ and every finite multiset $M$ of positive heap sizes, the normal-play outcome $o(M) \in \{\mathrm{L}, \mathrm{R}, \mathrm{N}, \mathrm{P}\}$ is decided by an extended one-counter SPA $\Phi(M) = (Q(M), q(M), s(M))$ with finite-state guard $Q(M)$ over small heaps ($h \le h_0$), $q(M) = n_2$, $W(M) = s(M) - q(M) - p(Q(M))$, and Right-controlled slope $s(M) = \sum_{h \ge h_+} \lfloor \alpha_G (h - h_+) \rfloor n_h$ where $\alpha_G = 1$ for $G \in \{0.53,0.55\}\times\{0.31\}$ and $\alpha_G = 1/2$ for $G \in \{0.53,0.55\}\times\{0.33\}$.
+- **Why Non-Trivial**: Single-heap $\mathrm{P}$-anomalies ($h=4$ for `0.53:*`, $h=5$ for `0.55:*`) break pure 1-bit parity $p(M) = n_1 \bmod 2$ in Theorem 2, testing whether the $b_1$-bit slope-doubling mechanism survives finite-state guard enrichment.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (zero-float Rust DP up to $N = 28$ to identify $Q(M)$ and $(h_+, 2)$ Myhill–Nerode witnesses, followed by pure-kernel `Init`-only Theorem 1 extension).
+
+## [SEED-17] One-Counter Rank & Slope-Doubling Dichotomy on `{0.60..0.63}` and `{0.64..0.67}`
+
+- **Origin**: Distilled by `D0` from the `0.57:0.31` vs. `0.57:0.33` slope jump in `papers/2026-12-partizan-octal-spa/` (`night/2026-12-25-partizan-octal-spa`), leaving 40 unclassified games in Liang `arXiv:2612.33204v1` Problem 8.1.
+- **Conjecture**: Across the two remaining triangular blocks on $\{0.60..0.63\}$ and $\{0.64..0.67\}$ in `arXiv:2612.33204v1` Problem 8.1, at least one game $G$ either (a) is *non-one-counter* (no single integer counter $W$ and finite state $Q$ decide $o(M)$ on all multisets), or (b) satisfies a strict slope-ratio doubling $\alpha(L, R') = 2\alpha(L, R)$ induced solely by clearing Right's $b_1$ bit in $e_2$.
+- **Why Non-Trivial**: Every game settled so far falls in 1-counter semilinear rank with $\alpha \in \{1/2, 1\}$; the triangular blocks couple larger Left octal digits ($e_1 \in \{6,7\}$), probing whether Problem 8.1 alternative (iii) genuinely requires rank $\ge 2$ counters.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` for rank-1 SPA proofs; `TIER_B_LIGHTWEIGHT_COMMUNITY` if proving a rank-2 pumping lower bound.
