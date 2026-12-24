@@ -34,13 +34,16 @@
 \maketitle
 
 \begin{abstract}
-A permutation $a = (a_0, a_1, \dots, a_{n-1})$ of a finite abelian group $(G, +)$ of order $n \ge 2$ is called a \emph{bi-distinct directed terrace} if both its $n-1$ consecutive differences $d_i = a_{i+1} - a_i$ and its $n-1$ consecutive sums $s_i = a_{i+1} + a_i$ ($0 \le i \le n-2$) are pairwise distinct in $G$. While Gordon's 1961 characterization shows that a finite abelian group admits a difference-distinct Hamiltonian path (directed terrace) if and only if it has a unique involution, imposing simultaneous sum-distinctness introduces a rigid second-moment obstruction. By combining translation normalization with a modular parallelogram lift applied to group homomorphisms $\varphi : G \to \Z_m$, we establish three main results:
+A permutation $a = (a_0, a_1, \dots, a_{n-1})$ of a finite abelian group $(G, +)$ of order $n \ge 2$ is called a \emph{bi-distinct directed terrace} if both its $n-1$ consecutive differences $d_i = a_{i+1} - a_i$ and its $n-1$ consecutive sums $s_i = a_{i+1} + a_i$ ($0 \le i \le n-2$) are pairwise distinct in $G$. While Gordon's 1961 characterization shows that a finite abelian group admits a difference-distinct Hamiltonian path (directed terrace) if and only if it has a unique involution, imposing simultaneous sum-distinctness introduces a rigid second-moment obstruction. By combining translation normalization with a modular parallelogram lift applied to group homomorphisms $\varphi : G \to \Z_m$, and then developing piecewise-linear strong complete mappings and algebraic multi-swap surgeries, we establish six main results:
 \begin{enumerate}
   \item \textbf{Universal Finite Abelian Obstruction (Theorem~\ref{thm:universal}):} If $G$ admits a bi-distinct directed terrace, then after translating $a_i \mapsto a_i - a_0$, we have $a_0 = 0$, $a_{n-1} = \sum_{g \in G} g \neq 0$, and $\{d_i\} = \{s_i\} = G \setminus \{0\}$ (the \emph{Zero-Missing-Sum Law}). Furthermore, $G$ admits no surjective homomorphism onto $\Z_{2^e}$ ($e \ge 2$) with odd fiber $F$ sending the unique involution $t$ to $2^{e-1}$, and no surjective homomorphism onto $\Z_{3^r}$ ($r \ge 1$) with fiber $F$ ($3 \nmid F$) sending $t$ to $0$. Consequently, the Sylow $2$-subgroup of $G$ must be $\Z_2$ (forcing $|G| \equiv 2 \pmod{4}$), and the Sylow $3$-subgroup of $G$ cannot be a non-trivial cyclic group.
   \item \textbf{Sharp Cyclic Mod-12 Necessary Condition (Theorem~\ref{thm:mod12}):} For every integer $n \ge 2$, the cyclic group $\Z_n$ admits a bi-distinct directed terrace only if $n \equiv 2 \text{ or } 10 \pmod{12}$.
   \item \textbf{Sharp Order-18 Group-Structure Separation (Theorem~\ref{thm:sep18}):} At order $18$, $\Z_{18}$ admits no bi-distinct directed terrace, whereas the non-cyclic abelian group $\Z_2 \times \Z_3 \times \Z_3$ of the same order admits an explicit bi-distinct directed terrace.
+  \item \textbf{Unconditional Strong Complete Mapping (Theorem~\ref{thm:scm}):} For every $k \ge 1$ with $\gcd(k,6) = 1$ (i.e., $n = 2k \equiv 2, 10 \pmod{12}$), the piecewise-linear map $\pi_{k,a}$ with slope $a = k + 2$ is an unconditional strong complete mapping on $\Z_{2k} \setminus \{k\}$ (with closing edge $k \mapsto 0$), giving a bi-distinct directed cycle decomposition; conversely, any valid slope forces $\gcd(k,6) = 1$.
+  \item \textbf{Surgery Obstructions and Algebraic Multi-Swaps (Theorem~\ref{thm:surgery}):} No $2$-swap, $3$-cycle, or non-degenerate $2$-edge sum-invariant reversal splice can modify a strong complete mapping, whereas Gaussian double-transposition $4$-swaps ($p \equiv 1 \pmod{4}$) and Eisenstein double-$3$-cycle reflection $6$-swaps ($p \equiv 7 \pmod{12}$) preserve both difference and sum multisets.
+  \item \textbf{Coset-Shift Lifting and Index-2 Inner Path (Theorem~\ref{thm:coset_fam3}):} Shifting a single nonzero coset modulo $d \mid k$ preserves strong complete mapping properties on $\Z_k \setminus \{0\}$, and the index-2 cyclotomic construction $\mathrm{Fam}_3$ unconditionally yields a single inner $p$-path $f^{-1}(g(x)) \equiv x - 1 \pmod{p}$ from $p-1$ to $0$.
 \end{enumerate}
-All 17 exported core theorems and constructive witnesses ($\Z_2$, $\Z_{10}$, $\Z_{14}$, $\Z_{22}$, $\Z_{26}$, and $\Z_2 \times \Z_3 \times \Z_3$) are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), paired with an independent \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier certifying exhaustive normalized counts for $2 \le n \le 14$, non-existence across all non-cyclic abelian groups of order $\le 12$, and $6/6$ live fault-injection tamper rejections.
+While the general Hamiltonian-path sufficiency conjecture (Conjecture~\ref{conj:cyclic}) remains open, all 35 exported theorems and constructive witnesses ($\Z_2$, $\Z_{10}$, $\Z_{14}$, $\Z_{22}$, $\Z_{26}$, and $\Z_2 \times \Z_3 \times \Z_3$) are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}). An independent \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier certifies exact normalized counts for $2 \le n \le 14$, non-existence across all 5 non-cyclic abelian groups of order $\le 12$, complete coverage for all $167/167$ admissible cyclic orders $n \le 1000$, all $301/301$ prime-half orders $2p \le 4000$, $5/5$ Gaussian and Eisenstein surgery witnesses, and $9/9$ live fault-injection tamper rejections.
 \end{abstract}
 
 \section{Introduction}
@@ -207,6 +210,76 @@ At order $18$:
 \end{enumerate}
 \end{theorem}
 
+\section{Strong Complete Mappings, Surgeries, and Lifting}
+
+A normalized bi-distinct directed terrace on $\Z_{2k}$ with closing edge $k \mapsto 0$ is equivalent to a \emph{strong complete mapping} (SCM) on $\Z_{2k} \setminus \{k\} \to \Z_{2k} \setminus \{0\}$ whose directed graph forms a single Hamiltonian cycle. In this section, we prove that an SCM (possibly with multiple cycles) exists unconditionally for all $n = 2k \equiv 2, 10 \pmod{12}$, analyze local cycle-merging surgeries, and establish coset-shift lifting and the index-$2$ cyclotomic inner-path law.
+
+\begin{theorem}[Unconditional Strong Complete Mapping on $\Z_{2k}$]\label{thm:scm}
+For integers $k \ge 1$ and $a \ge 1$, define the piecewise-linear map $\pi_{k,a} : \Z_{2k} \to \Z_{2k}$ by
+\[
+\pi_{k,a}(x) :=
+\begin{cases}
+  a(x + 1) \bmod 2k, & 0 \le x < k,\\
+  0, & x = k,\\
+  a x \bmod 2k, & k < x < 2k,
+\end{cases}
+\]
+with consecutive differences $\operatorname{diffA}(k,a,x) \equiv \pi_{k,a}(x) - x \pmod{2k}$ and sums $\operatorname{sumA}(k,a,x) \equiv \pi_{k,a}(x) + x \pmod{2k}$.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Sufficiency:} If $a$ is odd and $\gcd(a, k) = \gcd(a-1, k) = \gcd(a+1, k) = 1$, then $\pi_{k,a}$ restricts to a bijection $\Z_{2k} \setminus \{k\} \to \Z_{2k} \setminus \{0\}$ whose differences and sums are both nonzero and injective on $\Z_{2k} \setminus \{k\}$ (taking odd values for $x < k$ and even values for $x > k$).
+  \item[\textup{(b)}] \textbf{Necessity:} Any slope $a$ satisfying the hypotheses of~\textup{(a)} forces $k \equiv 1 \text{ or } 5 \pmod{6}$ (equivalently $\gcd(k,6) = 1$, i.e., $n = 2k \equiv 2 \text{ or } 10 \pmod{12}$).
+  \item[\textup{(c)}] \textbf{Explicit Universal Slope:} Whenever $k \equiv 1 \text{ or } 5 \pmod{6}$, the choice $a = k + 2$ satisfies $a \equiv 1 \pmod{2}$ and $\gcd(a,k) = \gcd(a-1,k) = \gcd(a+1,k) = 1$. Hence every admissible order $n = 2k \equiv 2, 10 \pmod{12}$ unconditionally admits a strong complete mapping.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Since $a$ is odd and $\gcd(a,k) = 1$, we have $\gcd(a,2k) = 1$, so multiplication by $a$ is injective mod $2k$ and sends nonzero inputs to nonzero outputs. Because $x \mapsto x+1$ ($x < k$) and $x \mapsto x$ ($x > k$) inject into $\Z_{2k} \setminus \{0\}$, $\pi_{k,a}$ maps $\Z_{2k} \setminus \{k\}$ injectively into $\Z_{2k} \setminus \{0\}$. For differences, $\operatorname{diffA}(k,a,x) \equiv (a-1)x + a \pmod{2k}$ for $x < k$ and $(a-1)x \pmod{2k}$ for $x > k$; since $a$ is odd, $\operatorname{diffA}$ is odd for $x < k$ and even for $x > k$, cleanly separating the two halves. Writing $a - 1 = 2b$ with $\gcd(b,k) = 1$, injectivity and non-vanishing on each half reduce to cancellation modulo $k$ (using $2b(z) \equiv 2b(z-k) \pmod{2k}$ for $z > k$). The identical parity-splitting argument with $a + 1 = 2b'$ ($\gcd(b',k) = 1$) establishes non-vanishing and injectivity of $\operatorname{sumA}(k,a,x)$.
+
+(b) If $2 \mid k$, then $2 \mid \gcd(a-1,k)$ since $a-1$ is even, contradiction. If $3 \mid k$, then one of $a-1, a, a+1$ is divisible by $3$, contradicting $\gcd(a-1,k) = \gcd(a,k) = \gcd(a+1,k) = 1$.
+
+(c) For $a = k + 2$ with $k \equiv 1, 5 \pmod{6}$, $a$ is clearly odd, and Euclidean reduction gives $\gcd(k+2,k) = \gcd(2,k) = 1$, $\gcd(k+1,k) = 1$, and $\gcd(k+3,k) = \gcd(3,k) = 1$.
+\end{proof}
+
+To merge a multi-cycle SCM into a single Hamiltonian cycle (a bi-distinct directed terrace), we next rule out the simplest local moves and identify two exact algebraic multi-swap families that preserve both the difference and sum multisets.
+
+\begin{theorem}[Surgery Obstructions and Algebraic Multi-Swaps]\label{thm:surgery}
+Let $n, m \ge 1$ be integers.
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{No $2$-Swap:} For distinct $x_0, x_1 \in \Z_n$ and distinct $y_0, y_1 \in \Z_n$, swapping $(y_0, y_1) \mapsto (y_1, y_0)$ cannot preserve the $2$-element difference multiset $\{y_0 - x_0, y_1 - x_1\} \pmod{n}$.
+  \item[\textup{(b)}] \textbf{No $3$-Cycle:} For pairwise distinct $x_0, x_1, x_2 \in \Z_n$ and pairwise distinct $y_0, y_1, y_2 \in \Z_n$, the $3$-cycle $(y_0, y_1, y_2) \mapsto (y_1, y_2, y_0)$ cannot simultaneously preserve both the $3$-element difference and sum multisets modulo $n$.
+  \item[\textup{(c)}] \textbf{No $2$-Edge Reversal Splice:} For $u, v, p_u, p_v \in \Z_n$, preserving the $2$-element sum multiset $\{u + v, p_v + p_u\} = \{u + p_u, v + p_v\} \pmod{n}$ forces a degenerate edge $v = p_u$ or $u = p_v$.
+  \item[\textup{(d)}] \textbf{Gaussian $4$-Swap:} On an affine piece $y(x) = a x + c$ over $\mathbb{Z}$, set $p_0 = x_0$, $p_1 = x_0 + u$, $p_2 = x_0 + v$, $p_3 = x_0 + u + v$. Whenever $m \mid (av + u)$ and $m \mid (au - v)$ (solvable via $a^2 \equiv -1 \pmod{m}$ for primes $p \equiv 1 \pmod{4}$), the double transposition $(p_0, p_3)(p_1, p_2)$ preserves both the $4$-element difference and sum multisets modulo $m$.
+  \item[\textup{(e)}] \textbf{Eisenstein $6$-Swap:} On $y(x) = a x + c$ over $\mathbb{Z}$, set $p_0 = x_0$, $p_1 = x_0 + u$, $p_2 = x_0 + u - au$, and their reflection $q_0 = S - p_2$, $q_1 = S - p_1$, $q_2 = S - p_0$. Whenever $m \mid (a^2 - a + 1)$ and $m \mid (a+1)(S - 2x_0) - 2u$ (solvable for primes $p \equiv 7 \pmod{12}$), the double $3$-cycle $C_1 : (p_0, p_1, p_2) \mapsto (y(p_1), y(p_2), y(p_0))$ and $C_2 : (q_0, q_1, q_2) \mapsto (y(q_2), y(q_0), y(q_1))$ preserves both the $6$-element difference and sum multisets modulo $m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Parts~(a) and~(c) follow immediately from modular cancellation (any matching forces either $x_0 = x_1$, $y_0 = y_1$, $v = p_u$, or $u = p_v$). In~(b), cancellation leaves a unique valid permutation for differences and for sums; subtracting the two congruences forces $2(x_1 - x_0) \equiv 2(x_2 - x_0) \equiv 0 \pmod{n}$, contradicting that $\Z_n$ has at most one nonzero $2$-torsion element. Parts~(d) and~(e) are direct linear-congruence matchings on the difference and sum tuples, verified unconditionally in Lean~4 (\texttt{gaussian\_\allowbreak{}four\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds} and \texttt{eisenstein\_\allowbreak{}six\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}).
+\end{proof}
+
+Finally, we record two lifting mechanisms that resolve composite orders where $\pi_{k,a}$ splits into multiple cycles and prime-half orders $2p$ where no single linear slope suffices.
+
+\begin{theorem}[Coset-Shift Lifting and Index-$2$ Inner Path]\label{thm:coset_fam3}
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{Coset-Shift Lifting:} Let $d \mid k$ with $1 < d < k$, $r \not\equiv 0 \pmod{d}$, $d \mid s$, $a \ge 1$, and $\gcd(a,k) = \gcd(a-1,k) = \gcd(a+1,k) = 1$. Define
+  \[
+  g_{\mathrm{coset}}(x) :=
+  \begin{cases}
+    (ax + s) \bmod k, & x \equiv r \pmod{d},\\
+    ax \bmod k, & \text{otherwise}.
+  \end{cases}
+  \]
+  Then $g_{\mathrm{coset}}$, its difference $(g_{\mathrm{coset}}(x) - x) \bmod k$, and its sum $(g_{\mathrm{coset}}(x) + x) \bmod k$ are all nonzero and injective on $\Z_k \setminus \{0\}$.
+  \item[\textup{(b)}] \textbf{Family~$3$ Inner Path:} For any integer $p \ge 1$ and mutually inverse functions $Q, Q^{-1}$ on $\{0,\dots,p-1\}$ ($Q^{-1}(Q(x)) = x$), define $f(x) = Q((x+1)\bmod p)$, $g(x) = Q(x)$, and $f^{-1}(y) = (Q^{-1}(y) + p - 1) \bmod p$. Then $f^{-1}(g(x)) = (x + p - 1) \bmod p$ for all $x < p$; iterating $f^{-1} \circ g$ for $0 \le t < p$ from $p - 1$ visits $p - 1 - t$ and terminates at $0$ after $p - 1$ steps.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Since $d \mid s$, $g_{\mathrm{coset}}(x) \equiv ax \pmod{d}$ for every $x$, and $\gcd(a,d) = 1$ implies that the coset $x \equiv r \pmod{d}$ maps onto the coset $y \equiv ar \not\equiv 0 \pmod{d}$. Thus no input collapses to $0$, and any collision $g_{\mathrm{coset}}(x) = g_{\mathrm{coset}}(y)$ forces $x \equiv y \pmod{d}$, so both inputs lie in the same branch and $x = y$ follows by cancellation of $a \bmod k$. The same argument applied to slopes $a-1$ and $a+1$ proves non-vanishing and injectivity of the differences and sums.
+
+(b) Direct substitution gives $f^{-1}(g(x)) = (Q^{-1}(Q(x)) + p - 1) \bmod p = (x + p - 1) \bmod p$, and induction on $t$ shows the $t$-th iterate starting at $p-1$ equals $p - 1 - t$.
+\end{proof}
+
 \section{Exact Counts, Witnesses, and Machine Verification}
 
 Table~\ref{tab:counts} summarizes our exact normalized ($a_0 = 0$) enumeration for all cyclic groups $\Z_n$ ($2 \le n \le 14$) and all non-cyclic abelian groups of order $\le 12$, together with explicit kernel-verified witnesses for $\Z_{22}$, $\Z_{26}$, and $\Z_2 \times \Z_3 \times \Z_3$.
@@ -237,14 +310,21 @@ $\Z_{26}$ & $\ge 1$ & $(0, 1, 3, 2, 5, 9, 6, 14, 10, 19, 4, 17, 8, 20,$ $15, 7, 
 \subsection{Lean~4.37.1 Formalization and Rust Independent Verification}
 {\sloppy
 \begin{itemize}
-  \item \textbf{Pure-kernel Lean~4.37.1 (\texttt{lean/AbTerrace/} and \texttt{lean/Verify.lean}):} Five modular files (\texttt{Defs.lean}, \texttt{Structure.lean}, \texttt{QuotientObstruction.lean}, \texttt{CyclicMod12.lean}, \texttt{Witnesses.lean}) plus the axiom-audit harness \texttt{lean/Verify.lean}, using \texttt{Init} only (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}). All 17 exported theorems---including \texttt{sumAll\_\allowbreak{}ne\_\allowbreak{}zero}, \texttt{sums\_\allowbreak{}nonzero}, \texttt{terrace\_\allowbreak{}quad\_\allowbreak{}hom\_\allowbreak{}identity}, \texttt{sylow2\_\allowbreak{}quotient\_\allowbreak{}obstruction}, \texttt{sylow3\_\allowbreak{}quotient\_\allowbreak{}obstruction}, \texttt{cyclic\_\allowbreak{}mod12\_\allowbreak{}obstruction}, and \texttt{order18\_\allowbreak{}group\_\allowbreak{}structure\_\allowbreak{}separation}---compile cleanly and depend only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. \emph{Formalization boundary:} Lean~4 proves the structural identities, quotient-homomorphism obstructions, cyclic mod-$12$ theorem, and all six witnesses directly; the classical equivalences ($S(G) \neq 0 \iff$ unique involution) and the ``In particular, Sylow $2$-/$3$-subgroup'' corollaries in Theorem~\ref{thm:universal} follow from these quotient obstructions via the Structure Theorem for Finite Abelian Groups.
-  \item \textbf{Zero-unsafe Rust Verifier (\texttt{rust/verify\_\allowbreak{}bidistinct\_\allowbreak{}terraces.rs}):} Compiled under \texttt{\#![forbid(unsafe\_\allowbreak{}code)]}, zero floating-point arithmetic, and \texttt{-D warnings}, independently certifying all 13 exhaustive cyclic counts ($2 \le n \le 14$) without algebraic pruning, all 5 small non-cyclic abelian groups ($\le 12$), all 6 constructive witnesses, and $6/6$ live fault-injection negative tamper rejections (including evaluating the $\Z_2 \times \Z_3 \times \Z_3$ witness under $\Z_{18}$ arithmetic).
+  \item \textbf{Pure-kernel Lean~4.37.1 (\texttt{lean/AbTerrace/} and \texttt{lean/Verify.lean}):} Seven modular files (\texttt{Defs.lean}, \texttt{Structure.lean}, \texttt{QuotientObstruction.lean}, \texttt{CyclicMod12.lean}, \texttt{Witnesses.lean}, \texttt{StrongCompleteMapping.lean}, \texttt{SurgeryAndLift.lean}) plus the axiom-audit harness \texttt{lean/Verify.lean}, using \texttt{Init} only (23 build jobs, 0 errors, 0 warnings, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak{}decide}). All 35 exported theorems---the 17 original obstruction and witness theorems plus 18 new theorems covering Theorems~\ref{thm:scm}, \ref{thm:surgery}, and~\ref{thm:coset_fam3} (including \texttt{piA\_\allowbreak{}is\_\allowbreak{}scm}, \texttt{valid\_\allowbreak{}slope\_\allowbreak{}implies\_\allowbreak{}coprime\_\allowbreak{}6}, \texttt{exists\_\allowbreak{}valid\_\allowbreak{}slope}, \texttt{no\_\allowbreak{}two\_\allowbreak{}swap\_\allowbreak{}scm}, \texttt{no\_\allowbreak{}three\_\allowbreak{}swap\_\allowbreak{}scm}, \texttt{no\_\allowbreak{}two\_\allowbreak{}edge\_\allowbreak{}reversal\_\allowbreak{}splice}, \texttt{gaussian\_\allowbreak{}four\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}, \texttt{eisenstein\_\allowbreak{}six\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}, \texttt{coset\_\allowbreak{}shift\_\allowbreak{}preserves\_\allowbreak{}scm}, and \texttt{fam3\_\allowbreak{}inner\_\allowbreak{}path\_\allowbreak{}is\_\allowbreak{}pred})---depend only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. \emph{Formalization boundary:} Lean~4 proves the structural identities, quotient-homomorphism obstructions, cyclic mod-$12$ theorem, all six witnesses, and Theorems~\ref{thm:scm}--\ref{thm:coset_fam3} directly; the classical equivalences ($S(G) \neq 0 \iff$ unique involution) and the ``In particular, Sylow $2$-/$3$-subgroup'' corollaries in Theorem~\ref{thm:universal} follow from these quotient obstructions via the Structure Theorem for Finite Abelian Groups.
+  \item \textbf{Zero-unsafe Rust Verifier (\texttt{rust/verify\_\allowbreak{}bidistinct\_\allowbreak{}terraces.rs}):} Compiled under \texttt{\#![forbid(unsafe\_\allowbreak{}code)]}, zero floating-point arithmetic, and \texttt{-D warnings} ($0.54\,\mathrm{s}$ total runtime), independently certifying:
+  \begin{enumerate}
+    \item \emph{Blocks~1--4 (Exhaustive counts, small groups, and original witnesses):} all $13/13$ exhaustive cyclic counts ($2 \le n \le 14$: $1, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 60$) without algebraic pruning, all $5/5$ non-cyclic abelian groups of order $\le 12$ ($0$), and all $6/6$ original constructive witnesses.
+    \item \emph{Block~7 ($n \le 1000$):} \textbf{$167/167$ ($100\%$)} coverage for all $n \equiv 2, 10 \pmod{12}$ ($n = 2$: $1$; direct $\pi_{k,a}$: $142$; composite coset-shift $a=2, r\neq 0$: $23$; prime $n = 58$: $1$, verified three independent ways via Gaussian $2$-step $4$-swap, minimal $m=6$ $4L+2R$ surgery, and Evans $\mathrm{Fam}_3(2,14)$).
+    \item \emph{Block~8 ($2p \le 4000$):} \textbf{$301/301$ ($100\%$)} coverage for all prime-half orders $5 \le p \le 2000$ ($288$ direct $\pi_{k,a}$ plus $13$ Evans $\mathrm{Fam}_3$, including all four $p \equiv 3 \pmod{4}$ cases $p = 1103, 1151, 1231, 1367$, and $p = 29, 509, 1249, 1373, 1429, 1553, 1669, 1777, 1949$).
+    \item \emph{Block~9 (Surgery witnesses):} \textbf{$5/5$} Gaussian and Eisenstein surgery witnesses verified (Gaussian $2$-step $4$-swap on $n = 58$ with $k=29, a=17$ and $n = 494$ with $k=247, a=369$; Eisenstein double $3$-cycle on $p = 19, 31, 43$ with $a = 27, 37, 7$).
+    \item \emph{Block~10 (Live fault-injection tampers):} \textbf{$9/9$} total negative tamper tests rejected ($6$ original plus $3$ new on $n = 58$ $\mathrm{Fam}_3(2,14)$, $n = 874$ coset-shift, and $n = 2206$ $\mathrm{Fam}_3(2,192)$).
+  \end{enumerate}
 \end{itemize}
 }
 
 \section{Open Conjectures}
 
-Our obstructions and computational witnesses suggest that Theorems~\ref{thm:universal} and~\ref{thm:mod12} are not merely necessary, but complete:
+Theorem~\ref{thm:scm} unconditionally proves that every admissible cyclic group $\Z_{2k}$ ($n = 2k \equiv 2, 10 \pmod{12}$) admits a strong complete mapping (bi-distinct directed cycle decomposition with closing edge $k \mapsto 0$), and our Rust verifier confirms a single Hamiltonian path for all $167/167$ admissible cyclic orders $n \le 1000$ and all $301/301$ prime-half orders $2p \le 4000$. However, proving that a single-cycle (Hamiltonian-path) terrace exists for \emph{every} admissible order remains open:
 
 \begin{conjecture}[Cyclic Sufficiency]\label{conj:cyclic}
 For every integer $n \ge 2$ with $n \equiv 2 \text{ or } 10 \pmod{12}$, the cyclic group $\Z_n$ admits a bi-distinct directed terrace.
@@ -254,7 +334,7 @@ For every integer $n \ge 2$ with $n \equiv 2 \text{ or } 10 \pmod{12}$, the cycl
 A finite abelian group $G$ of order $n \ge 2$ admits a bi-distinct directed terrace if and only if its Sylow $2$-subgroup is isomorphic to $\Z_2$ and its Sylow $3$-subgroup is not a non-trivial cyclic group.
 \end{conjecture}
 
-We note that $\Z_2 \times \Z_3^2$ is currently our sole non-cyclic witness; accordingly, the next cyclic case $\Z_{34}$ and the order-$54$ non-cyclic groups $\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$ are natural immediate computational tests for Conjectures~\ref{conj:cyclic} and~\ref{conj:abelian}.
+For the non-cyclic case, $\Z_2 \times \Z_3^2$ remains our sole explicit witness; accordingly, the order-$54$ non-cyclic groups $\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$ are natural immediate computational tests for Conjecture~\ref{conj:abelian}.
 
 \begin{thebibliography}{9}
 

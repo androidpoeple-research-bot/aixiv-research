@@ -38,13 +38,16 @@
 \maketitle
 
 \begin{abstract}
-设 $(G, +)$ 为 $n \ge 2$ 阶有限阿贝尔群。若 $G$ 的一个排列 $a = (a_0, a_1, \dots, a_{n-1})$ 同时满足其 $n-1$ 个相邻差 $d_i = a_{i+1} - a_i$ 两两互异，且其 $n-1$ 个相邻和 $s_i = a_{i+1} + a_i$（$0 \le i \le n-2$）亦两两互异，则称 $a$ 为 $G$ 上的\textbf{双异有向梯列}（bi-distinct directed terrace）。Gordon 在 1961 年证明，有限阿贝尔群存在仅要求相邻差互异的哈密顿路（有向梯列）当且仅当其恰有一个二阶元（唯一对合）；然而，同时施加相邻和互异条件会触发刚性的二阶矩障碍。通过将平移归一化与群同态 $\varphi : G \to \Z_m$ 上的模平行四边形提升相结合，本文建立三项核心结果：
+设 $(G, +)$ 为 $n \ge 2$ 阶有限阿贝尔群。若 $G$ 的一个排列 $a = (a_0, a_1, \dots, a_{n-1})$ 同时满足其 $n-1$ 个相邻差 $d_i = a_{i+1} - a_i$ 两两互异，且其 $n-1$ 个相邻和 $s_i = a_{i+1} + a_i$（$0 \le i \le n-2$）亦两两互异，则称 $a$ 为 $G$ 上的\textbf{双异有向梯列}（bi-distinct directed terrace）。Gordon 在 1961 年证明，有限阿贝尔群存在仅要求相邻差互异的哈密顿路（有向梯列）当且仅当其恰有一个二阶元（唯一对合）；然而，同时施加相邻和互异条件会触发刚性的二阶矩障碍。通过将平移归一化与群同态 $\varphi : G \to \Z_m$ 上的模平行四边形提升相结合，并进一步发展分段线性强完全映射与代数多交换手术，本文建立六项核心结果：
 \begin{enumerate}
   \item \textbf{有限阿贝尔群普适障碍（定理~\ref{thm:universal}）：} 若 $G$ 存在双异有向梯列，则经平移 $a_i \mapsto a_i - a_0$ 归一化后必有 $a_0 = 0$、$a_{n-1} = \sum_{g \in G} g \neq 0$，且 $\{d_i\} = \{s_i\} = G \setminus \{0\}$（\textbf{零缺失和定律}）。进一步，$G$ 不存在以奇数纤维 $F$ 满射到 $\Z_{2^e}$（$e \ge 2$）且将唯一对合 $t$ 映至 $2^{e-1}$ 的同态，亦不存在以不被 $3$ 整除的纤维 $F$ 满射到 $\Z_{3^r}$（$r \ge 1$）且将 $t$ 映至 $0$ 的同态。由此推出 $G$ 的 Sylow $2$-子群必同构于 $\Z_2$（即 $|G| \equiv 2 \pmod{4}$），且其 Sylow $3$-子群不能为非平凡循环群。
   \item \textbf{循环群模 12 尖锐必要条件（定理~\ref{thm:mod12}）：} 对任意整数 $n \ge 2$，循环群 $\Z_n$ 存在双异有向梯列仅当 $n \equiv 2 \text{ 或 } 10 \pmod{12}$。
   \item \textbf{18 阶尖锐群结构分离（定理~\ref{thm:sep18}）：} 在 18 阶处，循环群 $\Z_{18}$ 不存在双异有向梯列，而同阶非循环阿贝尔群 $\Z_2 \times \Z_3 \times \Z_3$ 存在显式双异有向梯列。
+  \item \textbf{无条件强完全映射（定理~\ref{thm:scm}）：} 对任意满足 $\gcd(k,6) = 1$（即 $n = 2k \equiv 2, 10 \pmod{12}$）的 $k \ge 1$，取斜率 $a = k + 2$ 的分段线性映射 $\pi_{k,a}$ 在 $\Z_{2k} \setminus \{k\}$ 上无条件构成强完全映射（闭合边 $k \mapsto 0$），给出双异有向圈分解；反之，任意合法斜率必迫使 $\gcd(k,6) = 1$。
+  \item \textbf{手术障碍与代数多交换（定理~\ref{thm:surgery}）：} 任意 $2$-交换、$3$-轮换或非退化 $2$-边保和反向拼接均无法修改强完全映射；而高斯整数双对换 $4$-交换（$p \equiv 1 \pmod{4}$）与艾森斯坦整数双 $3$-轮换反射 $6$-交换（$p \equiv 7 \pmod{12}$）均保持差集与和集多重集不变。
+  \item \textbf{陪集平移提升与指数 2 内路径（定理~\ref{thm:coset_fam3}）：} 在 $d \mid k$ 上平移单个非零陪集保持 $\Z_k \setminus \{0\}$ 上的强完全映射性质；指数 $2$ 分圆族 $\mathrm{Fam}_3$ 无条件产生从 $p-1$ 到 $0$ 的单条内 $p$-路径 $f^{-1}(g(x)) \equiv x - 1 \pmod{p}$。
 \end{enumerate}
-本文全部 17 个导出核心定理及构造性见证（$\Z_2$、$\Z_{10}$、$\Z_{14}$、$\Z_{22}$、$\Z_{26}$ 与 $\Z_2 \times \Z_3 \times \Z_3$）均已在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成形式化证明，并辅以独立编写的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器，完整核验了 $2 \le n \le 14$ 的穷举归一化计数、所有阶数 $\le 12$ 的非循环阿贝尔群的不存在性，以及 $6/6$ 组实时故障注入负向篡改拒收测试。
+尽管一般哈密顿路充分性猜想（猜想~\ref{conj:cyclic}）仍然开放，本文全部 35 个导出定理及构造性见证（$\Z_2$、$\Z_{10}$、$\Z_{14}$、$\Z_{22}$、$\Z_{26}$ 与 $\Z_2 \times \Z_3 \times \Z_3$）均已在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成形式化证明。独立编写的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器核验了 $2 \le n \le 14$ 的穷举归一化计数、所有 5 个阶数 $\le 12$ 的非循环阿贝尔群的不存在性、$n \le 1000$ 全部 $167/167$ 个容许循环阶数、$2p \le 4000$ 全部 $301/301$ 个素半阶数、$5/5$ 组高斯与艾森斯坦手术见证，以及 $9/9$ 组实时故障注入负向篡改拒收测试。
 \end{abstract}
 
 \section{引言}
@@ -203,6 +206,76 @@ s^2 + d^2 \equiv (x'+y)^2 + (x'-y)^2 = 2((x')^2 + y^2) \equiv 2(x^2 + y^2) \pmod
 \end{enumerate}
 \end{theorem}
 
+\section{强完全映射、局部手术与提升构造}
+
+$\Z_{2k}$ 上带闭合边 $k \mapsto 0$ 的归一化双异有向梯列，等价于 $\Z_{2k} \setminus \{k\} \to \Z_{2k} \setminus \{0\}$ 上其有向图恰构成单条哈密顿圈的\emph{强完全映射}（strong complete mapping, SCM）。本节证明对一切 $n = 2k \equiv 2, 10 \pmod{12}$ 均无条件存在 SCM（允许多圈分解），刻画局部并圈手术的障碍与代数多交换家族，并给出陪集平移提升及指数 $2$ 分圆族的内路径定理。
+
+\begin{theorem}[$\Z_{2k}$ 上的无条件强完全映射]\label{thm:scm}
+对正整数 $k \ge 1$ 与 $a \ge 1$，定义分段线性映射 $\pi_{k,a} : \Z_{2k} \to \Z_{2k}$ 为
+\[
+\pi_{k,a}(x) :=
+\begin{cases}
+  a(x + 1) \bmod 2k, & 0 \le x < k,\\
+  0, & x = k,\\
+  a x \bmod 2k, & k < x < 2k,
+\end{cases}
+\]
+并记相邻差 $\operatorname{diffA}(k,a,x) \equiv \pi_{k,a}(x) - x \pmod{2k}$ 与相邻和 $\operatorname{sumA}(k,a,x) \equiv \pi_{k,a}(x) + x \pmod{2k}$。
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{充分性：} 若 $a$ 为奇数且 $\gcd(a, k) = \gcd(a-1, k) = \gcd(a+1, k) = 1$，则 $\pi_{k,a}$ 限制为双射 $\Z_{2k} \setminus \{k\} \to \Z_{2k} \setminus \{0\}$，且其差与和在 $\Z_{2k} \setminus \{k\}$ 上均非零并单射（在 $x < k$ 处取奇数，在 $x > k$ 处取偶数）。
+  \item[\textup{(b)}] \textbf{必要性：} 任意满足~\textup{(a)} 条件的斜率 $a$ 必迫使 $k \equiv 1 \text{ 或 } 5 \pmod{6}$（等价于 $\gcd(k,6) = 1$，即 $n = 2k \equiv 2 \text{ 或 } 10 \pmod{12}$）。
+  \item[\textup{(c)}] \textbf{显式普适斜率：} 只要 $k \equiv 1 \text{ 或 } 5 \pmod{6}$，取 $a = k + 2$ 即满足 $a \equiv 1 \pmod{2}$ 与 $\gcd(a,k) = \gcd(a-1,k) = \gcd(a+1,k) = 1$。因此每个容许阶数 $n = 2k \equiv 2, 10 \pmod{12}$ 均无条件存在强完全映射。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) 因 $a$ 为奇数且 $\gcd(a,k) = 1$，故 $\gcd(a,2k) = 1$，模 $2k$ 乘以 $a$ 为单射且将非零元映至非零元。又 $x \mapsto x+1$（$x < k$）与 $x \mapsto x$（$x > k$）均单射至 $\Z_{2k} \setminus \{0\}$，故 $\pi_{k,a}$ 将 $\Z_{2k} \setminus \{k\}$ 单射至 $\Z_{2k} \setminus \{0\}$。对差而言，当 $x < k$ 时 $\operatorname{diffA}(k,a,x) \equiv (a-1)x + a \pmod{2k}$（奇数），当 $x > k$ 时 $\operatorname{diffA}(k,a,x) \equiv (a-1)x \pmod{2k}$（偶数），奇偶性将两半完全分离。写 $a - 1 = 2b$（$\gcd(b,k) = 1$），在每半上非零与单射性均可化归为模 $k$ 消去（对 $z > k$ 使用 $2bz \equiv 2b(z-k) \pmod{2k}$）。对 $a + 1 = 2b'$（$\gcd(b',k) = 1$）施以完全相同的奇偶分离论证即得 $\operatorname{sumA}(k,a,x)$ 的非零与单射性。
+
+(b) 若 $2 \mid k$，因 $a-1$ 为偶数故 $2 \mid \gcd(a-1,k)$，矛盾。若 $3 \mid k$，则 $a-1, a, a+1$ 中必有一者被 $3$ 整除，与 $\gcd(a-1,k) = \gcd(a,k) = \gcd(a+1,k) = 1$ 矛盾。
+
+(c) 当 $k \equiv 1, 5 \pmod{6}$ 且 $a = k + 2$ 时，$a$ 显然为奇数，且由辗转相除得 $\gcd(k+2,k) = \gcd(2,k) = 1$、$\gcd(k+1,k) = 1$ 及 $\gcd(k+3,k) = \gcd(3,k) = 1$。
+\end{proof}
+
+为将多圈 SCM 合并为单哈密顿圈（即双异有向梯列），下面排除最简单的局部操作，并给出两类严格保持差集与和集多重集的代数多交换家族。
+
+\begin{theorem}[手术障碍与代数多交换]\label{thm:surgery}
+设 $n, m \ge 1$ 为正整数。
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{无 $2$-交换：} 对 $\Z_n$ 中互异的 $x_0, x_1$ 与互异的 $y_0, y_1$，对换 $(y_0, y_1) \mapsto (y_1, y_0)$ 不可能保持 $2$ 元差多重集 $\{y_0 - x_0, y_1 - x_1\} \pmod{n}$。
+  \item[\textup{(b)}] \textbf{无 $3$-轮换：} 对 $\Z_n$ 中两两互异的 $x_0, x_1, x_2$ 与两两互异的 $y_0, y_1, y_2$，$3$-轮换 $(y_0, y_1, y_2) \mapsto (y_1, y_2, y_0)$ 不可能同时保持模 $n$ 的 $3$ 元差多重集与和多重集。
+  \item[\textup{(c)}] \textbf{无 $2$-边保和反向拼接：} 对 $u, v, p_u, p_v \in \Z_n$，若保持 $2$ 元和多重集 $\{u + v, p_v + p_u\} = \{u + p_u, v + p_v\} \pmod{n}$，则必出现退化边 $v = p_u$ 或 $u = p_v$。
+  \item[\textup{(d)}] \textbf{高斯 $4$-交换：} 在整数仿射段 $y(x) = a x + c$ 上，令 $p_0 = x_0$、$p_1 = x_0 + u$、$p_2 = x_0 + v$、$p_3 = x_0 + u + v$。只要 $m \mid (av + u)$ 且 $m \mid (au - v)$（对素数 $p \equiv 1 \pmod{4}$ 可由 $a^2 \equiv -1 \pmod{m}$ 求解），双对换 $(p_0, p_3)(p_1, p_2)$ 保持模 $m$ 的 $4$ 元差多重集与和多重集不变。
+  \item[\textup{(e)}] \textbf{艾森斯坦 $6$-交换：} 在 $y(x) = a x + c$ 上，令 $p_0 = x_0$、$p_1 = x_0 + u$、$p_2 = x_0 + u - au$ 及其反射 $q_0 = S - p_2$、$q_1 = S - p_1$、$q_2 = S - p_0$。只要 $m \mid (a^2 - a + 1)$ 且 $m \mid (a+1)(S - 2x_0) - 2u$（对素数 $p \equiv 7 \pmod{12}$ 可解），双 $3$-轮换 $C_1 : (p_0, p_1, p_2) \mapsto (y(p_1), y(p_2), y(p_0))$ 与 $C_2 : (q_0, q_1, q_2) \mapsto (y(q_2), y(q_0), y(q_1))$ 保持模 $m$ 的 $6$ 元差多重集与和多重集不变。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+(a) 与 (c) 直接由模消去律推出（任何匹配均迫使 $x_0 = x_1$、$y_0 = y_1$、$v = p_u$ 或 $u = p_v$）。在 (b) 中，消去后差集与和集各自仅余唯一合法置换；两式相减迫使 $2(x_1 - x_0) \equiv 2(x_2 - x_0) \equiv 0 \pmod{n}$，与 $\Z_n$ 至多含一个非零 $2$-挠元矛盾。(d) 与 (e) 为差和元组的直接线性同余匹配，均已在 Lean~4 中无条件形式化核验（\texttt{gaussian\_\allowbreak{}four\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds} 与 \texttt{eisenstein\_\allowbreak{}six\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}）。
+\end{proof}
+
+最后，本文记录两项提升机制，分别用于解决 $\pi_{k,a}$ 分裂为多圈的合数阶数以及单一线性斜率不足的素半阶数 $2p$。
+
+\begin{theorem}[陪集平移提升与指数 $2$ 内路径]\label{thm:coset_fam3}
+\begin{enumerate}
+  \item[\textup{(a)}] \textbf{陪集平移提升：} 设 $d \mid k$ 且 $1 < d < k$，$r \not\equiv 0 \pmod{d}$，$d \mid s$，$a \ge 1$，并满足 $\gcd(a,k) = \gcd(a-1,k) = \gcd(a+1,k) = 1$。定义
+  \[
+  g_{\mathrm{coset}}(x) :=
+  \begin{cases}
+    (ax + s) \bmod k, & x \equiv r \pmod{d},\\
+    ax \bmod k, & \text{其他}.
+  \end{cases}
+  \]
+  则 $g_{\mathrm{coset}}$ 及其差 $(g_{\mathrm{coset}}(x) - x) \bmod k$、和 $(g_{\mathrm{coset}}(x) + x) \bmod k$ 在 $\Z_k \setminus \{0\}$ 上均非零且单射。
+  \item[\textup{(b)}] \textbf{第 3 族内路径：} 对任意正整数 $p \ge 1$ 及 $\{0,\dots,p-1\}$ 上满足 $Q^{-1}(Q(x)) = x$ 的映射对 $(Q, Q^{-1})$，定义 $f(x) = Q((x+1)\bmod p)$、$g(x) = Q(x)$ 与 $f^{-1}(y) = (Q^{-1}(y) + p - 1) \bmod p$。则对一切 $x < p$ 均有 $f^{-1}(g(x)) = (x + p - 1) \bmod p$；自 $p - 1$ 出发迭代 $f^{-1} \circ g$ 第 $t$ 步（$0 \le t < p$）恰访问 $p - 1 - t$，并在 $p - 1$ 步后终止于 $0$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) 因 $d \mid s$，对所有 $x$ 皆有 $g_{\mathrm{coset}}(x) \equiv ax \pmod{d}$，再由 $\gcd(a,d) = 1$ 知陪集 $x \equiv r \pmod{d}$ 被映至 $y \equiv ar \not\equiv 0 \pmod{d}$。故非零输入不会塌缩至 $0$，且任意碰撞 $g_{\mathrm{coset}}(x) = g_{\mathrm{coset}}(y)$ 迫使 $x \equiv y \pmod{d}$，从而两输入落入同一分支，由模 $k$ 消去 $a$ 即得 $x = y$。对斜率 $a-1$ 与 $a+1$ 重复同一论证即得差与和的非零及单射性。
+
+(b) 直接代入得 $f^{-1}(g(x)) = (Q^{-1}(Q(x)) + p - 1) \bmod p = (x + p - 1) \bmod p$，对 $t$ 归纳即得从 $p-1$ 出发的第 $t$ 次迭代值为 $p - 1 - t$。
+\end{proof}
+
 \section{精确计数、构造性见证与机器核验}
 
 表~\ref{tab:counts} 汇总了所有循环群 $\Z_n$（$2 \le n \le 14$）及所有阶数 $\le 12$ 的非循环阿贝尔群在 $a_0 = 0$ 归一化下的精确穷举计数，以及 $\Z_{22}$、$\Z_{26}$ 和 $\Z_2 \times \Z_3 \times \Z_3$ 的内核核验见证。
@@ -233,14 +306,21 @@ $\Z_{26}$ & $\ge 1$ & $(0, 1, 3, 2, 5, 9, 6, 14, 10, 19, 4, 17, 8, 20,$ $15, 7, 
 \subsection{Lean~4.37.1 形式化与 Rust 独立验证}
 {\sloppy\emergencystretch=3em\small
 \begin{itemize}
-  \item \textbf{纯内核 Lean~4.37.1（\texttt{lean/AbTerrace/} 与 \texttt{lean/Verify.lean}）：} 包含 5 个模块化源码文件（\texttt{Defs.lean}、\allowbreak\texttt{Structure.lean}、\allowbreak\texttt{Quotient\allowbreak{}Obstruction.lean}、\allowbreak\texttt{CyclicMod12.lean}、\allowbreak\texttt{Witnesses.lean}）及公理审计入口 \texttt{lean/Verify.lean}，仅依赖 \texttt{Init}（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_\allowbreak{}decide}）。全部 17 个导出定理（含 \texttt{sumAll\_\allowbreak{}ne\_\allowbreak{}zero}、\allowbreak\texttt{sums\_\allowbreak{}nonzero}、\allowbreak\texttt{terrace\_\allowbreak{}quad\_\allowbreak{}hom\_\allowbreak{}identity}、\allowbreak\texttt{sylow2\_\allowbreak{}quotient\_\allowbreak{}obstruction}、\allowbreak\texttt{sylow3\_\allowbreak{}quotient\_\allowbreak{}obstruction}、\allowbreak\texttt{cyclic\_\allowbreak{}mod12\_\allowbreak{}obstruction} 与 \texttt{order18\_\allowbreak{}group\_\allowbreak{}structure\_\allowbreak{}separation}）均无警告编译通过，公理审计仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。\emph{形式化边界说明：} Lean~4 直接证明了上述结构恒等式、商同态障碍、循环群模 12 定理及全部 6 个显式见证；$S(G) \neq 0 \iff$ 唯一对合以及定理~\ref{thm:universal} 中“特别地，Sylow $2$-/$3$-子群……”的推论由有限阿贝尔群结构定理经典导出。
-  \item \textbf{无 unsafe 零浮点 Rust 验证器（\texttt{rust/verify\_\allowbreak{}bidistinct\_\allowbreak{}terraces.rs}）：} 在 \texttt{\#![forbid(unsafe\_\allowbreak{}code)]} 与 \texttt{-D warnings} 下编译，无代数剪枝地独立穷举认证全部 13 个循环群计数（$2 \le n \le 14$）、5 个小阶非循环阿贝尔群、6 个构造性见证，以及 $6/6$ 组实时故障注入负向篡改拒收（包含将 $\Z_2 \times \Z_3 \times \Z_3$ 见证置于 $\Z_{18}$ 群运算下触发冲突拒收）。
+  \item \textbf{纯内核 Lean~4.37.1（\texttt{lean/AbTerrace/} 与 \texttt{lean/Verify.lean}）：} 包含 7 个模块化源码文件（\texttt{Defs.lean}、\allowbreak\texttt{Structure.lean}、\allowbreak\texttt{Quotient\allowbreak{}Obstruction.lean}、\allowbreak\texttt{CyclicMod12.lean}、\allowbreak\texttt{Witnesses.lean}、\allowbreak\texttt{StrongCompleteMapping.lean}、\allowbreak\texttt{SurgeryAndLift.lean}）及公理审计入口 \texttt{lean/Verify.lean}，仅依赖 \texttt{Init}（23 个构建任务，0 错误、0 警告、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_\allowbreak{}decide}）。全部 35 个导出定理——含原有 17 个障碍与见证定理，以及覆盖定理~\ref{thm:scm}--\ref{thm:coset_fam3} 的 18 个新定理（含 \texttt{piA\_\allowbreak{}is\_\allowbreak{}scm}、\allowbreak\texttt{valid\_\allowbreak{}slope\_\allowbreak{}implies\_\allowbreak{}coprime\_\allowbreak{}6}、\allowbreak\texttt{exists\_\allowbreak{}valid\_\allowbreak{}slope}、\allowbreak\texttt{no\_\allowbreak{}two\_\allowbreak{}swap\_\allowbreak{}scm}、\allowbreak\texttt{no\_\allowbreak{}three\_\allowbreak{}swap\_\allowbreak{}scm}、\allowbreak\texttt{no\_\allowbreak{}two\_\allowbreak{}edge\_\allowbreak{}reversal\_\allowbreak{}splice}、\allowbreak\texttt{gaussian\_\allowbreak{}four\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}、\allowbreak\texttt{eisenstein\_\allowbreak{}six\_\allowbreak{}swap\_\allowbreak{}preserves\_\allowbreak{}ds}、\allowbreak\texttt{coset\_\allowbreak{}shift\_\allowbreak{}preserves\_\allowbreak{}scm} 与 \texttt{fam3\_\allowbreak{}inner\_\allowbreak{}path\_\allowbreak{}is\_\allowbreak{}pred}）——公理审计均仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。\emph{形式化边界说明：} Lean~4 直接证明了上述结构恒等式、商同态障碍、循环群模 12 定理、全部 6 个显式见证以及定理~\ref{thm:scm}--\ref{thm:coset_fam3}；$S(G) \neq 0 \iff$ 唯一对合以及定理~\ref{thm:universal} 中“特别地，Sylow $2$-/$3$-子群……”的推论由有限阿贝尔群结构定理经典导出。
+  \item \textbf{无 unsafe 零浮点 Rust 验证器（\texttt{rust/verify\_\allowbreak{}bidistinct\_\allowbreak{}terraces.rs}）：} 在 \texttt{\#![forbid(unsafe\_\allowbreak{}code)]} 与 \texttt{-D warnings} 下编译（总耗时 $0.54\,\mathrm{s}$），独立核验：
+  \begin{enumerate}
+    \item \emph{第 1--4 块（穷举计数、小阶群与原见证）：} 无代数剪枝穷举认证全部 $13/13$ 组循环群计数（$2 \le n \le 14$：$1, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 60$）、全部 $5/5$ 个阶数 $\le 12$ 的非循环阿贝尔群（$0$）以及全部 $6/6$ 个原构造性见证。
+    \item \emph{第 7 块（$n \le 1000$）：} 全部 \textbf{$167/167$（$100\%$）} 个满足 $n \equiv 2, 10 \pmod{12}$ 的循环阶数（$n=2$：$1$；直接 $\pi_{k,a}$：$142$；合数陪集平移 $a=2, r \neq 0$：$23$；素半阶 $n=58$：$1$，经高斯 $2$ 步 $4$-交换、最小 $m=6$ $4L+2R$ 手术及 Evans $\mathrm{Fam}_3(2,14)$ 三种独立构造核验）。
+    \item \emph{第 8 块（$2p \le 4000$）：} 全部 \textbf{$301/301$（$100\%$）} 个素半阶数 $5 \le p \le 2000$（$288$ 个直接 $\pi_{k,a}$ 与 $13$ 个 Evans $\mathrm{Fam}_3$，包含全部 4 个 $p \equiv 3 \pmod{4}$ 情形 $p = 1103, 1151, 1231, 1367$ 及 $p = 29, 509, 1249, 1373, 1429, 1553, 1669, 1777, 1949$）。
+    \item \emph{第 9 块（手术见证）：} \textbf{$5/5$} 组高斯与艾森斯坦手术见证全部通过（$n=58$ 与 $n=494$ 的高斯 $2$ 步 $4$-交换，斜率分别为 $a=17$ 与 $a=369$；$p=19, 31, 43$ 的艾森斯坦双 $3$-轮换，斜率分别为 $a=27, 37, 7$）。
+    \item \emph{第 10 块（实时故障注入篡改）：} 总计 \textbf{$9/9$} 组负向篡改全部被拒收（含原有 6 组及新增针对 $n=58$ $\mathrm{Fam}_3(2,14)$、$n=874$ 陪集平移与 $n=2206$ $\mathrm{Fam}_3(2,192)$ 的 3 组）。
+  \end{enumerate}
 \end{itemize}
 }
 
 \section{开放猜想}
 
-本文建立的障碍与构造性见证表明，定理~\ref{thm:universal} 与定理~\ref{thm:mod12} 很可能不仅是必要条件，而且构成完备刻画：
+定理~\ref{thm:scm} 已无条件证明所有容许循环群 $\Z_{2k}$（$n = 2k \equiv 2, 10 \pmod{12}$）均存在强完全映射（带闭合边 $k \mapsto 0$ 的双异有向圈分解），且 Rust 验证器已核验全部 $167/167$ 个 $n \le 1000$ 容许循环阶数及全部 $301/301$ 个 $2p \le 4000$ 素半阶数均存在单哈密顿路。然而，证明对\emph{任意}容许阶数均存在单圈（哈密顿路）梯列仍然开放：
 
 \begin{conjecture}[循环群充分性]\label{conj:cyclic}
 对任意满足 $n \equiv 2 \text{ 或 } 10 \pmod{12}$ 的整数 $n \ge 2$，循环群 $\Z_n$ 均存在双异有向梯列。
@@ -250,7 +330,7 @@ $\Z_{26}$ & $\ge 1$ & $(0, 1, 3, 2, 5, 9, 6, 14, 10, 19, 4, 17, 8, 20,$ $15, 7, 
 $n \ge 2$ 阶有限阿贝尔群 $G$ 存在双异有向梯列，当且仅当其 Sylow $2$-子群同构于 $\Z_2$ 且其 Sylow $3$-子群不是非平凡循环群。
 \end{conjecture}
 
-需要指出的是，$\Z_2 \times \Z_3^2$ 目前是本文唯一的非循环群构造性见证；因此，下一个循环群情形 $\Z_{34}$ 以及 54 阶非循环群 $\Z_2 \times \Z_3^3$ 与 $\Z_2 \times \Z_3 \times \Z_9$ 是检验猜想~\ref{conj:cyclic} 与猜想~\ref{conj:abelian} 最直接的下一批计算测试目标。
+在非循环情形，$\Z_2 \times \Z_3^2$ 目前仍是本文唯一的显式见证；因此，54 阶非循环群 $\Z_2 \times \Z_3^3$ 与 $\Z_2 \times \Z_3 \times \Z_9$ 是检验猜想~\ref{conj:abelian} 最直接的下一批计算测试目标。
 
 \begin{thebibliography}{9}
 
