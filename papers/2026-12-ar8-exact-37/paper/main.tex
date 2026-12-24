@@ -43,7 +43,7 @@ Anti-Ramsey numbers for hypergraph matchings, originating from Erd\H{o}s, Simono
 \[
   \ar(ks, k, M_s) - \binom{ks - k - 1}{k} = \ars(k+1) + 1,
 \]
-where $\ars(r)$ is the maximum number of colors in a coloring $f : \cP([r]) \setminus \{\emptyset, [r]\} \to \mathbb{N}$ admitting no rainbow partition of $[r]$ into at least three non-empty parts. By Lemma~2.1 of~\cite{JanjicKamcevTukara2026}, we may assume without loss of generality that $f$ is complement-symmetric, i.e., $f([r] \setminus S) = f(S)$ for every proper non-empty subset $S \subset [r]$, and avoiding rainbow partitions into $\ge 3$ parts is equivalent to avoiding rainbow $3$-partitions $A \sqcup B \sqcup C = [r]$.
+where $\ars(r)$ is the maximum number of colors in a coloring $f : \cP([r]) \setminus \{\emptyset, [r]\} \to \mathbb{N}$ admitting no rainbow partition of $[r]$ into at least three non-empty parts. By Lemma~4.4 of~\cite{JanjicKamcevTukara2026}, we may assume without loss of generality that $f$ is complement-symmetric, i.e., $f([r] \setminus S) = f(S)$ for every proper non-empty subset $S \subset [r]$, and avoiding rainbow partitions into $\ge 3$ parts is equivalent to avoiding rainbow $3$-partitions $A \sqcup B \sqcup C = [r]$.
 
 Let $c(m)$ denote the maximum number of colors in an RPF coloring of $[r]$ restricted to subsets of size $< m$ in the parity construction of~\cite{JanjicKamcevTukara2026}; for $m = \lceil r/2 \rceil = 4$ ($r = 8$), $c(4) = 2$. Janji\'c, Kam\v{c}ev, and Tukara proved
 \[
@@ -65,10 +65,10 @@ Three basic obstructions hold for every complement-symmetric RPF coloring on $[8
 \begin{enumerate}
   \item \emph{Pair confinement} (\texttt{pair\_confinement\_law}): If $\{u, v\} \in \cR_2$, then $f(\{u\}) = f(\{v\})$. Indeed, $\{u\} \sqcup \{v\} \sqcup ([8]\setminus\{u,v\}) = [8]$ is a $3$-partition with $f([8]\setminus\{u,v\}) = f(\{u,v\}) \notin \{f(\{u\}), f(\{v\})\}$ by minimality of $\{u,v\}$.
   \item \emph{Intersection of $\cR_3$} (\texttt{r3\_intersecting}): Any two distinct $A_1, A_2 \in \cR_3$ satisfy $A_1 \cap A_2 \neq \emptyset$. Otherwise $A_1 \sqcup A_2 \sqcup ([8]\setminus(A_1 \cup A_2)) = [8]$ has leftover pair of size $2$, whose color cannot equal $f(A_1)$ or $f(A_2)$ by minimality. By the Erd\H{o}s--Ko--Rado theorem~\cite{ErdosKoRado1961}, $|\cR_3| \le \binom{7}{2} = 21$.
-  \item \emph{Allowed-set propagation} (\texttt{allowed\_set\_propagation\_sound}): Tracking for every canonical subset $S$ the mask of colors it may still receive without violating minimality or creating a rainbow $3$-partition with already-fixed representatives is sound; an empty mask refutes realizability of the candidate representative family.
+  \item \emph{Allowed-set propagation} (\texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak sound}): Tracking for every canonical subset $S$ the mask of colors it may still receive without violating minimality or creating a rainbow $3$-partition with already-fixed representatives is sound; an empty mask refutes realizability of the candidate representative family.
 \end{enumerate}
 
-\section{Exact $\cR_3$--$\cR_4$ Coupling Bound on $[8]$}
+\section{Exact \texorpdfstring{$\cR_3$--$\cR_4$}{R3-R4} Coupling Bound on \texorpdfstring{$[8]$}{[8]}}
 
 The key structural engine for $r = 8$ is the bipartite incompatibility between $\cR_3$ and $\cR_4$.
 
@@ -90,7 +90,7 @@ For~(a), suppose $A \cap B = \emptyset$. Since $|A| = 3$ and $|B| = 4$, the comp
 
 For~(b), if $7 \notin A$, there are $\binom{4}{1} = 4$ canonical $4$-sets containing $A$ and $\binom{4}{4} = 1$ canonical $4$-set disjoint from $A$, totaling $5$. If $7 \in A$, no canonical $4$-set contains $A$, while $\binom{5}{4} = 5$ canonical $4$-sets are disjoint from $A$. Conversely, each canonical $4$-set $B$ contains $\binom{4}{3} = 4$ triples and is disjoint from $\binom{4}{3} = 4$ triples, totaling $8$. Part~(b) immediately yields $|\cR_4| \le 30$ whenever $|\cR_3| \ge 1$ (hence $|\cR_3| + |\cR_4| \le 35$ for $1 \le |\cR_3| \le 5$).
 
-For~(c), any non-empty intersecting family $\cR_3$ contains WLOG $\{0,1,2\}$; for $|\cR_3| \ge 2$, up to $S_8$ symmetry it contains either $\{0,1,3\}$ (if two triples share two elements) or $\{0,3,4\}$ (if the family is linear). Exhaustive symmetry-reduced branch-and-bound in Block~1 of our zero-float Rust verifier ($72{,}523$ nodes, $10\text{ ms}$, independently cross-checked by raw symmetry-free enumeration over all $1 + 56 + 1{,}260 + 15{,}120 + 108{,}570 = 125{,}007$ intersecting families for $k \le 4$) certifies every entry of Table~\ref{tab:r3r4}, matching the colex star lower bound on a $7$-element link at every $k \in \{0,\dots,21\}$.
+For~(c), any non-empty intersecting family $\cR_3$ contains WLOG $\{0,1,2\}$; for $|\cR_3| \ge 2$, up to $S_8$ symmetry it contains either $\{0,1,3\}$ (if two triples share two elements) or $\{0,3,4\}$ (if the family is linear). Exhaustive symmetry-reduced branch-and-bound in Block~1 of our zero-float Rust verifier ($72{,}523$ nodes, $6\text{ ms}$, independently cross-checked by raw symmetry-free enumeration over all $1 + 56 + 1{,}260 + 15{,}120 + 108{,}570 = 125{,}007$ intersecting families for $k \le 4$) certifies every entry of Table~\ref{tab:r3r4}, matching the colex star lower bound on a $7$-element link at every $k \in \{0,\dots,21\}$.
 \end{proof}
 
 \begin{table}[H]
@@ -98,6 +98,7 @@ For~(c), any non-empty intersecting family $\cR_3$ contains WLOG $\{0,1,2\}$; fo
 \small
 \caption{Exact maximum compatible $|\cR_4|$ and $|\cR_3| + |\cR_4|$ over all intersecting $3$-uniform families $\cR_3 \subseteq \binom{[8]}{3}$ (matching the colex star bound for every $k \in \{0,\dots,21\}$).}
 \label{tab:r3r4}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{rrrr|rrrr|rrrr}
 \toprule
 $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ \\
@@ -114,7 +115,7 @@ $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|
 \end{tabular}
 \end{table}
 
-\section{Unconditional Determination of $\ars(8) = 37$ and Extremal Uniqueness}
+\section{Unconditional Determination of \texorpdfstring{$\ars(8) = 37$}{ar*(8) = 37} and Extremal Uniqueness}
 
 \begin{theorem}[Exact Determination of $\ars(8)$]\label{thm:ar8}
 $\ars(8) = \binom{7}{4} + c(4) = 37$.
@@ -128,9 +129,9 @@ $\ars(8) = \binom{7}{4} + c(4) = 37$.
   \item $\lambda = [8]$ ($c_1 = 1$, target extra $37$): necessarily $|\cR_2| \ge 2$. Up to $S_8$, any two pairs in $[8]$ are either intersecting (WLOG $\{0,1\}, \{0,2\}$) or disjoint (WLOG $\{0,1\}, \{2,3\}$).
   \item $\lambda = [7,1]$ ($c_1 = 2$, target extra $36$): necessarily $|\cR_2| \ge 1$. Up to $S_7 \times S_1$, the first pair is either within the $7$-class (WLOG $\{0,1\}$) or cross-class ($\{0,7\}$, immediately ruled out by pair confinement).
   \item $\lambda = [6,2]$ ($c_1 = 2$, target extra $36$): necessarily $|\cR_2| \ge 1$. Up to $S_6 \times S_2$, the first pair is $\{0,1\}$, $\{6,7\}$, or $\{0,6\}$ (ruled out by pair confinement).
-  \item $\lambda = [6,1,1]$ ($c_1 = 3$, target extra $35$): either $|\cR_2| = 0$ (which by Theorem~\ref{thm:r3r4}(c) forces $|\cR_3| = 0$ and all $35$ canonical $4$-sets in $\cR_4$, checked directly and infeasible), or $|\cR_2| \ge 1$ with stabilizer orbits $\{0,1\}$, $\{0,6\}$, $\{6,7\}$.
+  \item $\lambda = [6,1,1]$ ($c_1 = 3$, target extra $35$): either $|\cR_2| = 0$ (which by Theorem~\ref{thm:r3r4}(c) forces $|\cR_3| = 0$ and all $35$ canonical $4$-sets in $\cR_4$, checked directly and infeasible), or $|\cR_2| \ge 1$ with $S_6 \times S_2$ stabilizer orbits $\{0,1\}$, $\{0,6\}$, $\{6,7\}$.
 \end{itemize}
-For all $22$ partitions, Block~3 of our standalone Rust verifier runs $\cS_2$-first branch-and-bound with dynamic \texttt{EXACT\_MAX\_R4} upper bounds, clique bounds, and sound allowed-set propagation. Every single partition closes at target $38$ ($22/22$ CLOSED, $0$ OPEN, $0$ solutions) in $403{,}620$ total nodes ($2.64\text{ s}$); see Table~\ref{tab:partitions}.
+For all $22$ partitions, Block~3 of our standalone Rust verifier runs $\cS_2$-first branch-and-bound with dynamic \texttt{EXACT\_MAX\_R4} upper bounds, clique bounds, and sound allowed-set propagation. Every single partition closes at target $38$ ($22/22$ CLOSED, $0$ OPEN, $0$ solutions) in $403{,}620$ total nodes ($1.63\text{ s}$); see Table~\ref{tab:partitions}.
 \end{proof}
 
 \begin{corollary}[Exact $7$-Uniform Hypergraph Anti-Ramsey Number]\label{cor:7unif}
@@ -178,10 +179,11 @@ $[4,1^4]$ & 5 & 1 & 1 & \textbf{Total} & & \textbf{403{,}620} & \textbf{668{,}85
 \end{table}
 
 \section{Formal Verification and Reproducibility Boundary}
+\sloppy
 
 We maintain a strict, transparent boundary between machine-checked kernel proofs and exhaustive Rust certification:
 \begin{itemize}
-  \item \textbf{Pure-kernel Lean~4.37.1 (\texttt{Init}-only)}: The package \texttt{AntiRamsey8} builds cleanly (\texttt{lake build AntiRamsey8 Verify}: $15$ jobs, $0$ errors, $0$ warnings, $0$ Mathlib, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}) and passes \texttt{audit\_lean\_imports\_and\_axioms.py}. All $24$ exported theorems audited in \texttt{Verify.lean} depend only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with zero axioms for \texttt{card\_s3}, \texttt{card\_s4\_canon}, \texttt{allowed\_set\_propagation\_sound}, and \texttt{allowed\_set\_propagation\_contradiction}), covering Theorem~\ref{thm:r3r4}(a)--(b), the small-$k$ bound \texttt{r3\_r4\_small\_k\_bound}, \texttt{r3\_intersecting}, \texttt{pair\_confinement\_law}, allowed-set propagation soundness, and the $37$-color witness (\texttt{f37\_sym}, \texttt{f37\_surj}, \texttt{f37\_is\_rpf}).
+  \item \textbf{Pure-kernel Lean~4.37.1 (\texttt{Init}-only)}: The package \texttt{AntiRamsey8} builds cleanly (\texttt{lake build AntiRamsey8 Verify}: $15$ jobs, $0$ errors, $0$ warnings, $0$ Mathlib, $0$ \texttt{sorry}, $0$ \texttt{native\_decide}) and passes \texttt{audit\_\allowbreak lean\_\allowbreak imports\_\allowbreak and\_\allowbreak axioms.py}. All $24$ exported theorems audited in \texttt{Verify.lean} depend only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with zero axioms for \texttt{card\_s3}, \texttt{card\_s4\_canon}, \texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak sound}, and \texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak contradiction}), covering Theorem~\ref{thm:r3r4}(a)--(b), the small-$k$ bound \texttt{r3\_r4\_small\_k\_bound}, \texttt{r3\_intersecting}, \texttt{pair\_confinement\_law}, allowed-set propagation soundness, and the $37$-color witness (\texttt{f37\_sym}, \texttt{f37\_surj}, \texttt{f37\_is\_rpf}).
   \item \textbf{Standalone Zero-Float Rust Verifier}: Compiled offline with \texttt{\#![forbid(unsafe\_code)]}, \texttt{-D warnings}, zero external crates, and zero floating-point types (\texttt{f32}/\texttt{f64} absent), executing all $5$ blocks in $11.31\text{ s}$: (1) exact \texttt{EXACT\_MAX\_R4[0..=21]} with symmetry-free brute-force cross-check for $k \le 4$; (2) full $37$-color witness check over all $966$ $3$-partitions and all $4{,}012$ partitions with $\ge 3$ parts ($B_8 = 4{,}140$); (3) exhaustive upper bound $\ars(8) \le 37$ ($403{,}620$ nodes); (4) exact extremal representative uniqueness at $37$ colors ($668{,}850$ nodes) plus positive control rediscovering $(1,1,0,35)$ ($580{,}929$ nodes); and (5) $6/6$ live fault-injection tamper tests (corrupting a witness subset color, disabling $\cR_3$--$\cR_4$ incompatibility, positive control non-vacuousness, dropping $A \subset B$ from \texttt{r3\_forbids\_r4}, relaxing pair confinement on $[7,1]$, and disabling allowed-set propagation).
 \end{itemize}
 
@@ -205,11 +207,6 @@ arXiv:2612.34666v1 [math.CO] (Dec.\ 21, 2026).
 M.~Guo, H.~Lu, and X.~Peng,
 \emph{Anti-Ramsey number of matchings in $3$-uniform hypergraphs},
 SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
-
-\bibitem{Bollobas1973}
-B.~Bollob\'as,
-\emph{Sperner systems consisting of pairs of complementary subsets},
-J.\ Combin.\ Theory Ser.\ A \textbf{15} (1973), no.~3, 363--366.
 
 \bibitem{ErdosSimonovitsSos1975}
 P.~Erd\H{o}s, M.~Simonovits, and V.~T.~S\'os,

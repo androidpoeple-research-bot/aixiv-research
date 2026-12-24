@@ -35,6 +35,7 @@
 \date{2026年12月}
 
 \begin{document}
+\sloppy
 \maketitle
 
 \begin{abstract}
@@ -47,9 +48,9 @@ Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将完全 $k$-一
 \[
   \ar(ks, k, M_s) - \binom{ks - k - 1}{k} = \ars(k+1) + 1,
 \]
-其中 $\ars(r)$ 是 $[r]$ 的真非空子集上不含 $\ge 3$ 部彩虹划分的染色最大颜色数。由文献~\cite{JanjicKamcevTukara2026} 引理~2.1，不失一般性可设染色 $f$ 满足补集对称性 $f([r] \setminus S) = f(S)$，且不含 $\ge 3$ 部彩虹划分等价于不含彩虹 $3$-划分 $A \sqcup B \sqcup C = [r]$。
+其中 $\ars(r)$ 是 $[r]$ 的真非空子集上不含 $\ge 3$ 部彩虹划分的染色最大颜色数。由文献~\cite{JanjicKamcevTukara2026} 引理~4.4，不失一般性可设染色 $f$ 满足补集对称性 $f([r] \setminus S) = f(S)$，且不含 $\ge 3$ 部彩虹划分等价于不含彩虹 $3$-划分 $A \sqcup B \sqcup C = [r]$。
 
-对于 $r = 8$，文献~\cite{JanjicKamcevTukara2026} 的一般上下界仅给出 $37 \le \ars(8) \le 91$，而其命题~4.7 需额外假设 $f|_{\cS_8} = \psi|_{\cS_8}$（即在全部 $4$-子集上与极值染色 $\psi$ 一致），问题~6.1 询问是否对所有 $r \ge 5$ 无条件有 $\ars(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$。前作~\cite{Su2026Ar7} 已无条件确定 $\ars(7) = 17$；而在 $r = 8$ 时规范子集数量从 $63$ 翻倍至 $127$（$|\cS_1|=8, |\cS_2|=28, |\cS_3|=56, |\cS_4|=35$），朴素分支定界无法闭合 $[8], [7,1], [6,2], [6,1,1]$ 四个最大单元素划分。本文通过揭示 $\cR_3$ 与 $\cR_4$ 之间的精确组合耦合律彻底攻克这一瓶颈。
+对于 $r = 8$，文献~\cite{JanjicKamcevTukara2026} 的一般上下界仅给出 $37 \le \ars(8) \le 91$，而其命题~4.7 需额外假设 $f|_{\cS_r} = \psi|_{\cS_r}$（即在全部 $4$-子集上与极值染色 $\psi$ 一致），问题~6.1 询问是否对所有 $r \ge 5$ 无条件有 $\ars(r) \le \binom{r-1}{\lceil r/2 \rceil} + c(\lceil r/2 \rceil)$。前作~\cite{Su2026Ar7} 已无条件确定 $\ars(7) = 17$；而在 $r = 8$ 时规范子集数量从 $63$ 翻倍至 $127$（$|\cS_1|=8, |\cS_2|=28, |\cS_3|=56, |\cS_4|=35$），朴素分支定界无法闭合 $[8], [7,1], [6,2], [6,1,1]$ 四个最大单元素划分。本文通过揭示 $\cR_3$ 与 $\cR_4$ 之间的精确组合耦合律彻底攻克这一瓶颈。
 
 \section{预备知识与最小代表族}
 
@@ -59,14 +60,14 @@ Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将完全 $k$-一
 设 $f : \cP([8]) \setminus \{\emptyset, [8]\} \to \mathbb{N}$ 为补集对称的 RPF 染色。对值域中每种颜色 $\gamma$，选取使 $\min(|R_\gamma|, 8-|R_\gamma|)$ 最小的代表元 $R_\gamma$（$|R_\gamma| \le 4$，且当 $|R_\gamma| = 4$ 时取 $7 \notin R_\gamma$）。记大小为 $j$ 的最小代表元集合为 $\cR_j$（$j \in \{1,2,3,4\}$），单元素颜色数为 $c_1 = |\cR_1|$，则 $|\operatorname{im}(f)| = c_1 + |\cR_2| + |\cR_3| + |\cR_4|$。
 \end{definition}
 
-三条基础障碍定律对 $[8]$ 上任意补集对称 RPF 染色恒成立（均已在 \texttt{AntiRamsey8/Obstructions.lean} 中完成纯内核 Lean~4 证明）：
+三条基础障碍定律对 $[8]$ 上任意补集对称 RPF 染色恒成立（均已在 \texttt{AntiRamsey8/\allowbreak Obstructions.lean} 中完成纯内核 Lean~4 证明）：
 \begin{enumerate}
-  \item \emph{二元集色类束缚律}（\texttt{pair\_confinement\_law}）：若 $\{u,v\} \in \cR_2$，则必有 $f(\{u\}) = f(\{v\})$。
-  \item \emph{$\cR_3$ 相交律}（\texttt{r3\_intersecting}）：任意两不同 $A_1, A_2 \in \cR_3$ 必相交（否则余下的二元集构成彩虹 $3$-划分）。由 Erd\H{o}s--Ko--Rado 定理~\cite{ErdosKoRado1961}，有 $|\cR_3| \le \binom{7}{2} = 21$。
-  \item \emph{允许色集传播可靠性}（\texttt{allowed\_set\_propagation\_sound}）：对每个规范子集维护其不违反最小代表性与无彩虹 $3$-划分约束的候选颜色掩码；一旦出现空掩码即可严格判定该代表族不可实现。
+  \item \textbf{二元集色类束缚律}（\texttt{pair\_\allowbreak confinement\_\allowbreak law}）：若 $\{u,v\} \in \cR_2$，则必有 $f(\{u\}) = f(\{v\})$。
+  \item \textbf{$\cR_3$ 相交律}（\texttt{r3\_intersecting}）：任意两不同 $A_1, A_2 \in \cR_3$ 必相交（否则余下的二元集构成彩虹 $3$-划分）。由 Erd\H{o}s--Ko--Rado 定理~\cite{ErdosKoRado1961}，有 $|\cR_3| \le \binom{7}{2} = 21$。
+  \item \textbf{允许色集传播可靠性}（\texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak sound}）：对每个规范子集维护其不违反最小代表性与无彩虹 $3$-划分约束的候选颜色掩码；一旦出现空掩码即可严格判定该代表族不可实现。
 \end{enumerate}
 
-\section{$[8]$ 上的精确 $\cR_3$--$\cR_4$ 耦合上界}
+\section{\texorpdfstring{$[8]$}{[8]} 上的精确 \texorpdfstring{$\cR_3$--$\cR_4$}{R3-R4} 耦合上界}
 
 \begin{theorem}[$\cR_3$--$\cR_4$ 关联律与精确耦合上界]\label{thm:r3r4}
 设 $f$ 为 $[8]$ 上任意补集对称 RPF 染色，$\cR_3, \cR_4$ 为其最小代表族。
@@ -86,7 +87,7 @@ Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将完全 $k$-一
 
 对~(b)，当 $7 \notin A$ 时有 $\binom{4}{1}=4$ 个规范四元集包含 $A$ 及 $\binom{4}{4}=1$ 个与 $A$ 不交，共 $5$ 个；当 $7 \in A$ 时无规范四元集包含 $A$，而有 $\binom{5}{4}=5$ 个与 $A$ 不交。反之每个规范四元集 $B$ 包含 $\binom{4}{3}=4$ 个三元集并与 $\binom{4}{3}=4$ 个三元集不交，共 $8$ 个。由此立得 $|\cR_3| \ge 1 \implies |\cR_4| \le 30$。
 
-对~(c)，任意非空相交族 $\cR_3$ 在 $S_8$ 对称下可设含 $\{0,1,2\}$，且当 $|\cR_3| \ge 2$ 时必含 $\{0,1,3\}$（存在交集为 $2$ 的对）或 $\{0,3,4\}$（线性相交族）。零浮点 Rust 验证器模块~1 在 $72{,}523$ 个节点（$10\text{ ms}$）内穷举认证表~\ref{tab:r3r4} 全部 $22$ 项（并对 $k \le 4$ 全部 $125{,}007$ 个相交族做无对称性破缺暴力交叉验证），各项均与 colex 星族下界精确相等。
+对~(c)，任意非空相交族 $\cR_3$ 在 $S_8$ 对称下可设含 $\{0,1,2\}$，且当 $|\cR_3| \ge 2$ 时必含 $\{0,1,3\}$（存在交集为 $2$ 的对）或 $\{0,3,4\}$（线性相交族）。零浮点 Rust 验证器模块~1 在 $72{,}523$ 个节点（$6\text{ ms}$）内穷举认证表~\ref{tab:r3r4} 全部 $22$ 项（并对 $k \le 4$ 全部 $125{,}007$ 个相交族做无对称性破缺暴力交叉验证），各项均与 colex 星族下界精确相等。
 \end{proof}
 
 \begin{table}[H]
@@ -94,6 +95,7 @@ Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 将完全 $k$-一
 \small
 \caption{全体相交 $3$-一致族 $\cR_3 \subseteq \binom{[8]}{3}$ 上相容 $|\cR_4|$ 与 $|\cR_3| + |\cR_4|$ 的精确最大值（全部 $k \in \{0,\dots,21\}$ 均与 colex 星族下界吻合）。}
 \label{tab:r3r4}
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{rrrr|rrrr|rrrr}
 \toprule
 $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ \\
@@ -110,23 +112,23 @@ $k$ & $\max|\cR_4|$ & $k+|\cR_4|$ & $\min|F|$ & $k$ & $\max|\cR_4|$ & $k+|\cR_4|
 \end{tabular}
 \end{table}
 
-\section{$\ars(8) = 37$ 的无条件确定与极值唯一性}
+\section{\texorpdfstring{$\ars(8) = 37$}{ar*(8) = 37} 的无条件确定与极值唯一性}
 
 \begin{theorem}[$\ars(8)$ 的精确值]\label{thm:ar8}
 $\ars(8) = \binom{7}{4} + c(4) = 37$。
 \end{theorem}
 
 \begin{proof}
-\emph{下界。} 令 $f_{37}(S) = 0$（$|S| \in \{1,3,5,7\}$），$f_{37}(S) = 1$（$|S| \in \{2,6\}$），并对 $35$ 对互补四元集 $\{B, [8]\setminus B\}$ 赋予互异颜色 $2,\dots,36$。$[8]$ 的任意 $3$-划分大小分解必为 $(1,1,6), (1,2,5), (1,3,4), (2,2,4), (2,3,3)$ 之一，必含两个同奇偶子集从而同色，故 $f_{37}$ 为 $37$ 色 RPF 染色（已在 Lean~4 中由 \texttt{f37\_sym}、\texttt{f37\_surj}、\texttt{f37\_is\_rpf} 形式化证明，并在 Rust 模块~2 对 $[8]$ 的全部 $4{,}012$ 个 $\ge 3$ 部划分直接核验）。
+\textbf{下界。} 令 $f_{37}(S) = 0$（$|S| \in \{1,3,5,7\}$），$f_{37}(S) = 1$（$|S| \in \{2,6\}$），并对 $35$ 对互补四元集 $\{B, [8]\setminus B\}$ 赋予互异颜色 $2,\dots,36$。$[8]$ 的任意 $3$-划分大小分解必为 $(1,1,6), (1,2,5), (1,3,4), (2,2,4), (2,3,3)$ 之一，必含两个同奇偶子集从而同色，故 $f_{37}$ 为 $37$ 色 RPF 染色（已在 Lean~4 中由 \texttt{f37\_sym}、\texttt{f37\_surj}、\texttt{f37\_is\_rpf} 形式化证明，并在 Rust 模块~2 对 $[8]$ 的全部 $4{,}012$ 个 $\ge 3$ 部划分直接核验）。
 
-\emph{上界。} 按单元素色类划分 $\lambda \vdash 8$（共 $p(8) = 22$ 种，$c_1 = \ell(\lambda)$）分治。欲达 $38$ 色需 $|\cR_2| + |\cR_3| + |\cR_4| \ge 38 - c_1$。由定理~\ref{thm:r3r4}(c) 的 $|\cR_3| + |\cR_4| \le 35$，四个最大划分获得如下精确 $S_8$ 稳定子轨道约化：
+\textbf{上界。} 按单元素色类划分 $\lambda \vdash 8$（共 $p(8) = 22$ 种，$c_1 = \ell(\lambda)$）分治。欲达 $38$ 色需 $|\cR_2| + |\cR_3| + |\cR_4| \ge 38 - c_1$。由定理~\ref{thm:r3r4}(c) 的 $|\cR_3| + |\cR_4| \le 35$，四个最大划分获得如下精确 $S_8$ 稳定子轨道约化：
 \begin{itemize}
   \item $\lambda = [8]$（$c_1 = 1$）：必有 $|\cR_2| \ge 2$，在 $S_8$ 下仅分相交 $\{0,1\},\{0,2\}$ 与不交 $\{0,1\},\{2,3\}$ 两轨；
   \item $\lambda = [7,1]$（$c_1 = 2$）：必有 $|\cR_2| \ge 1$，在 $S_7 \times S_1$ 下分 $\{0,1\}$ 与 $\{0,7\}$（后者由束缚律即刻排除）；
   \item $\lambda = [6,2]$（$c_1 = 2$）：必有 $|\cR_2| \ge 1$，在 $S_6 \times S_2$ 下分 $\{0,1\}$、$\{6,7\}$ 与 $\{0,6\}$（束缚律排除）；
-  \item $\lambda = [6,1,1]$（$c_1 = 3$）：要么 $|\cR_2| = 0$（由定理~\ref{thm:r3r4}(c) 迫使 $|\cR_3| = 0, |\cR_4| = 35$，直接检验不可行），要么 $|\cR_2| \ge 1$（轨道 $\{0,1\}, \{0,6\}, \{6,7\}$）。
+  \item $\lambda = [6,1,1]$（$c_1 = 3$）：要么 $|\cR_2| = 0$（由定理~\ref{thm:r3r4}(c) 迫使 $|\cR_3| = 0, |\cR_4| = 35$，直接检验不可行），要么 $|\cR_2| \ge 1$（在 $S_6 \times S_2$ 下分轨道 $\{0,1\}, \{0,6\}, \{6,7\}$）。
 \end{itemize}
-Rust 验证器模块~3 结合动态 \texttt{EXACT\_MAX\_R4} 上界、团上界与允许色集传播，在 $403{,}620$ 个总节点（$2.64\text{ s}$）内闭合全部 $22/22$ 个划分，零解存活（表~\ref{tab:partitions}）。
+Rust 验证器模块~3 结合动态 \texttt{EXACT\_\allowbreak MAX\_\allowbreak R4} 上界、团上界与允许色集传播，在 $403{,}620$ 个总节点（$1.63\text{ s}$）内闭合全部 $22/22$ 个划分，零解存活（表~\ref{tab:partitions}）。
 \end{proof}
 
 \begin{corollary}[$7$-一致超图完美匹配的精确反拉姆齐数]\label{cor:7unif}
@@ -177,8 +179,8 @@ $[4,1^4]$ & 5 & 1 & 1 & \textbf{总计} & & \textbf{403{,}620} & \textbf{668{,}8
 
 本文严格区分机器内核形式化证明与穷举计算认证的边界：
 \begin{itemize}
-  \item \textbf{纯内核 Lean~4.37.1（仅依赖 \texttt{Init}）}：工程 \texttt{AntiRamsey8} 通过 \texttt{lake build AntiRamsey8 Verify}（$15$ 个构建任务、$0$ 错误、$0$ 警告、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）及 \texttt{audit\_lean\_imports\_and\_axioms.py} 审计。\texttt{Verify.lean} 中全部 $24$ 条导出定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}（其中 \texttt{card\_s3}、\texttt{card\_s4\_canon}、\texttt{allowed\_set\_propagation\_sound}、\texttt{allowed\_set\_propagation\_contradiction} 为零公理），覆盖定理~\ref{thm:r3r4}(a)--(b)、小 $k$ 上界 \texttt{r3\_r4\_small\_k\_bound}、\texttt{r3\_intersecting}、\texttt{pair\_confinement\_law}、允许色集传播可靠性及 $37$ 色见证（\texttt{f37\_sym}、\texttt{f37\_surj}、\texttt{f37\_is\_rpf}）。
-  \item \textbf{独立零浮点 Rust 验证器}：离线编译开启 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{-D warnings}，零外部依赖、零浮点类型，总耗时 $11.31\text{ s}$ 完成全部 $5$ 个模块：（1）精确计算 \texttt{EXACT\_MAX\_R4[0..=21]} 并对 $k \le 4$ 做无对称性破缺暴力复核；（2）在全部 $966$ 个 $3$-划分与全部 $4{,}012$ 个 $\ge 3$ 部划分（$B_8=4{,}140$）上核验 $37$ 色见证；（3）穷举排除 $\ge 38$ 色（$403{,}620$ 节点）；（4）确立 $37$ 色极值唯一性（$668{,}850$ 节点）及正向对照复现（$580{,}929$ 节点）；（5）全部 $6/6$ 项在线故障注入篡改测试通过。
+  \item \textbf{纯内核 Lean~4.37.1（仅依赖 \texttt{Init}）}：工程 \texttt{AntiRamsey8} 通过 \texttt{lake build AntiRamsey8 Verify}（$15$ 个构建任务、$0$ 错误、$0$ 警告、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）及 \texttt{audit\_\allowbreak lean\_\allowbreak imports\_\allowbreak and\_\allowbreak axioms.py} 审计。\texttt{Verify.lean} 中全部 $24$ 条导出定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}（其中 \texttt{card\_s3}、\texttt{card\_s4\_canon}、\texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak sound}、\texttt{allowed\_\allowbreak set\_\allowbreak propagation\_\allowbreak contradiction} 为零公理），覆盖定理~\ref{thm:r3r4}(a)--(b)、小 $k$ 上界 \texttt{r3\_\allowbreak r4\_\allowbreak small\_\allowbreak k\_\allowbreak bound}、\texttt{r3\_intersecting}、\texttt{pair\_\allowbreak confinement\_\allowbreak law}、允许色集传播可靠性及 $37$ 色见证（\texttt{f37\_sym}、\texttt{f37\_surj}、\texttt{f37\_is\_rpf}）。
+  \item \textbf{独立零浮点 Rust 验证器}：离线编译开启 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{-D warnings}，零外部依赖、零浮点类型，总耗时 $11.31\text{ s}$ 完成全部 $5$ 个模块：（1）精确计算 \texttt{EXACT\_\allowbreak MAX\_\allowbreak R4[0..=21]} 并对 $k \le 4$ 做无对称性破缺暴力复核；（2）在全部 $966$ 个 $3$-划分与全部 $4{,}012$ 个 $\ge 3$ 部划分（$B_8=4{,}140$）上核验 $37$ 色见证；（3）穷举排除 $\ge 38$ 色（$403{,}620$ 节点）；（4）确立 $37$ 色极值唯一性（$668{,}850$ 节点）及正向对照复现（$580{,}929$ 节点）；（5）全部 $6/6$ 项在线故障注入篡改测试通过。
 \end{itemize}
 
 \begin{thebibliography}{9}
@@ -201,11 +203,6 @@ arXiv:2612.34666v1 [math.CO] (Dec.\ 21, 2026).
 M.~Guo, H.~Lu, and X.~Peng,
 \emph{Anti-Ramsey number of matchings in $3$-uniform hypergraphs},
 SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
-
-\bibitem{Bollobas1973}
-B.~Bollob\'as,
-\emph{Sperner systems consisting of pairs of complementary subsets},
-J.\ Combin.\ Theory Ser.\ A \textbf{15} (1973), no.~3, 363--366.
 
 \bibitem{ErdosSimonovitsSos1975}
 P.~Erd\H{o}s, M.~Simonovits, and V.~T.~S\'os,

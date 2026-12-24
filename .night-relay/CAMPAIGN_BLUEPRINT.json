@@ -4,7 +4,7 @@
   "seed_id": "SEED-09",
   "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1 & Proposition 4.7)",
   "branch": "campaign/2026-12-ar8-exact-37",
-  "status": "ACTIVE",
+  "status": "COMPLETED",
   "max_nights": 5,
   "nights_spent": 1,
   "consecutive_zero_progress_ticks": 0,
@@ -14,7 +14,7 @@
       "id": "N1",
       "title": "Exact R3-R4 Coupling Bound on [8] (EXACT_MAX_R4[0..=21] & (5,8)-biregular incidence)",
       "status": "DONE",
-      "evidence": "Global max(|R3|+|R4|)=35 uniquely at |R3|=0, <=31 for all |R3|>=1; 72,523 B&B nodes (10 ms) + brute-force k<=4 cross-check; Lean 4 pure-kernel proofs for r3_r4_forbid_law, (5,8)-regularity, and r3_r4_small_k_bound."
+      "evidence": "Global max(|R3|+|R4|)=35 uniquely at |R3|=0, <=31 for all |R3|>=1; 72,523 B&B nodes (6 ms) + brute-force k<=4 cross-check; Lean 4 pure-kernel proofs for r3_r4_forbid_law, (5,8)-regularity, and r3_r4_small_k_bound."
     },
     {
       "id": "N2",
@@ -43,8 +43,8 @@
     {
       "id": "N6",
       "title": "Standalone EN/ZH LaTeX PDFs, Wave 3 Blind Audit, Problem Backlog & aixiv --dry-run",
-      "status": "IN_PROGRESS",
-      "evidence": "Standalone EN (main.pdf, 350 KB) and ZH (main_zh.pdf, 312 KB) compiled cleanly; awaiting next full 10-slot hourly wake-up for isolated 6-slot Wave 3 blind audit, patches, backlog extraction, and aixiv publish --dry-run."
+      "status": "DONE",
+      "evidence": "Wave 3 blind audit (D1/D2/D3/D4/E1 + Cold Arbiter) APPROVE_AFTER_PATCHES; all 5 mandatory patches (P1-P5) applied and verified (0 EN warnings, 0 ZH overfull/hyperref warnings); SEED-14 & SEED-15 appended to PROBLEM_BACKLOG.md; DISCUSSION_DRAFT.md written; aixiv publish --dry-run PASS."
     }
   ]
 }

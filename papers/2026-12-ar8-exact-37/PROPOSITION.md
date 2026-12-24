@@ -16,7 +16,7 @@
 2. **Theorem 2 (Unconditional Exact Determination $\operatorname{ar}^*(8) = 37$ and $7$-Uniform Hypergraph Corollary)**:
    - $\operatorname{ar}^*(8) = \binom{7}{4} + c(4) = 35 + 2 = 37$, removing the $f|_{\mathcal{S}_8} = \psi|_{\mathcal{S}_8}$ restriction of Janjić–Kamčev–Tukara Proposition 4.7 and settling Question 6.1 at $r = 8$.
    - Lower bound: explicit complement-symmetric 37-color RPF witness $f_{37}$ (color 0 on odd sizes $1,3,5,7$, color 1 on sizes $2,6$, and 35 distinct colors on canonical 4-set pairs), verified in pure-kernel Lean 4 (`AntiRamsey8.f37_is_rpf`, `f37_surj`, `f37_sym`) and over all $4{,}012$ partitions of $[8]$ with $\ge 3$ parts in Rust.
-   - Upper bound: exhaustive zero-unsafe, zero-float Rust branch-and-bound with `EXACT_MAX_R4` pruning, allowed-set propagation, and $S_8$ stabilizer symmetry breaking closes all $22/22$ integer partitions of $8$ at target $38$ in $403{,}620$ nodes ($2.64\text{ s}$).
+   - Upper bound: exhaustive zero-unsafe, zero-float Rust branch-and-bound with `EXACT_MAX_R4` pruning, allowed-set propagation, and $S_8$ stabilizer symmetry breaking closes all $22/22$ integer partitions of $8$ at target $38$ in $403{,}620$ nodes ($1.63\text{ s}$).
    - **Corollary**: Combined with Theorem 1.1 of Janjić–Kamčev–Tukara, for all sufficiently large $s$,
      $$\operatorname{ar}(7s, 7, M_s) = \binom{7s - 8}{7} + 38.$$
 
