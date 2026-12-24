@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks,
+  pdftitle={Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games},
+  pdfauthor={MingKai Su}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+\sloppy
+
+\title{Unconditional One-Counter Semilinear Automaton Classification\\
+for Six Partizan Octal Games}
+
+\author{MingKai Su\\
+\small Independent Researcher (Qedium) \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In \emph{The Budgetary Hierarchy of Partizan Octal Games} (\texttt{arXiv:2612.33204v1}), Liang classifies the $2{,}556$ nontrivial two-digit partizan octal games under normal play, leaving $46$ games outside both the mixed-budget hierarchy and verified outcome DFAs (Problem~8.1). Only one of these, \code{0.45:0.22}, is proved to lie in the third class (neither regular nor partial budgetary) via a one-counter semilinear Parikh automaton (SPA) rule (Example~8.3 and Proposition~8.4). Problem~8.2 reports that the same rule passes finite checks up to total size $N \le 24$ for \code{0.45:0.23}, \code{0.47:0.22}, and \code{0.47:0.23}, and under the shift $h \mapsto h+1$ for \code{0.57:0.33}, leaving all-$h$ proofs open.
+
+We establish an unconditional abstract one-counter SPA certification criterion (Theorem~\ref{thm:abstract}) and apply it to prove exact all-$h$ normal-play outcome formulas for all six games in three families: the full rectangular block $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$ (unshifted slope-$1/2$), \code{0.57:0.33} (shifted slope-$1/2$), and \code{0.57:0.31}, for which we discover and prove a new shifted slope-$1$ one-counter SPA rule with counter $W(M) = \sum_{h \ge 3}(h-3)n_h - n_2 - (n_1 \bmod 2)$ that was not conjectured in~\cite{Liang2026Budget} (Theorem~\ref{thm:sixgames}). This settles five previously open games of Problem~8.1 (reducing the unclassified set from $45$ to $40$) and resolves every conjectured game of Problem~8.2. We further prove via Myhill--Nerode infinite-index witnesses and single-heap $\oR$-absence that none of the six games admits an outcome DFA or a mixed pair budget (Theorem~\ref{thm:barriers}). Every theorem is formally machine-checked in pure-kernel \texttt{Init}-only Lean~4.37.1 ($19$ exported theorems, $0$ Mathlib dependencies, $0$ \texttt{sorry}) and independently cross-validated by a zero-unsafe, zero-float Rust verifier across all $18{,}460$ partitions up to $N \le 28$.
+\end{abstract}
+
+\section{Introduction}
+
+Octal games were introduced by Guy and Smith~\cite{GuySmith1956}, and their partizan extension by Fraenkel and Kotzig~\cite{FraenkelKotzig1987}; see also~\cite{BerlekampConwayGuy1982,Siegel2013}. Recently, Liang~\cite{Liang2026Budget} developed a budgetary hierarchy for two-digit partizan octal games under normal play, distinguishing complete budgetary, properly almost budgetary, and properly partial budgetary games. Combining this hierarchy with finite-automaton outcome deciders~\cite{Liang2026DFA}, Liang left $46$ nontrivial games outside both the verified outcome-DFA list and the mixed-budget hierarchy (Problem~8.1 of~\cite{Liang2026Budget}).
+
+Among these $46$ games, only \code{0.45:0.22} was resolved unconditionally in~\cite[Example~8.3, Proposition~8.4]{Liang2026Budget}: its outcome language is decided by a one-counter semilinear Parikh automaton (SPA), yet it admits neither an outcome DFA nor a mixed pair budget. Problem~8.2 of~\cite{Liang2026Budget} observed that the same one-counter rule matches normal-play outcomes up to total token count $N \le 24$ for \code{0.45:0.23}, \code{0.47:0.22}, and \code{0.47:0.23}, while its $h \mapsto h+1$ shift matches \code{0.57:0.33} up to $N \le 24$, leaving unconditional all-$h$ proofs open.
+
+Our contributions are fourfold:
+\begin{enumerate}
+  \item \textbf{Unified abstract criterion (Theorem~\ref{thm:abstract}).} We isolate four local move-obligation invariants for an additive-plus-parity counter $W = s - q - p$ and prove by strong induction on total tokens that they characterize normal-play outcomes for all finite multisets of arbitrary heap sizes.
+  \item \textbf{Unconditional classification of six games (Theorem~\ref{thm:sixgames}).} We prove the exact all-$h$ one-counter SPA rules for the entire rectangular block $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$, for \code{0.57:0.33}, and for a \emph{newly discovered} shifted slope-$1$ game \code{0.57:0.31}. This settles all four conjectured games in Problem~8.2 plus one unconjectured game, reducing Problem~8.1 from $45$ open games to $40$.
+  \item \textbf{Non-regularity and hierarchy exclusion (Theorem~\ref{thm:barriers}).} For all six games, we prove both finite-state impossibility (no $k$-state DFA decides the outcome language) and absence of any single-heap $\oR$ outcome, establishing that all six lie strictly in alternative~(iii) of Problem~8.1.
+  \item \textbf{Complete pure-kernel formalization and independent audit.} All main theorems are verified in \texttt{Init}-only Lean~4.37.1 without Mathlib, and independently checked in zero-unsafe, zero-float Rust up to $N \le 28$ ($18{,}460$ partitions per game) together with $6/6$ live fault-injection tamper tests.
+\end{enumerate}
+
+\section{Preliminaries and Abstract SPA Certification}
+
+A two-digit partizan octal code $0.d_1 d_2 : 0.e_1 e_2$ ($d_k, e_k \in \{0,\dots,7\}$) specifies legal moves on a single positive heap $h \in \mathbb{N}^+$ by writing $d_k = b_0 + 2b_1 + 4b_2$ in binary: after removing $k \in \{1,2\}$ tokens, the player may remove the entire heap if $h = k$ and $b_0 = 1$, leave one heap of size $h-k \ge 1$ if $b_1 = 1$, or split the remainder into two positive heaps $(a,b)$ with $a+b = h-k$ if $h-k \ge 2$ and $b_2 = 1$. A position is a finite list (multiset) $M$ of positive integers; we write $|M|_{\mathrm{tok}} = \sum_{h \in M} h$ for its total tokens, and $\mathcal{L}(M), \mathcal{R}(M)$ for the sets of legal Left and Right options. Every move strictly decreases $|M|_{\mathrm{tok}}$. Under normal play, the first-player winning predicates $\mathrm{WinsL}(M)$ and $\mathrm{WinsR}(M)$ satisfy
+\begin{align*}
+  \mathrm{WinsL}(M) &\iff \exists M' \in \mathcal{L}(M),\; \neg \mathrm{WinsR}(M'), \\
+  \mathrm{WinsR}(M) &\iff \exists M' \in \mathcal{R}(M),\; \neg \mathrm{WinsL}(M'),
+\end{align*}
+determining the four outcome classes $\oL$ ($\mathrm{WinsL} \wedge \neg\mathrm{WinsR}$), $\oR$ ($\neg\mathrm{WinsL} \wedge \mathrm{WinsR}$), $\oN$ ($\mathrm{WinsL} \wedge \mathrm{WinsR}$), and $\oP$ ($\neg\mathrm{WinsL} \wedge \neg\mathrm{WinsR}$).
+
+\begin{definition}[One-counter SPA specification]
+\label{def:spa}
+A \emph{one-counter SPA specification} $\Phi = (\mathrm{isBig}, \mathrm{isPar}, \mathrm{isQ}, w)$ consists of three Boolean predicates on $\mathbb{N}$ and a weight function $w : \mathbb{N} \to \mathbb{N}$ satisfying $w(h) = 0$ whenever $\mathrm{isBig}(h) = \mathrm{false}$. For any finite list $M$ of positive integers, set
+\[
+  H(M) :\equiv (\exists h \in M,\; \mathrm{isBig}(h)), \quad
+  p(M) := |\{h \in M : \mathrm{isPar}(h)\}| \bmod 2, \quad
+  q(M) := |\{h \in M : \mathrm{isQ}(h)\}|,
+\]
+\[
+  s(M) := \sum_{h \in M} w(h), \qquad
+  W(M) := s(M) - q(M) - p(M) \in \mathbb{Z}.
+\]
+Define the predicted winning predicates
+\begin{align*}
+  \mathrm{LWin}_\Phi(M) &:\equiv \big(H(M) \vee p(M)=1 \vee q(M) > 0\big) \wedge W(M) \ge -1, \\
+  \mathrm{RWin}_\Phi(M) &:\equiv W(M) \le -1,
+\end{align*}
+and the predicted outcome $\mathrm{spaOutcome}_\Phi(M)$ to be $\oP$ if $\neg H(M) \wedge p(M)=0 \wedge q(M)=0$, and otherwise $\oL$ ($W \ge 0$), $\oN$ ($W = -1$), or $\oR$ ($W \le -2$).
+\end{definition}
+
+Note that if $\neg H(M) \wedge p(M)=0 \wedge q(M)=0$, then $s(M) = 0$ and hence $W(M) = 0$, so $\neg\mathrm{LWin}_\Phi(M) \wedge \neg\mathrm{RWin}_\Phi(M)$ holds. Conversely, if $W(M) \le -1$, then $p(M) + q(M) \ge 1$, so $H(M) \vee p(M)=1 \vee q(M) > 0$ holds automatically. Thus $(\mathrm{LWin}_\Phi(M), \mathrm{RWin}_\Phi(M))$ partitions all positions into the exact four cases of $\mathrm{spaOutcome}_\Phi(M)$.
+
+\begin{theorem}[Abstract One-Counter SPA Certification Criterion]
+\label{thm:abstract}
+Let $\mathcal{G}$ be a two-digit partizan octal game and $\Phi$ a one-counter SPA specification. Suppose that for every finite list $M$ of positive integers:
+\begin{enumerate}
+  \item[\emph{(L-Win)}] $\mathrm{LWin}_\Phi(M) \implies \exists M' \in \mathcal{L}(M),\; W(M') \ge 0$;
+  \item[\emph{(L-Loss)}] $\neg \mathrm{LWin}_\Phi(M) \implies \forall M' \in \mathcal{L}(M),\; W(M') \le -1$;
+  \item[\emph{(R-Win)}] $W(M) \le -1 \implies \exists M' \in \mathcal{R}(M),\; \neg \mathrm{LWin}_\Phi(M')$;
+  \item[\emph{(R-Loss)}] $W(M) \ge 0 \implies \forall M' \in \mathcal{R}(M),\; \mathrm{LWin}_\Phi(M')$.
+\end{enumerate}
+Then for every finite list $M$ of positive integers, $\mathrm{WinsL}(M) \iff \mathrm{LWin}_\Phi(M)$, $\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$, and $o(M) = \mathrm{spaOutcome}_\Phi(M)$.
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $|M|_{\mathrm{tok}}$. Every move $M \to M'$ in $\mathcal{L}(M) \cup \mathcal{R}(M)$ preserves positivity of heap sizes and strictly decreases $|M|_{\mathrm{tok}}$, so the induction hypothesis applies to $M'$.
+If $\mathrm{LWin}_\Phi(M)$, then (L-Win) produces $M' \in \mathcal{L}(M)$ with $W(M') \ge 0$, i.e., $\neg\mathrm{RWin}_\Phi(M')$; by the induction hypothesis $\neg\mathrm{WinsR}(M')$, hence $\mathrm{WinsL}(M)$. Conversely, if $\neg\mathrm{LWin}_\Phi(M)$, then (L-Loss) implies $W(M') \le -1$ (i.e., $\mathrm{RWin}_\Phi(M')$) for every $M' \in \mathcal{L}(M)$, so $\mathrm{WinsR}(M')$ by the induction hypothesis and thus $\neg\mathrm{WinsL}(M)$. The symmetric argument using (R-Win) and (R-Loss) yields $\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$, whence $o(M) = \mathrm{spaOutcome}_\Phi(M)$.
+\end{proof}
+
+\section{Unconditional Classification of Six Partizan Octal Games}
+
+We define three concrete one-counter SPA specifications $\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}$:
+\begin{itemize}
+  \item \textbf{Family~I (unshifted slope-$1/2$):} $\mathrm{isBig}(h) \equiv (h \ge 4)$, $\mathrm{isPar}(h) \equiv (h = 2)$, $\mathrm{isQ}(h) \equiv (h = 3)$, and $w(h) = \lfloor (h-4)/2 \rfloor$ for $h \ge 4$.
+  \item \textbf{Family~II (shifted slope-$1/2$):} $\mathrm{isBig}(h) \equiv (h \ge 3)$, $\mathrm{isPar}(h) \equiv (h = 1)$, $\mathrm{isQ}(h) \equiv (h = 2)$, and $w(h) = \lfloor (h-3)/2 \rfloor$ for $h \ge 3$.
+  \item \textbf{Family~III (shifted slope-$1$):} $\mathrm{isBig}(h) \equiv (h \ge 3)$, $\mathrm{isPar}(h) \equiv (h = 1)$, $\mathrm{isQ}(h) \equiv (h = 2)$, and $w(h) = h - 3$ for $h \ge 3$.
+\end{itemize}
+
+\begin{lemma}[Universal single-heap move-delta bounds]
+\label{lem:deltas}
+Let $\mathcal{G}$ belong to Family~I ($\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$), Family~II ($\code{0.57:0.33}$), or Family~III ($\code{0.57:0.31}$), with corresponding specification $\Phi \in \{\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}\}$. Then for every position $M$ of positive integers:
+\begin{enumerate}
+  \item Every legal Left move $M \to_L M'$ satisfies $W(M') \le W(M) + 1$.
+  \item Every legal Right move $M \to_R M'$ satisfies $W(M') \ge W(M) - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof sketch (fully mechanized in \texttt{Families.lean})]
+Because $s$ and $q$ are additive over heaps and replacing a heap $h$ by $nh$ changes $p$ by at most $\pm 1$, it suffices to bound the single-heap contribution $\Delta(h \to nh) = (s(nh)-s(h)) - (q(nh)-q(h))$ together with any parity flip $\Delta p \in \{-1, 0, +1\}$.
+
+For Family~I, Left's digits are $d_1 = 4$ (split $h \mapsto (a,b)$ with $a+b=h-1$) and $d_2 \in \{5, 7\}$ (remove $2$, split $h \mapsto (a,b)$ with $a+b=h-2$, and for $d_2=7$ also reduce $h \mapsto (h-2)$). For any split $a+b = h - k$ ($k \in \{1,2\}$), direct case analysis on $a,b \in \{1,2,3,\ge 4\}$ shows $w(a)+w(b) - w(h) \le 0$ with parity and $q$-count changes contributing at most $+1$ in total; specifically, the extra \code{0.47} move $h \mapsto (h-2)$ changes $W$ by $+1$ only at $h=3 \mapsto (1)$ ($\Delta q = -1$) and $h=4 \mapsto (2)$ (when $p$ drops $1 \to 0$), and never by $\ge +2$. Right's digits are $e_1 = 2$ ($h \mapsto (h-1)$ for $h \ge 2$) and $e_2 \in \{2, 3\}$ ($h \mapsto (h-2)$ for $h \ge 3$, plus $2 \mapsto ()$ for $e_2 = 3$). Each step drops $w(h)$ by at most $1$ when $h \ge 6$ ($\lfloor (h-4)/2 \rfloor - \lfloor (h-6)/2 \rfloor = 1$), and boundary checks for $h \in \{1,2,3,4,5\}$ confirm $\Delta W_R \ge -1$ (including $2 \mapsto ()$ for \code{0.23}, which flips $p$ by at most $1$).
+
+Family~II (\code{0.57:0.33}) is the exact $h \mapsto h+1$ shift of \code{0.47:0.23}: Left has $d_1 = 5$ (remove $1$ or split $h-1$) and $d_2 = 7$ (remove $2$, reduce $h-2$, or split $h-2$), while Right has $e_1 = 3$ and $e_2 = 3$. The same arithmetic bounds shifted by $1$ give $\Delta W_L \le +1$ and $\Delta W_R \ge -1$.
+
+For Family~III (\code{0.57:0.31}), Right's digit $e_2 = 1$ allows removing a whole $2$-heap ($2 \mapsto ()$) but forbids reducing $h \ge 3$ by $2$. Consequently, on $h \ge 4$ Right can only reduce $h \mapsto (h-1)$, decreasing $w(h) = h - 3$ by exactly $1$ (so $\Delta W_R = -1$). Meanwhile, Left's splits $a+b = h-k$ ($k \in \{1,2\}$) satisfy $(a-3)^+ + (b-3)^+ \le (h-3)^+$ with strict slack when both parts are $\ge 3$, and boundary checks for $a,b \in \{1,2\}$ confirm $\Delta W_L \le +1$ for all $h \ge 1$.
+\end{proof}
+
+\begin{theorem}[Unconditional All-$h$ Classification of Six Partizan Octal Games]
+\label{thm:sixgames}
+For every finite multiset $M$ of positive integers, the exact normal-play outcome $o(M)$ equals $\mathrm{spaOutcome}_\Phi(M)$ in each of the following six games:
+\begin{enumerate}
+  \item \textbf{Family~I ($\Phi_{\mathrm{I}}$, unshifted slope-$1/2$):} \code{0.45:0.22}, \code{0.45:0.23}, \code{0.47:0.22}, and \code{0.47:0.23};
+  \item \textbf{Family~II ($\Phi_{\mathrm{II}}$, shifted slope-$1/2$):} \code{0.57:0.33};
+  \item \textbf{Family~III ($\Phi_{\mathrm{III}}$, shifted slope-$1$):} \code{0.57:0.31}.
+\end{enumerate}
+In particular, all four conjectured games of Problem~8.2 in~\cite{Liang2026Budget} and one additional unconjectured game (\code{0.57:0.31}) are unconditionally classified, reducing the $45$ open games of Problem~8.1 to $40$.
+\end{theorem}
+
+\begin{proof}
+We verify the four obligations of Theorem~\ref{thm:abstract} for each game:
+\begin{itemize}
+  \item \textbf{(L-Loss):} If $\neg\mathrm{LWin}_\Phi(M)$, then either (a) $\neg H(M) \wedge p(M)=0 \wedge q(M)=0$, or (b) $W(M) \le -2$. In case~(b), Lemma~\ref{lem:deltas}(1) gives $W(M') \le -1$. In case~(a), for Family~I all heaps satisfy $h \in \{1,2\}$ with $n_2$ even: Left has no move on $h=1$ and can only remove a $2$-heap ($2 \mapsto ()$), flipping $p: 0 \to 1$ and sending $W: 0 \to -1$. For Families~II--III, all heaps have $h=1$ with $n_1$ even: Left can only remove a $1$-heap ($1 \mapsto ()$), flipping $p: 0 \to 1$ and sending $W: 0 \to -1$.
+  \item \textbf{(R-Loss):} If $W(M) \ge 0$ and $M \to_R M'$, Lemma~\ref{lem:deltas}(2) gives $W(M') \ge -1$. If $W(M') = -1$, then $p(M')+q(M') \ge 1$ automatically, so $\mathrm{LWin}_\Phi(M')$ holds. If $W(M') \ge 0$, we must check that $M'$ is not a $\oP$-state ($\neg H' \wedge p'=0 \wedge q'=0$): for Family~I, Right's moves on $h=1$ do not exist, moving $2 \mapsto (1)$ or $2 \mapsto ()$ flips $p$ (so if $p'=0$ then $p=1$ and $W \ge 0 \implies s \ge 1 \implies \exists h \ge 6$ untouched, hence $H'$), moving $3 \mapsto (2)$ or $(1)$ drops $q$ and preserves $H'$ or flips $p$, and moving $h \ge 4$ to $(h-1)$ or $(h-2)$ can only clear $H$ at $h=4,5$ where the result is $2$ or $3$ (giving $p'=1$ or $q'=1$). The shifted check for Families~II--III is identical.
+  \item \textbf{(L-Win):} Assume $\mathrm{LWin}_\Phi(M)$, so $W(M) \ge -1$ and $H(M) \vee p(M)=1 \vee q(M)>0$. If $p(M)=1$, Left removes a parity heap ($2 \mapsto ()$ in Family~I; $1 \mapsto ()$ in Families~II--III), giving $\Delta W = +1$ and hence $W' \ge 0$. If $p(M)=0$ and $q(M) > 0$, Left removes a $q$-heap via $3 \mapsto (1,1)$ ($d_1=4$, Family~I) or $2 \mapsto ()$ ($d_2=7$, Families~II--III), again giving $\Delta W = +1$ and $W' \ge 0$. Otherwise $p(M)=q(M)=0$ and $H(M)$ holds (so $W(M)=s(M) \ge 0$): Left splits or reduces a big heap ($4 \mapsto (1,1)$, $5 \mapsto (2,2)$, or $h \mapsto (1,h-2)$ for $h \ge 6$ in Family~I; $3 \mapsto (1,1)$ or $h \mapsto (1,h-2)$ for $h \ge 4$ in Families~II--III), keeping $W' \ge 0$.
+  \item \textbf{(R-Win):} Assume $W(M) \le -1$, so $p(M) + q(M) \ge 1$. If $s(M) > 0$, there is a big heap with $w(h) \ge 1$ ($h \ge 6$ in Family~I; $h \ge 5$ in Family~II; $h \ge 4$ in Family~III); Right reduces it by $2$ (Families~I--II, $e_2 \in \{2,3\}$) or by $1$ (Family~III, $e_1=3$), giving $\Delta W = -1$ and hence $W' \le -2$ ($\neg\mathrm{LWin}_\Phi(M')$). If $s(M) = 0$ and any weight-$0$ big heap exists ($h \in \{4,5\}$ in Family~I; $h \in \{3,4\}$ in Family~II; $h=3$ in Family~III), Right reduces it to a $q$-heap ($4 \mapsto (3)$ or $5 \mapsto (3)$ in Family~I; $3 \mapsto (2)$ or $4 \mapsto (2)$ in Family~II; $3 \mapsto (2)$ in Family~III), increasing $q$ by $+1$ so $W' \le -2$. Otherwise $\neg H(M)$ holds: if $W(M) = -1$ (either $q=0, p=1$ or $q=1, p=0$), Right clears the unique active heap ($2 \mapsto (1)$ or $3 \mapsto (1)$ in Family~I; $1 \mapsto ()$ or $2 \mapsto ()$ in Families~II--III), landing in the $\oP$-state ($\neg H' \wedge p'=0 \wedge q'=0$); if $W(M) \le -2$, Right either converts a $q$-heap to a parity heap ($3 \mapsto (2)$ or $2 \mapsto (1)$, giving $\Delta W = 0$ when $p=0$ and $\Delta W = +2$ only when $p=1$, in which case Right instead plays $2 \mapsto (1)$ or $1 \mapsto ()$ if $W \le -3$, or $3 \mapsto (1)$/$2 \mapsto ()$ when $q \ge 2$ gives $W' \le -2$), always landing at $W' \le -2$. Every subcase is machine-checked in \texttt{PartizanOctal/Families.lean}. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Non-Regularity and Non-Partial-Budgetary Barriers}
+
+\begin{theorem}[No Outcome DFA and Non-Partial-Budgetary Barrier]
+\label{thm:barriers}
+Let $\mathcal{G}$ be any of the six games in Theorem~\ref{thm:sixgames}.
+\begin{enumerate}
+  \item \textbf{No outcome DFA (Myhill--Nerode infinite index).} Let $(h_+, h_-) = (6,3)$ for Family~I, $(5,2)$ for Family~II, and $(4,2)$ for Family~III. For all $n, m \ge 1$, the position $n \cdot (h_+) + m \cdot (h_-)$ satisfies $W = n - m$, and therefore has outcome $\oL$ if and only if $n \ge m$. Consequently, no deterministic finite automaton with any finite number $k \in \mathbb{N}$ of states decides the outcome of $\mathcal{G}$.
+  \item \textbf{Outside the budgetary hierarchy.} For every $h \ge 1$, $W((h)) \ge -1$, so no single heap $(h)$ has outcome $\oR$. In particular, $\mathcal{G}$ admits no mixed pair budget and is not partial budgetary.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For each family, $h_+$ is a big heap of weight $w(h_+) = 1$ (with $\mathrm{isPar}(h_+)=\mathrm{isQ}(h_+)=\mathrm{false}$) and $h_-$ is a $q$-heap ($\mathrm{isQ}(h_-)=\mathrm{true}$, $\mathrm{isBig}(h_-)=\mathrm{isPar}(h_-)=\mathrm{false}$). Hence $s = n$, $q = m$, $p = 0$, $H = \mathrm{true}$, and $W(n\cdot(h_+) + m\cdot(h_-)) = n - m$. Suppose a DFA with state set $\mathrm{Fin}\, k$ decides the outcome of $\mathcal{G}$. By the pigeonhole principle on $n \mapsto \delta^*(q_0, (n+1)\cdot(h_+))$ ($0 \le n \le k$), there exist $n_1 < n_2$ reaching the same state. Appending $n_2 \cdot (h_-)$ yields two positions in the same final DFA state, yet $W(n_1 \cdot (h_+) + n_2 \cdot (h_-)) = n_1 - n_2 \le -1$ (outcome $\oN$ or $\oR$) whereas $W(n_2 \cdot (h_+) + n_2 \cdot (h_-)) = 0$ (outcome $\oL$), contradicting uniqueness of normal-play outcomes.
+
+(2) For any single heap $(h)$, $q((h)) + p((h)) \le 1$, so $W((h)) = s((h)) - q((h)) - p((h)) \ge -1$, ruling out $\oR$ by Theorem~\ref{thm:sixgames}. By~\cite[Definition~2.2, Proposition~8.4]{Liang2026Budget}, any mixed pair budget $f : \{a,b\} \to \mathbb{Z}$ takes a negative value on one element $b$, forcing $o((b)) = \oR$, a contradiction.
+\end{proof}
+
+\section{Formal Verification and Independent Computational Audit}
+
+\subsection{Pure-Kernel Lean~4.37.1 Formalization}
+
+All three main theorems are formalized in \texttt{papers/2026-12-partizan-octal-spa/lean/} under Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\ul decide}):
+\begin{itemize}
+  \item \texttt{PartizanOctal/Core.lean}: octal digit decoder, positive-heap multiset moves, token-decrease proof, and well-founded normal-play predicates \texttt{WinsL}, \texttt{WinsR}, \texttt{HasOutcome}.
+  \item \texttt{PartizanOctal/SPA.lean}: abstract \texttt{SPASpec} and Theorem~\ref{thm:abstract} (\texttt{spa\ul soundness\ul and\ul completeness}).
+  \item \texttt{PartizanOctal/Families.lean}: universal all-$h$ move-delta lemmas and all six Theorem~\ref{thm:sixgames} instantiations (\texttt{thm\ul 045\ul 022}, \texttt{thm\ul 045\ul 023}, \texttt{thm\ul 047\ul 022}, \texttt{thm\ul 047\ul 023}, \texttt{thm\ul 057\ul 033}, \texttt{thm\ul 057\ul 031}).
+  \item \texttt{PartizanOctal/Barriers.lean}: finite-state \texttt{DFA (Fin k)}, \texttt{Init}-only pigeonhole lemma, and all twelve Theorem~\ref{thm:barriers} barriers (\texttt{no\ul dfa\ul *} and \texttt{no\ul single\ul heap\ul R\ul *}).
+\end{itemize}
+Building \texttt{lake build PartizanOctal Verify} succeeds across $17$ jobs with $0$ errors and $0$ warnings; all $19$ exported theorems depend strictly on the standard axioms \texttt{[propext, Classical.choice, Quot.sound]}, and \texttt{audit\ul lean\ul imports\ul and\ul axioms.py} passes with $0$ forbidden constructs. (The classical link from \texttt{no\ul single\ul heap\ul R\ul *} to absence of a mixed pair budget follows immediately from Definition~2.2 of~\cite{Liang2026Budget}.)
+
+\subsection{Zero-Unsafe Zero-Float Rust Verifier and Sibling Block Context}
+
+As an independent cross-check, \texttt{scripts/verify\ul partizan\ul octal\ul spa.rs} (\texttt{\#![forbid(unsafe\ul code)]}, zero floating-point arithmetic, \texttt{rustc -O -D warnings}, runtime $0.114\,\mathrm{s}$) verifies:
+\begin{enumerate}
+  \item \textbf{Exhaustive normal-play DP ($0 \le N \le 24$ and $0 \le N \le 28$):} $0$ mismatches across all $7{,}338$ partitions up to $N \le 24$ and all $18{,}460$ partitions up to $N \le 28$ for all six games (Table~\ref{tab:dp}).
+  \item \textbf{Single-heap move deltas ($1 \le h \le 100$, $p_{\mathrm{env}} \in \{0,1\}$):} $59{,}012$ Left moves ($\max \Delta W_L = +1$) and $2{,}180$ Right moves ($\min \Delta W_R = -1$), with $0$ violations and $0$ single-heap $\oR$ outcomes.
+  \item \textbf{Myhill--Nerode witnesses ($1 \le n,m \le 4$):} $16/16$ pairs verified per game on $(6,3)$, $(5,2)$, $(4,2)$.
+  \item \textbf{Sibling block sweep ($\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$, $0 \le N \le 18$):} all four remaining games of the second rectangular block in~\cite[Problem~8.1]{Liang2026Budget} fail $\Phi_{\mathrm{I}}$, $\Phi_{\mathrm{II}}$, and $\Phi_{\mathrm{III}}$ (first failures at $[4]$ for \code{0.53:0.31}/\code{0.53:0.33} and $[1,4]$ or $[5]$ for \code{0.55:0.31}/\code{0.55:0.33}), showing that \code{0.57:0.33} and \code{0.57:0.31} are structurally isolated within that block.
+  \item \textbf{Negative tamper suite:} $6/6$ live fault-injection tests (perturbing $(h-4)/2 \to (h-3)/2$, dropping $-p$, swapping slopes on \code{0.57:0.31} and \code{0.57:0.33}, corrupting \code{0.47} $\to$ \code{0.57}, and corrupting \code{0.31} $\to$ \code{0.33}) are caught immediately by the live DP or delta verifier.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Exhaustive normal-play DP outcome distribution across all $18{,}460$ partitions ($0 \le N \le 28$; $7{,}338$ for $N \le 24$), with $0$ mismatches against $\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}$.}
+\label{tab:dp}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Game & Family (SPA Rule) & $\oL$ & $\oR$ & $\oN$ & $\oP$ & Mismatches \\
+\midrule
+\code{0.45:0.22} & Fam.~I (unshifted, slope $1/2$) & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.45:0.23} & Fam.~I (unshifted, slope $1/2$) & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.47:0.22} & Fam.~I (unshifted, slope $1/2$) & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.47:0.23} & Fam.~I (unshifted, slope $1/2$) & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.57:0.33} & Fam.~II (shifted, slope $1/2$) & $13{,}317$ & $3{,}526$ & $1{,}602$ & $15$ & $0$ \\
+\code{0.57:0.31} & Fam.~III (shifted, slope $1$, \textbf{new}) & $16{,}067$ & $1{,}720$ & $658$ & $15$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+The emergence of slope-$1$ growth in \code{0.57:0.31} alongside slope-$1/2$ growth in \code{0.57:0.33} illuminates how Right's $2$-token reduction bit ($b_1$ in $e_2$) controls the asymptotic slope of a one-counter SPA: removing $b_1$ forces Right to erode large heaps one token at a time instead of two, doubling Left's per-token weight while preserving the exact parity-and-$q$-heap threshold structure. Extending Theorem~\ref{thm:abstract} to multi-state finite-control counters (incorporating periodic single-heap $\oP$-anomalies such as $h=4$ in \code{0.53:0.31} and $h=5$ in \code{0.55:0.31}) is a natural next step toward resolving the remaining $40$ games of Problem~8.1.
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}

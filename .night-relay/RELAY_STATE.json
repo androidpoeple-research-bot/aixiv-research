@@ -6,10 +6,25 @@
   "worktree": "/home/spark/worktrees/wt-20261225-partizan-octal-spa",
   "paper_dir": "papers/2026-12-partizan-octal-spa",
   "category": "math.CO",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "offload_pending": false,
   "lean_tier": "TIER_A_INIT_STD",
-  "updated_at_cst": "2026-12-25T04:25:30+08:00",
+  "updated_at_cst": "2026-12-25T04:41:30+08:00",
   "primary_anchor": "arXiv:2612.33204v1",
-  "summary": "Wave 1 approved: unconditional all-h one-counter SPA classification for 6 partizan octal games (0.45:0.22, 0.45:0.23, 0.47:0.22, 0.47:0.23, 0.57:0.33, plus newly discovered slope-1 0.57:0.31), settling 5 open games of Liang (2026) Problems 8.1-8.2, plus Myhill-Nerode no-DFA and non-partial-budgetary barriers in pure-kernel Init-only Lean 4.37.1."
+  "wave2_verification": {
+    "lean_version": "4.37.1",
+    "lean_jobs": 17,
+    "lean_exported_theorems": 19,
+    "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "lean_audit_pass": true,
+    "rust_max_n": 28,
+    "rust_partitions_checked": 18460,
+    "rust_mismatches": 0,
+    "rust_tampers_caught": "6/6",
+    "rust_runtime_sec": 0.114,
+    "en_pdf_compiled": true,
+    "zh_pdf_compiled": true,
+    "aixiv_dry_run_ok": true
+  },
+  "summary": "Wave 2 complete: pure-kernel Init-only Lean 4.37.1 formalization (17 jobs, 19 exported theorems, 0 sorry, 0 Mathlib, audit PASS), zero-unsafe zero-float Rust verifier (18,460 partitions up to N=28, 0 mismatches, 6/6 tampers PASS, 0.114s), EN/ZH PDFs compiled, aixiv dry-run PASS. Ready for Wave 3 blind audit on next full 10-slot wake-up."
 }
