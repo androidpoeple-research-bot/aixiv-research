@@ -3,3 +3,5 @@ import AbTerrace.Structure
 import AbTerrace.QuotientObstruction
 import AbTerrace.CyclicMod12
 import AbTerrace.Witnesses
+import AbTerrace.StrongCompleteMapping
+import AbTerrace.SurgeryAndLift
