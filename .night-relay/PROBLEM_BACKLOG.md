@@ -72,3 +72,15 @@
 - **Origin**: Distilled by `D0` from Theorem 1 of `2026-12-nonabelian-gram-multientropy` (`Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \operatorname{Tr}(\mathcal{K}^m)`).
 - **Problem Statement**: Define the normalized slice Gram operator $\hat{\mathcal{K}} := \mathcal{K} / \operatorname{Tr}\mathcal{K}$ for $q \ge 4$ and its analytic $m \to 1$ replica limit $S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \operatorname{Tr}(\hat{\mathcal{K}} \ln \hat{\mathcal{K}})$. Establish exact subadditivity, continuity bounds (Fannes–Audenaert-type), and whether $S^{\mathrm{DG}}$ satisfies multipartite LOCC monotonicity or exhibits a sharp threshold where party-merging fails.
 - **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HEAVY` (requires real/complex logarithm, von Neumann entropy inequalities, and spectral continuity in Mathlib via CI offload).
+
+## [SEED-09] Exact Critical-Boundary Goodness Threshold $r_1^{\mathrm{good}}(r)$ in $M_r(M_{r_1}(C_{2r+1}))$ ($r \ge 3$)
+
+- **Origin**: Distilled via `D0` from `2026-12-double-mycielskian-classification` (`night/2026-12-24-double-mycielskian-classification`), which settled the exact $1$-mono-$2$-colorability threshold at $r_1 = 2r$ for all $r \ge 1$.
+- **Open Question**: For $r = 2$, $M_2(M_2(C_5))$ is not good whereas $M_2(M_3(C_5))$ is already good (yet not $1$-mono-$2$-colorable, `aiXiv:2612.09082`), so $r_1^{\mathrm{good}}(2) = 3 < 4 = 2r$. For general $r \ge 3$, determine the exact threshold $r_1^{\mathrm{good}}(r) \in [r+1, 2r]$ at which $M_r(M_{r_1}(C_{2r+1}))$ admits an orientation making every $(2r+1)$-cycle alternating. In particular, does $M_r(M_r(C_{2r+1}))$ fail goodness for all $r \ge 2$, and is $M_r(M_{r+1}(C_{2r+1}))$ always good (yielding an infinite family of odd-girth-$(2r+1)$ separation witnesses for every $r \ge 2$)?
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (Rust SAT/LRAT scout + pure-kernel Lean 4 LRAT/orientation checker + general-$r$ orientation construction).
+
+## [SEED-10] Higher-Depth Iterated Generalized Mycielskian Staircase Barrier ($t \ge 3$)
+
+- **Origin**: Distilled via `D0` from `2026-12-double-mycielskian-classification` (Theorem 1 sharpness at depth $t = 2$ and Theorem 2 linear threshold $r_1 \ge 2r$).
+- **Open Question**: For $t$-fold iterated generalized Mycielskians $M_{r_t}(\cdots M_{r_1}(C_{2k+1}) \cdots)$ ($t \ge 3$), characterize the exact set of tuples $(r_1, \dots, r_t, k) \in \mathbb{Z}_{\ge 1}^{t+1}$ that are $1$-mono-$2$-colorable at odd girth $\min(2k+1, 2r_1+1, \dots, 2r_t+1)$. Does the sub-girth equal-height depth barrier remain $t = 2$ for arbitrary non-bipartite bases of odd girth $> 2r+1$, and how does the $r_1 \ge 2r$ linear barrier generalize to the critical tuple $(r_1, \dots, r_{t-1})$ when $r_t = k$?
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (zero-float Rust phase-map explorer + `Init`-only Lean 4 walk-level formalization).

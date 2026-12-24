@@ -1,15 +1,15 @@
 {
-  "schema_version": "2.0",
-  "branch": "night/2026-12-23-anti-ramsey-partition-exact",
-  "topic_slug": "2026-12-anti-ramsey-partition-exact",
-  "category": "math.CO",
+  "date_anchor": "2026-12-24",
+  "branch": "night/2026-12-24-double-mycielskian-classification",
+  "paper_dir": "papers/2026-12-double-mycielskian-classification",
   "status": "READY_FOR_REVIEW",
-  "lean_tier": "TIER_A_INIT_STD",
+  "formalization_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "subagent_slots_used_this_tick": 9,
-  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
-  "wave3_arbiter_verdict": "APPROVE_AFTER_PATCHES",
-  "aixiv_dry_run_ok": true,
-  "derived_seeds": ["SEED-09", "SEED-10"],
-  "updated_at_utc": "2026-12-22T23:58:00Z"
+  "seed_id": "SEED-04",
+  "wave1_subagents_used": 2,
+  "wave3_subagents_used": 6,
+  "total_subagents_used": 8,
+  "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES (P1-P5 applied & re-verified)",
+  "derivative_seeds": ["SEED-09", "SEED-10"],
+  "updated_at_cst": "2026-12-24T04:17:00+08:00"
 }
