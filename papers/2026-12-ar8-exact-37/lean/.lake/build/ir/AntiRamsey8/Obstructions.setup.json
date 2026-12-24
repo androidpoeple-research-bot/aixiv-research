@@ -1,9 +1,0 @@
-{"plugins": [],
- "package": "AntiRamsey8",
- "options": {},
- "name": "AntiRamsey8.Obstructions",
- "isModule": false,
- "importArts":
- {"AntiRamsey8.Basic":
-  [["/home/spark/worktrees/wt-campaign-ar8/papers/2026-12-ar8-exact-37/lean/.lake/build/lib/lean/AntiRamsey8/Basic.olean"]]},
- "dynlibs": []}
