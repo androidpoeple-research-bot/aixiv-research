@@ -84,3 +84,17 @@
 - **Origin**: Distilled via `D0` from `2026-12-double-mycielskian-classification` (Theorem 1 sharpness at depth $t = 2$ and Theorem 2 linear threshold $r_1 \ge 2r$).
 - **Open Question**: For $t$-fold iterated generalized Mycielskians $M_{r_t}(\cdots M_{r_1}(C_{2k+1}) \cdots)$ ($t \ge 3$), characterize the exact set of tuples $(r_1, \dots, r_t, k) \in \mathbb{Z}_{\ge 1}^{t+1}$ that are $1$-mono-$2$-colorable at odd girth $\min(2k+1, 2r_1+1, \dots, 2r_t+1)$. Does the sub-girth equal-height depth barrier remain $t = 2$ for arbitrary non-bipartite bases of odd girth $> 2r+1$, and how does the $r_1 \ge 2r$ linear barrier generalize to the critical tuple $(r_1, \dots, r_{t-1})$ when $r_t = k$?
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (zero-float Rust phase-map explorer + `Init`-only Lean 4 walk-level formalization).
+
+## [SEED-18] Mixed-Budget vs. Generalized Up-Star SPA Dichotomy for `0.53:0.33` and `0.55:0.33`
+- **Source Paper**: `papers/2026-12-upstar-octal-spa` (`2026-12-25`)
+- **Exact Mathematical Statement / Question**: In `0.55:0.33`, does the single-heap $\mathrm{R}$ outcome at $h=6$ witness an exact mixed pair budget (Liang `arXiv:2612.33204v1`, Def. 2.2), or does it admit a slope-$1/2$ one-counter SPA with $\Delta W_R \ge -2$? For `0.53:0.33` (which breaks $\Phi_{53}$ at $[6]\mapsto\mathrm{N}$ and $[6,2]\mapsto\mathrm{R}$), does a modified $(W,p,c) \in \mathbb{Z}\times\{0,1\}\times\{0,\dots,K\}$ specification with $h\mapsto(h-2)$ Right-deltas unconditionally classify all finite positive-heap multisets?
+- **Motivation**: Restoring Right's $b_1$ bit in $e_2=3$ destroys Lemma 2's $\Delta W_R \ge -1$ invariant, yielding $256$ (`0.53:0.33`) and $682$ (`0.55:0.33`) mismatches vs. $\Phi_{53}/\Phi_{55}$ across $1{,}597$ partitions ($N \le 18$), plus a single-heap $\mathrm{R}$ outcome at $[6]$ in `0.55:0.33`.
+- **Concrete Rust Probe / Falsification Test**: Run zero-unsafe, zero-float normal-play DP for both games up to $N \le 28$ ($18{,}460$ partitions) and sweep single-heap outcomes for $1 \le h \le 100$; test candidate mixed pair budgets and slope-$1/2$ or $K$-capped $(W,p,c)$ rules.
+- **Estimated Lean 4 Tier**: `TIER_A_INIT_STD`
+
+## [SEED-19] Capped-Infinitesimal One-Counter SPA Coverage Across the 38 Open Games of Problem 8.1
+- **Source Paper**: `papers/2026-12-upstar-octal-spa` (`2026-12-25`)
+- **Exact Mathematical Statement / Question**: Among the $38$ remaining open two-digit partizan octal games in Liang `arXiv:2612.33204v1` Problem 8.1, determine which admit an exact generalized one-counter SPA $(W,p,c) \in \mathbb{Z}\times\{0,1\}\times\{0,\dots,K\}$ (with $K \le 3$ and possibly shifted slope $s \in \{1,2\}$). Conjecture: every game in this set with Right code $e_1=3, e_2=1$ (no Right $2$-reduction $b_1$ bit) admits a slope-$1$ weight $w$ with $\min\Delta W_R \ge -1$ and has no single-heap $\mathrm{R}$ outcomes whenever $\min_h w(h) \ge -1$.
+- **Motivation**: Completing the entire `:0.31` column (`0.53`, `0.55`, `0.57`) showed that lifting $1$-bit parity SPAs to a $3$-state infinitesimal counter ($K=2$) suffices whenever $e_2=1$ caps Right's step size at $\Delta W_R \ge -1$.
+- **Concrete Rust Probe / Falsification Test**: Automated zero-float Rust census across all $38$ open games ($0 \le N \le 22$), fitting $(w, \mathrm{isOne}, \mathrm{cwt}, K)$ and checking for $0$ DP mismatches and single-heap $\mathrm{R}$ outcomes ($h \le 100$).
+- **Estimated Lean 4 Tier**: `TIER_A_INIT_STD`

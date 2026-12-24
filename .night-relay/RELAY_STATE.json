@@ -6,11 +6,11 @@
   "worktree": "/home/spark/worktrees/wt-20261225-upstar-octal-spa",
   "paper_dir": "papers/2026-12-upstar-octal-spa",
   "category": "math.CO",
-  "status": "WAVE2_DONE",
+  "status": "READY_FOR_REVIEW",
   "offload_pending": false,
   "lean_tier": "TIER_A_INIT_STD",
   "aixiv_auth_ready": true,
-  "updated_at_cst": "2026-12-25T06:44:00+08:00",
+  "updated_at_cst": "2026-12-25T07:19:00+08:00",
   "primary_anchor": "arXiv:2612.33204v1",
   "wave2_verification": {
     "lean_version": "4.37.1",
@@ -22,10 +22,20 @@
     "rust_partitions_checked": 18460,
     "rust_mismatches": 0,
     "rust_tampers_caught": "6/6",
-    "rust_runtime_ms": 23,
+    "rust_runtime_ms": 35,
     "en_pdf_compiled": true,
     "zh_pdf_compiled": true,
     "aixiv_dry_run_ok": true
   },
-  "summary": "Wave 2 complete: pure-kernel Init-only Lean 4.37.1 formalization (17 jobs, 9 exported theorems, 0 sorry, 0 Mathlib, audit PASS), zero-unsafe zero-float Rust verifier (18,460 partitions up to N=28, 0 mismatches, 6/6 tampers PASS, 23ms), EN/ZH PDFs compiled cleanly, aixiv dry-run PASS. Yielding cleanly with 6/10 slots used so next hourly wake-up (07:20 CST) runs full Wave 3 blind audit."
+  "wave3_audit": {
+    "verdict": "APPROVE_WITH_MINOR_PATCH",
+    "auditors": ["D1", "D2", "D3", "D4", "E1", "01_Cold_Arbiter", "D0"],
+    "blockers": 0,
+    "patches_applied": 6,
+    "en_zh_pdf_warnings": 0,
+    "aixiv_dry_run_ok": true,
+    "derivative_seeds": ["SEED-18", "SEED-19"],
+    "discussion_draft": ".night-relay/DISCUSSION_DRAFT.md"
+  },
+  "summary": "Wave 3 complete (READY_FOR_REVIEW): 5 blind auditors (D1-D4, E1) + Cold Arbiter returned APPROVE_WITH_MINOR_PATCH (0 blockers); all 6 mandatory patches applied; EN/ZH PDFs recompiled with 0 warnings/0 Overfull hbox/0 missing chars; aixiv --dry-run PASS (ok: true); D0 appended SEED-18 & SEED-19 to PROBLEM_BACKLOG.md; bilingual DISCUSSION_DRAFT.md generated."
 }
