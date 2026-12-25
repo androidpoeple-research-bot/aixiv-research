@@ -1,30 +1,51 @@
-# [Research Log] Exact Determination and Extremal Uniqueness of $\operatorname{ar}^*(8) = 37$
+# Unconditional One-Counter SPA Classification for Six Partizan Octal Games (arXiv:2612.33204v1 Problems 8.1 & 8.2)
 
-## English Summary
+## English Summary & Reproduction Log
 
-- **Branch / Paper**: `campaign/2026-12-ar8-exact-37` (`papers/2026-12-ar8-exact-37/`)
-- **Primary Anchor**: I. Janjić, N. Kamčev, and T. P. Tukara, *Anti-Ramsey problems for matchings, partitions and linear equations*, `arXiv:2612.30376v1` (Dec 18, 2026), Question 6.1 and Proposition 4.7.
-- **Main Results**:
-  1. **Theorem 1 ($\mathcal{R}_3$–$\mathcal{R}_4$ Coupling Bound on $[8]$)**: Proves the $(5,8)$-biregular incompatibility between $\mathcal{S}_3$ ($56$ triples) and canonical $\mathcal{S}_4$ ($35$ pairs) and certifies `EXACT_MAX_R4[0..=21]` ($72{,}523$ nodes, $6\text{ ms}$, with symmetry-free brute-force cross-check for $k \le 4$): $\max(|\mathcal{R}_3| + |\mathcal{R}_4|) = 35$ uniquely at $|\mathcal{R}_3| = 0$, and $|\mathcal{R}_3| + |\mathcal{R}_4| \le 31$ for all $|\mathcal{R}_3| \ge 1$.
-  2. **Theorem 2 & Corollary 1 ($\operatorname{ar}^*(8) = 37$)**: Unconditionally removes Proposition 4.7's $f|_{\mathcal{S}_8} = \psi|_{\mathcal{S}_8}$ restriction by closing all $22/22$ singleton partitions of $[8]$ at target $38$ ($403{,}620$ nodes, $1.63\text{ s}$), yielding $\operatorname{ar}(7s, 7, M_s) = \binom{7s-8}{7} + 38$ for all sufficiently large $s$.
-  3. **Theorem 3 (Extremal Representative Uniqueness)**: Proves every $37$-color RPF coloring on $[8]$ has the unique minimum-size representative signature $(c_1, |\mathcal{R}_2|, |\mathcal{R}_3|, |\mathcal{R}_4|) = (1, 1, 0, 35)$ ($668{,}850$ nodes across all $22$ branches; positive control rediscovers $(1,1,0,35)$ in $580{,}929$ nodes).
-- **Verification**:
-  - **Lean 4.37.1 (`Init`-only)**: `lake build AntiRamsey8 Verify` (15 jobs, 0 errors/warnings, 0 Mathlib, 0 `sorry`, 0 `native_decide`), `audit_lean_imports_and_axioms.py` PASS, 24/24 exported theorems audited (`[propext, Classical.choice, Quot.sound]` or 0 axioms).
-  - **Rust (`#![forbid(unsafe_code)]`, 0 floats, `-D warnings`)**: 5/5 blocks PASS, 6/6 live fault-injection tamper tests PASS (`11.31 s` total).
-  - **Wave 3 Blind Audit**: Cold Arbiter `APPROVE_AFTER_PATCHES`; all 5 mandatory patches (P1–P5) applied and re-verified (`0` EN warnings, `0` ZH overfull/hyperref warnings).
+- **Paper Directory**: `papers/2026-12-partizan-octal-spa/`
+- **Branch**: `night/2026-12-25-partizan-octal-spa`
+- **Primary Anchor**: Kai Liang, *The Budgetary Hierarchy of Partizan Octal Games*, `arXiv:2612.33204v1 [math.CO]` (Dec 20, 2026), Problems 8.1 & 8.2.
+
+### Main Results
+1. **Theorem 1 (Abstract One-Counter SPA Criterion)**: Strong induction on total tokens proves that four local move-obligation invariants (`(L-Win)`, `(L-Loss)`, `(R-Win)`, `(R-Loss)`) for an additive-plus-parity counter $W = s - q - p$ completely characterize normal-play outcomes for all finite positive-heap multisets.
+2. **Theorem 2 (Six Games Unconditionally Classified for All $h \ge 1$)**:
+   - **Family I (unshifted slope-$1/2$)**: `0.45:0.22` (Example 8.3 baseline), `0.45:0.23`, `0.47:0.22`, `0.47:0.23`.
+   - **Family II (shifted slope-$1/2$)**: `0.57:0.33`.
+   - **Family III (shifted slope-$1$, newly discovered & unconjectured in `2612.33204v1`)**: `0.57:0.31`, with $W(M) = \sum_{h \ge 3}(h-3)n_h - n_2 - (n_1 \bmod 2)$.
+   - Resolves all 4 conjectured games of Problem 8.2 plus 1 unconjectured game (`0.57:0.31`), reducing Problem 8.1 from **45** open games to **40**.
+3. **Theorem 3 (Non-Regularity & Hierarchy Exclusion)**: Myhill–Nerode infinite-index witnesses (`(6,3)`, `(5,2)`, `(4,2)`) prove no $k$-state outcome DFA exists, and universal $W((h)) \ge -1$ rules out single-heap $\mathrm{R}$ outcomes (hence no mixed pair budget).
+
+### Machine Verification & Reproducibility
+- **Lean 4.37.1 (`Init`-only, zero Mathlib, zero `sorry`, zero `native_decide`)**:
+  - `lake build PartizanOctal Verify`: **17 jobs**, 0 errors, 0 warnings.
+  - **19 exported theorems** (`spa_soundness_and_completeness`, 6 `thm_*`, 6 `no_dfa_*`, 6 `no_single_heap_R_*`), strictly standard axioms `[propext, Classical.choice, Quot.sound]`.
+  - `audit_lean_imports_and_axioms.py`: **PASS** (6 files, 0 forbidden constructs).
+- **Zero-Unsafe Zero-Float Rust Verifier (`scripts/verify_partizan_octal_spa.rs`)**:
+  - Compiled with `rustc -O -D warnings` (`#![forbid(unsafe_code)]`, zero floats), runtime `0.114 s`.
+  - **0 mismatches** across all `7,338` partitions ($0 \le N \le 24$) and `18,460` partitions ($0 \le N \le 28$) for all 6 games; `59,012` L-moves + `2,180` R-moves ($1 \le h \le 100$); `16/16` Myhill–Nerode pairs per game; sibling block `{0.53,0.55} × {0.31,0.33}` counterexamples verified; **6/6** live fault-injection tamper tests caught.
+- **Wave 3 Blind Audit**: 5 blind reviewers (`D1` PASS, `D2` PASS, `D3`/`D4`/`E1` MINOR_PATCH) + `01 Cold Arbiter` (`APPROVE_AFTER_PATCHES`). All 5 prose/layout patches (`P1–P5`) applied and re-verified with 0 warnings and `aixiv publish --dry-run --no-sessions --json --category math.CO` PASS.
 
 ---
 
-## 中文复现日志
+## 中文复现日志与验收摘要
 
-- **分支与目录**：`campaign/2026-12-ar8-exact-37`（`papers/2026-12-ar8-exact-37/`）
-- **核心成果**：
-  1. **定理 1**：建立 $[8]$ 上 $56$ 个三元集与 $35$ 对规范四元集的 $(5,8)$-双正则不相容关联结构，精确认证 `EXACT_MAX_R4[0..=21]`，证明 $\max(|\mathcal{R}_3|+|\mathcal{R}_4|)=35$（仅 $|\mathcal{R}_3|=0$ 取等，且 $|\mathcal{R}_3|\ge 1$ 时 $\le 31$）。
-  2. **定理 2 与推论 1**：移除 Janjić–Kamčev–Tukara 命题 4.7 的条件限制，穷举闭合 $8$ 的全部 $22/22$ 个单元素划分（$403{,}620$ 节点，$1.63\text{ s}$），无条件确定 $\operatorname{ar}^*(8) = 37$ 及充分大 $s$ 时 $\operatorname{ar}(7s, 7, M_s) = \binom{7s-8}{7} + 38$。
-  3. **定理 3**：在目标 $37$ 色下闭合全部 $21$ 个非 $[8]$ 划分及 $[8]$ 且 $|\mathcal{R}_2|\ge 2$ 两轨（$668{,}850$ 节点），确立任意 $37$ 色 RPF 染色的最小代表族特征向量唯一为 $(1, 1, 0, 35)$。
-- **复现命令**：
+- **论文目录**：`papers/2026-12-partizan-octal-spa/`
+- **本地分支**：`night/2026-12-25-partizan-octal-spa`
+- **主锚点**：Kai Liang，《*The Budgetary Hierarchy of Partizan Octal Games*》，`arXiv:2612.33204v1 [math.CO]`（2026-12-20），Problems 8.1 与 8.2。
+
+### 核心定理
+1. **定理 1（抽象单计数器 SPA 认证准则）**：按总石子数强归纳证明，只要四项局部走法义务成立，计数器 $W = s - q - p$ 即可对所有有限正整数堆多重集精确刻画正规玩法结果。
+2. **定理 2（六个博弈的全 $h$ 无条件分类）**：完整解决矩形块 `{0.45, 0.47} × {0.22, 0.23}`（族 I，未平移斜率 $1/2$）、`0.57:0.33`（族 II，平移斜率 $1/2$），并**新发现且无条件证明**原文未猜想的 `0.57:0.31`（族 III，平移斜率 $1$，$W(M) = \sum_{h\ge 3}(h-3)n_h - n_2 - (n_1 \bmod 2)$）。彻底解决 Problem 8.2 全部 4 个猜想博弈并额外攻克 1 个，将 Problem 8.1 未分类博弈由 **45** 个缩减至 **40** 个。
+3. **定理 3（非正则与非部分预算障碍）**：通过 `(6,3)`、`(5,2)`、`(4,2)` 的 Myhill–Nerode 无限指标见证证明六博弈均无任意 $k$ 状态结果 DFA；由 $W((h)) \ge -1$ 排除一切单堆 $\mathrm{R}$ 结果，从而排除混合配对预算。
+
+### 复现命令
 ```bash
-cd papers/2026-12-ar8-exact-37/lean && lake build AntiRamsey8 Verify
-python3 scripts/audit_lean_imports_and_axioms.py papers/2026-12-ar8-exact-37/lean
-RUSTFLAGS="-D warnings" CARGO_TARGET_DIR=/tmp/cargo-target-ar8 cargo run --release --offline --manifest-path papers/2026-12-ar8-exact-37/code/Cargo.toml
+cd papers/2026-12-partizan-octal-spa
+# 1. Lean 4.37.1 纯内核构建与公理审计
+(cd lean && lake build PartizanOctal Verify)
+python3 ../../scripts/audit_lean_imports_and_axioms.py lean/PartizanOctal lean/Verify.lean
+# 2. 无 unsafe 零浮点 Rust 验证与 6/6 篡改测试
+rustc -O -D warnings scripts/verify_partizan_octal_spa.rs -o /tmp/verify_spa && /tmp/verify_spa
+# 3. aiXiv 预检
+aixiv publish --dry-run --no-sessions --json --category math.CO paper/main.tex
 ```

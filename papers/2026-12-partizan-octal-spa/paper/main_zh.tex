@@ -1,0 +1,207 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[english,provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{chinese}
+\babelfont[chinese]{rm}[ItalicFont={Noto Serif CJK SC}]{Noto Serif CJK SC}
+\usepackage[hidelinks,
+  pdftitle={六个偏党八进制博弈的无条件单计数器半线性自动机分类},
+  pdfauthor={苏铭楷 (MingKai Su)}]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+
+\sloppy
+
+\title{六个偏党八进制博弈的无条件单计数器半线性自动机分类}
+
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者（Qedium） \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{2026 年 12 月 25 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+在《偏党八进制博弈的预算层级》（\texttt{arXiv:2612.33204v1}）中，Liang 对 $2{,}556$ 个非平凡两位偏党八进制博弈（正规玩法）进行了分类，在混合预算层级与已验证结果 DFA 之外留下 $46$ 个博弈（Problem~8.1）。其中仅 \code{0.45:0.22} 被证明属于第三类（既非正则亦非部分预算型），其结果由单计数器半线性 Parikh 自动机（SPA）规则决定（Example~8.3 与 Proposition~8.4）。Problem~8.2 报告同一规则对 \code{0.45:0.23}、\code{0.47:0.22} 与 \code{0.47:0.23}（以及 $h \mapsto h+1$ 平移后对 \code{0.57:0.33}）在总规模 $N \le 24$ 内成立，但全 $h$ 证明尚未给出。
+
+本文建立统一抽象单计数器 SPA 认证准则（定理~\ref{thm:abstract}），并无条件证明三族共六个博弈的全 $h$ 精确正规玩法结果公式：完整矩形块 $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$（未平移斜率 $1/2$）、\code{0.57:0.33}（平移斜率 $1/2$），以及文献~\cite{Liang2026Budget} 未曾猜想的新增博弈 \code{0.57:0.31}——我们发现并证明其服从平移斜率 $1$ 规则 $W(M) = \sum_{h \ge 3}(h-3)n_h - n_2 - (n_1 \bmod 2)$（定理~\ref{thm:sixgames}）。这无条件解决了 Problem~8.1 中的 $5$ 个开放博弈（将未分类集合由 $45$ 个缩减至 $40$ 个），并彻底攻克 Problem~8.2 全部猜想博弈。进一步，我们通过 Myhill--Nerode 无限指标见证与单堆 $\oR$ 缺失性证明这六个博弈均不存在结果 DFA 且均非部分预算型（定理~\ref{thm:barriers}）。全部定理已在纯内核 \texttt{Init}-only Lean~4.37.1 中机器验证（$19$ 条导出定理、零 Mathlib、零 \texttt{sorry}），并由无 \texttt{unsafe}、零浮点 Rust 验证器在 $N \le 28$ 全部 $18{,}460$ 个分拆上独立交叉复核。
+\end{abstract}
+
+\section{引言}
+
+八进制博弈由 Guy 与 Smith~\cite{GuySmith1956} 提出，其偏党（partizan）推广由 Fraenkel 与 Kotzig~\cite{FraenkelKotzig1987} 引入，详见~\cite{BerlekampConwayGuy1982,Siegel2013}。近期 Liang~\cite{Liang2026Budget} 为正规玩法下的两位偏党八进制博弈建立了预算层级，将其划分为完全预算型、真几乎预算型与真部分预算型。结合有限自动机方法~\cite{Liang2026DFA}，Liang 在已验证结果 DFA 与预算层级之外留下了 $46$ 个非平凡博弈（Problem~8.1）。
+
+在这 $46$ 个博弈中，仅有 \code{0.45:0.22} 在~\cite[Example~8.3, Proposition~8.4]{Liang2026Budget} 中得到无条件刻画：其结果语言可由单计数器半线性 Parikh 自动机（SPA）识别，且既无结果 DFA 亦无配对预算。Problem~8.2 指出，同一单计数器规则在总石子数 $N \le 24$ 内对 \code{0.45:0.23}、\code{0.47:0.22}、\code{0.47:0.23} 均无反例，其 $h \mapsto h+1$ 平移版本在 $N \le 24$ 内对 \code{0.57:0.33} 亦无反例，而全 $h$ 证明保持开放。
+
+本文主要贡献如下：
+\begin{enumerate}
+  \item \textbf{统一抽象认证准则（定理~\ref{thm:abstract}）：} 提炼加法加奇偶计数器 $W = s - q - p$ 的四项局部走法义务，按总石子数强归纳证明其对任意有限正整数堆多重集精确刻画正规玩法结果。
+  \item \textbf{六个博弈的全 $h$ 无条件分类（定理~\ref{thm:sixgames}）：} 完整解决矩形块 $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$ 与 \code{0.57:0.33}，并新发现且无条件证明 \code{0.57:0.31} 的斜率 $1$ 单计数器 SPA 规则，将 Problem~8.1 未分类博弈由 $45$ 个降至 $40$ 个。
+  \item \textbf{非正则性与预算层级排除（定理~\ref{thm:barriers}）：} 对全部六个博弈证明不存在任意 $k$ 状态结果 DFA，且不存在单堆 $\oR$ 结果，从而严格落入 Problem~8.1 的情形~(iii)。
+  \item \textbf{纯内核形式化与独立计算审计：} 全部主定理在零 Mathlib 的 \texttt{Init}-only Lean~4.37.1 中形式化，并由无 \texttt{unsafe} 零浮点 Rust 验证器在 $N \le 28$ 全部 $18{,}460$ 个分拆及 $6/6$ 实时篡改测试中通过检验。
+\end{enumerate}
+
+\section{预备知识与抽象 SPA 认证准则}
+
+两位偏党八进制码 $0.d_1 d_2 : 0.e_1 e_2$（$d_k, e_k \in \{0,\dots,7\}$）通过二进制展开 $d_k = b_0 + 2b_1 + 4b_2$ 规定从单堆 $h \in \mathbb{N}^+$ 中取走 $k \in \{1,2\}$ 枚石子后的合法操作：$b_0=1$ 允许在 $h=k$ 时消去整堆；$b_1=1$ 允许留下单堆 $h-k \ge 1$；$b_2=1$ 允许在 $h-k \ge 2$ 时将余量拆成两非空正堆 $(a,b)$（$a+b=h-k$）。局面为正整数有限多重集（列表）$M$，总石子数记为 $|M|_{\mathrm{tok}} = \sum_{h \in M} h$，左右方合法后继分别记为 $\mathcal{L}(M)$ 与 $\mathcal{R}(M)$。任意一步均严格减少 $|M|_{\mathrm{tok}}$。正规玩法下，先手必胜谓词满足
+\begin{align*}
+  \mathrm{WinsL}(M) &\iff \exists M' \in \mathcal{L}(M),\; \neg \mathrm{WinsR}(M'), \\
+  \mathrm{WinsR}(M) &\iff \exists M' \in \mathcal{R}(M),\; \neg \mathrm{WinsL}(M'),
+\end{align*}
+由此唯一确定四类结果 $\oL, \oR, \oN, \oP$。
+
+\begin{definition}[单计数器 SPA 规范]
+\label{def:spa}
+\textbf{单计数器 SPA 规范} $\Phi = (\mathrm{isBig}, \mathrm{isPar}, \mathrm{isQ}, w)$ 由三个布尔谓词与权重函数 $w : \mathbb{N} \to \mathbb{N}$（满足 $\neg\mathrm{isBig}(h) \Rightarrow w(h)=0$）组成。对任意正整数有限列表 $M$，定义
+\begin{align*}
+  H(M) &:\equiv (\exists h \in M,\; \mathrm{isBig}(h)), \\
+  p(M) &:= |\{h \in M : \mathrm{isPar}(h)\}| \bmod 2, \qquad
+  q(M) := |\{h \in M : \mathrm{isQ}(h)\}|,
+\end{align*}
+\[
+  s(M) := \sum_{h \in M} w(h), \qquad
+  W(M) := s(M) - q(M) - p(M) \in \mathbb{Z}.
+\]
+令 $\mathrm{LWin}_\Phi(M) :\equiv (H(M) \vee p(M)=1 \vee q(M)>0) \wedge W(M) \ge -1$，$\mathrm{RWin}_\Phi(M) :\equiv W(M) \le -1$，并将预测结果 $\mathrm{spaOutcome}_\Phi(M)$ 定义为：当 $\neg H(M) \wedge p(M)=0 \wedge q(M)=0$ 时取 $\oP$；否则按 $W \ge 0$、$W=-1$、$W \le -2$ 分别取 $\oL$、$\oN$、$\oR$。
+\end{definition}
+
+\begin{theorem}[抽象单计数器 SPA 认证准则]
+\label{thm:abstract}
+设 $\mathcal{G}$ 为两位偏党八进制博弈，$\Phi$ 为单计数器 SPA 规范。若对任意正整数有限列表 $M$ 均满足：
+\begin{enumerate}
+  \item[\textbf{(L-Win)}] $\mathrm{LWin}_\Phi(M) \implies \exists M' \in \mathcal{L}(M),\; W(M') \ge 0$；
+  \item[\textbf{(L-Loss)}] $\neg \mathrm{LWin}_\Phi(M) \implies \forall M' \in \mathcal{L}(M),\; W(M') \le -1$；
+  \item[\textbf{(R-Win)}] $W(M) \le -1 \implies \exists M' \in \mathcal{R}(M),\; \neg \mathrm{LWin}_\Phi(M')$；
+  \item[\textbf{(R-Loss)}] $W(M) \ge 0 \implies \forall M' \in \mathcal{R}(M),\; \mathrm{LWin}_\Phi(M')$，
+\end{enumerate}
+则对任意正整数有限列表 $M$，均有 $\mathrm{WinsL}(M) \iff \mathrm{LWin}_\Phi(M)$、$\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$ 及 $o(M) = \mathrm{spaOutcome}_\Phi(M)$。
+\end{theorem}
+
+\begin{proof}
+对总石子数 $|M|_{\mathrm{tok}}$ 施加强归纳。因任意走法均保持堆大小为正且严格减少 $|M|_{\mathrm{tok}}$，归纳假设适用于所有后继 $M'$。结合 (L-Win)/(L-Loss) 与 (R-Win)/(R-Loss) 即得双向等价，进而推出 $o(M) = \mathrm{spaOutcome}_\Phi(M)$。
+\end{proof}
+
+\section{六个偏党八进制博弈的无条件分类}
+
+定义三套具体单计数器 SPA 规范 $\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}$：
+\begin{itemize}
+  \item \textbf{族~I（未平移斜率 $1/2$）：} $\mathrm{isBig}(h) \equiv (h \ge 4)$，$\mathrm{isPar}(h) \equiv (h=2)$，$\mathrm{isQ}(h) \equiv (h=3)$，$w(h) = \lfloor(h-4)/2\rfloor$（$h \ge 4$）。
+  \item \textbf{族~II（平移斜率 $1/2$）：} $\mathrm{isBig}(h) \equiv (h \ge 3)$，$\mathrm{isPar}(h) \equiv (h=1)$，$\mathrm{isQ}(h) \equiv (h=2)$，$w(h) = \lfloor(h-3)/2\rfloor$（$h \ge 3$）。
+  \item \textbf{族~III（平移斜率 $1$）：} $\mathrm{isBig}(h) \equiv (h \ge 3)$，$\mathrm{isPar}(h) \equiv (h=1)$，$\mathrm{isQ}(h) \equiv (h=2)$，$w(h) = h - 3$（$h \ge 3$）。
+\end{itemize}
+
+\begin{lemma}[全局单堆走法增量界]
+\label{lem:deltas}
+设 $\mathcal{G}$ 属于族~I（$\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$）、族~II（\code{0.57:0.33}）或族~III（\code{0.57:0.31}），并取对应规范 $\Phi \in \{\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}\}$。则对任意正整数局面 $M$：
+\begin{enumerate}
+  \item 任意合法左方走法 $M \to_L M'$ 满足 $W(M') \le W(M) + 1$；
+  \item 任意合法右方走法 $M \to_R M'$ 满足 $W(M') \ge W(M) - 1$。
+\end{enumerate}
+\end{lemma}
+
+\begin{theorem}[六个偏党八进制博弈的全 \texorpdfstring{$h$}{h} 无条件分类]
+\label{thm:sixgames}
+对任意正整数有限多重集 $M$，以下六个博弈的精确正规玩法结果均满足 $o(M) = \mathrm{spaOutcome}_\Phi(M)$：
+\begin{enumerate}
+  \item \textbf{族~I（$\Phi_{\mathrm{I}}$，未平移斜率 $1/2$）：} \code{0.45:0.22}、\code{0.45:0.23}、\code{0.47:0.22} 与 \code{0.47:0.23}；
+  \item \textbf{族~II（$\Phi_{\mathrm{II}}$，平移斜率 $1/2$）：} \code{0.57:0.33}；
+  \item \textbf{族~III（$\Phi_{\mathrm{III}}$，平移斜率 $1$，新发现）：} \code{0.57:0.31}。
+\end{enumerate}
+由此无条件解决了~\cite[Problem~8.2]{Liang2026Budget} 中的全部 $4$ 个猜想博弈及额外 $1$ 个未猜想博弈（\code{0.57:0.31}），将 Problem~8.1 的 $45$ 个未分类博弈缩减至 $40$ 个。
+\end{theorem}
+
+\begin{proof}[证明概要（已在 \texttt{Families.lean} 中完全形式化）]
+结合引理~\ref{lem:deltas} 与各族显式必胜走法构造，逐一验证定理~\ref{thm:abstract} 的四项义务：当 $W \le -2$ 时左方走法至多使 $W$ 增 $1$，而 $\oP$-态下左方仅能消去奇偶堆使 $W: 0 \to -1$，证得 (L-Loss)；当 $W \ge 0$ 时右方走法至多使 $W$ 减 $1$ 且不会将非空大堆或正 $W$ 局面清空至 $\oP$-态，证得 (R-Loss)；当 $\mathrm{LWin}_\Phi(M)$ 成立时，左方按 $p=1$、$q>0$、$H$ 优先级给出显式走法使 $W' \ge 0$，证得 (L-Win)；当 $W \le -1$ 时，右方优先缩减正权大堆（或将零权大堆化为 $q$-堆、或在 $W=-1$ 及 $W=-2, p=q=1$ 时清空入 $\oP$-态，其余 $W \le -2$ 情形保持 $W' \le -2$），证得 (R-Win)。
+\end{proof}
+
+\section{非正则性与非部分预算型障碍}
+
+\begin{theorem}[无结果 DFA 与预算层级排除]
+\label{thm:barriers}
+设 $\mathcal{G}$ 为定理~\ref{thm:sixgames} 中的任意一个博弈。
+\begin{enumerate}
+  \item \textbf{无结果 DFA（Myhill--Nerode 无限指标）：} 分别取 $(h_+, h_-) = (6,3)$（族~I）、$(5,2)$（族~II）与 $(4,2)$（族~III）。对所有 $n, m \ge 1$，局面 $n \cdot (h_+) + m \cdot (h_-)$ 满足 $W = n - m$，故其结果为 $\oL$ 当且仅当 $n \ge m$。由此由鸽巢原理推知不存在任何有限状态数 $k \in \mathbb{N}$ 的 DFA 能判定 $\mathcal{G}$ 的结果。
+  \item \textbf{预算层级之外：} 对所有 $h \ge 1$ 均有 $W((h)) \ge -1$，故不存在单堆结果为 $\oR$ 的堆规模。因此 $\mathcal{G}$ 不存在混合配对预算，不属于部分预算型博弈。
+\end{enumerate}
+\end{theorem}
+
+\section{纯内核形式化与独立计算审计}
+
+\subsection{Lean~4.37.1 纯内核形式化}
+
+全部三条主定理均在 \texttt{papers/2026-12-partizan-octal-spa/lean/} 中基于 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\ul decide}）完成形式化，包含 \texttt{Core.lean}、\texttt{SPA.lean}、\texttt{Families.lean}、\texttt{Barriers.lean} 与 \texttt{Verify.lean}。执行 \texttt{lake build PartizanOctal Verify} 共 $17$ 个编译任务零错误零警告通过；全部 $19$ 条导出定理（\texttt{spa\ul soundness\ul and\ul completeness}、$6$ 条 \texttt{thm\ul *}、$6$ 条 \texttt{no\ul dfa\ul *} 与 $6$ 条 \texttt{no\ul single\ul heap\ul R\ul *}）仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}，且 \texttt{audit\ul lean\ul imports\ul and\ul axioms.py} 检查零违规通过。（由 \texttt{no\ul single\ul heap\ul R\ul *} 推出不存在混合配对预算直接依据~\cite[Definition~2.2]{Liang2026Budget}。）
+
+\subsection{无 \texttt{unsafe} 零浮点 Rust 独立验证与同块对比}
+
+独立验证程序 \texttt{scripts/verify\ul partizan\ul octal\ul spa.rs}（\texttt{\#![forbid(unsafe\ul code)]}、零浮点、\texttt{rustc -O -D warnings}、总耗时 $0.114\,\mathrm{s}$）完成五项审计：
+\begin{enumerate}
+  \item \textbf{穷举正规玩法 DP（$0 \le N \le 24$ 与 $0 \le N \le 28$）：} 覆盖 $N \le 24$ 全部 $7{,}338$ 个分拆与 $N \le 28$ 全部 $18{,}460$ 个分拆，六个博弈均为 $0$ 失配（表~\ref{tab:dp}）。
+  \item \textbf{单堆走法增量审计（$1 \le h \le 100$，$p_{\mathrm{env}} \in \{0,1\}$）：} 检查 $59{,}012$ 条左方走法（$\max \Delta W_L = +1$）与 $2{,}180$ 条右方走法（$\min \Delta W_R = -1$），零违规且零单堆 $\oR$ 结果。
+  \item \textbf{Myhill--Nerode 见证（$1 \le n, m \le 4$）：} 每个博弈 $16/16$ 对全部通过精确 DP 核验。
+  \item \textbf{同矩形块其余四博弈扫描（$\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$，$0 \le N \le 18$）：} 均偏离 $\Phi_{\mathrm{I}}, \Phi_{\mathrm{II}}, \Phi_{\mathrm{III}}$（首次反例出现在 $[4]$、$[1,4]$ 或 $[5]$），表明 \code{0.57:0.33} 与 \code{0.57:0.31} 在该块中具有独立结构。
+  \item \textbf{负向篡改测试：} $6/6$ 实时故障注入测试（扰动权重、删去 $-p$、互换斜率、篡改 \code{0.47} $\to$ \code{0.57} 及 \code{0.31} $\to$ \code{0.33}）均被实时 DP 或增量审计捕获。
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{$0 \le N \le 28$ 全部 $18{,}460$ 个分拆（$N \le 24$ 为 $7{,}338$ 个）的穷举正规玩法 DP 分布与 SPA 失配数。}
+\label{tab:dp}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+博弈 & 所属族（SPA 规则） & $\oL$ & $\oR$ & $\oN$ & $\oP$ & 失配 \\
+\midrule
+\code{0.45:0.22} & 族~I（未平移，斜率 $1/2$） & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.45:0.23} & 族~I（未平移，斜率 $1/2$） & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.47:0.22} & 族~I（未平移，斜率 $1/2$） & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.47:0.23} & 族~I（未平移，斜率 $1/2$） & $13{,}204$ & $2{,}909$ & $2{,}227$ & $120$ & $0$ \\
+\code{0.57:0.33} & 族~II（平移，斜率 $1/2$） & $13{,}317$ & $3{,}526$ & $1{,}602$ & $15$ & $0$ \\
+\code{0.57:0.31} & 族~III（平移，斜率 $1$，\textbf{新}） & $16{,}067$ & $1{,}720$ & $658$ & $15$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{讨论}
+
+\code{0.57:0.31} 的斜率 $1$ 行为与 \code{0.57:0.33} 的斜率 $1/2$ 行为共同揭示了右方二石子缩减位（$e_2$ 中的 $b_1$ 位）对单计数器 SPA 渐近斜率的控制机制：去掉 $b_1$ 迫使右方对大堆每次仅能减 $1$ 而非减 $2$，从而将左方单位石子权重翻倍，同时完整保留奇偶堆与 $q$-堆的临界阈值结构。将定理~\ref{thm:abstract} 推广至有限控制多状态计数器，是进一步攻克 Problem~8.1 剩余 $40$ 个博弈的自然方向。
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}
