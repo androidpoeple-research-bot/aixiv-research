@@ -1,0 +1,228 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks,
+  pdftitle={Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31},
+  pdfauthor={MingKai Su}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+\sloppy
+
+\title{Unconditional Up-Star Three-State One-Counter SPA Classification\\
+for the Partizan Octal Games 0.53:0.31 and 0.55:0.31}
+
+\author{MingKai Su\\
+\small Independent Researcher (Qedium) \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{December 25, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In \emph{The Budgetary Hierarchy of Partizan Octal Games} (\texttt{arXiv:2612.33204v1}), Liang leaves $46$ nontrivial two-digit partizan octal games outside both the mixed-budget hierarchy and verified outcome DFAs (Problem~8.1), resolving only \code{0.45:0.22} via a one-counter semilinear Parikh automaton (SPA). A companion study (\texttt{2026-12-partizan-octal-spa}) resolved five additional open games (\code{0.45:0.23}, \code{0.47:0.22}, \code{0.47:0.23}, \code{0.57:0.33}, and the shifted slope-$1$ game \code{0.57:0.31}), reducing Problem~8.1 from $45$ open games to $40$, while showing that the four remaining games in the second rectangular block $\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$ break pure $1$-bit parity SPA rules due to single-heap $\oP$-anomalies.
+
+Here we uncover the exact combinatorial-game mechanism behind the entire \code{:0.31} column and unconditionally classify \code{0.53:0.31} and \code{0.55:0.31} for all finite multisets of positive heap sizes. Both games are governed by an \emph{up-star ($\uparrow*$) three-state one-counter SPA} $(W(M), p(M), c(M)) \in \mathbb{Z} \times \{0,1\} \times \{0,1,2\}$ coupling an integer slope-$1$ counter $W$ to a parity bit $p = (W + n_1) \bmod 2$ and a capped multiplicity-$2$ infinitesimal counter $c$ (Theorem~\ref{thm:abstract}). In \code{0.53:0.31}, heap $4$ is an exact invisible $\oP$-heap, every heap $h \ge 4$ behaves as $(h-4)\cdot(\uparrow*)$, and heap $3$ acts as a positive sub-$\uparrow$ infinitesimal exhibiting a sharp multiplicity-$2$ threshold at $(W,p)=(1,1)$; in \code{0.55:0.31}, heap $5$ is an invisible $\oP$-heap and heap $4$ contributes $(w,c)=(1,2)$ (Theorem~\ref{thm:games}). Neither game admits a finite-state outcome DFA or a mixed pair budget (Theorem~\ref{thm:barriers}), reducing Problem~8.1 from $40$ open games to $38$. All nine exported theorems are formally machine-checked in pure-kernel \texttt{Init}-only Lean~4.37.1 ($17$ jobs, $0$ Mathlib, $0$ \texttt{sorry}) and independently cross-validated in zero-unsafe, zero-float Rust across all $18{,}460$ partitions up to $N \le 28$ ($< 0.1\,\mathrm{s}$ wall-clock, $6/6$ live tamper tests).
+\end{abstract}
+
+\section{Introduction}
+
+Octal games were introduced by Guy and Smith~\cite{GuySmith1956} and extended to partizan play by Fraenkel and Kotzig~\cite{FraenkelKotzig1987}; standard combinatorial game theory background appears in~\cite{BerlekampConwayGuy1982,Siegel2013}. Recently, Liang~\cite{Liang2026Budget} introduced a budgetary hierarchy for normal-play two-digit partizan octal games and combined it with finite-automaton outcome deciders~\cite{Liang2026DFA}, leaving $46$ nontrivial games outside both verified outcome DFAs and the mixed-budget hierarchy (Problem~8.1 of~\cite{Liang2026Budget}). Only \code{0.45:0.22} was resolved unconditionally in~\cite{Liang2026Budget} via a one-counter semilinear Parikh automaton (SPA).
+
+In our companion work (\texttt{2026-12-partizan-octal-spa}), an abstract $1$-bit parity SPA criterion classified six games—the rectangular block $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$, \code{0.57:0.33}, and the shifted slope-$1$ game \code{0.57:0.31}—reducing Problem~8.1 from $45$ open games to $40$. However, the remaining four games of the second rectangular block, $\{\code{0.53}, \code{0.55}\} \times \{\code{0.31}, \code{0.33}\}$, resisted that scalar threshold because single-heap $\oP$-anomalies ($h=4$ for \code{0.53:*}, $h=5$ for \code{0.55:*}) destroy simple $W \ge 0 / -1 / \le -2$ classification.
+
+In this paper we resolve the full \code{:0.31} column by unconditionally classifying \code{0.53:0.31} and \code{0.55:0.31}:
+\begin{enumerate}
+  \item \textbf{Up-star three-state SPA criterion (Theorem~\ref{thm:abstract}).} We formulate and prove by strong induction an abstract certification criterion for coupled state triples $(W, p, c) \in \mathbb{Z} \times \{0,1\} \times \{0,1,2\}$ capturing $\uparrow*$-multiples perturbed by sub-$\uparrow$ positive infinitesimals.
+  \item \textbf{Unconditional all-$h$ classification and invisible $\oP$-heaps (Theorem~\ref{thm:games}).} We prove exact all-$h$ normal-play outcome formulas for \code{0.53:0.31} and \code{0.55:0.31}, together with exact $\oP$-heap invisibility ($o((4) + M) = o(M)$ in \code{0.53:0.31}; $o((5) + M) = o(M)$ in \code{0.55:0.31}), reducing Problem~8.1 from $40$ open games to $38$.
+  \item \textbf{Non-regularity and non-partial-budgetary barriers (Theorem~\ref{thm:barriers}).} Using Myhill--Nerode witnesses $(5,2)$ and $(6,2)$ (where $o(n\cdot(h_+) + m\cdot(2)) = \oL \iff n - m \ge 2$) and absence of single-heap $\oR$ outcomes, we place both games strictly in alternative~(iii) of Problem~8.1.
+  \item \textbf{Pure-kernel Lean~4.37.1 formalization and independent Rust audit.} All nine exported theorems are verified in \texttt{Init}-only Lean~4.37.1 ($17$ jobs, $0$ Mathlib, $0$ \texttt{sorry}) and cross-checked in zero-unsafe, zero-float Rust up to $N \le 28$ ($18{,}460$ partitions per game, $< 0.1\,\mathrm{s}$ wall-clock, $6/6$ live tamper tests), alongside an explicit contrast with the sibling \code{:0.33} games.
+\end{enumerate}
+
+\section{Preliminaries and Up-Star Three-State SPA Criterion}
+
+A two-digit partizan octal code $0.d_1 d_2 : 0.e_1 e_2$ ($d_k, e_k \in \{0,\dots,7\}$) encodes single-heap moves on $h \in \mathbb{N}^+$ via $d_k = b_0 + 2b_1 + 4b_2$: after removing $k \in \{1,2\}$ tokens, a player may delete the heap ($h=k, b_0=1$), leave a single heap $h-k \ge 1$ ($b_1=1$), or split $h-k \ge 2$ into two positive heaps $(a,b)$ with $a+b=h-k$ ($b_2=1$). A position is a finite list (multiset) $M$ of positive integers with total tokens $|M|_{\mathrm{tok}} = \sum_{h \in M} h$, and $\mathcal{L}(M), \mathcal{R}(M)$ denote the legal Left and Right options. Every move strictly decreases $|M|_{\mathrm{tok}}$. Under normal play,
+\begin{align*}
+  \mathrm{WinsL}(M) &\iff \exists M' \in \mathcal{L}(M),\; \neg \mathrm{WinsR}(M'), \\
+  \mathrm{WinsR}(M) &\iff \exists M' \in \mathcal{R}(M),\; \neg \mathrm{WinsL}(M'),
+\end{align*}
+partitioning positions into $\oL$ ($\mathrm{WinsL}\wedge\neg\mathrm{WinsR}$), $\oR$ ($\neg\mathrm{WinsL}\wedge\mathrm{WinsR}$), $\oN$ ($\mathrm{WinsL}\wedge\mathrm{WinsR}$), and $\oP$ ($\neg\mathrm{WinsL}\wedge\neg\mathrm{WinsR}$).
+
+\begin{definition}[Up-star three-state one-counter SPA specification]
+\label{def:upstar}
+An \emph{up-star SPA specification} $\Phi = (w, \mathrm{isOne}, \mathrm{cwt})$ consists of an integer weight $w : \mathbb{N} \to \mathbb{Z}$, a Boolean predicate $\mathrm{isOne} : \mathbb{N} \to \mathrm{Bool}$, and an infinitesimal weight $\mathrm{cwt} : \mathbb{N} \to \mathbb{N}$. For any finite list $M$ of positive integers, set
+\begin{align*}
+  W(M) &:= \sum_{h \in M} w(h) \in \mathbb{Z}, \qquad
+  n_1(M) := |\{h \in M : \mathrm{isOne}(h)\}|, \\
+  p(M) &:= (W(M) + n_1(M)) \bmod 2 \in \{0,1\}, \qquad
+  c(M) := \min\!\Big(2,\; \sum_{h \in M} \mathrm{cwt}(h)\Big) \in \{0,1,2\}.
+\end{align*}
+Define the predicted first-player winning predicates
+\begin{align*}
+  \mathrm{LWin}_\Phi(M) &:\equiv (W \ge 1) \vee \big(W = 0 \wedge (p = 1 \vee c \ge 1)\big) \vee (W = -1 \wedge p = 1), \\
+  \mathrm{RWin}_\Phi(M) &:\equiv (W \le -1) \vee (W = 0 \wedge p = 1) \vee (W = 1 \wedge p = 1 \wedge c \le 1),
+\end{align*}
+and define $\mathrm{upStarOutcome}_\Phi(M)$ accordingly: $\oL$ when $W \ge 2$, $(W,p)=(1,0)$, $(W,p,c)=(1,1,2)$, or $(W,p)=(0,0)$ with $c \ge 1$; $\oP$ when $(W,p,c)=(0,0,0)$; $\oN$ when $(W,p)=(1,1)$ with $c \le 1$, $(W,p)=(0,1)$, or $(W,p)=(-1,1)$; and $\oR$ when $(W,p)=(-1,0)$ or $W \le -2$.
+\end{definition}
+
+\begin{theorem}[Abstract Up-Star Three-State SPA Certification Criterion]
+\label{thm:abstract}
+Let $\mathcal{G}$ be a two-digit partizan octal game and $\Phi$ an up-star SPA specification. Suppose that for every finite list $M$ of positive integers:
+\begin{enumerate}
+  \item[\emph{(L-Win)}] $\mathrm{LWin}_\Phi(M) \implies \exists M' \in \mathcal{L}(M),\; \neg\mathrm{RWin}_\Phi(M')$;
+  \item[\emph{(L-Loss)}] $\neg \mathrm{LWin}_\Phi(M) \implies \forall M' \in \mathcal{L}(M),\; \mathrm{RWin}_\Phi(M')$;
+  \item[\emph{(R-Win)}] $\mathrm{RWin}_\Phi(M) \implies \exists M' \in \mathcal{R}(M),\; \neg \mathrm{LWin}_\Phi(M')$;
+  \item[\emph{(R-Loss)}] $\neg\mathrm{RWin}_\Phi(M) \implies \forall M' \in \mathcal{R}(M),\; \mathrm{LWin}_\Phi(M')$.
+\end{enumerate}
+Then for every finite list $M$ of positive integers, $\mathrm{WinsL}(M) \iff \mathrm{LWin}_\Phi(M)$, $\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$, and $o(M) = \mathrm{upStarOutcome}_\Phi(M)$.
+\end{theorem}
+
+\begin{proof}
+We induct strongly on $|M|_{\mathrm{tok}}$. Every move $M \to M'$ in $\mathcal{L}(M) \cup \mathcal{R}(M)$ preserves positivity and satisfies $|M'|_{\mathrm{tok}} < |M|_{\mathrm{tok}}$, so the induction hypothesis applies to $M'$. If $\mathrm{LWin}_\Phi(M)$, then (L-Win) yields $M' \in \mathcal{L}(M)$ with $\neg\mathrm{RWin}_\Phi(M')$, hence $\neg\mathrm{WinsR}(M')$ by induction and thus $\mathrm{WinsL}(M)$. Conversely, if $\neg\mathrm{LWin}_\Phi(M)$, then (L-Loss) forces $\mathrm{RWin}_\Phi(M')$ (hence $\mathrm{WinsR}(M')$) for every $M' \in \mathcal{L}(M)$, so $\neg\mathrm{WinsL}(M)$. The symmetric argument with (R-Win) and (R-Loss) gives $\mathrm{WinsR}(M) \iff \mathrm{RWin}_\Phi(M)$, whence $o(M) = \mathrm{upStarOutcome}_\Phi(M)$.
+\end{proof}
+
+\section{Unconditional Classification of \code{0.53:0.31} and \code{0.55:0.31}}
+
+We instantiate Definition~\ref{def:upstar} with two concrete specifications $\Phi_{53}$ and $\Phi_{55}$ (both having $\mathrm{isOne}(h) \equiv (h=1)$):
+\begin{itemize}
+  \item \textbf{\code{0.53:0.31} ($\Phi_{53}$):} $w(1)=0$, $w(2)=-1$, $w(3)=0$, $w(h)=h-4$ for $h \ge 4$; $\mathrm{cwt}(3)=1$ and $\mathrm{cwt}(h)=0$ for $h \ne 3$.
+  \item \textbf{\code{0.55:0.31} ($\Phi_{55}$):} $w(1)=0$, $w(2)=-1$, $w(3)=0$, $w(4)=1$, $w(h)=h-5$ for $h \ge 5$; $\mathrm{cwt}(3)=1$, $\mathrm{cwt}(4)=2$, and $\mathrm{cwt}(h)=0$ for $h \notin \{3,4\}$.
+\end{itemize}
+
+\begin{lemma}[Universal single-heap move-delta bounds]
+\label{lem:deltas}
+For $\mathcal{G} = \code{0.53:0.31}$ (with $\Phi_{53}$) and $\mathcal{G} = \code{0.55:0.31}$ (with $\Phi_{55}$), and every finite positive-heap position $M$:
+\begin{enumerate}
+  \item Every legal Left move $M \to_L M'$ satisfies $\Delta W \le +1$. Moreover, $\Delta W = +1$ occurs \emph{only} on $2 \mapsto ()$ (which flips $p$ by $1$ and leaves $c$ unchanged), and $\Delta W = 0$ with $\Delta p = 0$ occurs \emph{only} on $3 \mapsto (1,1)$ (which decreases $\sum \mathrm{cwt}$ by $1$).
+  \item Every legal Right move $M \to_R M'$ satisfies $\Delta W \ge -1$. Moreover, $\Delta W = -1$ always flips $p$ by $1$ and decreases $\sum \mathrm{cwt}$ by at most $1$ (at $3 \mapsto (2)$, and in \code{0.55:0.31} at $4 \mapsto (3)$ where $\mathrm{cwt}$ drops $2 \to 1$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof sketch (fully mechanized in \texttt{UpStarOctal/Games.lean})]
+In both games, Right's code is \code{0.31} ($e_1=3$: remove $1$ or reduce $h \mapsto (h-1)$ for $h \ge 2$; $e_2=1$: remove $2$). Thus on $h \ge 5$ (\code{0.53:0.31}) or $h \ge 6$ (\code{0.55:0.31}), Right's only move is $h \mapsto (h-1)$, giving $(\Delta W, \Delta p, \Delta\mathrm{cwt}) = (-1, 1, 0)$. Boundary checks on $h \in \{1,2,3,4,5\}$ confirm~(2): in particular, $1 \mapsto ()$ gives $(0,1,0)$, $2 \mapsto ()$ gives $(+1,1,0)$, $2 \mapsto (1)$ gives $(+1,0,0)$, $3 \mapsto (2)$ gives $(-1,1,-1)$, and $4 \mapsto (3)$ gives $(0,0,+1)$ in \code{0.53:0.31} and $(-1,1,-1)$ in \code{0.55:0.31}.
+
+For Left, $d_1=5$ allows $1 \mapsto ()$ and splits $a+b = h-1$; $d_2=3$ (\code{0.53}) allows $2 \mapsto ()$ and reductions $h \mapsto (h-2)$ ($h \ge 3$), whereas $d_2=5$ (\code{0.55}) allows $2 \mapsto ()$ and splits $a+b = h-2$. Because $w(h)$ has slope $1$ with negative intercept ($h-4$ or $h-5$), every split $a+b = h-k$ ($k \in \{1,2\}$) has $w(a)+w(b)-w(h) \le 0$ for all $h \ge 3$ with equality only at $3 \mapsto (1,1)$ (where $\Delta p = 0, \Delta\mathrm{cwt}=-1$) and $4 \mapsto (1,2)$ in \code{0.53} or $5 \mapsto (1,3)$ in \code{0.55} (where $\Delta p = 1$ or $\Delta W = -1$). Direct case analysis on $h \le 8$ and linear arithmetic for $h \ge 9$ establish~(1).
+\end{proof}
+
+\begin{theorem}[Unconditional All-$h$ Classification of \code{0.53:0.31} and \code{0.55:0.31}]
+\label{thm:games}
+For every finite multiset $M$ of positive integers:
+\begin{enumerate}
+  \item In \code{0.53:0.31}, $o(M) = \mathrm{upStarOutcome}_{\Phi_{53}}(M)$, and the heap $h=4$ is an exact invisible $\oP$-heap: $o((4) + M) = o(M)$.
+  \item In \code{0.55:0.31}, $o(M) = \mathrm{upStarOutcome}_{\Phi_{55}}(M)$, and the heap $h=5$ is an exact invisible $\oP$-heap: $o((5) + M) = o(M)$.
+\end{enumerate}
+Together with \code{0.57:0.31}, this completes the entire \code{:0.31} column $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}\}$ and reduces the $40$ remaining open games of Problem~8.1 in~\cite{Liang2026Budget} to $38$.
+\end{theorem}
+
+\begin{proof}
+We check the four obligations of Theorem~\ref{thm:abstract} via Lemma~\ref{lem:deltas} (all subcases are fully mechanized in \texttt{UpStarOctal/Games.lean}):
+\begin{itemize}
+  \item \textbf{(L-Loss):} If $\neg\mathrm{LWin}_\Phi(M)$, then either $W \le -2$, $(W,p)=(-1,0)$, or $(W,p,c)=(0,0,0)$. By Lemma~\ref{lem:deltas}(1), if $W \le -2$ then $W' \le -1$ ($\mathrm{RWin}_\Phi$). If $(W,p)=(-1,0)$, then $\Delta W \le 0$ gives $W' \le -1$, while $\Delta W = +1$ occurs only on $2 \mapsto ()$ which flips $p: 0 \to 1$, landing at $(W',p')=(0,1)$ ($\mathrm{RWin}_\Phi$). If $(W,p,c)=(0,0,0)$, then $n_3 = 0$ (and $n_4=0$ in \code{0.55}), so $3 \mapsto (1,1)$ is unavailable: every Left move either has $\Delta W \le -1$ ($\mathrm{RWin}_\Phi$), $\Delta W = 0$ with $\Delta p = 1$ (landing at $(0,1)$, $\mathrm{RWin}_\Phi$), or $2 \mapsto ()$ (landing at $(1,1,0)$, $\mathrm{RWin}_\Phi$).
+  \item \textbf{(R-Loss):} If $\neg\mathrm{RWin}_\Phi(M)$, then $W \ge 2$, $(W,p)=(1,0)$, $(W,p,c)=(1,1,2)$, or $(W,p)=(0,0)$ with $c \ge 1$. By Lemma~\ref{lem:deltas}(2), if $W \ge 2$ then $W' \ge 1$ ($\mathrm{LWin}_\Phi$). If $(W,p)=(1,0)$, then $\Delta W \ge 0$ keeps $W' \ge 1$, while $\Delta W = -1$ flips $p: 0 \to 1$, landing at $(0,1)$ ($\mathrm{LWin}_\Phi$). If $(W,p,c)=(1,1,2)$, then $\Delta W \ge 0$ keeps $W' \ge 1$, while $\Delta W = -1$ flips $p: 1 \to 0$ and reduces $\sum\mathrm{cwt}$ by at most $1$, so $c' \ge 1$ and $(W',p',c')=(0,0,\ge 1)$ ($\mathrm{LWin}_\Phi$). If $(W,p)=(0,0)$ with $c \ge 1$, then $\Delta W \ge +1$ gives $W' \ge 1$, $\Delta W = -1$ flips $p: 0 \to 1$ giving $(-1,1)$ ($\mathrm{LWin}_\Phi$), and $\Delta W = 0$ either flips $p$ ($1 \mapsto ()$) or increases $c$ ($4 \mapsto (3)$ in \code{0.53}), keeping $\mathrm{LWin}_\Phi$.
+  \item \textbf{(L-Win):} Assume $\mathrm{LWin}_\Phi(M)$. If $(W,p)=(-1,1)$ (so $n_2 \ge 1$), $2 \mapsto ()$ lands at $(0,0)$ ($\neg\mathrm{RWin}_\Phi$). If $(W,p)=(0,1)$, parity forces $n_1 \ge 1$ and $1 \mapsto ()$ lands at $(0,0)$. If $(W,p)=(0,0)$ with $c \ge 1$, then $n_3 \ge 1$ (since $w(4)=1$ in \code{0.55}, $n_4 \ge 1$ with $W=0$ implies $n_2 \ge 1$ and $2 \mapsto ()$ lands at $(1,1,2)$), and $3 \mapsto (1,1)$ lands at $(0,0)$ ($\neg\mathrm{RWin}_\Phi$). If $W \ge 1$, the choice of winning Left move depends on $(W,p,c)$: for $W \ge 3$ any positive-weight heap reduction or split preserves $W' \ge 1$ (with parity/counter adjusted as needed, e.g.\ $5 \mapsto (3)$, $h \mapsto (h-2)$ in \code{0.53}, or $4 \mapsto (1,1)$, $6 \mapsto (1,3)$, $7 \mapsto (2,3)$, $h \mapsto (1,h-3)$ in \code{0.55}), while the boundary states $W \in \{1,2\}$ combine these with $1 \mapsto ()$, $2 \mapsto ()$, or $3 \mapsto (1,1)$ according to $(p,c)$; all finite subcases are discharged exhaustively in \texttt{UpStarOctal/Games.lean}.
+  \item \textbf{(R-Win):} Assume $\mathrm{RWin}_\Phi(M)$. For $W \le -3$, $n_2 \ge 1$ and $2 \mapsto (1)$ gives $W' \le -2$. For $(-2,1)$, $2 \mapsto ()$ lands at $(-1,0)$; for $(-2,0)$, $2 \mapsto (1)$ lands at $(-1,0)$. For $(-1,0)$, $2 \mapsto (1)$ lands at $(0,0,0)$ if $c=0$, else $3 \mapsto (2)$ (or $4 \mapsto (3)$ in \code{0.55}) lands at $(-2,1)$. For $(-1,1)$, $2 \mapsto ()$ lands at $(0,0,0)$ if $c=0$, else $3 \mapsto (2)$ (or $4 \mapsto (3)$) lands at $(-2,0)$. For $(0,1)$, $1 \mapsto ()$ lands at $(0,0,0)$ if $c=0$, else $3 \mapsto (2)$ (or $4 \mapsto (3)$) lands at $(-1,0)$. Finally, for $(1,1)$ with $c \le 1$, $3 \mapsto (2)$ lands at $(0,0,0)$ if $c=1$, else a heap $h \ge 5$ (\code{0.53}) or $h \ge 6$ (\code{0.55}) admits $h \mapsto (h-1)$ landing at $(0,0,0)$. Every case is mechanized in \texttt{UpStarOctal/Games.lean}.
+\end{itemize}
+Finally, $(w(4), \mathrm{isOne}(4), \mathrm{cwt}(4)) = (0,\mathrm{false},0)$ in $\Phi_{53}$ and $(w(5), \mathrm{isOne}(5), \mathrm{cwt}(5)) = (0,\mathrm{false},0)$ in $\Phi_{55}$, so prepending $4$ (resp.\ $5$) leaves $(W, p, c)$ identical and hence preserves $o(M)$ for every $M$.
+\end{proof}
+
+\section{Non-Regularity and Non-Partial-Budgetary Barriers}
+
+\begin{theorem}[No Outcome DFA and Non-Partial-Budgetary Barrier]
+\label{thm:barriers}
+Let $\mathcal{G} \in \{\code{0.53:0.31}, \code{0.55:0.31}\}$, and set $h_+ = 5$ for \code{0.53:0.31} and $h_+ = 6$ for \code{0.55:0.31}.
+\begin{enumerate}
+  \item \textbf{No outcome DFA (Myhill--Nerode infinite index).} For all $n, m \ge 1$, the position $n \cdot (h_+) + m \cdot (2)$ satisfies $W = n - m$, $p = (n-m)\bmod 2$, and $c = 0$, and therefore has outcome $\oL$ if and only if $n - m \ge 2$ (with $n-m=1$ giving $\oN$, $n=m$ giving $\oP$, $n-m=-1$ giving $\oN$, and $n-m \le -2$ giving $\oR$). Consequently, no $k$-state deterministic finite automaton ($k \in \mathbb{N}$) decides the outcome of $\mathcal{G}$.
+  \item \textbf{Outside the budgetary hierarchy.} For every single heap $h \ge 1$, $o((h)) \ne \oR$ (mechanized in \texttt{Barriers.lean}); by~\cite[Definition~2.2, Proposition~8.4]{Liang2026Budget}, $\mathcal{G}$ therefore admits no mixed pair budget and is not partial budgetary.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Because $w(h_+)=1$, $w(2)=-1$, and $\mathrm{isOne}=\mathrm{false}, \mathrm{cwt}=0$ on both $h_+$ and $2$, we have $W(n\cdot(h_+)+m\cdot(2)) = n-m$ and $c=0$. When $n-m=1$, $p=1$ and $c=0$ give $\mathrm{LWin}\wedge\mathrm{RWin}$ (outcome $\oN$), whereas $n-m \ge 2$ gives $\oL$. Suppose a $k$-state DFA decides $o(\mathcal{G})$. By pigeonhole on $n \mapsto \delta^*(q_0, (n+2)\cdot(h_+))$ ($0 \le n \le k$), there exist $n_1 < n_2$ reaching the same state. Appending $n_2 \cdot (2)$ produces two positions in the same final DFA state: $(n_1+2)\cdot(h_+) + n_2\cdot(2)$ has $W = n_1 - n_2 + 2 \le 1$ (so outcome $\ne \oL$, since $W=1$ gives $p=1, c=0 \implies \oN$), whereas $(n_2+2)\cdot(h_+) + n_2\cdot(2)$ has $W = 2$ (outcome $\oL$), a contradiction.
+
+(2) For any $h \ge 1$, $w(h) \ge -1$, with $w(h) = -1$ only at $h=2$, where $p((2)) = (-1+0)\bmod 2 = 1$ gives outcome $\oN$. Hence $o((h)) \ne \oR$ for all $h \ge 1$. By~\cite[Definition~2.2, Proposition~8.4]{Liang2026Budget}, any mixed pair budget requires a single heap with outcome $\oR$, a contradiction.
+\end{proof}
+
+\section{Formal Verification and Independent Computational Audit}
+
+\subsection{Pure-Kernel Lean~4.37.1 Formalization}
+
+All three main theorems and invisible $\oP$-heap corollaries are formalized in \texttt{papers/2026-12-upstar-octal-spa/lean/} under Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\ul decide}):
+\begin{itemize}
+  \item \texttt{UpStarOctal/Core.lean}: octal move semantics, token-sum decrease, and well-founded \texttt{WinsL}, \texttt{WinsR}, \texttt{HasOutcome}.
+  \item \texttt{UpStarOctal/UpStarSPA.lean}: \texttt{UpStarSpec} and Theorem~\ref{thm:abstract} (\texttt{upstar\ul soundness\ul and\ul completeness}).
+  \item \texttt{UpStarOctal/Games.lean}: move-delta bounds, Theorem~\ref{thm:games} (\texttt{thm\ul 053\ul 031}, \texttt{thm\ul 055\ul 031}), and invisible $\oP$-heap corollaries (\texttt{p\ul heap\ul invisible\ul 053\ul 031}, \texttt{p\ul heap\ul invisible\ul 055\ul 031}).
+  \item \texttt{UpStarOctal/Barriers.lean}: \texttt{DFA (Fin k)}, \texttt{Init}-only pigeonhole, and Theorem~\ref{thm:barriers} (\texttt{no\ul dfa\ul 053\ul 031}, \texttt{no\ul dfa\ul 055\ul 031}, \texttt{no\ul single\ul heap\ul R\ul 053\ul 031}, \texttt{no\ul single\ul heap\ul R\ul 055\ul 031}).
+\end{itemize}
+Running \texttt{lake build UpStarOctal Verify} succeeds across $17$ jobs with $0$ errors and $0$ warnings. All $9$ exported theorems depend strictly on \texttt{[propext, Classical.choice, Quot.sound]}, and \texttt{audit\ul lean\ul imports\ul and\ul axioms.py} passes across all $5$ audited files with $0$ forbidden constructs.
+
+\subsection{Zero-Unsafe Zero-Float Rust Verifier and Sibling \code{:0.33} Contrast}
+
+Our independent verifier \texttt{scripts/verify\ul upstar\ul octal\ul spa.rs} (\texttt{\#![forbid(unsafe\ul code)]}, zero floating-point arithmetic, \texttt{rustc -O -D warnings}, total wall-clock runtime $< 0.1\,\mathrm{s}$) establishes:
+\begin{enumerate}
+  \item \textbf{Exhaustive normal-play DP ($0 \le N \le 24$ and $0 \le N \le 28$):} $0$ mismatches across all $7{,}338$ partitions ($N \le 24$) and all $18{,}460$ partitions ($N \le 28$) for both \code{0.53:0.31} and \code{0.55:0.31} (Table~\ref{tab:dp}).
+  \item \textbf{Single-heap move-delta sweep ($1 \le h \le 100$):} $2{,}550$ L-moves and $101$ R-moves (\code{0.53:0.31}), and $4{,}853$ L-moves and $101$ R-moves (\code{0.55:0.31}), with $\max \Delta W_L = +1$, $\min \Delta W_R = -1$, $0$ violations, and $0$ single-heap $\oR$ outcomes.
+  \item \textbf{Invisible $\oP$-heap check ($N + h_0 \le 28$):} $0$ discrepancies across $7{,}338$ pairs ($+[4]$ in \code{0.53:0.31}) and $5{,}763$ pairs ($+[5]$ in \code{0.55:0.31}).
+  \item \textbf{Myhill--Nerode witnesses ($1 \le n,m \le 4$):} $16/16$ pairs verified per game on $(5,2)$ and $(6,2)$.
+  \item \textbf{Sibling \code{:0.33} contrast ($0 \le N \le 18$, $1{,}597$ partitions):} Both \code{0.53:0.33} ($256$ mismatches vs.\ $\Phi_{53}$, first at $[6]$ where DP gives $\oN$ vs.\ $\oL$, and $[6,2] \mapsto \oR$) and \code{0.55:0.33} ($682$ mismatches vs.\ $\Phi_{55}$, first at $[4,1]$, plus a single-heap $\oR$ outcome at $[6]$!) show how restoring Right's $b_1$ bit in $e_2=3$ breaks the pure up-star slope-$1$ structure.
+  \item \textbf{Negative tamper suite:} $6/6$ live fault-injection tests (perturbing $h-4 \to h-3$, dropping $p$, capping $c \le 1$ which catches $[5,3,3]$, setting $\mathrm{cwt}(4)=0$ in \code{0.55:0.31} which catches $[4]$, and corrupting \code{0.53:0.31} $\to$ \code{0.55:0.31} and \code{0.55:0.31} $\to$ \code{0.55:0.33}) are immediately caught.
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Exhaustive normal-play DP outcome distribution across all $18{,}460$ partitions ($0 \le N \le 28$; $7{,}338$ for $N \le 24$), with $0$ mismatches against $\Phi_{53}$ and $\Phi_{55}$.}
+\label{tab:dp}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Game & SPA Rule & $\oL$ & $\oR$ & $\oN$ & $\oP$ & Mismatches \\
+\midrule
+\code{0.53:0.31} & $\Phi_{53}$ (up-star, $h_0=4$, $c \le 2$) & $13{,}841$ & $2{,}780$ & $1{,}578$ & $261$ & $0$ \\
+\code{0.55:0.31} & $\Phi_{55}$ (up-star, $h_0=5$, $c \le 2$) & $13{,}601$ & $3{,}064$ & $1{,}611$ & $184$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+Together with \code{0.57:0.31}, Theorem~\ref{thm:games} completes the entire \code{:0.31} column of the second rectangular block in Problem~8.1 of~\cite{Liang2026Budget}. Notably, the transition from \code{0.57:0.31} to \code{0.53:0.31} and \code{0.55:0.31} reveals a clean algebraic hierarchy inside one-counter SPAs: removing Left's $2$-token reduction or split bits creates an invisible $\oP$-heap ($h=4$ or $5$) and converts large heaps into exact multiples of $\uparrow*$, requiring a coupled parity bit $p=(W+n_1)\bmod 2$ and a $3$-state infinitesimal counter $c \in \{0,1,2\}$. Meanwhile, the emergence of a single-heap $\oR$ outcome at $h=6$ in \code{0.55:0.33} suggests that \code{0.55:0.33} may admit a distinct mixed-budget or non-up-star mechanism—a sharp next target among the remaining $38$ open games of Problem~8.1.
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}

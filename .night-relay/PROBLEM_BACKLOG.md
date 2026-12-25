@@ -111,3 +111,17 @@
 - **Conjecture**: Across the two remaining triangular blocks on $\{0.60..0.63\}$ and $\{0.64..0.67\}$ in `arXiv:2612.33204v1` Problem 8.1, at least one game $G$ either (a) is *non-one-counter* (no single integer counter $W$ and finite state $Q$ decide $o(M)$ on all multisets), or (b) satisfies a strict slope-ratio doubling $\alpha(L, R') = 2\alpha(L, R)$ induced solely by clearing Right's $b_1$ bit in $e_2$.
 - **Why Non-Trivial**: Every game settled so far falls in 1-counter semilinear rank with $\alpha \in \{1/2, 1\}$; the triangular blocks couple larger Left octal digits ($e_1 \in \{6,7\}$), probing whether Problem 8.1 alternative (iii) genuinely requires rank $\ge 2$ counters.
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` for rank-1 SPA proofs; `TIER_B_LIGHTWEIGHT_COMMUNITY` if proving a rank-2 pumping lower bound.
+
+## [SEED-18] Mixed-Budget vs. Generalized Up-Star SPA Dichotomy for `0.53:0.33` and `0.55:0.33`
+- **Source Paper**: `papers/2026-12-upstar-octal-spa` (`2026-12-25`)
+- **Exact Mathematical Statement / Question**: In `0.55:0.33`, does the single-heap $\mathrm{R}$ outcome at $h=6$ witness an exact mixed pair budget (Liang `arXiv:2612.33204v1`, Def. 2.2), or does it admit a slope-$1/2$ one-counter SPA with $\Delta W_R \ge -2$? For `0.53:0.33` (which breaks $\Phi_{53}$ at $[6]\mapsto\mathrm{N}$ and $[6,2]\mapsto\mathrm{R}$), does a modified $(W,p,c) \in \mathbb{Z}\times\{0,1\}\times\{0,\dots,K\}$ specification with $h\mapsto(h-2)$ Right-deltas unconditionally classify all finite positive-heap multisets?
+- **Motivation**: Restoring Right's $b_1$ bit in $e_2=3$ destroys Lemma 2's $\Delta W_R \ge -1$ invariant, yielding $256$ (`0.53:0.33`) and $682$ (`0.55:0.33`) mismatches vs. $\Phi_{53}/\Phi_{55}$ across $1{,}597$ partitions ($N \le 18$), plus a single-heap $\mathrm{R}$ outcome at $[6]$ in `0.55:0.33`.
+- **Concrete Rust Probe / Falsification Test**: Run zero-unsafe, zero-float normal-play DP for both games up to $N \le 28$ ($18{,}460$ partitions) and sweep single-heap outcomes for $1 \le h \le 100$; test candidate mixed pair budgets and slope-$1/2$ or $K$-capped $(W,p,c)$ rules.
+- **Estimated Lean 4 Tier**: `TIER_A_INIT_STD`
+
+## [SEED-19] Capped-Infinitesimal One-Counter SPA Coverage Across the 38 Open Games of Problem 8.1
+- **Source Paper**: `papers/2026-12-upstar-octal-spa` (`2026-12-25`)
+- **Exact Mathematical Statement / Question**: Among the $38$ remaining open two-digit partizan octal games in Liang `arXiv:2612.33204v1` Problem 8.1, determine which admit an exact generalized one-counter SPA $(W,p,c) \in \mathbb{Z}\times\{0,1\}\times\{0,\dots,K\}$ (with $K \le 3$ and possibly shifted slope $s \in \{1,2\}$). Conjecture: every game in this set with Right code $e_1=3, e_2=1$ (no Right $2$-reduction $b_1$ bit) admits a slope-$1$ weight $w$ with $\min\Delta W_R \ge -1$ and has no single-heap $\mathrm{R}$ outcomes whenever $\min_h w(h) \ge -1$.
+- **Motivation**: Completing the entire `:0.31` column (`0.53`, `0.55`, `0.57`) showed that lifting $1$-bit parity SPAs to a $3$-state infinitesimal counter ($K=2$) suffices whenever $e_2=1$ caps Right's step size at $\Delta W_R \ge -1$.
+- **Concrete Rust Probe / Falsification Test**: Automated zero-float Rust census across all $38$ open games ($0 \le N \le 22$), fitting $(w, \mathrm{isOne}, \mathrm{cwt}, K)$ and checking for $0$ DP mismatches and single-heap $\mathrm{R}$ outcomes ($h \le 100$).
+- **Estimated Lean 4 Tier**: `TIER_A_INIT_STD`
