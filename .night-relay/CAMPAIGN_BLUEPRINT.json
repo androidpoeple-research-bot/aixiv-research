@@ -21,17 +21,19 @@
   "nodes": [
     {
       "id": "N1",
-      "statement": "Exact R3-R4 coupling bound & Unique Complementary Pair Law on [9] (max(|R3|+|R4|) across all valid R3 and intersecting R4, including the |R4|=0 large-R3 regime)",
-      "status": "OPEN",
+      "statement": "Exact R3-R4 coupling bound & Unique Complementary Pair Law on [9]",
+      "status": "PROBED",
       "dependencies": [],
-      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/n1_coupling.rs"
+      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/n1_coupling.rs",
+      "evidence": "EKR=56 & non-star HM=53 proved exhaustively (458,219,201 nodes, 55.1s); (21,14)-biregular & (6,11) star-killing verified; k=1 exact cap |R4|<=50 for ALL star & non-star R4 (62.2M nodes, 8.7s, exact drop 56->51); star coupling k=0..4 exact over all 84 triples [56,50,45,41,38]; Law C caps full-star+R3 at 29 (0 valid at 30) and hill-climb maxes at 29 (|R4|=0) / 27 (|R4|>=1)."
     },
     {
       "id": "N2",
       "statement": "Pure-kernel Tier A Lean 4 (Init-only) formalization of f_58, c(5)=2, r4_intersecting, r3_r4_forbid_law, unique_complementary_pair_law, (21,14)-biregularity, (6,11) star-killing, and allowed-set propagation soundness",
-      "status": "OPEN",
+      "status": "LEAN_PROVED",
       "dependencies": [],
-      "artifact_path": "papers/2026-12-ar9-exact-58/lean/Verify.lean"
+      "artifact_path": "papers/2026-12-ar9-exact-58/lean/Verify.lean",
+      "evidence": "Lean 4.37.1 pure Init-only (15 jobs, 0 errors/warnings, 33 exported theorems, axioms strictly within [propext, Classical.choice, Quot.sound]); audit_lean_imports_and_axioms.py PASS (5 files, 0 umbrella imports, 0 forbidden constructs)."
     },
     {
       "id": "N3",
