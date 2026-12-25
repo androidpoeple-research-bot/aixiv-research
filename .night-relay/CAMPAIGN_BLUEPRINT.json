@@ -1,50 +1,51 @@
 {
-  "campaign_id": "2026-12-ar8-exact-37",
-  "title": "Exact Determination and Extremal Uniqueness of the Anti-Ramsey Partition Number ar*(8) = 37",
-  "seed_id": "SEED-09",
-  "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1 & Proposition 4.7)",
-  "branch": "campaign/2026-12-ar8-exact-37",
-  "status": "COMPLETED",
-  "max_nights": 5,
+  "campaign_id": "2026-12-ar9-exact-58",
+  "title": "Exact Determination and Extremal Structure of the Anti-Ramsey Partition Number ar*(9) = 58",
+  "seed_id": "SEED-15",
+  "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1, Definition 4.2, Proposition 4.7)",
+  "branch": "campaign/2026-12-ar9-exact-58",
+  "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
+  "category": "math.CO",
+  "status": "ACTIVE",
   "nights_spent": 1,
+  "max_nights": 5,
   "consecutive_zero_progress_ticks": 0,
+  "extension_used": false,
   "offload_pending": false,
+  "lean_tier": "TIER_A_INIT_STD",
+  "wave1_corrections": [
+    "Corrected SEED-15 typo c(5)=3 -> 59 to exact JKT Def 4.2 value c(5)=2 -> 58 (verified exhaustively on Z_5^* and on all 20,891 >=3-part partitions of [9]).",
+    "Corrected star-killing counts to exact (6, 11) (6 supersets when x in A; 10 disjoint + 1 superset = 11 when x not in A).",
+    "Identified the Unique Complementary Pair Law for R_3 on [9] (no two distinct disjoint 3-set pairs in R_3 can share the same 6-element union, closing the non-intersecting R_3 pitfall)."
+  ],
   "nodes": [
     {
       "id": "N1",
-      "title": "Exact R3-R4 Coupling Bound on [8] (EXACT_MAX_R4[0..=21] & (5,8)-biregular incidence)",
-      "status": "DONE",
-      "evidence": "Global max(|R3|+|R4|)=35 uniquely at |R3|=0, <=31 for all |R3|>=1; 72,523 B&B nodes (6 ms) + brute-force k<=4 cross-check; Lean 4 pure-kernel proofs for r3_r4_forbid_law, (5,8)-regularity, and r3_r4_small_k_bound."
+      "statement": "Exact R3-R4 coupling bound & Unique Complementary Pair Law on [9] (max(|R3|+|R4|) across all valid R3 and intersecting R4, including the |R4|=0 large-R3 regime)",
+      "status": "OPEN",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/n1_coupling.rs"
     },
     {
       "id": "N2",
-      "title": "S_8 Stabilizer Symmetry-Broken Solver on [6,1,1] and [6,2]",
-      "status": "DONE",
-      "evidence": "CLOSED locally at TARGET=38 ([6,1,1]: 34,688 nodes; [6,2]: 54,722 nodes) and TARGET=37 ([6,1,1]: 56,850 nodes including all 36 r2=0 |R4|>=34 checks; [6,2]: 105,483 nodes)."
+      "statement": "Pure-kernel Tier A Lean 4 (Init-only) formalization of f_58, c(5)=2, r4_intersecting, r3_r4_forbid_law, unique_complementary_pair_law, (21,14)-biregularity, (6,11) star-killing, and allowed-set propagation soundness",
+      "status": "OPEN",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-ar9-exact-58/lean/Verify.lean"
     },
     {
       "id": "N3",
-      "title": "S_8 Stabilizer Symmetry-Broken Solver on [7,1] and [8]",
-      "status": "DONE",
-      "evidence": "CLOSED locally at TARGET=38 ([7,1]: 90,101 nodes; [8]: 135,085 nodes) and TARGET=37 ([7,1]: 131,992 nodes; [8] with |R2|>=2: 232,955 nodes). All 22/22 partitions CLOSED locally without requiring Actions offload."
+      "statement": "S_9 stabilizer symmetry-broken zero-float Rust solver over all p(9)=30 singleton partitions of [9] at target 59 (closing fast partitions locally and staging heavy partitions in .night-relay/OFFLOAD_SPEC.md for morning Actions matrix offload if needed)",
+      "status": "OPEN",
+      "dependencies": ["N1"],
+      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/main.rs"
     },
     {
       "id": "N4",
-      "title": "Production Zero-Unsafe Zero-Float Rust Verifier & 6/6 Negative Tamper Tests",
-      "status": "DONE",
-      "evidence": "papers/2026-12-ar8-exact-37/code/src/main.rs passes all 5 blocks (403,620 nodes at 38; 668,850 nodes uniqueness at 37; 580,929-node positive control; 6/6 live fault-injection tampers) in 11.31 s."
-    },
-    {
-      "id": "N5",
-      "title": "Pure-Kernel Tier A Lean 4.37.1 Formalization (Init-only, 0 Mathlib, 0 sorry, 0 native_decide)",
-      "status": "DONE",
-      "evidence": "lake build AntiRamsey8 Verify (15 jobs, 0 errors/warnings); audit_lean_imports_and_axioms.py PASS; 24 exported theorems audited in Verify.lean with standard/zero axioms."
-    },
-    {
-      "id": "N6",
-      "title": "Standalone EN/ZH LaTeX PDFs, Wave 3 Blind Audit, Problem Backlog & aixiv --dry-run",
-      "status": "DONE",
-      "evidence": "Wave 3 blind audit (D1/D2/D3/D4/E1 + Cold Arbiter) APPROVE_AFTER_PATCHES; all 5 mandatory patches (P1-P5) applied and verified (0 EN warnings, 0 ZH overfull/hyperref warnings); SEED-14 & SEED-15 appended to PROBLEM_BACKLOG.md; DISCUSSION_DRAFT.md written; aixiv publish --dry-run PASS."
+      "statement": "Extremal 58-color classification & odd-r uniqueness test on [9] (separating special-set star vs R3-heavy profiles)",
+      "status": "OPEN",
+      "dependencies": ["N3"],
+      "artifact_path": "papers/2026-12-ar9-exact-58/verifier_results.txt"
     }
   ]
 }
