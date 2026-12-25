@@ -85,6 +85,22 @@
 - **Open Question**: For $t$-fold iterated generalized Mycielskians $M_{r_t}(\cdots M_{r_1}(C_{2k+1}) \cdots)$ ($t \ge 3$), characterize the exact set of tuples $(r_1, \dots, r_t, k) \in \mathbb{Z}_{\ge 1}^{t+1}$ that are $1$-mono-$2$-colorable at odd girth $\min(2k+1, 2r_1+1, \dots, 2r_t+1)$. Does the sub-girth equal-height depth barrier remain $t = 2$ for arbitrary non-bipartite bases of odd girth $> 2r+1$, and how does the $r_1 \ge 2r$ linear barrier generalize to the critical tuple $(r_1, \dots, r_{t-1})$ when $r_t = k$?
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (zero-float Rust phase-map explorer + `Init`-only Lean 4 walk-level formalization).
 
+## [SEED-11] Even-$m$ Universal Hermitian Positivity and $(\operatorname{Tr}\rho_{AB}^4)^{2k}$ Upper Bound for Dicyclic Replicas ($Q_8, \mathrm{Dic}_4, \dots$)
+
+- **Origin**: Distilled by `D0` from the sharp odd-vs-even parity dichotomy proved in `2026-12-dicyclic-parity-obstruction` (`night/2026-12-24-dicyclic-parity-obstruction`), which unconditionally refuted Conjecture 4 of `aiXiv:2612.09088` for every odd $m \ge 3$ while proving $Z_{\mathrm{Dic}_{2k}}(W(a,b)) \ge 4a^{8k} \ge 0$ for every even $m = 2k \ge 2$ and exact $m=2$ saturation $Z_{Q_8}(W(a,0)) = 4a^8 = (\operatorname{Tr} W(a,0)^4)^2$.
+- **Open Conjecture**: For every even integer $m = 2k \ge 2$ (in particular the quaternion group $Q_8 = \mathrm{Dic}_2$) and every finite-dimensional Hermitian matrix $\rho_{AB}$ (definite or indefinite), does
+  $$0 \le Z_{\mathrm{Dic}_{2k}}(\rho_{AB}; r, s, 1) = \operatorname{Tr}(\Pi_{\mathrm{swap}} \mathcal{L}^{2k}) \le (\operatorname{Tr}\rho_{AB}^4)^{2k}$$
+  hold unconditionally?
+- **Evidence & Approach**: Exact zero-float Rust probes found $0$ violations across $4{,}000$ random indefinite complex Hermitian matrices at $m \in \{2, 4\}$. Since $\mathcal{L}^\dagger = P\mathcal{L}P$ and $[\mathcal{L}, \Pi_{\mathrm{swap}}] = 0$, the sign of $\operatorname{Tr}(\Pi_{\mathrm{swap}} \mathcal{L}^{2k})$ hinges on whether $\Pi_{\mathrm{swap}} \mathcal{L}^{2k}$ admits a Gram/sum-of-squares factorization or whether non-real complex-conjugate eigenvalue pairs $(\lambda, \bar{\lambda})$ in the $\Pi_{\mathrm{swap}} = -1$ sector can force $\operatorname{Re}(\lambda^{2k}) > 0$ large enough to beat the $\Pi_{\mathrm{swap}} = +1$ trace at $d_A, d_B \ge 3$.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (pure-kernel `Init`-only Lean 4 sum-of-squares proof or explicit finite-dimensional counterexample witness).
+
+## [SEED-12] All-$m$ Physical Quantum State (PSD) Positivity for Non-Involutive Dicyclic Replicas ($\rho_{AB} \succeq 0$)
+
+- **Origin**: Distilled by `D0` from `2026-12-dicyclic-parity-obstruction`: every odd-$m$ counterexample $W(a,b)$ is indefinite ($\pm a$ diagonal split), whereas exact zero-float Rust probes found $0$ violations across $4{,}000$ random positive semidefinite (PSD) density matrices $\rho_{AB} \succeq 0$ at odd orders $m \in \{3, 5\}$.
+- **Open Conjecture**: Whenever $\rho_{AB} \succeq 0$ is a finite-dimensional positive semidefinite density operator, does $Z_{\mathrm{Dic}_m}(\rho_{AB}; r, s, 1) \ge 0$ hold for \emph{every} integer $m \ge 1$ (including $m = 1$ and all odd $m \ge 3$)?
+- **Evidence & Approach**: For $\rho_{AB} = M M^\dagger \succeq 0$, the 4-strand transfer matrix $\mathcal{L}$ inherits additional complete-positivity / partial-transpose structure on the $B$-slices $R_{a_0, a_1} = M_{a_0} M_{a_1}^\dagger$. Either establish an explicit sum-of-squares or positive-operator trace inequality for $\operatorname{Tr}(\Pi_{\mathrm{swap}} \mathcal{L}^m)$ on $\rho_{AB} = M M^\dagger$, or hunt for a minimal PSD counterexample at $m = 1$ or $m = 3$ via zero-float Rust optimization.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (algebraic Gram/SoS identity or explicit integer PSD witness $M M^\dagger$ over $\mathbb{Z}[i]$).
+
 ## [SEED-14] Exact $\mathcal{R}_3$–$\mathcal{R}_4$ Coupling and Leftover-Pair Obstruction at $r = 9$ (JKT Question 6.1)
 
 - **Origin**: Distilled by `D0` from Theorem 1 of `2026-12-ar8-exact-37` (`(5, 8)`-biregular $\mathcal{R}_3$–$\mathcal{R}_4$ incompatibility on $[8]$ with $\max(|\mathcal{R}_3| + |\mathcal{R}_4|) = 35$, uniquely at $|\mathcal{R}_3| = 0$, and $\le 31$ for $|\mathcal{R}_3| \ge 1$).

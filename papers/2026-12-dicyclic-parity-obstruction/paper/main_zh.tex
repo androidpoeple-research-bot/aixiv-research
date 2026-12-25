@@ -1,0 +1,281 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{remark}
+\newtheorem{remark}{注}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\Dic}{\operatorname{Dic}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{非对合二循环群副本配分函数的宇称障碍\\与精确转移矩阵谱坍缩}
+\author{苏铭楷 (MingKai Su)}
+\date{2026年12月24日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合二循环群副本配分函数是否对一切整数 $m \ge 2$ 与一切有限维厄米矩阵 $\rho_{AB}$（不必半正定）普遍满足 $0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^m$。本文对所有奇数 $m \ge 3$ 无条件否证了该猜想，并揭示了奇偶 $m$ 之间宇称分岔的精确代数机制：
+\begin{enumerate}
+  \item \textbf{精确四股转移矩阵与 $P$-伪厄米性（定理~\ref{thm:transfer}）：} 对任意有限维 $d_A, d_B \ge 1$、任意 $m \ge 1$ 以及 $\mathbb{C}^{d_A}\otimes\mathbb{C}^{d_B}$ 上任意厄米算符 $\rho_{AB}$，我们证明精确恒等式 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \Tr(\Pi_{\mathrm{swap}} \mathcal{L}^m)$，其中显式 $d_A^4 \times d_A^4$ 转移矩阵 $\mathcal{L}$ 与 $\Pi_{\mathrm{swap}} = \mathrm{SWAP}_{1,2} \otimes \mathrm{SWAP}_{3,4}$ 对易，且满足 $P$-伪厄米律 $\mathcal{L}^\dagger = P\mathcal{L}P$（$P = \mathrm{Id}_{1,2} \otimes \mathrm{SWAP}_{3,4}$），从而无条件保证 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \in \mathbb{R}$。
+  \item \textbf{精确 $2\times 2$ 四块谱坍缩与全奇数 $m \ge 3$ 无条件否证（定理~\ref{thm:odd-disproof}）：} 对 $\mathbb{C}^2\otimes\mathbb{C}^2$ 上仅含 4 个非零元素的实对称矩阵族 $W(a,b)$（$W_{00}=-a$、$W_{22}=a$、$W_{03}=W_{30}=b$，记 $u=a^2$、$v=b^2$），显式整数交织相似变换 $Q \mathcal{L}_W = D Q$（$Q Q_{\mathrm{inv}} = 4I$）将 $16\times 16$ 转移矩阵精确坍缩为四个 $2\times 2$ 块 $A_s, A_a, B_+, B_-$，得到 $Z_{\Dic_m}(W(a,b)) = P_m(u,v) := \Tr(A_s^m) + \Tr(A_a^m) + 2\Tr(B_+^m) - 2\Tr(B_-^m)$。对\textbf{每一个奇数} $m \ge 3$，我们证明 $Z_{\Dic_m}(W(\sqrt{3m}, 2)) = P_m(3m, 4) < 0$，从而在一切奇数阶 $m \ge 3$ 上否证文献~\cite{Su2026} 的猜想~4，并给出极小 $\pm 1$ 见证 $Z_{\Dic_3}(W(1,1)) = -2 < 0$。
+  \item \textbf{尖锐宇称二分与精确标度极限（定理~\ref{thm:even-pos} 与推论~\ref{cor:scaling}）：} 在同一族 $W(a,b)$ 上，对\textbf{每一个偶数} $m = 2k \ge 2$ 及任意 $a, b \in \mathbb{R}$，我们证明 $Z_{\Dic_{2k}}(W(a,b)) \ge 4a^{8k} \ge 0$，且在 $m=2$ 处精确饱和上界 $Z_{\Dic_2}(W(a,0)) = 4a^8 = (\Tr W(a,0)^4)^2$。在奇数 $m$ 标度极限 $w = \alpha/m$ 下，$Z_{\Dic_m}(W(\sqrt{m}, \sqrt{\alpha}))/m^{2m} \to 2(\cosh(\sqrt{2}\alpha) + \cos(\sqrt{2}\alpha)) - 4(\cosh\alpha - \cos\alpha)$。
+\end{enumerate}
+全部 11 条导出核心定理（含全奇数 $m \ge 3$ 无条件否证与全偶数 $m \ge 2$ 下界）已在纯内核 Lean~4.37.1（仅用 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成形式化证明，并配有独立的 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器（通过 6/6 负向篡改测试，并在 4{,}000 次偶数 $m$ 厄米测试与 4{,}000 次奇数 $m$ 半正定测试中均保持 0 违例）。
+\end{abstract}
+
+\section{引言与研究背景}
+
+群指标副本配分函数 $Z_G(\rho; g_1, \dots, g_q)$~\cite{GaddeKrishnaSharma2023,GaddeJainKulkarni2026} 为多体量子纠缠的局域酉多项式不变量提供了统一的代数框架。继 Jansma 于 2026 年 12 月否证 $n \ge 3, q > 3$ 下阿贝尔 R\'enyi 多熵的子系统合并单调性猜想~\cite{Jansma2026} 以及 Gadde 与 Jain 完成边凸单调量的 Coxeter 分类~\cite{GaddeJain2026} 之后，非阿贝尔副本族受到广泛关注：三体（$q=3$）二面体不变量 $Z_{D_{2m}}$ 精确对应 R\'enyi 反射熵~\cite{Harper2025,BerthiereGaudin2026}，而 Su~\cite{Su2026} 将二面体-Gram 单调性提升至任意 $q \ge 4$ 的 $D_{2m}\times\mathbb{Z}_2^{q-3}$，并系统研究了阶数为 $4m$ 的\textbf{非对合}二循环群 $\Dic_m = \langle r, s \mid r^{2m}=1,\, s^2=r^m,\, srs^{-1}=r^{-1}\rangle$（含四元数群 $Q_8 = \Dic_2$）。
+
+文献~\cite{Su2026} 利用陪集反转平方和证明了对所有 $m \ge 1$ 与任意有限维厄米矩阵 $\rho_{AB}$ 均有 $|Z_{\Dic_m}(\rho_{AB}; r, s, 1)| \le Z_{D_{4m}}(\rho_{AB}; r, s', 1)$，通过一个显式 4 非零元实对称矩阵 $W_0$（与下文满足 $Z_{\Dic_1}(W(1,1))=4$ 的 $W(a,b)$ 不同）给出 $Z_{\Dic_1}(W_0; s^2, s, 1) = -2 < 0$ 从而否证了 $m=1$ 的厄米非负性，并将以下猜想~4 留作开放问题：
+\begin{equation}\label{eq:conj4}
+  0 \le Z_{\Dic_m}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^m \qquad (\forall m \ge 2,\ \rho_{AB}^\dagger = \rho_{AB}).
+\end{equation}
+文献~\cite{Su2026} 在高斯整数精确采样中对 $Q_8$（$m=2$）测试了 $2{,}000$ 个随机不定厄米 $4\times 4$ 矩阵、对 $\Dic_3$（$m=3$）测试了 $100$ 个随机不定厄米 $4\times 4$ 矩阵，均未发现违例。
+
+本文证明 $m=3$ 处的表面非负性仅为采样假象：\textbf{猜想~4 在不定厄米矩阵上对每一个奇数 $m \ge 3$ 均不成立}。更进一步，我们揭示了奇偶 $m$ 分岔的精确结构根源：将 $4m$ 副本缩并重组为 $d_A^4 \times d_A^4$ 四股转移矩阵 $\mathcal{L}$ 后，非对合关系 $s^2 = r^m$ 并未破坏实值性——$\mathcal{L}$ 在 Mostafazadeh~\cite{Mostafazadeh2002} 意义下满足 $P$-伪厄米律（$\mathcal{L}^\dagger = P\mathcal{L}P$），迫使非实特征值成共轭对出现并保证 $Z_{\Dic_m} \in \mathbb{R}$。然而 $\mathcal{L}$ 不必半正定：在 $\Pi_{\mathrm{swap}}=-1$ 扇区中，负实特征值与共轭复对以 $(-1)^m$ 因子进入迹中，在奇偶 $m$ 之间翻转符号。对每个奇数 $m \ge 3$，调节单个非对角耦合 $b$ 与无迹对角劈裂 $\pm a$ 即可使负宇称扇区压倒正宇称迹，迫使 $Z_{\Dic_m} < 0$；而在同一矩阵族上，对每个偶数 $m = 2k \ge 2$，所有二项展开项均非负，故 $Z_{\Dic_{2k}}(W(a,b)) \ge 4a^{8k} \ge 0$。
+
+\section{精确四股转移矩阵与 $P$-伪厄米性}
+
+设 $\rho_{AB}$ 为 $\mathcal{H}_A \otimes \mathcal{H}_B \cong \mathbb{C}^{d_A} \otimes \mathbb{C}^{d_B}$ 上的有限维厄米算符，定义其 $B$-切片矩阵 $R_{a_0, a_1} \in \mathbb{C}^{d_B \times d_B}$ 为 $(R_{a_0,a_1})_{b,c} := \rho_{(a_0,b),(a_1,c)}$。由 $\rho_{AB}^\dagger = \rho_{AB}$ 得 $R_{a_0,a_1}^\dagger = R_{a_1,a_0}$。
+
+将 $\Dic_m$ 的 $4m$ 个元素排为两个陪集 $\{r^k : 0 \le k < 2m\}$（编号 $0, \dots, 2m-1$）与 $\{s r^k : 0 \le k < 2m\}$（编号 $2m, \dots, 4m-1$）。左乘 $r$ 与 $s$ 诱导置换
+\begin{align}
+  \sigma_A(k) &= (k+1) \bmod 2m, & \sigma_A(2m+k) &= 2m + ((k-1) \bmod 2m), \\
+  \sigma_B(k) &= 2m + k, & \sigma_B(2m+k) &= (k+m) \bmod 2m,
+\end{align}
+其中 $0 \le k < 2m$。二循环群副本配分函数定义为
+\begin{equation}\label{eq:zdic-def}
+  Z_{\Dic_m}(\rho_{AB}; r, s, 1)
+  := \sum_{\mathbf{a} \in [d_A]^{4m}} \sum_{\mathbf{b} \in [d_B]^{4m}}
+  \prod_{g=0}^{4m-1} \rho_{(a_g, b_g),\, (a_{\sigma_A(g)}, b_{\sigma_B(g)})}.
+\end{equation}
+
+定义以四元组 $(a_0, a_2, a'_0, a'_2) \in [d_A]^4$ 为指标的 $d_A^4 \times d_A^4$ 转移矩阵 $\mathcal{L}$：
+\begin{equation}\label{eq:L-def}
+  \mathcal{L}_{(a_0, a_2, a'_0, a'_2),\, (a_1, a_3, a'_1, a'_3)}
+  := \Tr_B\!\left(R_{a_0, a_1}\, R_{a'_1, a'_0}\, R_{a_2, a_3}\, R_{a'_3, a'_2}\right).
+\end{equation}
+记 $\mathbb{C}^{d_A^4}$ 上的两个对合置换矩阵为
+\begin{align}
+  \Pi_{\mathrm{swap}} |a_0, a_2, a'_0, a'_2\rangle &= |a_2, a_0, a'_2, a'_0\rangle && (\mathrm{SWAP}_{1,2} \otimes \mathrm{SWAP}_{3,4}), \\
+  P |a_0, a_2, a'_0, a'_2\rangle &= |a_0, a_2, a'_2, a'_0\rangle && (\mathrm{Id}_{1,2} \otimes \mathrm{SWAP}_{3,4}).
+\end{align}
+
+\begin{theorem}[精确转移矩阵表示与 $P$-伪厄米性]\label{thm:transfer}
+对任意 $d_A, d_B \ge 1$、任意 $m \ge 1$ 及 $\mathbb{C}^{d_A}\otimes\mathbb{C}^{d_B}$ 上任意厄米算符 $\rho_{AB}$：
+\begin{enumerate}
+  \item $Z_{\Dic_m}(\rho_{AB}; r, s, 1) = \Tr(\Pi_{\mathrm{swap}}\, \mathcal{L}^m)$；
+  \item $\mathcal{L}\, \Pi_{\mathrm{swap}} = \Pi_{\mathrm{swap}}\, \mathcal{L}$；
+  \item $\mathcal{L}^\dagger = P\, \mathcal{L}\, P$（等价地，$P\mathcal{L}$ 为厄米矩阵）；
+  \item $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \in \mathbb{R}$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要（已在 \texttt{TransferMatrix.lean} 中于 {$\mathbb{Z}[i]$} 上完成形式化证明；相同环论论证直接适用于 $\mathbb{C}$）]
+置换 $\sigma_B$ 将 $4m$ 个副本划分为 $m$ 个互不相交的 4-循环：对每个 $k \in \{0, \dots, m-1\}$，
+\[
+  k \xrightarrow{\sigma_B} 2m+k \xrightarrow{\sigma_B} m+k \xrightarrow{\sigma_B} 3m+k \xrightarrow{\sigma_B} k.
+\]
+对第 $k$ 个 4-循环中的 4 个 $B$ 指标求和，精确给出 $\Tr_B(R_{a_k, a_{k+1}} R_{a'_{k+1}, a'_k} R_{a_{m+k}, a_{m+k+1}} R_{a'_{m+k+1}, a'_{m+k}})$（其中 $a'_k := a_{2m+k}$，$a'_{m+k} := a_{3m+k}$）。沿 $k = 0, \dots, m-1$ 步进即乘以 $m$ 次 $\mathcal{L}$，而半周期边界 $k=m$ 将 $(a_m, a_{2m}, a'_m, a'_{2m}) = (a_m, a_0, a'_m, a'_0) = \Pi_{\mathrm{swap}}(a_0, a_m, a'_0, a'_m)$ 粘合，得到 (1)。
+
+利用 $\Tr_B$ 的循环不变性平移两位即得 $\Pi_{\mathrm{swap}} \mathcal{L} \Pi_{\mathrm{swap}} = \mathcal{L}$，即 (2)。对~\eqref{eq:L-def} 取厄米共轭并应用 $R_{x,y}^\dagger = R_{y,x}$ 与迹循环性，交换第 3 与第 4 股指标即得 $\mathcal{L}^\dagger = P\mathcal{L}P$，即 (3)。最后由 $P\Pi_{\mathrm{swap}} = \Pi_{\mathrm{swap}}P$ 与 $P^2 = I$ 得 $(\Pi_{\mathrm{swap}}\mathcal{L}^m)^\dagger = P(\mathcal{L}^m\Pi_{\mathrm{swap}})P$，取迹即证 (4)。
+\end{proof}
+
+\section{精确四块谱坍缩与全奇数 $m \ge 3$ 无条件否证}
+
+考察 $\mathbb{C}^2 \otimes \mathbb{C}^2$（$d_A = d_B = 2$）上仅含 4 个非零元素的双参数实对称矩阵族：
+\begin{equation}\label{eq:W-def}
+  W(a,b) := \begin{pmatrix}
+    -a & 0 & 0 & b \\
+     0 & 0 & 0 & 0 \\
+     0 & 0 & a & 0 \\
+     b & 0 & 0 & 0
+  \end{pmatrix},
+  \qquad a, b \in \mathbb{R}, \quad u := a^2, \quad v := b^2.
+\end{equation}
+其 $16\times 16$ 转移矩阵 $\mathcal{L}_W(a,b)$ 仅依赖于 $(u,v) = (a^2,b^2)$，且具有精确分解 $\mathcal{L}_W(a,b) = u^2 L_x + uv L_y + v^2 L_z$（$L_x, L_y, L_z$ 为常系数 $\{0,\pm 1\}$ 矩阵）。
+
+定义四个 $2\times 2$ 矩阵块
+\begin{align}\label{eq:four-blocks}
+  A_s(u,v) &:= \begin{pmatrix} u^2 + v^2 & uv \\ 2uv & u^2 \end{pmatrix}, &
+  A_a(u,v) &:= \begin{pmatrix} u^2 - v^2 & uv \\ -2uv & u^2 \end{pmatrix}, \\
+  B_+(u,v) &:= \begin{pmatrix} -u^2 & -uv \\ -uv & -u^2 \end{pmatrix}, &
+  B_-(u,v) &:= \begin{pmatrix} -u^2 & uv \\ -uv & -u^2 \end{pmatrix},
+\end{align}
+以及普适整数多项式
+\begin{equation}\label{eq:Pm-def}
+  P_m(u,v) := \Tr(A_s(u,v)^m) + \Tr(A_a(u,v)^m) + 2\Tr(B_+(u,v)^m) - 2\Tr(B_-(u,v)^m).
+\end{equation}
+
+\begin{theorem}[四块谱坍缩与全奇数 $m \ge 3$ 无条件否证]\label{thm:odd-disproof}
+设 $W(a,b)$ 由~\eqref{eq:W-def} 给出，记 $u = a^2$、$v = b^2$。
+\begin{enumerate}
+  \item[\textbf{(2A)}] \textbf{精确四块恒等式：} 对一切 $a, b \in \mathbb{R}$ 及一切整数 $m \ge 1$，
+  \[
+    Z_{\Dic_m}(W(a,b); r, s, 1) = P_m(u,v).
+  \]
+  \item[\textbf{(2B)}] \textbf{全奇数 $m \ge 3$ 无条件否证：} 对每一个奇数 $m \ge 3$，
+  \[
+    Z_{\Dic_m}\!\left(W(\sqrt{3m}, 2); r, s, 1\right) = P_m(3m, 4) < 0,
+  \]
+  在一切奇数阶 $m \ge 3$ 上否证文献~\cite{Su2026} 的猜想~4。
+  \item[\textbf{(2C)}] \textbf{极小整数见证：} 在 $m = 3$ 处，仅含 4 个 $\pm 1$ 元素的实对称矩阵 $W(1,1)$ 满足 $Z_{\Dic_3}(W(1,1); r, s, 1) = -2 < 0$；此外 $W(2,1)$ 在 $m = 5, 7, 9$ 处分别给出 $-146{,}976$、$-672{,}324{,}960$ 与 $-128{,}177{,}831{,}072$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(2A)：} 在 $16$ 维空间上存在显式整数交织矩阵 $Q, Q_{\mathrm{inv}} \in \mathbb{Z}^{16\times 16}$ 满足 $Q Q_{\mathrm{inv}} = Q_{\mathrm{inv}} Q = 4 I_{16}$（在 \texttt{BlockDecomp.lean} 中完全在 $\mathbb{Z}$ 上无分数验证），同时块对角化 $\mathcal{L}_W$ 与 $\Pi_{\mathrm{swap}}$：
+\[
+  Q \mathcal{L}_W(a,b) = D(u,v) Q, \qquad Q \Pi_{\mathrm{swap}} = \Pi_D Q,
+\]
+其中 $D(u,v) = A_s \oplus A_a \oplus u^2 I_2 \oplus u^2 I_2 \oplus B_+ \oplus B_+ \oplus B_- \oplus B_-$，而 $\Pi_D = I_2 \oplus I_2 \oplus I_2 \oplus (-I_2) \oplus I_2 \oplus I_2 \oplus (-I_2) \oplus (-I_2)$。两个标量块 $u^2 I_2$ 符号相反因而对一切 $m \ge 1$ 恒相消，消去因子 $4$ 即得 $Z_{\Dic_m}(W(a,b)) = P_m(u,v)$。
+
+\textbf{(2B)：} 记 $A_s = u^2 I + N_s$、$A_a = u^2 I + N_a$。二项展开 $\Tr(A_s^m) + \Tr(A_a^m)$ 消去所有 $v^2$ 的奇次幂，化为纯非负项之和
+\begin{equation}\label{eq:AsAa-exp}
+  \Tr(A_s^m) + \Tr(A_a^m) = \sum_{j=0}^{m} \binom{m}{j} (u^2)^{m-j}\, S_j(u,v),
+\end{equation}
+其中 $S_j(u,v) := \Tr(N_s^j) + \Tr(N_a^j) \ge 0$（由 \texttt{BinomialBounds.lean} 中的纯自然数递推 \texttt{SD\_nat} 精确刻画，满足 $S_0=4$、$S_1=0$、$S_2=2v^4$、$S_3=12u^2 v^4$、$S_4=2v^8+16u^4 v^4$）。另一方面，
+\[
+  2\Tr(B_+^m) - 2\Tr(B_-^m) = (-1)^m \sum_{\substack{0 \le j \le m \\ j \equiv 2 \pmod 4}} 8 \binom{m}{j} (u^2)^{m-j} (uv)^j.
+\]
+当 $m$ 为奇数时 $(-1)^m = -1$，故 $P_m(u,v) < 0$ 等价于
+\begin{equation}\label{eq:odd-ineq}
+  \sum_{j=0}^{m} \binom{m}{j} (u^2)^{m-j} S_j(u,v)
+  \;<\;
+  \sum_{\substack{2 \le j \le m \\ j \equiv 2 \pmod 4}} 8 \binom{m}{j} (u^2)^{m-j} (uv)^j.
+\end{equation}
+取 $u = 3m$、$v = 4$、$U := u^2 = 9m^2$，令参考尺度 $B := U^m = (9m^2)^m$。对所有 $m \ge 27$（即 $26m \le 27(m-1)$），式~\eqref{eq:odd-ineq} 右端仅保留单个 $j=2$ 项即有 $\mathrm{RHS}_{j=2} = \frac{64}{9}\frac{m-1}{m}B \ge \frac{1664}{243}B$，在公分母 $D := 1{,}476{,}225 = 6075 \times 243 = 225 \times 6561$ 下给出 $D\cdot\mathrm{RHS}_{j=2} \ge 10{,}108{,}800\,B$。式~\eqref{eq:odd-ineq} 左端令 $f(j) := \binom{m}{j} U^{m-j} S_j(3m,4)$，在 \texttt{BinomialBounds.lean} 中证明的精确整数界给出 $D\cdot f(0) = 5{,}904{,}900\,B$、$f(1)=0$、$D\cdot f(2)\le 6{,}400\,B$、$D\cdot f(3)\le 345{,}600\,B$、$D\cdot f(4)\le 3{,}110{,}425\,B$、$D\cdot f(5)\le 125\,B$ 以及纯整数几何尾界 $225 \sum_{j=6}^{m} f(j) \le 112\, B$（即 $D\sum_{j=6}^m f(j)\le 734{,}832\,B$），合并得
+\[
+  D \cdot \mathrm{LHS} \le 10{,}102{,}282\, B \;<\; 10{,}108{,}800\, B \le D \cdot \mathrm{RHS}_{j=2} \le D \cdot \mathrm{RHS}
+\]
+对所有奇数 $m \ge 27$ 成立。其余 $12$ 个有限奇数情形 $m \in \{3, 5, 7, \dots, 25\}$ 由纯整数内核计算（\texttt{ParityObstruction.lean} 中的 \texttt{decide}）直接封闭。因此对所有奇数 $m \ge 3$ 均有 $P_m(3m,4) < 0$。
+
+\textbf{(2C)：} 直接将 $(u,v) = (1,1)$ 代入式~\eqref{eq:Pm-def} 得 $\Tr(A_s^3) = 27$、$\Tr(A_a^3) = -5$、$2\Tr(B_+^3) = -16$、$-2\Tr(B_-^3) = -8$，故 $Z_{\Dic_3}(W(1,1)) = 27 - 5 - 16 - 8 = -2 < 0$。
+\end{proof}
+
+\section{尖锐宇称二分与精确标度极限}
+
+同一二项展开立即解释为何该障碍在所有偶数 $m$ 处翻转符号。
+
+\begin{theorem}[全偶数 $m$ 非负性与 $m=2$ 上界饱和]\label{thm:even-pos}
+对一切整数 $k \ge 1$（$m = 2k \ge 2$）与一切 $a, b \in \mathbb{R}$（$u=a^2, v=b^2$）：
+\begin{enumerate}
+  \item[\textbf{(3A)}] $Z_{\Dic_{2k}}(W(a,b); r, s, 1) = P_{2k}(u,v) \ge 4 a^{8k} \ge 0$。
+  \item[\textbf{(3B)}] 在 $m = 2$ 处，$W(a,0) = \mathrm{diag}(-a, 0, a, 0)$ 精确饱和猜想上界：
+  \[
+    Z_{\Dic_2}(W(a,0); r, s, 1) = 4 a^8 = \left(\Tr W(a,0)^4\right)^2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+对偶数 $m = 2k$ 有 $(-1)^{2k} = +1$，故 $A_s + A_a$ 展开式~\eqref{eq:AsAa-exp} 与 $2(B_+^{2k} - B_-^{2k})$ 展开式均为纯非负项之和。仅保留 $j=0$ 项即得 $P_{2k}(u,v) \ge 4u^{4k} = 4a^{8k} \ge 0$。在 $m=2, b=0$ 处，$W(a,0)^4 = \mathrm{diag}(a^4,0,a^4,0)$ 有 $\Tr(W(a,0)^4) = 2a^4$，而 $P_2(u,0) = 4u^4 = 4a^8 = (2a^4)^2$。
+\end{proof}
+
+\begin{corollary}[精确奇数 $m$ 标度极限]\label{cor:scaling}
+取 $u = m$、$v = \alpha > 0$（即 $v/u = \alpha/m$），当奇数 $m \to \infty$ 时，
+\begin{equation}\label{eq:scaling-limit}
+  \lim_{\substack{m \to \infty \\ m\text{ 为奇数}}} \frac{Z_{\Dic_m}(W(\sqrt{m}, \sqrt{\alpha}); r, s, 1)}{m^{2m}}
+  = 2\bigl(\cosh(\sqrt{2}\,\alpha) + \cos(\sqrt{2}\,\alpha)\bigr) - 4(\cosh\alpha - \cos\alpha).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+在 $u=m, v=\alpha$ 处，$A_s/m^2$ 的特征值为 $1 \pm \sqrt{2}\,\alpha/m + O(m^{-2})$，$A_a/m^2$ 为 $1 \pm i\sqrt{2}\,\alpha/m + O(m^{-2})$，$B_+/m^2$ 为 $-(1 \pm \alpha/m)$，$B_-/m^2$ 为 $-(1 \pm i\alpha/m)$。对奇数 $m$ 取 $m$ 次幂并令 $m \to \infty$ 即得~\eqref{eq:scaling-limit}。
+\end{proof}
+
+式~\eqref{eq:scaling-limit} 右端函数 $f(\alpha)$ 满足 $f(0)=4>0$ 且在 $\alpha = 4/3$（对应定理~\ref{thm:odd-disproof} 中的 $v/u = 4/(3m)$）处约为 $-1.0507 < 0$，印证 $(u,v) = (3m,4)$ 严格落在负值瓣 $\alpha \in (\alpha_1, \alpha_2) \approx (1.1225, 2.2122)$（最小值位于 $\alpha \approx 1.78$ 附近）内部。
+
+\section{形式化验证边界与剩余开放前沿}
+
+表~\ref{tab:boundary} 明确区分了纯内核 Lean~4.37.1 形式化证明、独立无 \texttt{unsafe} 零浮点 Rust 验证以及剩余两项精细开放问题。
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+命题 / 模块 & Lean 4.37.1（仅 \texttt{Init}） & Rust 验证器（\texttt{i128} / \texttt{BigInt}） \\
+\midrule
+定理~\ref{thm:transfer}：$Z_{\Dic_m} = \Tr(\Pi_{\mathrm{swap}}\mathcal{L}^m)$、$\mathcal{L}^\dagger=P\mathcal{L}P$、实值性 & 全维全 $m\ge 1$ 于 {$\mathbb{Z}[i]$} 上已证（\texttt{GInt}，\texttt{TransferMatrix.lean}） & $d_A=d_B=2, m=1,2$ 复厄米精确核对 \\
+定理~\ref{thm:odd-disproof}(2A)：$Z_{\Dic_m}(W(a,b)) = P_m(a^2,b^2)$ & 全 $a,b\in\mathbb{Z}, m\ge 1$ 已证（\texttt{BlockDecomp.lean}） & $(a,b)\in[-2,2]^2, m=1..6$ 精确一致 \\
+定理~\ref{thm:odd-disproof}(2B)：$P_m(3m,4) < 0$（$\forall\text{奇数 }m\ge 3$） & 全奇数 $m\ge 3$ 证得 $P_m(3m,4)<0$（\texttt{ParityObstruction.lean}）；$W(\sqrt{3m},2)$ 经定理~2A 于 $\mathbb{R}$ 上桥接 & 全部奇数 $m = 3..51$ 精确验证 \\
+定理~\ref{thm:odd-disproof}(2C)：$Z_{\Dic_3}(W(1,1)) = -2$ & 已证（\texttt{BlockDecomp.lean}、\texttt{ParityObstruction.lean}） & 精确一致 + $W(2,1)<0$（$m=5,7,9$） \\
+定理~\ref{thm:even-pos}(3A)--(3B)：$P_{2k}(u,v)\ge 4u^{4k}$、$m=2$ 饱和 & 全 $k,u,v\in\mathbb{N}$ 及 $a,b\in\mathbb{Z}$ 已证（\texttt{ParityObstruction.lean}） & $k=1..12$ + $m=2$ 上界饱和验证 \\
+推论~\ref{cor:scaling}：奇数 $m$ 标度极限~\eqref{eq:scaling-limit} & 解析证明（第 4 节） & 与 $P_m(3m,4)$ 负号一致 \\
+开放：偶数 $m$ 厄米非负性（$Q_8, \Dic_4, \dots$） & 开放问题 & 0/4{,}000 违例（$m=2,4$ 不定厄米） \\
+开放：全 $m$ 半正定密度矩阵 $\rho_{AB}\succeq 0$ & 开放问题 & 0/4{,}000 违例（$m=3,5$ 半正定态） \\
+\bottomrule
+\end{tabular}%
+}
+\caption{精确形式化与确定性验证边界。全部 11 条导出 Lean~4 定理仅依赖 \texttt{Init}（\texttt{"packages": []}），零 \texttt{sorry}、零 \texttt{native\_decide}，仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。独立 Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}，零浮点）通过 6/6 负向篡改测试（分别篡改 $P$-共轭、$\Pi_{\mathrm{swap}}$、$B_-$ 符号、$W(1,1)$ 对角元、非厄米输入及 $m=2$ 饱和输入）。}
+\label{tab:boundary}
+\end{table}
+
+\begin{remark}[剩余开放问题]
+尽管文献~\cite{Su2026} 的猜想~4 已在不定厄米矩阵上对一切奇数 $m \ge 3$ 被无条件否证，我们的精确 Rust 探针在偶数阶 $m \in \{2,4\}$（$Q_8, \Dic_4$）的 $4{,}000$ 个随机不定复厄米矩阵与奇数阶 $m \in \{3,5\}$ 的 $4{,}000$ 个随机半正定（PSD）密度矩阵上均录得 $0$ 违例。由此自然收敛出两个精细开放猜想：
+\begin{enumerate}
+  \item \textbf{偶数 $m$ 普遍厄米非负性：} 对所有 $k \ge 1$（特别地 $Q_8 = \Dic_2$）与所有有限维厄米矩阵 $\rho_{AB}$，是否恒有 $0 \le Z_{\Dic_{2k}}(\rho_{AB}; r, s, 1) \le (\Tr \rho_{AB}^4)^{2k}$？
+  \item \textbf{全 $m$ 物理量子态（PSD）非负性：} 当 $\rho_{AB} \succeq 0$ 为物理密度矩阵时，是否对一切 $m \ge 1$ 恒有 $Z_{\Dic_m}(\rho_{AB}; r, s, 1) \ge 0$？
+\end{enumerate}
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Su2026}
+M.~Su,
+\emph{Non-Abelian Dihedral-Gram Multi-Entropy and Non-Involutive Dicyclic Replica Bounds},
+aiXiv:2612.09088 [math-ph] (Dec.\ 2026).
+
+\bibitem{Mostafazadeh2002}
+A.~Mostafazadeh,
+\emph{Pseudo-Hermiticity versus PT symmetry: The necessary condition for the reality of the spectrum of a non-Hermitian Hamiltonian},
+J.\ Math.\ Phys.\ \textbf{43}, 205--214 (2002), arXiv:math-ph/0107001.
+
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+arXiv:2612.25622 [quant-ph] (Dec.\ 2026).
+
+\bibitem{Harper2025}
+J.~Harper, A.~Mollabashi, T.~Takayanagi, and K.~Tasuki,
+\emph{Multi-entropy and the Dihedral Measures at Quantum Critical Points},
+arXiv:2506.10396 [hep-th] (Jun.\ 2025).
+
+\bibitem{BerthiereGaudin2026}
+C.~Berthi\`ere and P.~Gaudin,
+\emph{Genuine multientropy, dihedral invariants and Lifshitz theory},
+Phys.\ Rev.\ D \textbf{113}, 065029 (2026), arXiv:2509.00593v4 [hep-th].
+
+\bibitem{GaddeJain2026}
+A.~Gadde and S.~Jain,
+\emph{Monotones from multi-invariants: the Coxeter classification},
+arXiv:2509.06348v2 [quant-ph] (Sep.\ 2025, rev.\ Oct.\ 2026).
+
+\bibitem{GaddeJainKulkarni2026}
+A.~Gadde, S.~Jain, and H.~Kulkarni,
+\emph{Multi-partite entanglement monotones},
+SciPost Phys.\ \textbf{20}, 086 (2026), arXiv:2406.17447 [quant-ph].
+
+\bibitem{GaddeKrishnaSharma2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+JHEP \textbf{08} (2023) 202, arXiv:2304.06082v3 [hep-th].
+\end{thebibliography}
+
+\end{document}
