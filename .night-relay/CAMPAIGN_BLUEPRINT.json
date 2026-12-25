@@ -6,12 +6,13 @@
   "branch": "campaign/2026-12-ar9-exact-58",
   "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
   "category": "math.CO",
-  "status": "ACTIVE",
+  "status": "AWAITING_OFFLOAD",
   "nights_spent": 1,
   "max_nights": 5,
   "consecutive_zero_progress_ticks": 0,
   "extension_used": false,
-  "offload_pending": false,
+  "offload_pending": true,
+  "offload_spec_path": ".night-relay/OFFLOAD_SPEC.md",
   "lean_tier": "TIER_A_INIT_STD",
   "wave1_corrections": [
     "Corrected SEED-15 typo c(5)=3 -> 59 to exact JKT Def 4.2 value c(5)=2 -> 58 (verified exhaustively on Z_5^* and on all 20,891 >=3-part partitions of [9]).",
@@ -37,10 +38,11 @@
     },
     {
       "id": "N3",
-      "statement": "S_9 stabilizer symmetry-broken zero-float Rust solver over all p(9)=30 singleton partitions of [9] at target 59 (closing fast partitions locally and staging heavy partitions in .night-relay/OFFLOAD_SPEC.md for morning Actions matrix offload if needed)",
-      "status": "OPEN",
+      "statement": "S_9 stabilizer symmetry-broken zero-float Rust solver over all p(9)=30 singleton partitions of [9] at target 59",
+      "status": "PROBED",
       "dependencies": ["N1"],
-      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/main.rs"
+      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/main.rs",
+      "evidence": "17/30 partitions CLOSED locally at TARGET=59 (3,554,262 nodes, 29.2s, FOUND=0); f_58 positive control (20,891 partitions) + 5/5 tamper tests PASS; remaining 13 heavy partitions [0,1,2,3,4,5,6,7,8,9,12,13,18] wired to --shard-index/--shard-count, smoke-tested via compute_offload_policy.py, and staged in .night-relay/OFFLOAD_SPEC.md."
     },
     {
       "id": "N4",
