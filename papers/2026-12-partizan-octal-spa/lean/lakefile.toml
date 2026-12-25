@@ -1,0 +1,8 @@
+name = "partizan_octal_spa"
+defaultTargets = ["PartizanOctal", "Verify"]
+
+[[lean_lib]]
+name = "PartizanOctal"
+
+[[lean_lib]]
+name = "Verify"
