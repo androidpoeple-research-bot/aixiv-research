@@ -1,0 +1,22 @@
+{
+  "title": "Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31",
+  "authors": [
+    {
+      "name": "MingKai Su",
+      "affiliation": "Independent Researcher (Qedium)",
+      "orcid": "0009-0006-7494-9943",
+      "email": "su@qedium.org"
+    }
+  ],
+  "category": "math.CO",
+  "license": "CC BY 4.0",
+  "date": "2026-12-25",
+  "primary_anchor": "arXiv:2612.33204v1",
+  "aixiv_id": "2612.10639",
+  "zenodo_doi": null,
+  "lean_version": "4.37.1",
+  "lean_tier": "TIER_A_INIT_STD",
+  "lean_exported_theorems": 9,
+  "rust_verifier": "scripts/verify_upstar_octal_spa.rs",
+  "aixiv_url": "https://aixiv.online/abs/2612.10639"
+}

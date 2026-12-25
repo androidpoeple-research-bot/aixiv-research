@@ -1,0 +1,27 @@
+name = "double_mycielskian"
+version = "0.1.0"
+defaultTargets = ["Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "Dichotomy"
+
+[[lean_lib]]
+name = "SubGirthDouble"
+
+[[lean_lib]]
+name = "SingleStepWedge"
+
+[[lean_lib]]
+name = "StaircaseWedge"
+
+[[lean_lib]]
+name = "Obstruction"
+
+[[lean_lib]]
+name = "Classification"
+
+[[lean_lib]]
+name = "Verify"

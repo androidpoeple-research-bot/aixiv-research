@@ -18,5 +18,6 @@
   "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
   "aixiv_id": "2612.03861",
   "short_title": "2026-12: Exact Rational SOS Certificates for Pattern-Forming & Soliton Lattices (v2)",
-  "migrated_from": "https://github.com/androidpoeple-research-bot/pattern-soliton-sos-lean4@c60ef98f3e"
+  "migrated_from": "https://github.com/androidpoeple-research-bot/pattern-soliton-sos-lean4@c60ef98f3e",
+  "zenodo_doi": "10.5281/zenodo.25582169"
 }

@@ -1,0 +1,73 @@
+==================================================================
+PARTIZAN OCTAL SPA VERIFIER (Rust, zero-unsafe, zero-float)
+==================================================================
+
+[BLOCK 1] Exhaustive Normal-Play DP vs. One-Counter SPA (0 <= N <= 24)
+Total partitions sum_{N=0..24} p(N) = 7338 (p(24) = 1575)
+  0.45:0.22 | Family I (unshifted slope-1/2) | L=4861 R=1279 N=1107 P=91 | mismatches=0 | time=0.007s
+  0.45:0.23 | Family I (unshifted slope-1/2) | L=4861 R=1279 N=1107 P=91 | mismatches=0 | time=0.006s
+  0.47:0.22 | Family I (unshifted slope-1/2) | L=4861 R=1279 N=1107 P=91 | mismatches=0 | time=0.003s
+  0.47:0.23 | Family I (unshifted slope-1/2) | L=4861 R=1279 N=1107 P=91 | mismatches=0 | time=0.003s
+  0.57:0.33 | Family II (shifted slope-1/2)  | L=4936 R=1589 N=800 P=13 | mismatches=0 | time=0.004s
+  0.57:0.31 | Family III (shifted slope-1)   | L=6099 R=866 N=360 P=13 | mismatches=0 | time=0.003s
+Block 1 (N<=24) total mismatches: 0 | elapsed: 0.029s
+
+[BLOCK 1 BONUS] Extended Check (0 <= N <= 28)
+Total partitions sum_{N=0..28} p(N) = 18460 (p(28) = 3718)
+  0.45:0.22 | L=13204 R=2909 N=2227 P=120 | mismatches=0 | time=0.011s
+  0.45:0.23 | L=13204 R=2909 N=2227 P=120 | mismatches=0 | time=0.011s
+  0.47:0.22 | L=13204 R=2909 N=2227 P=120 | mismatches=0 | time=0.011s
+  0.47:0.23 | L=13204 R=2909 N=2227 P=120 | mismatches=0 | time=0.011s
+  0.57:0.33 | L=13317 R=3526 N=1602 P=15 | mismatches=0 | time=0.011s
+  0.57:0.31 | L=16067 R=1720 N=658 P=15 | mismatches=0 | time=0.009s
+Block 1 Bonus (N<=28) PASS | elapsed: 0.068s
+
+[BLOCK 2] Exhaustive Single-Heap Move-Delta Audit (1 <= h <= 100, p_env in {0,1})
+  0.45:0.22 | L_moves=9704 max_dW_L=+1 | R_moves=394 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+  0.45:0.23 | L_moves=9704 max_dW_L=+1 | R_moves=396 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+  0.47:0.22 | L_moves=9900 max_dW_L=+1 | R_moves=394 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+  0.47:0.23 | L_moves=9900 max_dW_L=+1 | R_moves=396 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+  0.57:0.33 | L_moves=9902 max_dW_L=+1 | R_moves=398 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+  0.57:0.31 | L_moves=9902 max_dW_L=+1 | R_moves=202 min_dW_R=-1 | min_single_W=-1 single_R=0 | viol=(L:0,R:0)
+Block 2 PASS | total L_moves=59012 total R_moves=2180
+
+[BLOCK 3] Myhill-Nerode Two-Heap Witnesses n*(h_+) + m*(h_-), 1 <= n,m <= 4
+  0.45:0.22 | witness (h_+,h_-)=(6,3) | max_N=36 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+  0.45:0.23 | witness (h_+,h_-)=(6,3) | max_N=36 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+  0.47:0.22 | witness (h_+,h_-)=(6,3) | max_N=36 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+  0.47:0.23 | witness (h_+,h_-)=(6,3) | max_N=36 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+  0.57:0.33 | witness (h_+,h_-)=(5,2) | max_N=28 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+  0.57:0.31 | witness (h_+,h_-)=(4,2) | max_N=24 | verified=16/16 (W=n-m, outcome=L <-> n>=m)
+Block 3 PASS
+
+[BLOCK 4] Sibling Block Context Sweep (0 <= N <= 18)
+  0.53:0.31:
+    vs Family I (unshifted slope-1/2) | mismatches=689 | first: N=1 [1] (DP=N vs SPA=P)
+    vs Family II (shifted slope-1/2)  | mismatches=203 | first: N=4 [4] (DP=P vs SPA=L)
+    vs Family III (shifted slope-1)   | mismatches=383 | first: N=4 [4] (DP=P vs SPA=L)
+  0.53:0.33:
+    vs Family I (unshifted slope-1/2) | mismatches=798 | first: N=1 [1] (DP=N vs SPA=P)
+    vs Family II (shifted slope-1/2)  | mismatches=252 | first: N=4 [4] (DP=P vs SPA=L)
+    vs Family III (shifted slope-1)   | mismatches=553 | first: N=4 [4] (DP=P vs SPA=L)
+  0.55:0.31:
+    vs Family I (unshifted slope-1/2) | mismatches=743 | first: N=1 [1] (DP=N vs SPA=P)
+    vs Family II (shifted slope-1/2)  | mismatches=368 | first: N=5 [1,4] (DP=L vs SPA=N)
+    vs Family III (shifted slope-1)   | mismatches=324 | first: N=5 [5] (DP=P vs SPA=L)
+  0.55:0.33:
+    vs Family I (unshifted slope-1/2) | mismatches=1031 | first: N=1 [1] (DP=N vs SPA=P)
+    vs Family II (shifted slope-1/2)  | mismatches=646 | first: N=5 [5] (DP=P vs SPA=L)
+    vs Family III (shifted slope-1)   | mismatches=862 | first: N=5 [1,4] (DP=N vs SPA=L)
+Block 4 PASS (all 4 sibling games rejected by Families I, II, III)
+
+[BLOCK 5] 6/6 Genuine Live Fault-Injection Negative Tamper Tests
+  Tamper 1 [CAUGHT] 0.45:0.23 weight (h-4)/2 -> (h-3)/2 | DP mismatches(N<=12)=24 | first=[2,5] DP=N SPA=L
+  Tamper 2 [CAUGHT] 0.47:0.22 drop parity (-p) | DP mismatches(N<=12)=67 | first=[2] DP=N SPA=L
+  Tamper 3 [CAUGHT] 0.57:0.31 slope-1 -> slope-1/2 | DP mismatches(N<=12)=50 | first=[1,4] DP=L SPA=N
+  Tamper 4 [CAUGHT] 0.57:0.33 slope-1/2 -> slope-1 | DP mismatches(N<=12)=50 | first=[1,4] DP=N SPA=L
+  Tamper 5 [CAUGHT] 0.47:0.23 Left 0.47->0.57 | delta_L_viol=0 | DP mismatches(N<=12)=151 | first=[1] DP=L SPA=P
+  Tamper 6 [CAUGHT] 0.57:0.31 Right 0.31->0.33 | delta_R_viol=34 (R move h=4 p_env=0 -> [2]: W 1 -> -1 (dW=-2)) | DP mismatches(N<=12)=50 | first=[1,4] DP=N SPA=L
+Block 5 PASS | tamper_caught=6/6
+
+==================================================================
+ALL CHECKS PASSED | total elapsed: 0.114s
+==================================================================

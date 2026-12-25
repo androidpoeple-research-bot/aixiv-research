@@ -1,0 +1,8 @@
+name = "UpStarOctal"
+defaultTargets = ["UpStarOctal", "Verify"]
+
+[[lean_lib]]
+name = "UpStarOctal"
+
+[[lean_lib]]
+name = "Verify"
