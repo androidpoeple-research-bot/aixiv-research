@@ -16,5 +16,7 @@
   "license": "CC BY 4.0",
   "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
   "short_title": "2026-12: Exact Anti-Ramsey Partition Number ar*(8) = 37",
-  "auto_publish": true
+  "auto_publish": true,
+  "aixiv_id": "2612.10260",
+  "zenodo_doi": null
 }
