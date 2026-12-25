@@ -1,0 +1,24 @@
+{
+  "title": "Quadratic-Lift Obstructions and Group-Structure Separation for Bi-Distinct Directed Terraces in Finite Abelian Groups",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO",
+    "math.NT",
+    "math.GR"
+  ],
+  "abstract": "A permutation a = (a_0, ..., a_{n-1}) of a finite abelian group (G, +) of order n >= 2 is a bi-distinct directed terrace if both its n-1 consecutive differences d_i = a_{i+1} - a_i and its n-1 consecutive sums s_i = a_{i+1} + a_i (0 <= i <= n-2) are pairwise distinct in G. While Gordon (1961) characterized difference-distinct orderings by the existence of a unique involution, imposing simultaneous sum-distinctness creates a sharp second-moment obstruction. By combining translation normalization with a modular parallelogram lift along homomorphisms phi: G -> Z_m, and developing piecewise-linear strong complete mappings and algebraic multi-swap surgeries, we prove six main results: (1) Universal Finite Abelian Obstruction: after normalizing a_0 = 0, any bi-distinct directed terrace satisfies a_{n-1} = sum_{g in G} g != 0 and {d_i} = {s_i} = G \\ {0} (the Zero-Missing-Sum Law), forcing the Sylow 2-subgroup to be Z_2 (|G| = 2 mod 4) and forbidding non-trivial cyclic Sylow 3-subgroups; (2) Sharp Cyclic Mod-12 Necessary Condition: Z_n admits a bi-distinct directed terrace only if n = 2 or 10 (mod 12); (3) Sharp Order-18 Group-Structure Separation: Z_18 admits no bi-distinct directed terrace, whereas Z_2 x Z_3 x Z_3 admits an explicit witness; (4) Unconditional Strong Complete Mapping: for every k >= 1 with gcd(k,6) = 1 (n = 2k = 2, 10 mod 12), the piecewise-linear map pi_{k,a} with slope a = k + 2 is an unconditional strong complete mapping on Z_{2k} \\ {k} (closing edge k -> 0), and any valid slope forces gcd(k,6) = 1; (5) Surgery Obstructions and Algebraic Multi-Swaps: no 2-swap, 3-cycle, or non-degenerate 2-edge sum-invariant reversal splice can modify an SCM, while Gaussian double-transposition 4-swaps (p = 1 mod 4) and Eisenstein double-3-cycle reflection 6-swaps (p = 7 mod 12) preserve diff and sum multisets; and (6) Coset-Shift Lifting and Index-2 Inner Path: shifting a single nonzero coset mod d | k preserves SCM properties on Z_k \\ {0}, and the index-2 cyclotomic Fam3 construction unconditionally has inner path f^{-1}(g(x)) = x - 1 (mod p). While general Hamiltonian-path sufficiency (Conjecture 1) remains open, all 35 exported theorems and constructive witnesses are formally proved in pure-kernel Lean 4.37.1 (Init-only, 23 build jobs, zero Mathlib, zero sorry, zero native_decide), paired with an independent #![forbid(unsafe_code)] zero-float Rust verifier certifying exact normalized counts for 2 <= n <= 14, non-existence on all 5 non-cyclic abelian groups of order <= 12, 167/167 admissible cyclic orders n <= 1000, 301/301 prime-half orders 2p <= 4000, 5/5 Gaussian/Eisenstein surgery witnesses, and 9/9 live fault-injection tamper rejections.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with quadratic-lift obstruction derivation, strong complete mapping and algebraic multi-swap proofs, zero-unsafe zero-float Rust verification, pure-kernel Lean 4.37.1 formalization, and bilingual manuscript preparation; all 35 Lean theorems, all Rust checks (including 167/167 n<=1000 and 301/301 2p<=4000), 5/5 surgery witnesses, and 9/9 live fault-injection tamper tests were deterministically verified.",
+  "verification": "Pure-kernel Lean 4.37.1 (Init-only, 23 build jobs, zero Mathlib, zero sorry, zero native_decide) proves all 35 exported theorems (17 original + 18 new for Theorems A, B, C) with only standard axioms [propext, Classical.choice, Quot.sound]; standalone #![forbid(unsafe_code)] zero-float Rust verifier (0.54s) independently certifies normalized counts for Z_2..Z_14 (1, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 60), non-existence on all 5 non-cyclic abelian groups of order <= 12, all 6 original witnesses, 167/167 admissible cyclic orders n <= 1000 (n=2: 1, direct pi_a: 142, coset-shift: 23, prime n=58: 1 via 3 constructions), 301/301 prime-half orders 2p <= 4000 (288 direct pi_a + 13 Evans Fam3), 5/5 Gaussian/Eisenstein surgery witnesses, and 9/9 live fault-injection tamper rejections.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
+  "short_title": "2026-12: Bi-Distinct Directed Terraces in Finite Abelian Groups",
+  "zenodo_doi": null,
+  "auto_publish": false,
+  "aixiv_id": null
+}

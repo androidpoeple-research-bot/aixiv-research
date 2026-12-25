@@ -1,0 +1,9 @@
+name = "AbTerrace"
+version = "0.1.0"
+defaultTargets = ["AbTerrace", "Verify"]
+
+[[lean_lib]]
+name = "AbTerrace"
+
+[[lean_lib]]
+name = "Verify"

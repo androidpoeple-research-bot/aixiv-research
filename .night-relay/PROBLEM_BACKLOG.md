@@ -101,6 +101,12 @@
 - **Evidence & Approach**: For $\rho_{AB} = M M^\dagger \succeq 0$, the 4-strand transfer matrix $\mathcal{L}$ inherits additional complete-positivity / partial-transpose structure on the $B$-slices $R_{a_0, a_1} = M_{a_0} M_{a_1}^\dagger$. Either establish an explicit sum-of-squares or positive-operator trace inequality for $\operatorname{Tr}(\Pi_{\mathrm{swap}} \mathcal{L}^m)$ on $\rho_{AB} = M M^\dagger$, or hunt for a minimal PSD counterexample at $m = 1$ or $m = 3$ via zero-float Rust optimization.
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (algebraic Gram/SoS identity or explicit integer PSD witness $M M^\dagger$ over $\mathbb{Z}[i]$).
 
+## [SEED-13] Cyclic Bi-Distinct Directed Terrace Sufficiency for $n \equiv 2, 10 \pmod{12}$ (Explicit Parametric Construction & $\Z_{34}, \Z_{38}$ Witnesses)
+
+- **Origin**: Distilled by `D0` from Conjecture 1 of `2026-12-bidistinct-abelian-terraces` (`night/2026-12-24-bidistinct-abelian-terraces`).
+- **Conjecture / Target**: Does every cyclic group $\Z_n$ with $n \equiv 2 \text{ or } 10 \pmod{12}$ ($n \ge 2$) admit a bi-distinct directed terrace? Construct explicit general parametric families (or inductive doubling/extension rules preserving both $\{d_i\} = \Z_n \setminus \{0\}$ and $\{s_i\} = \Z_n \setminus \{0\}$) and certify witnesses starting at $\Z_{34}, \Z_{38}, \Z_{46}, \Z_{50}$.
+- **Recommended Pipeline**: Zero-float Rust SAT/dancing-links/backtracking probe for $n \in \{34, 38, 46, 50\}$ to extract structural symmetry patterns (such as palindromic/skew-symmetric difference-sum pairings), followed by pure-kernel Tier A Lean 4 (`Init`-only) verification of any closed-form infinite family.
+
 ## [SEED-14] Exact $\mathcal{R}_3$–$\mathcal{R}_4$ Coupling and Leftover-Pair Obstruction at $r = 9$ (JKT Question 6.1)
 
 - **Origin**: Distilled by `D0` from Theorem 1 of `2026-12-ar8-exact-37` (`(5, 8)`-biregular $\mathcal{R}_3$–$\mathcal{R}_4$ incompatibility on $[8]$ with $\max(|\mathcal{R}_3| + |\mathcal{R}_4|) = 35$, uniquely at $|\mathcal{R}_3| = 0$, and $\le 31$ for $|\mathcal{R}_3| \ge 1$).
@@ -141,3 +147,9 @@
 - **Motivation**: Completing the entire `:0.31` column (`0.53`, `0.55`, `0.57`) showed that lifting $1$-bit parity SPAs to a $3$-state infinitesimal counter ($K=2$) suffices whenever $e_2=1$ caps Right's step size at $\Delta W_R \ge -1$.
 - **Concrete Rust Probe / Falsification Test**: Automated zero-float Rust census across all $38$ open games ($0 \le N \le 22$), fitting $(w, \mathrm{isOne}, \mathrm{cwt}, K)$ and checking for $0$ DP mismatches and single-heap $\mathrm{R}$ outcomes ($h \le 100$).
 - **Estimated Lean 4 Tier**: `TIER_A_INIT_STD`
+
+## [SEED-20] Non-Cyclic Sylow-3 Sufficiency & Order-54 Separation ($\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$)
+
+- **Origin**: Distilled by `D0` from Theorem 3 (Order-18 separation $\Z_{18}$ vs. $\Z_2 \times \Z_3^2$) and Conjecture 2 of `2026-12-bidistinct-abelian-terraces`.
+- **Conjecture / Target**: Currently $\Z_2 \times \Z_3^2$ is the sole non-cyclic witness. At the next order with non-cyclic Sylow $3$-subgroups ($n = 54$), determine whether both $\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$ admit bi-distinct directed terraces (or whether $\Z_2 \times \Z_3 \times \Z_9$, which projects onto $\Z_9$ with fiber $6$ divisible by $3$, reveals a finer $3$-adic higher-moment obstruction).
+- **Recommended Pipeline**: Zero-float Rust constraint-propagation search (or GitHub Actions matrix offload if order-54 search requires sharding) + pure-kernel Tier A Lean 4 (`Init`-only) witness/obstruction certification.
