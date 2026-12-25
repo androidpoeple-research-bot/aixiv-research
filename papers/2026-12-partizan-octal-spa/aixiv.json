@@ -8,7 +8,11 @@
     }
   ],
   "category": "math.CO",
-  "msc": ["91A46", "68Q45", "03B35"],
+  "msc": [
+    "91A46",
+    "68Q45",
+    "03B35"
+  ],
   "abstract": "We establish an unconditional abstract one-counter semilinear Parikh automaton (SPA) certification criterion for normal-play partizan octal games and apply it to prove exact all-h outcome formulas for six games outside both the mixed-budget hierarchy and verified outcome DFAs in Liang (arXiv:2612.33204v1): the full rectangular block {0.45, 0.47} x {0.22, 0.23} (unshifted slope-1/2), 0.57:0.33 (shifted slope-1/2), and 0.57:0.31, for which we discover and prove a new shifted slope-1 SPA rule W(M) = sum_{h>=3} (h-3)n_h - n_2 - (n_1 mod 2). This settles five previously open games of Problem 8.1 (reducing the unclassified list from 45 to 40) and resolves all conjectured games of Problem 8.2. We also prove via Myhill-Nerode infinite-index witnesses and single-heap R-absence that none of the six games admits an outcome DFA or a mixed pair budget. All 19 exported theorems are formally verified in pure-kernel Init-only Lean 4.37.1 (0 Mathlib, 0 sorry) and cross-checked by a zero-unsafe, zero-float Rust verifier across all 18,460 partitions up to N <= 28.",
   "keywords": [
     "partizan octal games",
@@ -22,6 +26,10 @@
   "paper_zh_pdf": "paper/main_zh.pdf",
   "paper_zh_tex": "paper/main_zh.tex",
   "lean_dir": "lean",
-  "scripts": ["scripts/verify_partizan_octal_spa.rs"],
-  "license": "CC-BY-4.0"
+  "scripts": [
+    "scripts/verify_partizan_octal_spa.rs"
+  ],
+  "license": "CC-BY-4.0",
+  "aixiv_id": "2612.10263",
+  "aixiv_url": "https://aixiv.online/abs/2612.10263"
 }
