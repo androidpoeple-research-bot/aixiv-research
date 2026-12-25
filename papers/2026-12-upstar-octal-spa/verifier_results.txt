@@ -1,0 +1,34 @@
+=== upstar-octal-spa Zero-Unsafe Zero-Float Rust Verifier ===
+mode: #![forbid(unsafe_code)], zero f32/f64, rustc -O -D warnings
+
+## 1. Exhaustive Normal-Play DP vs Up-Star 3-State SPA (W, p, c)
+- 0.53:0.31 (0 <= N <= 24, 7338 partitions): L=5015, R=1329, N=842, P=152, mismatches=0
+- 0.53:0.31 (0 <= N <= 28, 18460 partitions): L=13841, R=2780, N=1578, P=261, mismatches=0
+- 0.55:0.31 (0 <= N <= 24, 7338 partitions): L=4967, R=1421, N=841, P=109, mismatches=0
+- 0.55:0.31 (0 <= N <= 28, 18460 partitions): L=13601, R=3064, N=1611, P=184, mismatches=0
+
+## 2. Exact Single-Heap Move-Delta Sweep (1 <= h <= 100)
+- 0.53:0.31: L-moves=2550, R-moves=101, max ΔW_L=+1, min ΔW_R=-1, violations=0, single-heap R=0
+- 0.55:0.31: L-moves=4853, R-moves=101, max ΔW_L=+1, min ΔW_R=-1, violations=0, single-heap R=0
+
+## 3. Exact Invisible P-Heap Verification (N + h_0 <= 28)
+- 0.53:0.31 (+[4]): pairs_checked=7338, discrepancies=0
+- 0.55:0.31 (+[5]): pairs_checked=5763, discrepancies=0
+
+## 4. Myhill-Nerode Witnesses (1 <= n, m <= 4)
+- 0.53:0.31 n*(5)+m*(2): 16/16 matched
+- 0.55:0.31 n*(6)+m*(2): 16/16 matched
+
+## 5. Sibling :0.33 Contrast (0 <= N <= 18)
+- 0.53:0.33 (0 <= N <= 18, 1597 partitions): L=705, R=493, N=353, P=46, mismatches_vs_spec053031=256, first_counterexample=[6] (DP=N, SPA=L), witness_[6,2]=R, first_single_heap_R=None
+- 0.55:0.33 (0 <= N <= 18, 1597 partitions): L=396, R=758, N=419, P=24, mismatches_vs_spec055031=682, first_counterexample=[4, 1] (DP=N, SPA=L), witness_[6]=R, first_single_heap_R=Some(6)
+
+## 6. Live Fault-Injection Negative Tamper Tests (6/6)
+- T1 shift h-4 -> h-3 on 0.53:0.31 -> CAUGHT (382 mismatches on 0<=N<=18, first: [4] DP=P vs SPA=N)
+- T2 drop parity p:=0 on 0.53:0.31 -> CAUGHT (288 mismatches on 0<=N<=18, first: [1] DP=N vs SPA=P)
+- T3 cap c<=1 on 0.53:0.31 -> CAUGHT (18 mismatches on 0<=N<=18, first: [5, 3, 3] DP=L vs SPA=N)
+- T4 omit cwt(4)=0 on 0.55:0.31 -> CAUGHT (75 mismatches on 0<=N<=18, first: [4] DP=L vs SPA=N)
+- T5 corrupt 0.53:0.31 -> 0.55:0.31 under spec_053_031 -> CAUGHT (462 mismatches on 0<=N<=18, first: [4] DP=L vs SPA=P)
+- T6 corrupt 0.55:0.31 -> 0.55:0.33 under spec_055_031 -> CAUGHT (682 mismatches on 0<=N<=18, first: [4, 1] DP=N vs SPA=L)
+
+ALL CHECKS PASSED | tamper_caught=6/6 | runtime_ms=35 | exit_code=0

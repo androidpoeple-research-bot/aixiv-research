@@ -1,35 +1,41 @@
 {
   "schema_version": 2,
-  "mode": "single_loop_relay",
-  "branch": "night/2026-12-24-bidistinct-abelian-terraces",
-  "paper_dir": "papers/2026-12-bidistinct-abelian-terraces",
-  "slug": "bidistinct-abelian-terraces",
+  "mode": "SINGLE_NIGHT",
+  "slug": "2026-12-upstar-octal-spa",
+  "branch": "night/2026-12-25-upstar-octal-spa",
+  "worktree": "/home/spark/worktrees/wt-20261225-upstar-octal-spa",
+  "paper_dir": "papers/2026-12-upstar-octal-spa",
   "category": "math.CO",
-  "state": "READY_FOR_REVIEW",
+  "status": "READY_FOR_REVIEW",
   "offload_pending": false,
-  "subagents_used_this_wakeup": 0,
-  "updated_utc": "2026-12-23T23:49:00Z",
-  "notes": "Wave 1, Wave 2, and Wave 3 Doc Tavern v5 blind audit (5 auditors + Cold Arbiter: APPROVE_AFTER_PATCHES) all COMPLETE. Patches P1-P5 applied, EN/ZH PDFs rebuilt with 0 overfull hboxes and 0 missing CJK glyphs, preflight PASS, aixiv dry-run PASS, DISCUSSION_DRAFT.md and SEED-13/SEED-14 committed.",
-  "wave2_summary": {
-    "lean_version": "v4.37.1",
-    "lean_tier": "Tier A (Init-only, zero Mathlib, zero sorry, zero native_decide)",
-    "lean_theorems_audited": 17,
-    "rust_checks": "13/13 cyclic counts (2<=n<=14), 5/5 non-cyclic (<=12), 6/6 witnesses, 6/6 live fault-injection tampers",
-    "pdfs": [
-      "paper/main.pdf",
-      "paper/main_zh.pdf"
-    ],
-    "zh_missing_glyphs": 0,
-    "preflight": "PASS",
-    "aixiv_dry_run": "PASS (ok: true, pdflatex)"
+  "lean_tier": "TIER_A_INIT_STD",
+  "aixiv_auth_ready": true,
+  "updated_at_cst": "2026-12-25T07:19:00+08:00",
+  "primary_anchor": "arXiv:2612.33204v1",
+  "wave2_verification": {
+    "lean_version": "4.37.1",
+    "lean_jobs": 17,
+    "lean_exported_theorems": 9,
+    "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "lean_audit_pass": true,
+    "rust_max_n": 28,
+    "rust_partitions_checked": 18460,
+    "rust_mismatches": 0,
+    "rust_tampers_caught": "6/6",
+    "rust_runtime_ms": 35,
+    "en_pdf_compiled": true,
+    "zh_pdf_compiled": true,
+    "aixiv_dry_run_ok": true
   },
-  "wave3_summary": {
-    "cold_arbiter_verdict": "APPROVE_AFTER_PATCHES",
-    "auditors": "D1 PASS, D2 PASS, D3 MAJOR (numbering + formalization boundary), D4 CRITICAL/MAJOR (Table 1 Z_26 clip + Sec 5.1 overflow/float), E1 PASS/Minor",
-    "patches_applied": "P1-P5 (all resolved; 0 overfull hboxes in EN & ZH PDFs; preflight PASS; aixiv dry-run PASS)",
-    "derived_conjectures": [
-      "SEED-13",
-      "SEED-14"
-    ]
-  }
+  "wave3_audit": {
+    "verdict": "APPROVE_WITH_MINOR_PATCH",
+    "auditors": ["D1", "D2", "D3", "D4", "E1", "01_Cold_Arbiter", "D0"],
+    "blockers": 0,
+    "patches_applied": 6,
+    "en_zh_pdf_warnings": 0,
+    "aixiv_dry_run_ok": true,
+    "derivative_seeds": ["SEED-18", "SEED-19"],
+    "discussion_draft": ".night-relay/DISCUSSION_DRAFT.md"
+  },
+  "summary": "Wave 3 complete (READY_FOR_REVIEW): 5 blind auditors (D1-D4, E1) + Cold Arbiter returned APPROVE_WITH_MINOR_PATCH (0 blockers); all 6 mandatory patches applied; EN/ZH PDFs recompiled with 0 warnings/0 Overfull hbox/0 missing chars; aixiv --dry-run PASS (ok: true); D0 appended SEED-18 & SEED-19 to PROBLEM_BACKLOG.md; bilingual DISCUSSION_DRAFT.md generated."
 }
