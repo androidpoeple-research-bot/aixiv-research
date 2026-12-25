@@ -1,0 +1,8 @@
+name = "AntiRamsey8"
+version = "0.1.0"
+
+[[lean_lib]]
+name = "AntiRamsey8"
+
+[[lean_lib]]
+name = "Verify"
