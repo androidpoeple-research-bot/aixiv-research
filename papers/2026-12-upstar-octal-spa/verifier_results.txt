@@ -31,4 +31,4 @@ mode: #![forbid(unsafe_code)], zero f32/f64, rustc -O -D warnings
 - T5 corrupt 0.53:0.31 -> 0.55:0.31 under spec_053_031 -> CAUGHT (462 mismatches on 0<=N<=18, first: [4] DP=L vs SPA=P)
 - T6 corrupt 0.55:0.31 -> 0.55:0.33 under spec_055_031 -> CAUGHT (682 mismatches on 0<=N<=18, first: [4, 1] DP=N vs SPA=L)
 
-ALL CHECKS PASSED | tamper_caught=6/6 | runtime_ms=23 | exit_code=0
+ALL CHECKS PASSED | tamper_caught=6/6 | runtime_ms=35 | exit_code=0
