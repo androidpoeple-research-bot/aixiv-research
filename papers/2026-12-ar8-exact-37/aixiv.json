@@ -1,0 +1,20 @@
+{
+  "title": "Exact Determination and Extremal Uniqueness of the Anti-Ramsey Partition Number ar*(8) = 37",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO"
+  ],
+  "abstract": "Janjić, Kamčev, and Tukara (arXiv:2612.30376v1) reduced the anti-Ramsey number ar(ks, k, M_s) of perfect matchings in complete k-uniform hypergraphs (for k >= 3 and sufficiently large s) to the finite extremal parameter ar*(k+1) via ar(ks, k, M_s) - binom(ks-k-1, k) = ar*(k+1) + 1, proved binom(r-1, ceil(r/2)) + c(ceil(r/2)) <= ar*(r) <= binom(r-1, ceil(r/2)) + 2*binom(r, floor(r/3)), proved ar*(r) <= binom(r-1, ceil(r/2)) + c(ceil(r/2)) for r >= 8 only under the conditional hypothesis f|_{S_r} = psi|_{S_r} (Proposition 4.7), and asked (Question 6.1) whether this upper bound holds unconditionally for all r >= 5. Following the settlement of r = 7 (ar*(7) = 17, aiXiv:2612.09094), we unconditionally settle r = 8 by proving ar*(8) = binom(7, 4) + c(4) = 37 and establishing exact extremal representative uniqueness. Specifically: (1) we prove the R_3-R_4 incompatibility law on [8], its (5, 8)-biregular incidence between the 56 3-subsets and 35 canonical 4-set pairs, and the exact coupling bound max(|R_3| + |R_4|) = 35 (achieved uniquely at |R_3| = 0, with |R_3| + |R_4| <= 31 for all |R_3| >= 1) matching the colex star bound across all 0 <= |R_3| <= 21; (2) using this coupling bound, allowed-set propagation, and S_8 stabilizer symmetry breaking, we refute >= 38 colors across all 22 integer partitions of 8 (403,620 branch-and-bound nodes), unconditionally establishing ar*(8) = 37 and hence ar(7s, 7, M_s) = binom(7s-8, 7) + 38 for all sufficiently large s; and (3) we prove that every 37-color RPF coloring on [8] has the unique minimum-size representative signature (c_1, |R_2|, |R_3|, |R_4|) = (1, 1, 0, 35) (668,850 nodes). All 24 core structural and witness theorems are formally proved in pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide), paired with a standalone #![forbid(unsafe_code)] zero-float Rust verifier passing 6/6 live fault-injection tamper tests.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with the R_3-R_4 incidence and coupling analysis, S_8 stabilizer symmetry reduction, zero-unsafe zero-float Rust exhaustive certification across all 22 partitions of 8, pure-kernel Lean 4.37.1 formalization, and bilingual manuscript preparation; all 24 Lean theorems and all 5 Rust verification blocks (including 6/6 live fault-injection tamper tests) were deterministically verified.",
+  "verification": "Pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide) proves all 24 exported theorems with only standard axioms [propext, Classical.choice, Quot.sound] (and zero axioms for 4 theorems), passing audit_lean_imports_and_axioms.py; standalone #![forbid(unsafe_code)] zero-float Rust verifier certifies EXACT_MAX_R4[0..=21] (72,523 nodes + brute-force cross-check for k<=4), the 37-color witness across all 4,012 partitions with >=3 parts, exhaustive ar*(8) <= 37 across all 22 partitions (403,620 nodes), extremal representative uniqueness at 37 colors (668,850 nodes + 580,929-node positive control), and 6/6 live fault-injection tamper tests.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
+  "short_title": "2026-12: Exact Anti-Ramsey Partition Number ar*(8) = 37",
+  "auto_publish": true
+}
