@@ -12,10 +12,11 @@
   "license": "CC BY 4.0",
   "date": "2026-12-25",
   "primary_anchor": "arXiv:2612.33204v1",
-  "aixiv_id": null,
+  "aixiv_id": "2612.10639",
   "zenodo_doi": null,
   "lean_version": "4.37.1",
   "lean_tier": "TIER_A_INIT_STD",
   "lean_exported_theorems": 9,
-  "rust_verifier": "scripts/verify_upstar_octal_spa.rs"
+  "rust_verifier": "scripts/verify_upstar_octal_spa.rs",
+  "aixiv_url": "https://aixiv.online/abs/2612.10639"
 }
