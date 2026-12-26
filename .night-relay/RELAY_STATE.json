@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "state": "WAVE2_DONE",
+  "state": "READY_FOR_REVIEW",
   "branch": "night/2026-12-27-octal-33-spa",
   "paper_dir": "papers/2026-12-octal-33-spa",
   "seed_id": "SEED-18",
@@ -15,6 +15,19 @@
       "Refined Theorem 2 q=infty characterization to exact parity-asymmetric window (p=1 invariant; p=0 shifts (-1,0):N->R and (0,0):P->R)",
       "Flagged q=infty destruction transitions and h<=10 split boundaries for explicit Lean 4 case-splitting"
     ]
+  },
+  "wave3_tavern_audit": {
+    "auditors": ["D1", "D2", "D3", "D4", "E1", "Cold Arbiter", "D0"],
+    "ruling": "PASS_AFTER_P0_PATCHES",
+    "patches_applied": [
+      "P0: Fixed main_zh.tex 755.3pt overfull hbox via \\ul and \\allowbreak",
+      "P0: Localized main_zh.tex labels (摘要, 表, 证明, 参考文献) via \\AtBeginDocument",
+      "P0: Fixed main.tex line 71 15.3pt overfull hbox using two-row align*",
+      "P1: Clarified outcome-equivalence quotient semantics, 0.45:0.22 overlap count, Def 4 formula in ZH, 0.53:0.33 proof-sketch clauses, and aixiv.json abstract/keywords/pdf_path",
+      "P2: Fixed hyperref $6$ bookmark warning, Def 1 spacing, external-library-imports wording, and removed untracked lean/.lake/"
+    ],
+    "post_patch_overfull_hbox": 0,
+    "post_patch_preflight": "PASS"
   },
   "empirical_probe": {
     "partitions_checked": 18460,
@@ -37,10 +50,13 @@
   },
   "paper_preflight": {
     "en_pdf": "papers/2026-12-octal-33-spa/paper/main.pdf",
+    "en_pages": 7,
     "zh_pdf": "papers/2026-12-octal-33-spa/paper/main_zh.pdf",
+    "zh_pages": 6,
     "preflight_status": "PASS"
   },
-  "subagents_used_this_wakeup": 1,
+  "derivative_seeds_added": ["SEED-21", "SEED-22"],
+  "subagents_used_this_wakeup": 8,
   "subagent_cap": 10,
-  "updated_at": "2026-12-27T03:16:00+08:00"
+  "updated_at": "2026-12-27T03:22:00+08:00"
 }
