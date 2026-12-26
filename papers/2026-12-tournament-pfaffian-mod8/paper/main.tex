@@ -1,0 +1,304 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage[hidelinks,
+  pdftitle={Exact Mod-8 Pfaffian Congruence, Near-Regular Half-Spectrum Obstruction, and Skew-Doubling Unimodularity for Seidel Tournament Matrices},
+  pdfauthor={MingKai Su}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\Pf}{Pf}
+\DeclareMathOperator{\inv}{inv}
+\newcommand{\Dspec}{\mathcal{D}}
+\newcommand{\Dnr}{\mathcal{D}_{\mathrm{nr}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+
+\title{Exact Mod-8 Pfaffian Congruence, Near-Regular Half-Spectrum Obstruction,\\and Skew-Doubling Unimodularity for Seidel Tournament Matrices}
+
+\author{MingKai Su\\
+\small Independent Researcher (Qedium) \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an even integer $n = 2k \ge 2$, the Seidel matrix $S(T) \in \{0, \pm 1\}^{2k \times 2k}$ of a labeled tournament $T$ is skew-symmetric, so its determinant $\det(S(T)) = \Pf(S(T))^2$ is the square of an odd integer. Motivated by the Seidel tournament determinant spectrum program of Klanderman, Montee, Piotrowski, Rice, and Shader (2025) and recent mod-$2^e$ spectral analyses of $\{\pm 1\}$-matrices, we establish three unconditional arithmetic and structural theorems valid for every $k \ge 1$. First, we prove the universal signed congruence
+\[
+  \Pf(S(T)) \equiv (-1)^{\inv(T)}\bigl(1 + 4\, c_3(T)\bigr) \pmod{8}, \qquad \Pf(S(T))^2 \equiv 1 + 8\, c_3(T) \pmod{16},
+\]
+where $\inv(T)$ is the inversion count and $c_3(T)$ is the number of directed $3$-cycles of $T$. Second, combining this congruence with the Kendall--Babington Smith identity, we prove that every tournament with even $c_3(T)$---and in particular every near-regular tournament on $2k$ vertices, for which $c_3(T) = 2\binom{k+1}{3}$ is always even---satisfies $|\Pf(S(T))| \equiv \pm 1 \pmod 8$ and $\det(S(T)) \equiv 1 \pmod{16}$, excluding half of all odd positive integers; conversely, flipping the single arc $(0,2)$ in the transitive tournament $U_{2k}$ yields $\Pf = 3$ for all $k \ge 2$, establishing the strict containment $\Dnr(2k) \subsetneq \Dspec(2k)$ for every $k \ge 2$. Third, we introduce the skew-doubling map $A \mapsto \mathcal{D}(A)$ on $k$-vertex tournaments and prove that $S(\mathcal{D}(A))$ is always a near-regular tournament Seidel matrix with an explicit tournament-Seidel integer inverse over $\mathbb{Z}$, yielding $2^{\binom{k}{2}}$ labeled unimodular near-regular tournaments and proving $1 \in \Dnr(2k)$ for all $k \ge 1$. All $14$ main theorems are formally verified in pure-\code{Init} Lean~4.37.1 (zero Mathlib, zero \code{sorry}, zero \code{native\_decide}) and cross-checked by a zero-\code{unsafe}, integer-only Rust oracle with $6/6$ fault-injection tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+Let $T$ be a labeled tournament on the vertex set $\{0, 1, \dots, n-1\}$. Its skew-symmetric \emph{Seidel tournament matrix} $S(T) \in \{0, \pm 1\}^{n \times n}$ has entries $S(T)_{ii} = 0$, $S(T)_{ij} = +1$ if $i \to j$, and $S(T)_{ij} = -1$ if $j \to i$. When $n = 2k$ is even, $S(T)$ is an invertible skew-symmetric integer matrix whose determinant is the square of its Pfaffian $\Pf(S(T)) \in \mathbb{Z}$, and since $S(T) \equiv J_{2k} - I_{2k} \pmod 2$ has determinant $1 \pmod 2$, $\Pf(S(T))$ is always an odd integer.
+
+In their foundational study of the determinant spectrum of Seidel tournament matrices, Klanderman, Montee, Piotrowski, Rice, and Shader~\cite{Klanderman2025} introduced the Pfaffian-magnitude spectrum
+\[
+  \Dspec(2k) := \bigl\{ |\Pf(S(T))| : T \text{ is a tournament on } 2k \text{ vertices} \bigr\} \subseteq 2\mathbb{Z}_{\ge 0} + 1
+\]
+and investigated which odd integers arise, how arc flips perturb the Pfaffian, and how structural subclasses behave. Independently, Greaves~\cite{Greaves2025} studied characteristic polynomials of $\{\pm 1\}$-matrices modulo powers of $2$, underscoring the arithmetic rigidity of $\{\pm 1\}$-skew-symmetric invariants at the prime $2$.
+
+Two natural questions arise for even-order tournaments $n = 2k$:
+\begin{enumerate}
+  \item What exact combinatorial invariant governs $\Pf(S(T)) \bmod 8$ and $\det(S(T)) \bmod 16$?
+  \item How does the spectrum $\Dnr(2k)$ of \emph{near-regular} tournaments (those with every out-degree in $\{k-1, k\}$) sit inside $\Dspec(2k)$?
+\end{enumerate}
+
+We resolve both questions unconditionally for every $k \ge 1$. Our first main result (Theorem~\ref{thm:mod8}) proves that $\Pf(S(T)) \bmod 8$ is completely determined by two elementary statistics: the parity of the inversion count $\inv(T)$ and the parity of the directed $3$-cycle count $c_3(T)$. Squaring removes the labeling-dependent sign $(-1)^{\inv(T)}$ and yields the isomorphism-invariant congruence $\det(S(T)) \equiv 1 + 8\, c_3(T) \pmod{16}$.
+
+Our second main result (Theorem~\ref{thm:obstruction}) uncovers a sharp \emph{half-spectrum obstruction}: whenever $c_3(T)$ is even, $|\Pf(S(T))|$ cannot be congruent to $3$ or $5 \pmod 8$. By the Kendall--Babington Smith identity~\cite{Kendall1940}, every near-regular tournament on $2k$ vertices has $c_3(T) = 2\binom{k+1}{3}$, which is unconditionally even for all $k \ge 1$. Consequently, $\Dnr(2k)$ omits every integer in $8\mathbb{Z} \pm 3$. Pairing this with a universal single-flip witness on the transitive tournament $U_{2k}$ proves $\Dnr(2k) \subsetneq \Dspec(2k)$ for every $k \ge 2$.
+
+Finally, to complement this obstruction with an explicit positive realization at the bottom of the spectrum, our third main result (Theorem~\ref{thm:skewdouble}) constructs a universal block skew-doubling map $A \mapsto \mathcal{D}(A)$ sending every $k$-vertex tournament $A$ to a $2k$-vertex near-regular unimodular tournament whose inverse is itself a tournament Seidel matrix over $\mathbb{Z}$.
+
+\section{Definitions and Notation}
+
+Throughout, $n = 2k$ with $k \ge 1$ (and by convention $\Pf(\emptyset) = 1$ for $k = 0$). A matrix $S \in \mathbb{Z}^{n \times n}$ is a \emph{tournament Seidel matrix} if $S_{ii} = 0$, $S_{ij} = -S_{ji}$, and $S_{ij} \in \{1, -1\}$ for all $i \neq j$.
+
+\begin{definition}[Inversions, $3$-Cycles, and Pfaffian]
+For a tournament Seidel matrix $S$ of order $n$:
+\begin{itemize}
+  \item The \emph{inversion count} is $\inv(S) := |\{(i, j) : 0 \le i < j < n,\; S_{ij} = -1\}|$.
+  \item The \emph{directed $3$-cycle count} is
+  \[
+    c_3(S) := \bigl|\bigl\{(i, j, \ell) : 0 \le i < j < \ell < n,\; (S_{ij}, S_{j\ell}, S_{i\ell}) \in \{(1,1,-1),\, (-1,-1,1)\}\bigr\}\bigr|.
+  \]
+  \item The \emph{out-degree} of vertex $i$ is $d^+(i) := |\{j : S_{ij} = 1\}|$. For $n = 2k$, $S$ is \emph{near-regular} if $d^+(i) \in \{k-1, k\}$ for every $i \in \{0, \dots, 2k-1\}$.
+  \item The \emph{Pfaffian} $\Pf(S)$ for $n = 2k$ is defined recursively by row-$0$ Laplace expansion: $\Pf(\emptyset) = 1$, and for $k \ge 1$,
+  \[
+    \Pf(S) := \sum_{j=0}^{2k-2} (-1)^j\, S_{0, j+1}\, \Pf\bigl(S - \{0, j+1\}\bigr),
+  \]
+  where $S - \{u, v\}$ denotes the $(2k-2) \times (2k-2)$ principal submatrix obtained by deleting rows and columns $u$ and $v$ in increasing index order.
+\end{itemize}
+\end{definition}
+
+Let $U_n$ denote the transitive tournament Seidel matrix with $(U_n)_{ij} = 1$ for $i < j$ and $-1$ for $i > j$. For $u < v$, let $S \oplus (u, v)$ denote the tournament Seidel matrix obtained from $S$ by negating $S_{uv}$ and $S_{vu}$.
+
+\section{Universal Signed Mod-8 Pfaffian Congruence}
+
+The proof of Theorem~\ref{thm:mod8} rests on three exact identities: the transitive base case, the single-arc-flip Pfaffian recursion, and the mod-$2$ parity law for $\Delta c_3$ under an arc flip.
+
+\begin{lemma}[Transitive Base Case]\label{lem:trans}
+For every $k \ge 0$, $\Pf(U_{2k}) = 1$.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on $k$. For $k = 0$, $\Pf(U_0) = 1$ by definition. For $k + 1$, every principal submatrix $U_{2k+2} - \{0, j+1\}$ is order-isomorphic to $U_{2k}$, and $(U_{2k+2})_{0, j+1} = 1$ for every $0 \le j \le 2k$. Hence $\Pf(U_{2k+2}) = \sum_{j=0}^{2k} (-1)^j \cdot 1 \cdot 1 = 1$.
+\end{proof}
+
+\begin{lemma}[Single-Arc-Flip Pfaffian Identity]\label{lem:flip}
+For every $k \ge 1$, every skew-symmetric matrix $S \in \mathbb{Z}^{2k \times 2k}$, and every pair $0 \le u < v < 2k$,
+\begin{equation}\label{eq:pf-flip}
+  \Pf\bigl(S \oplus (u, v)\bigr) = \Pf(S) - 2(-1)^{v - u - 1} S_{uv}\, \Pf\bigl(S - \{u, v\}\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We induct on $k \ge 1$. For $k = 1$, $(u, v) = (0, 1)$, $\Pf(S) = S_{01}$, and $\Pf(S \oplus (0,1)) = -S_{01} = S_{01} - 2(-1)^0 S_{01} \cdot 1$. For $k + 1$:
+\begin{itemize}
+  \item If $u = 0$, then in the row-$0$ expansion of $\Pf(S \oplus (0, v)) - \Pf(S)$, every term $j \neq v - 1$ has $(S \oplus (0,v))_{0, j+1} = S_{0, j+1}$ and identical principal submatrix $(S \oplus (0,v)) - \{0, j+1\} = S - \{0, j+1\}$, while the $j = v - 1$ term negates $S_{0v}$, contributing $-2(-1)^{v-1} S_{0v} \Pf(S - \{0, v\})$.
+  \item If $u > 0$, then row $0$ is unchanged. For $j \in \{u - 1, v - 1\}$, deleting $\{0, j+1\}$ deletes one endpoint of $(u, v)$, so the submatrices of $S \oplus (u, v)$ and $S$ coincide. For $j \notin \{u - 1, v - 1\}$, let $u', v'$ be the shifted indices of $u, v$ in $S - \{0, j+1\}$. By the induction hypothesis, each such term contributes
+  \[
+    -2(-1)^{j + (v' - u' - 1)} S_{0, j+1} S_{uv}\, \Pf\bigl((S - \{0, j+1\}) - \{u', v'\}\bigr).
+  \]
+  Re-indexing $j \notin \{u - 1, v - 1\}$ bijectively by $r \in \{0, \dots, 2k - 2\}$ gives $j + (v' - u' - 1) \equiv (v - u - 1) + r \pmod 2$ across all three intervals ($j < u-1$, $u-1 < j < v-1$, and $j > v-1$), and $(S - \{0, j+1\}) - \{u', v'\} = (S - \{u, v\}) - \{0, r+1\}$. Factoring out $-2(-1)^{v-u-1} S_{uv}$ recovers the row-$0$ Laplace expansion of $\Pf(S - \{u, v\})$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Mod-2 Parity Cancellation for Arc Flips]\label{lem:parity}
+Let $S$ be a tournament Seidel matrix of order $n \ge 2$, and let $0 \le u < v < n$. Define $S' = S \oplus (u, v)$ and let $\mathbf{1}_{S_{uv} = -1} \in \{0, 1\}$ indicate whether $(u, v)$ is an inversion of $S$. Then:
+\begin{equation}\label{eq:c3-parity}
+  c_3(S') - c_3(S) \equiv \inv(S) - \inv\bigl(S - \{u, v\}\bigr) + (v - u - 1) + \mathbf{1}_{S_{uv} = -1} \pmod 2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every vertex $w \notin \{u, v\}$ forms a unique triple $\{u, v, w\}$ containing the flipped arc $(u, v)$. Flipping $(u, v)$ changes whether $\{u, v, w\}$ is a directed $3$-cycle if and only if $S_{uw} S_{vw} = -1$ (i.e., the two arcs incident to $w$ disagree in orientation relative to $(u, v)$), which happens iff the number of inversions among the two pairs $\{u, w\}$ and $\{v, w\}$ has a specific parity relative to $w$'s position among $\{0, \dots, n-1\} \setminus \{u, v\}$. Summing the mod-$2$ indicator over all $w \notin \{u, v\}$ splits cleanly into three intervals ($w < u$, $u < w < v$, and $w > v$):
+\begin{itemize}
+  \item For $w < u$ or $w > v$, the pair $(S_{uw}, S_{vw})$ contributes $1 \pmod 2$ to $\Delta c_3$ iff exactly one of $\{w, u\}, \{w, v\}$ is an inversion.
+  \item For $u < w < v$, the pair $(S_{uw}, S_{wv})$ contributes $1 \pmod 2$ to $\Delta c_3$ iff an \emph{even} number (0 or 2) of $\{u, w\}, \{w, v\}$ are inversions, which differs from the inversion count parity by $1$ for each of the $v - u - 1$ intermediate vertices $w$.
+\end{itemize}
+Adding the boundary arc $(u, v)$ itself (which contributes $\mathbf{1}_{S_{uv} = -1}$ to $\inv(S) - \inv(S - \{u, v\})$) yields~\eqref{eq:c3-parity}.
+\end{proof}
+
+\begin{theorem}[Universal Signed Mod-8 Pfaffian and Mod-16 Determinant Congruence]\label{thm:mod8}
+For every $k \ge 1$ and every tournament Seidel matrix $S$ of order $2k$,
+\begin{align}
+  \Pf(S) &\equiv (-1)^{\inv(S)}\bigl(1 + 4\, c_3(S)\bigr) \pmod{8}, \label{eq:pf-mod8}\\
+  \Pf(S)^2 &\equiv 1 + 8\, c_3(S) \pmod{16}. \label{eq:det-mod16}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+We prove~\eqref{eq:pf-mod8} by induction on $k$, and for fixed $k$ by strong induction on $\inv(S)$. If $\inv(S) = 0$, then $S = U_{2k}$, $c_3(U_{2k}) = 0$, and $\Pf(U_{2k}) = 1$ by Lemma~\ref{lem:trans}. If $\inv(S) > 0$, choose an inverted arc $u < v$ with $S_{uv} = -1$, and set $S_0 := S \oplus (u, v)$ so that $(S_0)_{uv} = +1$, $\inv(S_0) = \inv(S) - 1$, and $S = S_0 \oplus (u, v)$. By the inner induction hypothesis on $S_0$ and the outer induction hypothesis on $S_0 - \{u, v\} = S - \{u, v\}$ (which is odd, so $\Pf(S_0 - \{u, v\}) \equiv (-1)^{\inv(S_0 - \{u, v\})} \pmod 4$), Lemma~\ref{lem:flip} gives
+\begin{align*}
+  \Pf(S) &= \Pf(S_0) - 2(-1)^{v - u - 1}(+1)\,\Pf\bigl(S_0 - \{u, v\}\bigr) \\
+         &\equiv (-1)^{\inv(S_0)}\bigl(1 + 4\, c_3(S_0)\bigr) - 2(-1)^{v - u - 1 + \inv(S_0 - \{u, v\})} \pmod{8}.
+\end{align*}
+Factoring out $(-1)^{\inv(S)} = -(-1)^{\inv(S_0)}$, the right-hand side is
+\[
+  (-1)^{\inv(S)}\Bigl(-1 - 4\, c_3(S_0) + 2(-1)^{\inv(S_0) - \inv(S_0 - \{u, v\}) + (v - u - 1)}\Bigr) \pmod 8.
+\]
+By Lemma~\ref{lem:parity} applied to $S_0$ (where $\mathbf{1}_{(S_0)_{uv} = -1} = 0$), the exponent of $-1$ in the last term has the same parity as $c_3(S) - c_3(S_0)$. Since $-1 + 2(-1)^e \equiv 1 + 4e \pmod 8$ for every $e \in \mathbb{Z}$, we obtain
+\[
+  -1 - 4\, c_3(S_0) + 2(-1)^{c_3(S) - c_3(S_0)} \equiv 1 + 4\bigl(c_3(S) - c_3(S_0)\bigr) - 4\, c_3(S_0) \equiv 1 + 4\, c_3(S) \pmod{8},
+\]
+completing the induction for~\eqref{eq:pf-mod8}. Writing $\Pf(S) = \pm(1 + 4\, c_3(S)) + 8q$ and squaring immediately yields $\Pf(S)^2 = 1 + 8\, c_3(S) + 16(c_3(S)^2 \pm q + 4 q^2 \pm 4 q c_3(S)) \equiv 1 + 8\, c_3(S) \pmod{16}$, which is~\eqref{eq:det-mod16}.
+\end{proof}
+
+\section{Half-Spectrum Obstruction and Near-Regular Strict Containment}
+
+\begin{theorem}[Score-Sequence Obstruction and Strict Containment]\label{thm:obstruction}
+Let $k \ge 1$.
+\begin{enumerate}
+  \item If a tournament $T$ on $2k$ vertices has even $c_3(T)$, then $\Pf(S(T)) \equiv \pm 1 \pmod 8$ and $\det(S(T)) \equiv 1 \pmod{16}$. In particular, $|\Pf(S(T))| \notin 8\mathbb{Z} \pm 3$.
+  \item Every near-regular tournament $T$ on $2k$ vertices satisfies $6\, c_3(T) = 2(k-1)k(k+1)$, so $c_3(T) = 2\binom{k+1}{3}$ is always even. Consequently,
+  \[
+    \Dnr(2k) \cap (8\mathbb{Z} \pm 3) = \emptyset.
+  \]
+  \item For every $k \ge 2$, flipping the single arc $(0, 2)$ in the transitive tournament $U_{2k}$ yields $\Pf(U_{2k} \oplus (0, 2)) = 3$ (hence $\det = 9 \equiv 9 \pmod{16}$). Therefore, $\Dnr(2k) \subsetneq \Dspec(2k)$ for every $k \ge 2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) is an immediate specialization of Theorem~\ref{thm:mod8} when $c_3(T) \equiv 0 \pmod 2$.
+
+For Part~(2), the Kendall--Babington Smith identity~\cite{Kendall1940} gives
+\[
+  6\, c_3(T) + 3 \sum_{v=0}^{2k-1} d^+(v)\bigl(d^+(v) - 1\bigr) = 2k(2k - 1)(2k - 2).
+\]
+When $T$ is near-regular, every vertex has $d^+(v) \in \{k - 1, k\}$, so every vertex satisfies the exact quadratic relation $d^+(v)(d^+(v) - 1) + 2(k-1)^2 = (k-1)(k-2) + 2(k-1)d^+(v)$. Summing over all $2k$ vertices and substituting $2\sum_v d^+(v) = 2k(2k - 1)$ yields $\sum_v d^+(v)(d^+(v) - 1) = 2k(k - 1)^2$. Substituting into Kendall--Babington Smith gives
+\[
+  6\, c_3(T) = 2k(2k-1)(2k-2) - 6k(k-1)^2 = 2(k-1)k(k+1).
+\]
+Since $(k-1)k(k+1)$ is always divisible by $6$, $2(k-1)k(k+1)$ is divisible by $12$, forcing $c_3(T) \equiv 0 \pmod 2$. Applying Part~(1) yields $\Dnr(2k) \cap (8\mathbb{Z} \pm 3) = \emptyset$.
+
+For Part~(3), let $k \ge 2$. Applying Lemma~\ref{lem:flip} to $U_{2k}$ with $(u, v) = (0, 2)$ and using $U_{2k} - \{0, 2\} = U_{2k-2}$, $(U_{2k})_{02} = 1$, and Lemma~\ref{lem:trans} gives
+\[
+  \Pf\bigl(U_{2k} \oplus (0, 2)\bigr) = \Pf(U_{2k}) - 2(-1)^{2 - 0 - 1} \cdot 1 \cdot \Pf(U_{2k-2}) = 1 - 2(-1)(1) = 3.
+\]
+Hence $3 \in \Dspec(2k) \setminus \Dnr(2k)$ for all $k \ge 2$.
+\end{proof}
+
+\section{Universal Skew-Doubling Near-Regular Unimodular Family}
+
+While Theorem~\ref{thm:obstruction} rules out half of all odd residues from $\Dnr(2k)$, we show that the minimal unimodular value $1$ is always realized with exponential multiplicity inside the near-regular class.
+
+\begin{theorem}[Universal Skew-Doubling Family $\mathcal{D}(A)$]\label{thm:skewdouble}
+For every $k \ge 1$ and every $k$-vertex tournament Seidel matrix $A \in \{0, \pm 1\}^{k \times k}$, define the $2k \times 2k$ block matrices
+\[
+  S(\mathcal{D}(A)) := \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}, \qquad
+  M(A) := \begin{pmatrix} A & A - I_k \\ A + I_k & A \end{pmatrix}.
+\]
+Then:
+\begin{enumerate}
+  \item Both $S(\mathcal{D}(A))$ and $M(A)$ are valid skew-symmetric tournament Seidel matrices of order $2k$.
+  \item Every vertex $i \in \{0, \dots, k-1\}$ has out-degree $d^+(i) = k$ and every vertex $k + i \in \{k, \dots, 2k-1\}$ has out-degree $d^+(k+i) = k - 1$ in $\mathcal{D}(A)$; hence $\mathcal{D}(A)$ is always near-regular.
+  \item Over $\mathbb{Z}$, $S(\mathcal{D}(A))\, M(A) = I_{2k}$. In particular, $|\Pf(S(\mathcal{D}(A)))| = 1$, giving $2^{\binom{k}{2}}$ distinct labeled unimodular near-regular tournaments and establishing $1 \in \Dnr(2k)$ for all $k \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $A^\top = -A$, $A_{ii} = 0$, and $A_{ij} \in \{\pm 1\}$ for $i \neq j$, the off-diagonal blocks satisfy $(I_k - A)^\top = I_k + A = -(-I_k - A)$, with diagonal entries $+1$ (upper-right) and $-1$ (lower-left) and off-diagonal entries $-A_{ij} \in \{\pm 1\}$. Thus $S(\mathcal{D}(A))$ is a valid tournament Seidel matrix, and the same check holds for $M(A)$ (whose upper-right block is $A - I_k = -(I_k - A)$).
+
+For out-degrees, in row $i < k$, the left block $A$ contributes $d^+_A(i)$ entries equal to $+1$, while the right block $I_k - A$ has $+1$ at column $i$ and $-A_{ij} = +1$ precisely where $A_{ij} = -1$ (i.e., $k - 1 - d^+_A(i)$ columns). Thus $d^+_{\mathcal{D}(A)}(i) = d^+_A(i) + 1 + (k - 1 - d^+_A(i)) = k$. Symmetrically, in row $k + i$, the left block $-I_k - A$ has $-1$ at column $i$ and $+1$ on the $k - 1 - d^+_A(i)$ columns where $A_{ij} = -1$, while the right block $A$ contributes $d^+_A(i)$ ones, giving $d^+_{\mathcal{D}(A)}(k + i) = k - 1$.
+
+Finally, direct block multiplication uses only linearity and $A \cdot I_k = I_k \cdot A$:
+\[
+  S(\mathcal{D}(A))\, M(A) =
+  \begin{pmatrix}
+    A^2 + (I_k - A)(A + I_k) & A(A - I_k) + (I_k - A)A \\
+    (-I_k - A)A + A(A + I_k) & (-I_k - A)(A - I_k) + A^2
+  \end{pmatrix}
+  = \begin{pmatrix} I_k & 0 \\ 0 & I_k \end{pmatrix} = I_{2k}.
+\]
+Because $A \mapsto S(\mathcal{D}(A))$ is injective on the upper-left $k \times k$ block, all $2^{\binom{k}{2}}$ labeled $k$-vertex tournaments produce distinct labeled unimodular near-regular tournaments of order $2k$.
+\end{proof}
+
+\section{Formal Verification and Computational Cross-Audit}
+
+\subsection{Pure-\code{Init} Lean 4.37.1 Formalization}
+
+All three main theorems and their supporting lemmas are formally proved in pure-\code{Init} Lean~4.37.1 (\code{TIER\_A\_INIT\_STD}, zero Mathlib, zero \code{sorry}, zero \code{native\_decide}) across four library modules (\code{Core.lean}, \code{Mod8.lean}, \code{Obstruction.lean}, \code{SkewDouble.lean}) and audited in \code{Verify.lean}. Table~\ref{tab:lean} maps each paper result to its exported Lean theorem. Running \code{lake env lean Verify.lean} confirms that all $14$ exported theorems depend exclusively on the standard Lean axioms \code{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[H]
+\centering
+\caption{Formalization map in pure-\code{Init} Lean~4.37.1 (all $14$ theorems strictly within standard axioms).}
+\label{tab:lean}
+{\small\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean Module & Exported Theorem(s) \\
+\midrule
+Lemma~\ref{lem:trans} & \code{Mod8.lean} & \code{pf\ul trans} \\
+Lemma~\ref{lem:flip} & \code{Mod8.lean} & \code{pf\ul flip} \\
+Theorem~\ref{thm:mod8} & \code{Mod8.lean} & \code{pf\ul mod8}, \code{pf\ul sq\ul mod16} \\
+Theorem~\ref{thm:obstruction}(1--2) & \code{Obstruction.lean} & \code{kendall\ul babington\ul smith}, \code{near\ul regular\ul c3\ul even}, \\
+ & & \code{c3\ul even\ul pf\ul mod8}, \code{near\ul regular\ul pf\ul mod8} \\
+Theorem~\ref{thm:obstruction}(3) & \code{Obstruction.lean} & \code{flip02\ul trans\ul pf\ul eq\ul three} \\
+Theorem~\ref{thm:skewdouble} & \code{SkewDouble.lean} & \code{skewDouble\ul isTournament}, \code{skewDoubleInv\ul isTournament}, \\
+ & & \code{skewDouble\ul mul\ul inv}, \code{skewDouble\ul outDeg}, \\
+ & & \code{skewDouble\ul nearRegular} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Zero-\code{unsafe} Integer-Only Rust Verifier and Tamper Suite}
+
+As an independent computational cross-check, \code{scripts/verify\ul tournament\ul pfaffian\ul mod8.rs} compiles cleanly under \code{rustc -O --edition 2024 -F unsafe-code -D warnings} using purely exact integer arithmetic (Bareiss division-free determinant and exact recursive Pfaffian, zero floating-point types). Table~\ref{tab:rust} summarizes the exhaustive and randomized audit together with all $6/6$ fault-injection tamper tests.
+
+\begin{table}[H]
+\centering
+\caption{Exact integer Rust cross-verification and fault-injection tamper audit.}
+\label{tab:rust}
+{\small\begin{tabular}{@{}lll@{}}
+\toprule
+Audit Check & Scope & Verified Outcome \\
+\midrule
+Thm~\ref{thm:mod8} exh. & $n = 2, 4, 6$ ($32{,}834$) & $0$ fails; $\Dnr(6) = \{1,7\} \subsetneq \{1,3,5,7,9\}$ \\
+Thm~\ref{thm:mod8} rand. & $n = 8$ ($5\text{k}$); $10,12,14$ ($3\text{k}$) & $0$ mod-$8$ / det mod-$16$ fails \\
+Thm~\ref{thm:obstruction}(3) witness & $U_{2k} \oplus (0, 2)$, $2 \le k \le 10$ & $\det = 9$ ($|\Pf| = 3$) for every $k$ \\
+Thm~\ref{thm:skewdouble} $\mathcal{D}(A)$ & $k{=}1..5$ ($1{,}099$) + $6..8$ ($600$) & $100\%$ near-reg., $S M = I_{2k}$, $\det = 1$ \\
+Tamper 1--3 & Drop $4c_3$ / sign / $\det \equiv 1$ & Caught $12{,}288$ / $16{,}384$ / $12{,}288$ ($n=6$) \\
+Tamper 4--6 & Corrupt $M$; flip; mod-$16$ Thm~1 & $S M \neq I$; $|\Pf|=3$; $17{,}280$ ($n=6$) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Klanderman2025}
+S.~Klanderman, M.~Montee, A.~Piotrowski, A.~Rice, and B.~Shader,
+\emph{Determinants of Seidel tournament matrices},
+Linear Algebra and its Applications \textbf{707} (2025), 126--151.
+\href{https://arxiv.org/abs/2406.09697}{arXiv:2406.09697}.
+
+\bibitem{Greaves2025}
+G.~Greaves,
+\emph{Characteristic polynomials of $\{\pm 1\}$-matrices modulo a power of $2$},
+Preprint (2025).
+\href{https://arxiv.org/abs/2511.08333}{arXiv:2511.08333}.
+
+\bibitem{Kendall1940}
+M.~G. Kendall and B.~Babington Smith,
+\emph{On the method of paired comparisons},
+Biometrika \textbf{31} (1940), no.~3/4, 324--345.
+
+\end{thebibliography}
+
+\end{document}
