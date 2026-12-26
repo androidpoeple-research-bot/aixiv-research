@@ -1,0 +1,29 @@
+{
+  "title": "Complete Arithmetic Classification of Weight-5 Orthogonal Binary Circulants via K_5 Edge-Pairing Obstructions",
+  "zh_title": "基于 K_5 边配对障碍的权 5 正交二元循环矩阵完整算术分类",
+  "authors": [
+    {
+      "name": "MingKai Su",
+      "zh_name": "苏铭楷",
+      "affiliation": "Independent Researcher (Qedium)",
+      "orcid": "0009-0006-7494-9943",
+      "email": "su@qedium.org"
+    }
+  ],
+  "date": "2026-12-27",
+  "category": "math.CO",
+  "license": "CC BY 4.0",
+  "abstract": "We establish three unconditional arithmetic classification theorems for sparse orthogonal binary circulant matrices (f(x)f(x^-1) = 1 in F_2[x]/(x^n - 1)) across all orders n >= 1. First, for every odd n >= 1, every orthogonal binary circulant satisfies wt(f) == 1 (mod 4), eliminating weight-3 orthogonal circulants for all odd orders. Second, for odd n >= 1, a weight-5 orthogonal binary circulant exists if and only if (3 | n and n >= 9) or (11 | n); necessity is proved via an exact K_5 edge-pairing reduction collapsing all 945 perfect matchings of E(K_5) to 15 S_5-orbits and 96 sign-reduced linear congruence systems, every one admitting an integer certificate c^T M = k(e_u - e_v) with k in {1, 2, 3, 11} (73 with k=1, 20 with k=2, 2 with k=3, and 1 unique Paley (11,5,2) midpoint-cycle system with k=11). Third, for even n >= 2, a weight-5 orthogonal binary circulant exists if and only if n >= 6, yielding the unified criterion (2 | n and n >= 6) or (3 | n and n >= 9) or (11 | n). All theorems are machine-verified in pure-Init Lean 4.37.1 (zero Mathlib, zero sorry, zero native_decide) and cross-checked by a zero-unsafe, zero-float Rust verifier with 6/6 negative tamper tests.",
+  "keywords": [
+    "orthogonal binary circulant",
+    "finite fields",
+    "difference sets",
+    "Paley difference set",
+    "K_5 edge pairing",
+    "Lean 4 formalization"
+  ],
+  "pdf_path": "paper/main.pdf",
+  "zh_pdf_path": "paper/main_zh.pdf",
+  "lean_path": "lean",
+  "scripts_path": "scripts"
+}
