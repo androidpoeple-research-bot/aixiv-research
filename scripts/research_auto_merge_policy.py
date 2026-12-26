@@ -33,6 +33,8 @@ BLOCKING_LABELS = frozenset({
 PROTECTED_PREFIXES = (
     ".github/",
     "scripts/",
+    "LICENSE.md",
+    "docs/license/",
 )
 
 GOVERNANCE_OVERRIDE_LABEL = "governance:approved"
