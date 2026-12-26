@@ -99,7 +99,7 @@ class ComputeOffloadPolicyTests(unittest.TestCase):
                 )
 
     def test_zero_float_rust_audit(self) -> None:
-        clean = "#![forbid(unsafe_code)]\n// note: no f64 used\nfn main() { let x: u128 = 1; println!(\"{x}\"); }\n"
+        clean = "#![forbid(unsafe_code)]\n// note: no f64 used\nfn main() { let x: u128 = 1; println!(\"zero f32/f64: {x}\"); }\n"
         self.assertEqual(policy.audit_rust_source_zero_float(clean), [])
 
         missing_forbid = "fn main() {}\n"

@@ -165,7 +165,8 @@ def audit_rust_source_zero_float(source_text: str) -> list[str]:
         stripped = line.lstrip()
         if stripped.startswith("//") or stripped.startswith("/*") or stripped.startswith("*"):
             continue
-        code_part = line.split("//", 1)[0]
+        code_part = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)
+        code_part = code_part.split("//", 1)[0]
         if FORBIDDEN_FLOAT_RE.search(code_part):
             errors.append(f"Line {lineno}: forbidden floating-point type (f32/f64) detected")
     return errors
