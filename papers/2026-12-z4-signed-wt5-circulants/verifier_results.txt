@@ -1,0 +1,6 @@
+CHECK1_THM1_EXHAUSTIVE_ODD: ns=[1, 3, 5, 7, 9, 11, 13] orth_counts=[2, 6, 10, 14, 18, 22, 858] mod8_violations=0 forbidden_w357=0
+CHECK2_EXHAUSTIVE_WT5_1_40: hits=[6, 8, 12, 16, 18, 24, 30, 32, 36, 40] count=10 mismatches=0 antipodal_violations=0
+CHECK3_ANTIPODAL_EVEN_120: hits_count=30 mismatches=0
+CHECK4_WITNESS_FAMILIES_500: mod6=83 mod8=62 union=125
+CHECK5_TAMPER_TESTS: caught=6/6
+ALL_CHECKS_PASSED

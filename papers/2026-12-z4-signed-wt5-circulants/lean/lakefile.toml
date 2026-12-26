@@ -1,0 +1,6 @@
+name = "z4_signed_wt5_circulants"
+version = "0.1.0"
+defaultTargets = ["Z4SignedWt5Circulants"]
+
+[[lean_lib]]
+name = "Z4SignedWt5Circulants"

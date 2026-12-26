@@ -1,0 +1,304 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}[ItalicFont={Noto Serif CJK SC}, AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=3em
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{摘要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\proofname}{证明}%
+}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{\texorpdfstring{$\mathbb{Z}/4\mathbb{Z}$}{Z/4Z} 上 5 权有符号正交循环矩阵的完整算术分类}
+\author{苏铭楷 (MingKai Su)\\
+\small 独立研究者 (Qedium) \quad ORCID: \href{https://orcid.org/0009-0006-7494-9943}{0009-0006-7494-9943}\\
+\small \href{mailto:su@qedium.org}{su@qedium.org}}
+\date{2026 年 12 月 27 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文完整分类了环 $\ZZ/4\ZZ$ 上存在 $5$ 权有符号正交循环矩阵的所有正整数阶 $n \ge 1$，即满足 $|S|=5$、$\varepsilon_s \in \{\pm 1\}$ 且在 $(\ZZ/4\ZZ)[x]/(x^n-1)$ 中满足 $f(x)f(x^{-1}) \equiv 1 \pmod 4$ 的多项式 $f(x)=\sum_{s\in S}\varepsilon_s x^s$。本文证明了三项主要结果：
+\begin{enumerate}
+  \item \textbf{奇数阶模 $8$ 权重律：} 对任意奇数 $n \ge 1$，$\ZZ/4\ZZ$ 上任意有符号正交循环矩阵的汉明权重必满足 $w \equiv 1 \pmod 8$；因此任何奇数阶都不存在 $3$ 权、$5$ 权或 $7$ 权有符号正交循环矩阵。
+  \item \textbf{偶数阶对径配对强迫定理：} 对任意偶数 $n = 2m \ge 2$ 及权重 $w \equiv 5 \pmod 8$，半周期自相关必满足 $c_m \equiv 4 \pmod 8$。当 $w=5$ 时，这迫使 $c_m = \pm 4$，从而支撑集 $S$ 必分解为两对不相交且符号乘积相等的对径点对加上第五个元素。
+  \item \textbf{$5$ 权完整算术分类：} $\ZZ/4\ZZ$ 上存在 $5$ 权有符号正交循环矩阵当且仅当 $6 \mid n$ 或 $8 \mid n$。
+\end{enumerate}
+必要性通过四剩余类鸽巢论证归结为 $6 \mid n$ 与 $8 \mid n$ 两族；充分性由精确的 $m$ 倍伸缩提升引理作用于 $6$ 阶与 $8$ 阶显式基见证给出。这揭示了从 $\FF_2$ 到 $\ZZ/4\ZZ$ 的锐利提升障碍：所有奇数阶二元解（如 $n \in \{9,11,15,\dots\}$）以及所有满足 $n \equiv 2,4,10,14,20,22 \pmod{24}$ 的偶数阶均无法提升为 $\ZZ/4\ZZ$ 上的有符号正交循环矩阵。本文全部定理均已在纯 \code{Init} 的 Lean~4.37.1 中端到端机器验证（零 \code{sorry}、零 \code{native\_\allowbreak decide}、零 Mathlib 依赖），并由零 \code{unsafe}、零浮点的 Rust 验证器及 $6/6$ 负向篡改测试交叉核验。
+\end{abstract}
+
+\section{引言}
+
+有限域与有限环上的正交循环矩阵在代数编码理论、组合设计理论与序列设计中具有核心地位。在有限域 $\FF_q$ 上，MacWilliams~\cite{MacWilliams1971} 确定了 $n \times n$ 正交循环矩阵群的精确阶数；随后 Baldi、Bambozzi 与 Chiaraluce~\cite{Baldi2011} 以及 Gligoroski、Gj\o{}steen 与 Kralevska~\cite{Gligoroski2018} 研究了面向准循环 LDGM/LDPC 码与密码扩散层的低权正交及准正交循环矩阵。在整数环 $\ZZ$ 上，满足 $CC^\top = k I_n$ 的有符号三元循环矩阵即循环称重矩阵 $\mathrm{CW}(n,k)$，其中 Eades 与 Hain~\cite{Eades1976} 证明了权重 $k$ 必为完全平方数（并完整分类了 $k=4$），Harada 与 Munemasa~\cite{Harada2011} 则利用 $\FF_p$ 和 $\ZZ/4\ZZ$ 上的自正交码分类了小阶数及 $5$ 权称重矩阵。
+
+在二元域 $\FF_2$（模 $2$ 正交）与整数环 $\ZZ$（对所有 $d \neq 0$ 严格满足 $c_d=0$，从而循环情形下权重必为平方数）之间，取非零元于单位群 $\{\pm 1\} = (\ZZ/4\ZZ)^\times$ 的环 $\ZZ/4\ZZ$ 给出了第一层非平凡的 Hensel 提升障碍。$\ZZ/4\ZZ$ 上任意有符号正交循环矩阵 $C$ 模 $2$ 约化后均得到同权重的 $\FF_2$ 二元正交循环矩阵；反之，一个 $\FF_2$ 二元正交循环矩阵未必能够提升到 $\ZZ/4\ZZ$。
+
+本文完整解决 $\ZZ/4\ZZ$ 上的 $5$ 权分类问题，并精确刻画 $\FF_2 \to \ZZ/4\ZZ$ 的提升鸿沟。
+
+\begin{definition}[$\ZZ/4\ZZ$ 上的有符号正交循环矩阵]
+设 $n \ge 1$。阶为 $n$ 的\emph{有符号支撑}指有限列表 $L = [(s_1,\varepsilon_1),\dots,(s_w,\varepsilon_w)]$，其中位置 $s_i \in \{0,\dots,n-1\}$ 两两互异，符号 $\varepsilon_i \in \{+1,-1\} \subset \ZZ$。其在移位 $d \in \{0,\dots,n-1\}$ 处的\emph{周期自相关}定义为
+\[
+  c_d(L) \;=\; \sum_{\substack{1 \le i,j \le w \\ (s_i - s_j) \bmod n = d}} \varepsilon_i \varepsilon_j \;\in\; \ZZ.
+\]
+若首行由 $r_{s_i}=\varepsilon_i$（其余位置为 $0$）确定的 $n \times n$ 循环矩阵 $C$ 满足 $CC^\top \equiv I_n \pmod 4$，则称 $L$ 定义了 $\ZZ/4\ZZ$ 上权重为 $w=|L|$ 的\emph{有符号正交循环矩阵}。
+\end{definition}
+
+由于矩阵 $C$ 的第 $i$ 行与第 $j$ 行内积仅依赖于循环差 $d = (j-i)\bmod n$ 且恰好等于 $c_d(L)$，矩阵正交条件 $CC^\top \equiv I_n \pmod 4$ 等价于自相关同余方程组
+\begin{equation}\label{eq:orth-system-zh}
+  c_0(L) \equiv 1 \pmod 4, \qquad c_d(L) \equiv 0 \pmod 4 \quad (1 \le d \le n - 1).
+\end{equation}
+注意到 $c_0(L) = \sum_{i=1}^w \varepsilon_i^2 = w$，故 $w \equiv 1 \pmod 4$ 对所有 $n \ge 1$ 立即必要。写成多项式 $f(x)=\sum_{i=1}^w \varepsilon_i x^{s_i} \in (\ZZ/4\ZZ)[x]/(x^n-1)$ 时，式~\eqref{eq:orth-system-zh} 恰为 $f(x)f(x^{-1}) \equiv 1 \pmod 4$。
+
+\section{主要定理与证明}
+
+\subsection{奇数阶模 8 权重律}
+
+\begin{theorem}[奇数阶模 $8$ 权重律]\label{thm:odd-mod8-zh}
+设 $n \ge 1$ 为奇数，$L$ 为 $\ZZ/4\ZZ$ 上任意权重为 $w=|L|$ 的有符号正交循环矩阵，则
+\[
+  w \equiv 1 \pmod 8.
+\]
+特别地，对任意奇数 $n \ge 1$，均不存在权重为 $3$、$5$ 或 $7$ 的 $\ZZ/4\ZZ$ 有符号正交循环矩阵。
+\end{theorem}
+
+\begin{proof}
+令 $S_{\mathrm{all}} = \sum_{i=1}^w \varepsilon_i \in \ZZ$ 为有符号行和。将全部 $w^2$ 个有序对 $(i,j)$ 按循环差 $d=(s_i-s_j)\bmod n \in \{0,\dots,n-1\}$ 分组，得到精确整数恒等式
+\begin{equation}\label{eq:sum-sq-zh}
+  S_{\mathrm{all}}^2 \;=\; \sum_{d=0}^{n-1} c_d(L) \;=\; c_0(L) + \sum_{d=1}^{n-1} c_d(L).
+\end{equation}
+因对任意 $1 \le d \le n-1$ 均有 $c_{n-d}(L)=c_d(L)$ 且 $n$ 为奇数，所有非零移位恰配成 $(n-1)/2$ 个互不相交的配对 $\{d, n-d\}$（其中 $d \neq n-d$），故
+\[
+  S_{\mathrm{all}}^2 \;=\; w + 2\sum_{d=1}^{(n-1)/2} c_d(L).
+\]
+由式~\eqref{eq:orth-system-zh}，对每个 $1 \le d \le (n-1)/2$ 均有 $4 \mid c_d(L)$，从而 $8 \mid 2 c_d(L)$，于是 $S_{\mathrm{all}}^2 \equiv w \pmod 8$。另一方面，$c_0(L)=w \equiv 1 \pmod 4$ 表明 $w$ 为奇数；因每个 $\varepsilon_i \equiv 1 \pmod 2$，故 $S_{\mathrm{all}} \equiv w \equiv 1 \pmod 2$ 为奇数，其平方必满足 $S_{\mathrm{all}}^2 \equiv 1 \pmod 8$。因此 $w \equiv S_{\mathrm{all}}^2 \equiv 1 \pmod 8$。
+\end{proof}
+
+\begin{remark}
+定理~\ref{thm:odd-mod8-zh} 立即排除了 $5$ 权（乃至全部 $w \equiv 5 \pmod 8$，以及模 $4$ 即已排除的 $w \equiv 3,7 \pmod 8$）在一切奇数阶的存在性。$\ZZ/4\ZZ$ 上最小的非平凡奇数阶权重为 $w=9$（例如在 $n=13$ 处，我们的穷举 Rust 验证找到 $858$ 个权重为 $1$ 和 $9$ 的有符号正交循环矩阵）。
+\end{remark}
+
+\subsection{偶数阶对径配对强迫定理}
+
+当 $n=2m$ 为偶数时，自逆移位 $d=m$ 在式~\eqref{eq:sum-sq-zh} 中单独留出，从而打破奇数阶模 $8$ 障碍并强迫出刚性的对径结构。
+
+\begin{theorem}[偶数阶半周期自相关与对径配对]\label{thm:even-antipodal-zh}
+设 $n = 2m \ge 2$ 为偶数，$L$ 为 $\ZZ/4\ZZ$ 上权重 $w \equiv 5 \pmod 8$ 的有符号正交循环矩阵。
+\begin{enumerate}
+  \item 半周期自相关满足 $c_m(L) \equiv 4 \pmod 8$。
+  \item 当 $w=5$ 时，必有 $c_m(L) \in \{+4,-4\}$，且 $L$ 可重排为 $[(a_0,\varepsilon_{a_0}),\allowbreak (a_1,\varepsilon_{a_1}),\allowbreak (b_0,\varepsilon_{b_0}),\allowbreak (b_1,\varepsilon_{b_1}),\allowbreak (z,\varepsilon_z)]$，由两对不相交的对径点对
+  \[
+    (a_0 - a_1) \bmod 2m = m, \qquad (b_0 - b_1) \bmod 2m = m
+  \]
+  （且满足等符号乘积 $\varepsilon_{a_0}\varepsilon_{a_1} = \varepsilon_{b_0}\varepsilon_{b_1}$）以及第五个元素 $(z,\varepsilon_z)$ 组成。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+对 $n=2m$，将式~\eqref{eq:sum-sq-zh} 中每个 $d \in \{1,\dots,m-1\}$ 与 $2m-d$ 配对得
+\[
+  S_{\mathrm{all}}^2 \;=\; w + c_m(L) + 2\sum_{d=1}^{m-1} c_d(L).
+\]
+由 $4 \mid c_d(L)$（$1 \le d \le m-1$）知 $S_{\mathrm{all}}^2 \equiv w + c_m(L) \pmod 8$。因 $w$ 为奇数，故 $S_{\mathrm{all}}$ 为奇数且 $S_{\mathrm{all}}^2 \equiv 1 \pmod 8$；结合 $w \equiv 5 \pmod 8$ 即得 $c_m(L) \equiv 1 - 5 \equiv 4 \pmod 8$，证毕~(1)。
+
+为证~(2)，在 $5$ 个互异支撑位置 $\{s_0,s_1,s_2,s_3,s_4\} \subset \ZZ/2m\ZZ$ 上构造无向图：当 $(s_i-s_j)\bmod 2m = m$ 时连边。由于 $s \mapsto (s+m)\bmod 2m$ 是 $\ZZ/2m\ZZ$ 上的无不动点对合，每个顶点的度数至多为 $1$，故该图是边数 $k \in \{0,1,2\}$ 的匹配。每条匹配边 $\{s_i,s_j\}$ 对 $c_m(L)$ 贡献 $2\varepsilon_i\varepsilon_j \in \{\pm 2\}$（分别来自有序对 $(i,j)$ 与 $(j,i)$），未匹配顶点贡献 $0$：
+\begin{itemize}
+  \item 若 $k=0$，则 $c_m(L) = 0 \not\equiv 4 \pmod 8$；
+  \item 若 $k=1$，则 $c_m(L) = \pm 2 \not\equiv 4 \pmod 8$；
+  \item 若 $k=2$ 且匹配边为 $\{a_0,a_1\}$ 与 $\{b_0,b_1\}$，则 $c_m(L) = 2(\varepsilon_{a_0}\varepsilon_{a_1} + \varepsilon_{b_0}\varepsilon_{b_1})$。欲使 $c_m(L) \equiv 4 \pmod 8$，两对符号乘积不能异号（否则 $c_m(L)=0$），因此必有 $\varepsilon_{a_0}\varepsilon_{a_1} = \varepsilon_{b_0}\varepsilon_{b_1}$ 且 $c_m(L) = \pm 4$。 \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{5 权完整算术分类}
+
+我们先给出由两个最小基见证生成全部充分阶数的通用伸缩提升引理。
+
+\begin{lemma}[通用 $m$ 倍伸缩提升]\label{lem:lift-zh}
+若 $L=[(s_1,\varepsilon_1),\dots,(s_w,\varepsilon_w)]$ 是阶为 $n_0$ 的 $\ZZ/4\ZZ$ 有符号正交循环矩阵，则对任意整数 $m \ge 1$，伸缩支撑 $mL=[(m s_1,\varepsilon_1),\dots,(m s_w,\varepsilon_w)]$ 是阶为 $m n_0$、权重仍为 $w$ 的 $\ZZ/4\ZZ$ 有符号正交循环矩阵。
+\end{lemma}
+
+\begin{proof}
+因 $m \ge 1$，位置 $m s_i$ 仍落在 $\{0,\dots,m n_0-1\}$ 且两两互异。对任意 $d \in \{0,\dots,m n_0-1\}$，同余式 $(m s_i - m s_j)\bmod (m n_0) = d$ 仅在 $m \mid d$ 时可能成立；令 $d = m q$，则其等价于 $(s_i-s_j)\bmod n_0 = q$。故对 $0 \le q < n_0$ 有 $c_{mq}(mL) = c_q(L)$，且对 $m \nmid d$ 有 $c_d(mL)=0$。由此式~\eqref{eq:orth-system-zh} 立即保持。
+\end{proof}
+
+\begin{theorem}[$\ZZ/4\ZZ$ 上 $5$ 权完整分类]\label{thm:main-zh}
+对任意整数 $n \ge 1$，$\ZZ/4\ZZ$ 上存在 $5$ 权有符号正交循环矩阵当且仅当
+\[
+  6 \mid n \quad \text{或} \quad 8 \mid n.
+\]
+\end{theorem}
+
+\begin{proof}
+\textbf{充分性。} 取以下两个显式基见证：
+\begin{itemize}
+  \item $n_0 = 6$：$L_6 = [(0,+1),(1,+1),(2,+1),(3,+1),(4,+1)]$，其自相关向量为 $(c_0,\dots,c_5) = (5,4,4,4,4,4) \equiv (1,0,0,0,0,0) \pmod 4$。
+  \item $n_0 = 8$：$L_8 = [(0,+1),(1,+1),(2,-1),(4,+1),(6,-1)]$，其自相关向量为 $(c_0,\dots,c_7) = (5,0,-4,0,4,0,-4,0) \equiv (1,0,\dots,0) \pmod 4$。
+\end{itemize}
+对 $L_6$ 与 $L_8$ 应用引理~\ref{lem:lift-zh}，即得所有 $n=6m$ 与 $n=8m$（$m \ge 1$）的 $5$ 权见证。
+
+\textbf{必要性。} 设 $L$ 是阶为 $n \ge 1$ 的 $5$ 权有符号正交循环矩阵。由定理~\ref{thm:odd-mod8-zh}，$n$ 必为偶数，记 $n=2m$（$m \ge 1$）。由定理~\ref{thm:even-antipodal-zh}，$L$ 可重排为两对符号乘积相等的对径点对与第五个元素。循环平移 $s \mapsto (s+k)\bmod 2m$ 与整体反号 $\varepsilon \mapsto -\varepsilon$ 均保持全部自相关 $c_d(L)$ 不变。将第一对径点对的一个元素平移至 $0$ 并缩放到符号 $+1$，同时将第二对径点对定向使其较小剩余 $b$ 满足 $0 < b < m$，即得正规化支撑
+\[
+  L' \;=\; \bigl[(0,1),\; (m,\sigma),\; (b,\tau),\; (b+m,\sigma\tau),\; (z,\eta)\bigr],
+\]
+其中 $\sigma,\tau,\eta \in \{\pm 1\}$，$z \in \{0,\dots,2m-1\} \setminus \{0,m,b,b+m\}$。分两种穷尽情形讨论：
+
+\emph{情形 A：$2b = m$（即 $n=4b$）。}
+考察非零移位 $d=z$ 处的自相关 $c_z(L') \equiv 0 \pmod 4$。因 $2b=m$，四元子集 $A=\{0,m,b,b+m\}=\{0,b,2b,3b\}$ 是 $\ZZ/2m\ZZ$ 的加法子群，故对任意 $x,y \in A$，差 $(x-y)\bmod 2m \in A$，永不等于 $z \notin A$。对形如 $(z-y)\bmod 2m = z$（$y \in A\cup\{z\}$）的项，仅有 $y=0$ 成立，贡献 $\eta\cdot 1=\eta$；对形如 $(x-z)\bmod 2m = z$ 的项，$x=0$ 会导出 $2z \equiv 0 \pmod{2m}$（即 $z \in \{0,m\}$），$x=m$ 会导出 $2z \equiv m \pmod{2m}$（即 $z \in \{b,b+m\}$），均矛盾。因此除 $(z,0)$ 外，仅有 $(b-z)\bmod 2m = z$ 或 $(b+m-z)\bmod 2m = z$ 可能贡献。若两者皆不成立，则 $c_z(L')=\eta=\pm 1 \not\equiv 0 \pmod 4$，矛盾；若其中之一成立，则 $2z \equiv b \pmod{4b}$ 或 $2z \equiv 3b \pmod{4b}$，因 $4b$ 为偶数，故必有 $2 \mid b$，从而 $8 \mid 4b = n$。
+
+\emph{情形 B：$2b \neq m$。}
+考察 $\{1,\dots,2m-1\}$ 中的四个非零剩余
+\[
+  d_1 = b, \qquad d_2 = b+m, \qquad d_3 = 2m-b, \qquad d_4 = m-b.
+\]
+由 $0 < b < m$ 与 $2b \neq m$ 知这四个剩余两两互异，且均异于 $0$ 与 $m$。对每个 $d \in \{d_1,d_2,d_3,d_4\}$，$A \times A$ 的 $16$ 个有序对中恰好有两对的循环差等于 $d$ 且符号乘积相等（例如对 $d_1=b$，匹配对为 $(b,0)$ 与 $(b+m,m)$，贡献和为 $\tau + (\sigma\tau)\sigma = 2\tau \equiv 2 \pmod 4$；对其余三个剩余亦然）。由于 $c_d(L') \equiv 0 \pmod 4$，而涉及 $z$ 的全部 $8$ 个有序对（即 $(z,x)$ 与 $(x,z)$，$x \in A$）各自只能贡献 $0$ 或 $\pm 1$，因此对每个 $d \in \{d_1,d_2,d_3,d_4\}$，这 $8$ 个有序对中至少须有 $2$ 对的循环差恰为 $d$。
+
+由于总共仅有 $8$ 个涉及 $z$ 的有序对，且每个有序对至多命中四个两两互异剩余 $\{d_1,d_2,d_3,d_4\}$ 之一，鸽巢原理迫使\emph{每一个}涉及 $z$ 的有序对的循环差都必须落入 $\{d_1,d_2,d_3,d_4\}$。特别地，$(z-0)\bmod 2m = z \in \{d_1,d_2,d_3,d_4\}$。又因 $z \notin \{b,b+m\}=\{d_1,d_2\}$，故必有 $z \in \{d_3,d_4\}$：
+\begin{itemize}
+  \item 若 $z = d_3 = 2m-b$，则 $(z-b)\bmod 2m = 2m-2b \in \{d_1,d_2,d_3,d_4\}$。逐一检验四个方程：
+  \begin{itemize}
+    \item $2m-2b = b \implies 2m=3b$，故 $2 \mid b$ 且 $6 \mid 2m = n$；
+    \item $2m-2b = b+m \implies m=3b \implies 6 \mid 2m = n$；
+    \item $2m-2b = 2m-b \implies b=0$，与 $b>0$ 矛盾；
+    \item $2m-2b = m-b \implies m=b$，与 $b<m$ 矛盾。
+  \end{itemize}
+  \item 若 $z = d_4 = m-b$，则 $(z-(b+m))\bmod 2m = 2m-2b \in \{d_1,d_2,d_3,d_4\}$，导出完全相同的四个方程，同样迫使 $6 \mid n$。
+\end{itemize}
+综上，必有 $6 \mid n$ 或 $8 \mid n$。
+\end{proof}
+
+\section{\texorpdfstring{$\FF_2 \to \ZZ/4\ZZ$}{F2 to Z/4Z} 提升障碍对比}
+
+任意 $\ZZ/4\ZZ$ 上 $5$ 权有符号正交循环矩阵模 $2$ 约化均得到 $\FF_2$ 上的 $5$ 权二元正交循环矩阵。在同系列 $\FF_2$ 分类结果中，$\FF_2$ 上 $5$ 权二元正交循环矩阵存在当且仅当
+\[
+  (2 \mid n \land n \ge 6) \;\lor\; (3 \mid n \land n \ge 9) \;\lor\; 11 \mid n,
+\]
+而定理~\ref{thm:main-zh} 表明 $\ZZ/4\ZZ$ 上存在当且仅当 $6 \mid n \lor 8 \mid n$。表~\ref{tab:comparison-zh} 给出了 $1 \le n \le 24$ 内两者的精确对比。
+
+\begin{table}[ht]
+\centering
+\caption{$1 \le n \le 24$ 内 $\FF_2$ 二元与 $\ZZ/4\ZZ$ 有符号 $5$ 权正交循环矩阵存在性对比。}
+\label{tab:comparison-zh}
+\begin{tabular}{@{}lll@{}}
+\toprule
+阶数 $n$ 的区间 & $\FF_2$ 二元 & $\ZZ/4\ZZ$ 有符号 \\
+\midrule
+$n \in \{6, 8, 12, 16, 18, 24\}$ & 存在 & 存在（$6 \mid n$ 或 $8 \mid n$） \\
+$n \in \{10, 14, 20, 22\}$ & 存在（$2 \mid n, n \ge 6$） & 障碍（情形 A/B） \\
+$n \in \{9, 15, 21\}$ & 存在（$3 \mid n, n \ge 9$） & 障碍（定理~\ref{thm:odd-mod8-zh}） \\
+$n = 11$ & 存在（Paley $11 \mid n$） & 障碍（定理~\ref{thm:odd-mod8-zh}） \\
+$n \in \{1..5, 7, 13, 17, 19, 23\}$ & 不存在 & 不存在 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在模 $24$ 意义下，$\ZZ/4\ZZ$ 存在集的自然密度为 $\frac{1}{6}+\frac{1}{8}-\frac{1}{24}=\frac{1}{4}$（在 $1 \le n \le 500$ 内精确命中 $125$ 个阶数），而 $\FF_2$ 存在集的自然密度为 $1 - \frac{1}{2}\cdot\frac{2}{3}\cdot\frac{10}{11} = \frac{23}{33} \approx 0.6970$。因此，近三分之二允许 $5$ 权二元正交循环矩阵的阶数都无法提升至 $\ZZ/4\ZZ$。
+
+\section{计算核验与形式化机器验证}
+
+\subsection{零 unsafe、零浮点 Rust 验证器}
+
+我们在 \code{scripts/verify\_\allowbreak z4\_\allowbreak signed\_\allowbreak wt5.rs} 中实现了独立验证器，使用 \code{rustc -O --edition 2024 -F unsafe-code -D warnings} 编译（零 \code{unsafe}、零浮点类型）。表~\ref{tab:rust-checks-zh} 汇总了写入 \code{verifier\_\allowbreak results.txt} 的五项核心核验与六项负向篡改测试。
+
+\begin{table}[ht]
+\centering
+\caption{Rust 独立验证检查与负向篡改测试汇总。}
+\label{tab:rust-checks-zh}
+\small\begin{tabular}{@{}ll@{}}
+\toprule
+核验项 & 验证结果 \\
+\midrule
+奇数阶全穷举 $n \in \{1,3,5,7,9,11,13\}$ & 计数 $[2,6,10,14,18,22,858]$；$0$ 例违反模 $8$ 律 \\
+$5$ 权全穷举 $1 \le n \le 40$ & 命中 $\{6,8,12,16,18,24,30,32,36,40\}$；$0$ 偏差 \\
+偶数阶对径扫描 $6 \le n \le 120$ & 命中 $30$ 阶，与 $6 \mid n \lor 8 \mid n$ 零偏差 \\
+见证族校验 $1 \le n \le 500$ & $83$（$6 \mid n$）、$62$（$8 \mid n$）、并集 $125$ 全通过 \\
+负向篡改测试（T1--T6） & $6/6$ 捕获（$n=9,11$ 提升、删去 $6\mid n$ / $8\mid n$、反号） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{纯 Init Lean 4.37.1 形式化证明}
+
+第~2 节的全部定理与引理均已在 \code{lean/} 目录下采用纯内置 \code{Init} 库完成 Lean~4.37.1 形式化验证（零 Mathlib、零 \code{Std}、零 \code{sorry}、零 \code{native\_\allowbreak decide}）。执行 \code{lake build} 与 \code{lake env lean Verify.lean} 认证了表~\ref{tab:lean-theorems-zh} 所列的全部 $12$ 个导出定理，其公理依赖严格限定在标准 Lean 公理集 \code{[propext, Classical.choice, Quot.sound]} 内。
+
+\begin{table}[ht]
+\centering
+\caption{\code{Z4SignedWt5Circulants} 导出的 Lean~4.37.1 定理清单（均通过 \code{Verify.lean} 核验）。}
+\label{tab:lean-theorems-zh}
+\small\begin{tabular}{@{}ll@{}}
+\toprule
+Lean 定理名 & 对应数学内容 \\
+\midrule
+\code{signedOrth\_\allowbreak iff\_\allowbreak rowDotZ4} & 矩阵 $CC^\top \equiv I_n \pmod 4 \iff$ 自相关方程组~\eqref{eq:orth-system-zh} \\
+\code{odd\_\allowbreak signed\_\allowbreak orth\_\allowbreak wt\_\allowbreak mod8} & 定理~\ref{thm:odd-mod8-zh}：奇数 $n \implies w \equiv 1 \pmod 8$ \\
+\code{odd\_\allowbreak no\_\allowbreak wt3\_\allowbreak z4}、\code{wt5\_\allowbreak z4}、\code{wt7\_\allowbreak z4} & 推论：奇数阶不存在 $3$、$5$、$7$ 权解 \\
+\code{even\_\allowbreak wt5\_\allowbreak mod8\_\allowbreak autocorr\_\allowbreak mid} & 定理~\ref{thm:even-antipodal-zh}(1)：$c_m \equiv 4 \pmod 8$ \\
+\code{even\_\allowbreak wt5\_\allowbreak antipodal\_\allowbreak pairs} & 定理~\ref{thm:even-antipodal-zh}(2)：两对等符号对径点对 \\
+\code{signedOrth\_\allowbreak lift} & 引理~\ref{lem:lift-zh}：通用 $m$ 倍伸缩提升 \\
+\code{witness\_\allowbreak 6m}、\code{witness\_\allowbreak 8m} & $6 \mid n$ 与 $8 \mid n$ 显式无穷见证族 \\
+\code{z4\_\allowbreak signed\_\allowbreak wt5\_\allowbreak necessity} & 定理~\ref{thm:main-zh}（$\Rightarrow$）：情形 A 与情形 B \\
+\code{z4\_\allowbreak signed\_\allowbreak wt5\_\allowbreak iff} & 定理~\ref{thm:main-zh}（$\Leftrightarrow$）：完整算术分类 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{结论}
+
+本文给出了 $\ZZ/4\ZZ$ 上 $5$ 权有符号正交循环矩阵的完整算术分类：其存在当且仅当 $6 \mid n$ 或 $8 \mid n$。证明结合了精确的奇数阶模 $8$ 权重同余、强迫两对等符号对径点对的偶数阶半周期自相关定理、四剩余类鸽巢必要性论证以及通用的 $m$ 倍伸缩提升构造。全部证明与计算边界均已通过纯 \code{Init} Lean~4.37.1 与零 \code{unsafe} Rust 双重严格认证。
+
+\begin{thebibliography}{9}
+
+\bibitem{MacWilliams1971}
+F.~J. MacWilliams,
+\emph{Orthogonal circulant matrices over finite fields, and how to find them},
+Journal of Combinatorial Theory, Series A \textbf{10} (1971), 1--17.
+
+\bibitem{Eades1976}
+P.~Eades and R.~M. Hain,
+\emph{On circulant weighing matrices},
+Ars Combinatoria \textbf{2} (1976), 265--284.
+
+\bibitem{Harada2011}
+M.~Harada and A.~Munemasa,
+\emph{On the Classification of Weighing Matrices and Self-Orthogonal Codes},
+arXiv:1011.5382v2 [math.CO] (2011).
+
+\bibitem{Baldi2011}
+M.~Baldi, F.~Bambozzi, and F.~Chiaraluce,
+\emph{On a Family of Circulant Matrices for Quasi-Cyclic Low-Density Generator Matrix Codes},
+IEEE Transactions on Information Theory \textbf{57} (2011), no.~9, 6052--6067 (arXiv:1309.1286 [cs.IT]).
+
+\bibitem{Gligoroski2018}
+D.~Gligoroski, K.~Gj\o{}steen, and K.~Kralevska,
+\emph{On the Construction of Quasi-Binary and Quasi-Orthogonal Matrices over Finite Fields},
+arXiv:1801.06736 [cs.IT] (2018).
+
+\end{thebibliography}
+
+\end{document}

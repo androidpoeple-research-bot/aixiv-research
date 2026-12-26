@@ -1,0 +1,298 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=2em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\FF}{\mathbb{F}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Complete Arithmetic Classification of Weight-5 Signed Orthogonal Circulants over \texorpdfstring{$\mathbb{Z}/4\mathbb{Z}$}{Z/4Z}}
+\author{MingKai Su\\
+\small Independent Researcher (Qedium) \quad ORCID: \href{https://orcid.org/0009-0006-7494-9943}{0009-0006-7494-9943}\\
+\small \href{mailto:su@qedium.org}{su@qedium.org}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We completely classify all positive integers $n \ge 1$ admitting a weight-$5$ signed orthogonal circulant matrix over $\ZZ/4\ZZ$, i.e., a polynomial $f(x) = \sum_{s \in S} \varepsilon_s x^s$ with $|S| = 5$, $\varepsilon_s \in \{\pm 1\}$, and $f(x)f(x^{-1}) \equiv 1 \pmod{4}$ in $(\ZZ/4\ZZ)[x]/(x^n - 1)$. We prove three results:
+\begin{enumerate}
+  \item \textbf{Odd-order mod-$8$ weight law:} For every odd $n \ge 1$, every signed orthogonal circulant over $\ZZ/4\ZZ$ has Hamming weight $w \equiv 1 \pmod 8$; consequently, no weight-$3$, weight-$5$, or weight-$7$ signed orthogonal circulant over $\ZZ/4\ZZ$ exists at any odd order.
+  \item \textbf{Even-order antipodal forcing:} For every even $n = 2m \ge 2$ and weight $w \equiv 5 \pmod 8$, the half-period autocorrelation satisfies $c_m \equiv 4 \pmod 8$. For $w = 5$, this forces $c_m = \pm 4$, so the support $S$ decomposes into two disjoint antipodal pairs with equal sign product plus a fifth element.
+  \item \textbf{Complete weight-$5$ classification:} A weight-$5$ signed orthogonal circulant over $\ZZ/4\ZZ$ exists if and only if $6 \mid n$ or $8 \mid n$.
+\end{enumerate}
+The necessity proof reduces via a four-residue pigeonhole argument to the two families $6 \mid n$ and $8 \mid n$; sufficiency follows from an exact $m$-dilation lifting theorem applied to explicit base witnesses of orders $6$ and $8$. This establishes a sharp lifting obstruction from $\FF_2$ to $\ZZ/4\ZZ$: every odd binary solution (such as $n \in \{9, 11, 15, \dots\}$) and every even order $n \equiv 2, 4, 10, 14, 20, 22 \pmod{24}$ fails to lift to a signed orthogonal circulant over $\ZZ/4\ZZ$. All theorems are machine-checked end-to-end in pure-\code{Init} Lean~4.37.1 (zero \code{sorry}, zero \code{native\_\allowbreak decide}, zero Mathlib dependencies) and cross-checked by a zero-\code{unsafe}, zero-float Rust verifier with $6/6$ negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+Orthogonal circulant matrices over finite fields and rings occupy a central place in algebraic coding theory, combinatorial design theory, and sequence design. Over a finite field $\FF_q$, MacWilliams~\cite{MacWilliams1971} determined the exact group order of $n \times n$ orthogonal circulants, and subsequent work by Baldi, Bambozzi, and Chiaraluce~\cite{Baldi2011} and Gligoroski, Gj\o{}steen, and Kralevska~\cite{Gligoroski2018} studied low-weight orthogonal and quasi-orthogonal circulants for quasi-cyclic LDGM/LDPC codes and cryptographic diffusion layers. Over the integers $\ZZ$, signed ternary circulants satisfying $CC^\top = k I_n$ are circulant weighing matrices $\mathrm{CW}(n,k)$, where Eades and Hain~\cite{Eades1976} showed that the weight $k$ must be a perfect square (and completely classified $k = 4$), while Harada and Munemasa~\cite{Harada2011} used self-orthogonal codes over $\FF_p$ and $\ZZ/4\ZZ$ to classify weighing matrices of small order and weight $5$.
+
+Between the binary field $\FF_2$ (where orthogonality is evaluated modulo $2$) and the integers $\ZZ$ (where orthogonality requires $c_d = 0$ identically for $d \neq 0$, forcing $w$ to be a square for circulants), the ring $\ZZ/4\ZZ$ with signed support entries in $\{\pm 1\} = (\ZZ/4\ZZ)^\times$ provides the first non-trivial Hensel-lifting obstruction. Any signed orthogonal circulant $C$ over $\ZZ/4\ZZ$ projects modulo $2$ to a binary orthogonal circulant over $\FF_2$ of the same Hamming weight $w$. Conversely, a binary orthogonal circulant of weight $w$ may or may not lift to a signed orthogonal circulant over $\ZZ/4\ZZ$.
+
+In this paper we resolve the weight-$5$ classification over $\ZZ/4\ZZ$ completely and determine the exact $\FF_2 \to \ZZ/4\ZZ$ lifting gap.
+
+\begin{definition}[Signed orthogonal circulant over $\ZZ/4\ZZ$]
+Let $n \ge 1$. A \emph{signed support} of order $n$ is a finite list $L = [(s_1, \varepsilon_1), \dots, (s_w, \varepsilon_w)]$ with pairwise distinct positions $s_i \in \{0, \dots, n-1\}$ and signs $\varepsilon_i \in \{+1, -1\} \subset \ZZ$. Its \emph{periodic autocorrelation} at shift $d \in \{0, \dots, n-1\}$ is
+\[
+  c_d(L) \;=\; \sum_{\substack{1 \le i, j \le w \\ (s_i - s_j) \bmod n = d}} \varepsilon_i \varepsilon_j \;\in\; \ZZ.
+\]
+We say that $L$ defines a \emph{signed orthogonal circulant over $\ZZ/4\ZZ$} (of weight $w = |L|$) if the $n \times n$ circulant matrix $C$ with first row $r_j = \varepsilon_i$ when $j = s_i$ and $r_j = 0$ otherwise satisfies $C C^\top \equiv I_n \pmod 4$.
+\end{definition}
+
+Because the dot product of row $i$ and row $j$ of $C$ depends only on the cyclic difference $d = (j - i) \bmod n$ and equals $c_d(L)$, the matrix orthogonality condition $C C^\top \equiv I_n \pmod 4$ is equivalent to the autocorrelation system
+\begin{equation}\label{eq:orth-system}
+  c_0(L) \equiv 1 \pmod 4, \qquad c_d(L) \equiv 0 \pmod 4 \quad \text{for all } 1 \le d \le n - 1.
+\end{equation}
+Notice that $c_0(L) = \sum_{i=1}^w \varepsilon_i^2 = w$, so $w \equiv 1 \pmod 4$ is immediately necessary for all $n \ge 1$. In polynomial notation $f(x) = \sum_{i=1}^w \varepsilon_i x^{s_i} \in (\ZZ/4\ZZ)[x]/(x^n - 1)$, equation~\eqref{eq:orth-system} states precisely that $f(x) f(x^{-1}) \equiv 1 \pmod 4$.
+
+\section{Main Theorems and Proofs}
+
+\subsection{The Odd-Order Mod-8 Weight Law}
+
+\begin{theorem}[Odd-order mod-$8$ weight law]\label{thm:odd-mod8}
+Let $n \ge 1$ be odd, and let $L$ be any signed orthogonal circulant over $\ZZ/4\ZZ$ of weight $w = |L|$. Then
+\[
+  w \equiv 1 \pmod 8.
+\]
+In particular, no signed orthogonal circulant over $\ZZ/4\ZZ$ of weight $3$, $5$, or $7$ exists for any odd $n \ge 1$.
+\end{theorem}
+
+\begin{proof}
+Let $S_{\mathrm{all}} = \sum_{i=1}^w \varepsilon_i \in \ZZ$ be the signed row sum. Grouping all $w^2$ ordered pairs $(i,j)$ by their cyclic difference $d = (s_i - s_j) \bmod n \in \{0, \dots, n-1\}$ gives the exact integer identity
+\begin{equation}\label{eq:sum-sq}
+  S_{\mathrm{all}}^2 \;=\; \sum_{d=0}^{n-1} c_d(L) \;=\; c_0(L) + \sum_{d=1}^{n-1} c_d(L).
+\end{equation}
+Since $c_{n-d}(L) = c_d(L)$ for every $1 \le d \le n-1$ and $n$ is odd, the non-zero shifts pair into $(n-1)/2$ disjoint pairs $\{d, n-d\}$ with $d \neq n - d$. Hence
+\[
+  S_{\mathrm{all}}^2 \;=\; w + 2 \sum_{d=1}^{(n-1)/2} c_d(L).
+\]
+By~\eqref{eq:orth-system}, $4 \mid c_d(L)$ for every $1 \le d \le (n-1)/2$, so $8 \mid 2 c_d(L)$, which yields
+\[
+  S_{\mathrm{all}}^2 \equiv w \pmod 8.
+\]
+On the other hand, $c_0(L) = w \equiv 1 \pmod 4$ implies that $w$ is odd. Since each $\varepsilon_i \equiv 1 \pmod 2$, we have $S_{\mathrm{all}} \equiv w \equiv 1 \pmod 2$, so $S_{\mathrm{all}}$ is an odd integer. The square of every odd integer satisfies $S_{\mathrm{all}}^2 \equiv 1 \pmod 8$. Therefore $w \equiv S_{\mathrm{all}}^2 \equiv 1 \pmod 8$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:odd-mod8} immediately rules out every odd order $n$ for weight $5$ (and indeed for every $w \equiv 5 \pmod 8$, as well as $w \equiv 3, 7 \pmod 8$ which already fail modulo $4$). Note that the minimum non-trivial odd-order weight over $\ZZ/4\ZZ$ is $w = 9$ (realized, for instance, at $n = 13$, where our exhaustive Rust search finds $858$ signed orthogonal circulants of weights $1$ and $9$).
+\end{remark}
+
+\subsection{Even-Order Antipodal Forcing}
+
+When $n = 2m$ is even, the self-inverse shift $d = m$ is unpaired in~\eqref{eq:sum-sq}, breaking the odd-order mod-$8$ obstruction and forcing a rigid antipodal structure.
+
+\begin{theorem}[Even-order half-period autocorrelation and antipodal pairing]\label{thm:even-antipodal}
+Let $n = 2m \ge 2$ be even, and let $L$ be a signed orthogonal circulant over $\ZZ/4\ZZ$ of weight $w \equiv 5 \pmod 8$.
+\begin{enumerate}
+  \item The half-period autocorrelation satisfies $c_m(L) \equiv 4 \pmod 8$.
+  \item When $w = 5$, we have $c_m(L) \in \{+4, -4\}$, and $L$ can be permuted into the form $[(a_0,\varepsilon_{a_0}), (a_1,\varepsilon_{a_1}), (b_0,\varepsilon_{b_0}), (b_1,\varepsilon_{b_1}), (z,\varepsilon_z)]$ consisting of two disjoint antipodal pairs
+  \[
+    (a_0 - a_1) \bmod 2m = m, \qquad (b_0 - b_1) \bmod 2m = m,
+  \]
+  with equal sign product $\varepsilon_{a_0}\varepsilon_{a_1} = \varepsilon_{b_0}\varepsilon_{b_1}$, together with a fifth element $(z, \varepsilon_z)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For $n = 2m$, pairing each $d \in \{1, \dots, m-1\}$ with $2m - d$ in~\eqref{eq:sum-sq} gives
+\[
+  S_{\mathrm{all}}^2 \;=\; w + c_m(L) + 2 \sum_{d=1}^{m-1} c_d(L).
+\]
+Since $4 \mid c_d(L)$ for $1 \le d \le m-1$, we have $S_{\mathrm{all}}^2 \equiv w + c_m(L) \pmod 8$. Again $w$ is odd, so $S_{\mathrm{all}}$ is odd and $S_{\mathrm{all}}^2 \equiv 1 \pmod 8$. With $w \equiv 5 \pmod 8$, this forces $c_m(L) \equiv 1 - 5 \equiv 4 \pmod 8$, proving part~(1).
+
+For part~(2), consider the graph on the $5$ distinct support positions $\{s_0, s_1, s_2, s_3, s_4\} \subset \ZZ/2m\ZZ$ with an undirected edge between $s_i$ and $s_j$ whenever $(s_i - s_j) \bmod 2m = m$. Because $s_i \mapsto (s_i + m) \bmod 2m$ is a fixed-point-free involution on $\ZZ/2m\ZZ$, every vertex has degree at most $1$ in this antipodal graph. Hence the graph is a matching of size $k \in \{0, 1, 2\}$. Each matched edge $\{s_i, s_j\}$ contributes $2 \varepsilon_i \varepsilon_j \in \{\pm 2\}$ to $c_m(L)$ (once for $(i,j)$ and once for $(j,i)$), while unmatched vertices contribute $0$.
+\begin{itemize}
+  \item If $k = 0$, then $c_m(L) = 0 \not\equiv 4 \pmod 8$.
+  \item If $k = 1$, then $c_m(L) = \pm 2 \not\equiv 4 \pmod 8$.
+  \item If $k = 2$ with edges $\{a_0, a_1\}$ and $\{b_0, b_1\}$, then $c_m(L) = 2(\varepsilon_{a_0}\varepsilon_{a_1} + \varepsilon_{b_0}\varepsilon_{b_1})$. For this to be $\equiv 4 \pmod 8$, we cannot have opposite sign products (which would give $c_m(L) = 0$), so $\varepsilon_{a_0}\varepsilon_{a_1} = \varepsilon_{b_0}\varepsilon_{b_1}$ and $c_m(L) = \pm 4$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Complete Arithmetic Classification for Weight 5}
+
+We first record the universal dilation-lifting lemma that yields all sufficient orders from two minimal base witnesses.
+
+\begin{lemma}[Universal $m$-dilation lift]\label{lem:lift}
+If $L = [(s_1, \varepsilon_1), \dots, (s_w, \varepsilon_w)]$ is a signed orthogonal circulant over $\ZZ/4\ZZ$ of order $n_0$, then for every integer $m \ge 1$, the dilated support $mL = [(m s_1, \varepsilon_1), \dots, (m s_w, \varepsilon_w)]$ is a signed orthogonal circulant over $\ZZ/4\ZZ$ of order $m n_0$ with the same weight $w$.
+\end{lemma}
+
+\begin{proof}
+All positions $m s_i$ lie in $\{0, \dots, m n_0 - 1\}$ and remain pairwise distinct because $m \ge 1$. For any shift $d \in \{0, \dots, m n_0 - 1\}$, the congruence $(m s_i - m s_j) \bmod (m n_0) = d$ can hold only when $m \mid d$, in which case $d = m q$ and $(m s_i - m s_j) \bmod (m n_0) = m q \iff (s_i - s_j) \bmod n_0 = q$. Therefore $c_{mq}(mL) = c_q(L)$ for $0 \le q < n_0$, and $c_d(mL) = 0$ whenever $m \nmid d$. Since $L$ satisfies~\eqref{eq:orth-system}, so does $mL$.
+\end{proof}
+
+\begin{theorem}[Complete weight-$5$ classification over $\ZZ/4\ZZ$]\label{thm:main}
+For every integer $n \ge 1$, a weight-$5$ signed orthogonal circulant over $\ZZ/4\ZZ$ exists if and only if
+\[
+  6 \mid n \quad \text{or} \quad 8 \mid n.
+\]
+\end{theorem}
+
+\begin{proof}
+\textbf{Sufficiency.} Consider the two explicit base witnesses:
+\begin{itemize}
+  \item Order $n_0 = 6$: $L_6 = [(0,+1), (1,+1), (2,+1), (3,+1), (4,+1)]$, with autocorrelation vector $(c_0, c_1, c_2, c_3, c_4, c_5) = (5, 4, 4, 4, 4, 4) \equiv (1, 0, 0, 0, 0, 0) \pmod 4$.
+  \item Order $n_0 = 8$: $L_8 = [(0,+1), (1,+1), (2,-1), (4,+1), (6,-1)]$, with autocorrelation vector $(c_0, c_1, c_2, c_3, c_4, c_5, c_6, c_7) = (5, 0, -4, 0, 4, 0, -4, 0) \equiv (1, 0, 0, 0, 0, 0, 0, 0) \pmod 4$.
+\end{itemize}
+Applying Lemma~\ref{lem:lift} to $L_6$ produces weight-$5$ witnesses for every $n = 6m$ ($m \ge 1$), and applying it to $L_8$ produces weight-$5$ witnesses for every $n = 8m$ ($m \ge 1$).
+
+\textbf{Necessity.} Suppose $L$ is a weight-$5$ signed orthogonal circulant of order $n \ge 1$. By Theorem~\ref{thm:odd-mod8}, $n$ cannot be odd, so write $n = 2m$ with $m \ge 1$. By Theorem~\ref{thm:even-antipodal}, $L$ permutes into two disjoint antipodal pairs with equal sign product plus a fifth element. Cyclic shifts $s \mapsto (s + k) \bmod 2m$ and global sign negation $\varepsilon \mapsto -\varepsilon$ preserve $c_d(L)$ for every $d$ and hence preserve~\eqref{eq:orth-system}. Shifting one element of the first antipodal pair to $0$ and scaling so its sign is $+1$, and orienting the second antipodal pair so its smaller residue $b$ satisfies $0 < b < m$, we obtain a normalized signed orthogonal circulant
+\[
+  L' \;=\; \bigl[(0, 1),\; (m, \sigma),\; (b, \tau),\; (b + m, \sigma\tau),\; (z, \eta)\bigr],
+\]
+where $\sigma, \tau, \eta \in \{\pm 1\}$ and $z \in \{0, \dots, 2m-1\} \setminus \{0, m, b, b+m\}$. We split into two exhaustive cases.
+
+\emph{Case A: $2b = m$ (so $n = 4b$).}
+Evaluate $c_z(L') \equiv 0 \pmod 4$ at the non-zero shift $d = z$. Because $2b = m$, the four-element subset $A = \{0, m, b, b+m\} = \{0, b, 2b, 3b\}$ is an additive subgroup of $\ZZ/2m\ZZ$, so every difference $x - y \pmod{2m}$ with $x, y \in A$ lies in $A$ and cannot equal $z \notin A$. Similarly, $(z - y) \bmod 2m = z$ holds among $y \in A \cup \{z\}$ only for $y = 0$ (contributing $\eta \cdot 1 = \eta$), while $(x - z) \bmod 2m = z$ is impossible for $x \in \{0, m\}$ because $2z \equiv 0 \pmod{2m}$ would force $z \in \{0, m\}$ and $2z \equiv m \pmod{2m}$ would force $z \in \{b, b+m\}$. Thus the only possible additional contributions to $c_z(L')$ come from $(b - z) \bmod 2m = z$ or $(b + m - z) \bmod 2m = z$. If neither holds, then $c_z(L') = \eta = \pm 1 \not\equiv 0 \pmod 4$, a contradiction. If $(b - z) \bmod 2m = z$ or $(b + m - z) \bmod 2m = z$, then $2z \equiv b \pmod{2m}$ or $2z \equiv 3b \pmod{2m}$. Since $2m = 4b$ is even, both congruences force $b$ to be even, whence $8 \mid 4b = n$.
+
+\emph{Case B: $2b \neq m$.}
+Consider the four non-zero residues
+\[
+  d_1 = b, \qquad d_2 = b + m, \qquad d_3 = 2m - b, \qquad d_4 = m - b
+\]
+in $\{1, \dots, 2m-1\}$. Since $0 < b < m$ and $2b \neq m$, these four residues are pairwise distinct and distinct from $0$ and $m$. For each $d \in \{d_1, d_2, d_3, d_4\}$, the $16$ pairs $(x, y) \in A \times A$ contribute exactly two matching pairs to $c_d(L')$ with equal sign product (for example, at $d_1 = b$, the matching pairs in $A \times A$ are $(b, 0)$ with sign $\tau \cdot 1 = \tau$ and $(b+m, m)$ with sign $(\sigma\tau)\sigma = \tau$, summing to $2\tau \equiv 2 \pmod 4$; the same holds at $d_2, d_3, d_4$). Because $c_d(L') \equiv 0 \pmod 4$ and each of the $8$ ordered pairs involving $z$ (namely $(z, x)$ and $(x, z)$ for $x \in A$) contributes $0$ or $\pm 1$, at least $2$ of those $8$ pairs must have cyclic difference equal to $d$, for each of the four distinct residues $d \in \{d_1, d_2, d_3, d_4\}$.
+
+Since there are only $8$ ordered $z$-involving pairs in total and each can hit at most one of the four pairwise distinct residues $\{d_1, d_2, d_3, d_4\}$, pigeonhole forces \emph{every} $z$-involving pair to have its cyclic difference in $\{d_1, d_2, d_3, d_4\}$.
+In particular, $(z - 0) \bmod 2m = z \in \{d_1, d_2, d_3, d_4\}$. Because $z \notin \{b, b+m\} = \{d_1, d_2\}$, we must have $z \in \{d_3, d_4\}$:
+\begin{itemize}
+  \item If $z = d_3 = 2m - b$, then $(z - b) \bmod 2m = 2m - 2b$ must lie in $\{d_1, d_2, d_3, d_4\}$. Checking the four equations:
+  \begin{itemize}
+    \item $2m - 2b = b \implies 2m = 3b$, so $2 \mid b$ and $6 \mid 2m = n$;
+    \item $2m - 2b = b + m \implies m = 3b \implies 6 \mid 2m = n$;
+    \item $2m - 2b = 2m - b \implies b = 0$, contradicting $b > 0$;
+    \item $2m - 2b = m - b \implies m = b$, contradicting $b < m$.
+  \end{itemize}
+  \item If $z = d_4 = m - b$, then $(z - (b+m)) \bmod 2m = 2m - 2b$ must lie in $\{d_1, d_2, d_3, d_4\}$, giving the exact same four equations and forcing $6 \mid n$.
+\end{itemize}
+In all cases, $6 \mid n$ or $8 \mid n$.
+\end{proof}
+
+\section{The \texorpdfstring{$\FF_2 \to \ZZ/4\ZZ$}{F2 to Z/4Z} Lifting Obstruction}
+
+Every signed orthogonal circulant over $\ZZ/4\ZZ$ of weight $5$ reduces modulo $2$ to a weight-$5$ binary orthogonal circulant over $\FF_2$. In our companion classification over $\FF_2$, weight-$5$ binary orthogonal circulants exist if and only if
+\[
+  (2 \mid n \land n \ge 6) \;\lor\; (3 \mid n \land n \ge 9) \;\lor\; 11 \mid n,
+\]
+whereas Theorem~\ref{thm:main} shows that weight-$5$ signed orthogonal circulants over $\ZZ/4\ZZ$ exist if and only if $6 \mid n \lor 8 \mid n$. Table~\ref{tab:comparison} contrasts the two arithmetic spectra and exhibits the concrete lifting obstructions.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of weight-$5$ orthogonal circulant existence over $\FF_2$ versus signed $\ZZ/4\ZZ$ for $1 \le n \le 24$.}
+\label{tab:comparison}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime of $n$ & $\FF_2$ binary & $\ZZ/4\ZZ$ signed \\
+\midrule
+$n \in \{6, 8, 12, 16, 18, 24\}$ & Exists & Exists ($6 \mid n$ or $8 \mid n$) \\
+$n \in \{10, 14, 20, 22\}$ & Exists ($2 \mid n, n \ge 6$) & Obstructed (Case A/B) \\
+$n \in \{9, 15, 21\}$ & Exists ($3 \mid n, n \ge 9$) & Obstructed (Theorem~\ref{thm:odd-mod8}) \\
+$n = 11$ & Exists (Paley $11 \mid n$) & Obstructed (Theorem~\ref{thm:odd-mod8}) \\
+$n \in \{1..5, 7, 13, 17, 19, 23\}$ & None & None \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Over $\ZZ/24\ZZ$, the $\ZZ/4\ZZ$ existence set has asymptotic natural density $\frac{1}{6} + \frac{1}{8} - \frac{1}{24} = \frac{1}{4}$ (exact count $125$ among $1 \le n \le 500$), whereas the $\FF_2$ existence set has asymptotic natural density $1 - \frac{1}{2}\cdot\frac{2}{3}\cdot\frac{10}{11} = \frac{23}{33} \approx 0.6970$. Thus nearly two-thirds of all orders admitting a weight-$5$ binary orthogonal circulant fail to lift to a signed orthogonal circulant over $\ZZ/4\ZZ$.
+
+\section{Computational and Machine Verification}
+
+\subsection{Zero-Unsafe, Zero-Float Rust Verifier}
+
+We implemented a standalone verifier in \code{scripts/verify\_\allowbreak z4\_\allowbreak signed\_\allowbreak wt5.rs} compiled with \code{rustc -O --edition 2024 -F unsafe-code -D warnings} (zero \code{unsafe}, zero floating-point types). Table~\ref{tab:rust-checks} summarizes all five verification checks and six negative tamper tests recorded in \code{verifier\_\allowbreak results.txt}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of Rust verification checks and negative tamper tests.}
+\label{tab:rust-checks}
+\small\begin{tabular}{@{}ll@{}}
+\toprule
+Check & Verified Outcome \\
+\midrule
+Exhaustive odd $n \in \{1, 3, 5, 7, 9, 11, 13\}$ & Counts $[2, 6, 10, 14, 18, 22, 858]$; $0$ mod-$8$ violations \\
+Exhaustive weight-$5$, $1 \le n \le 40$ & Hits $\{6, 8, 12, 16, 18, 24, 30, 32, 36, 40\}$; $0$ mismatches \\
+Antipodal scan, even $6 \le n \le 120$ & $30$ hits matching $6 \mid n \lor 8 \mid n$; $0$ mismatches \\
+Witness families, $1 \le n \le 500$ & $83$ ($6 \mid n$), $62$ ($8 \mid n$), $125$ union; all verified \\
+Negative tamper suite (T1--T6) & $6/6$ caught ($n=9,11$ lifts; dropped $6\mid n$ / $8\mid n$; sign flip) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Pure-Init Lean 4.37.1 Formalization}
+
+Every theorem and lemma in Section~2 is formally verified in Lean~4.37.1 under \code{lean/} using strictly the built-in \code{Init} library (zero Mathlib, zero \code{Std}, zero \code{sorry}, zero \code{native\_\allowbreak decide}). Running \code{lake build} and \code{lake env lean Verify.lean} certifies all $12$ exported theorems listed in Table~\ref{tab:lean-theorems}, each depending strictly on the standard Lean axioms \code{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Exported Lean~4.37.1 theorems in \code{Z4SignedWt5Circulants} (all verified via \code{Verify.lean}).}
+\label{tab:lean-theorems}
+\small\begin{tabular}{@{}ll@{}}
+\toprule
+Lean Theorem & Mathematical Role \\
+\midrule
+\code{signedOrth\_\allowbreak iff\_\allowbreak rowDotZ4} & Matrix $CC^\top \equiv I_n \pmod 4 \iff$ autocorrelation~\eqref{eq:orth-system} \\
+\code{odd\_\allowbreak signed\_\allowbreak orth\_\allowbreak wt\_\allowbreak mod8} & Theorem~\ref{thm:odd-mod8}: odd $n \implies w \equiv 1 \pmod 8$ \\
+\code{odd\_\allowbreak no\_\allowbreak wt3\_\allowbreak z4}, \code{wt5\_\allowbreak z4}, \code{wt7\_\allowbreak z4} & Corollaries: no odd-order weight $3, 5, 7$ \\
+\code{even\_\allowbreak wt5\_\allowbreak mod8\_\allowbreak autocorr\_\allowbreak mid} & Theorem~\ref{thm:even-antipodal}(1): $c_m \equiv 4 \pmod 8$ \\
+\code{even\_\allowbreak wt5\_\allowbreak antipodal\_\allowbreak pairs} & Theorem~\ref{thm:even-antipodal}(2): two equal-sign antipodal pairs \\
+\code{signedOrth\_\allowbreak lift} & Lemma~\ref{lem:lift}: universal $m$-dilation lift \\
+\code{witness\_\allowbreak 6m}, \code{witness\_\allowbreak 8m} & Explicit infinite families for $6 \mid n$ and $8 \mid n$ \\
+\code{z4\_\allowbreak signed\_\allowbreak wt5\_\allowbreak necessity} & Theorem~\ref{thm:main} ($\Rightarrow$): Case A + Case B \\
+\code{z4\_\allowbreak signed\_\allowbreak wt5\_\allowbreak iff} & Theorem~\ref{thm:main} ($\Leftrightarrow$): complete classification \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conclusion}
+
+We established the complete arithmetic classification of weight-$5$ signed orthogonal circulants over $\ZZ/4\ZZ$: they exist if and only if $6 \mid n$ or $8 \mid n$. The proof combines an exact odd-order mod-$8$ weight congruence, an even-order half-period autocorrelation forcing theorem yielding two equal-sign antipodal pairs, a four-residue pigeonhole necessity argument, and an exact $m$-dilation lifting construction. Both the algebraic proof and its computational boundaries are fully certified in pure-\code{Init} Lean~4.37.1 and zero-\code{unsafe} Rust.
+
+\begin{thebibliography}{9}
+
+\bibitem{MacWilliams1971}
+F.~J. MacWilliams,
+\emph{Orthogonal circulant matrices over finite fields, and how to find them},
+Journal of Combinatorial Theory, Series A \textbf{10} (1971), 1--17.
+
+\bibitem{Eades1976}
+P.~Eades and R.~M. Hain,
+\emph{On circulant weighing matrices},
+Ars Combinatoria \textbf{2} (1976), 265--284.
+
+\bibitem{Harada2011}
+M.~Harada and A.~Munemasa,
+\emph{On the Classification of Weighing Matrices and Self-Orthogonal Codes},
+arXiv:1011.5382v2 [math.CO] (2011).
+
+\bibitem{Baldi2011}
+M.~Baldi, F.~Bambozzi, and F.~Chiaraluce,
+\emph{On a Family of Circulant Matrices for Quasi-Cyclic Low-Density Generator Matrix Codes},
+IEEE Transactions on Information Theory \textbf{57} (2011), no.~9, 6052--6067 (arXiv:1309.1286 [cs.IT]).
+
+\bibitem{Gligoroski2018}
+D.~Gligoroski, K.~Gj\o{}steen, and K.~Kralevska,
+\emph{On the Construction of Quasi-Binary and Quasi-Orthogonal Matrices over Finite Fields},
+arXiv:1801.06736 [cs.IT] (2018).
+
+\end{thebibliography}
+
+\end{document}
