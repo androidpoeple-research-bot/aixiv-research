@@ -158,6 +158,23 @@ def audit_paper_dir(
             if not ok:
                 errors.append(f"{paper_dir.name}: URL check failed ({detail}) for {url}")
 
+    # Gate 4: auto_publish manifest & PDF readiness
+    if aixiv_json.is_file():
+        try:
+            meta_pub = json.loads(aixiv_json.read_text(encoding="utf-8"))
+        except Exception:
+            meta_pub = {}
+        if meta_pub.get("auto_publish") is True:
+            for req_key in ("title", "abstract", "ai_contribution", "ai_statement"):
+                if not str(meta_pub.get(req_key) or "").strip():
+                    errors.append(
+                        f"{paper_dir.name}: auto_publish=true requires non-empty '{req_key}' in aixiv.json"
+                    )
+            if not any((paper_dir / cand).is_file() for cand in ("paper/main.pdf", "main.pdf")):
+                errors.append(
+                    f"{paper_dir.name}: auto_publish=true requires compiled paper/main.pdf or main.pdf"
+                )
+
     return errors
 
 

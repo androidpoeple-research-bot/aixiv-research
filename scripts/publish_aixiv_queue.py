@@ -56,16 +56,20 @@ def build_publish_cmd(
     """Construct the non-interactive `aixiv publish` command."""
     authors = manifest.get("authors", ["MingKai Su"])
     authors_str = ", ".join(str(a) for a in authors) if isinstance(authors, list) else str(authors)
+    title = str(manifest.get("title") or "").strip()
+    abstract = str(manifest.get("abstract") or "").strip()
+    if not title or not abstract:
+        raise ValueError("aixiv.json must contain non-empty 'title' and 'abstract' before publishing")
     cmd = [
         aixiv_bin,
         "publish",
         str(pdf_path),
         "--title",
-        str(manifest["title"]),
+        title,
         "--authors",
         authors_str,
         "--abstract",
-        str(manifest["abstract"]),
+        abstract,
         "--category",
         str(manifest.get("category", "math.CO")),
         "--ai-contribution",
@@ -94,12 +98,21 @@ def inject_aixiv_link_into_readme(readme_text: str, slug: str, aixiv_id: str) ->
     return pattern.sub(f"{link_token} {aixiv_md}", readme_text, count=1)
 
 
+def _normalize_title(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip().lower()
+
+
 def parse_aixiv_id(stdout: str) -> str:
-    """Extract `aixiv_id` from `aixiv publish --json` stdout."""
+    """Extract `aixiv_id` from `aixiv publish --json` stdout defensively."""
     idx = stdout.find("{")
     if idx == -1:
         return ""
-    payload = json.loads(stdout[idx:])
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(stdout[idx:])
+    except json.JSONDecodeError:
+        return ""
+    if not isinstance(payload, dict):
+        return ""
     return str(
         payload.get("aixiv_id")
         or payload.get("id")
@@ -107,6 +120,49 @@ def parse_aixiv_id(stdout: str) -> str:
         or (payload.get("paper") or {}).get("id")
         or ""
     ).strip()
+
+
+def find_existing_remote_aixiv_id(
+    aixiv_bin: str,
+    title: str,
+    cwd: pathlib.Path,
+    runner=subprocess.run,
+) -> str:
+    """Query `aixiv papers --json` to avoid duplicate submissions after a failed push."""
+    norm_target = _normalize_title(title)
+    if not norm_target:
+        return ""
+    try:
+        proc = runner(
+            [aixiv_bin, "papers", "--json"],
+            cwd=str(cwd),
+            capture_output=True,
+            text=True,
+        )
+    except Exception:
+        return ""
+    if getattr(proc, "returncode", 1) != 0:
+        return ""
+    out = getattr(proc, "stdout", "") or ""
+    idx = min((i for i in (out.find("["), out.find("{")) if i != -1), default=-1)
+    if idx == -1:
+        return ""
+    try:
+        payload, _ = json.JSONDecoder().raw_decode(out[idx:])
+    except json.JSONDecodeError:
+        return ""
+    items = payload if isinstance(payload, list) else (payload.get("papers") if isinstance(payload, dict) else [])
+    if not isinstance(items, list):
+        return ""
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        item_title = _normalize_title(str(item.get("title") or ""))
+        if item_title and item_title == norm_target:
+            aid = str(item.get("aixiv_id") or item.get("id") or "").replace("aiXiv:", "").strip()
+            if aid:
+                return aid
+    return ""
 
 
 def publish_next(
@@ -130,27 +186,41 @@ def publish_next(
         print(f"[aixiv-queue] ERROR: No main.pdf found for {slug}", file=sys.stderr)
         return 1
 
-    cmd = build_publish_cmd(aixiv_bin, pdf_path, manifest, repo_url)
-    print(f"[aixiv-queue] Publishing {slug} ({len(pending)} queued)...")
-    proc = runner(cmd, cwd=str(paper_dir.resolve()), capture_output=True, text=True)
-    combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-    if proc.returncode != 0:
-        if "rate_limited" in combined:
-            print(f"[aixiv-queue] Rate-limited on {slug}; will retry on next scheduled tick.")
-            return 0
-        print(
-            f"[aixiv-queue] ERROR publishing {slug} (rc={proc.returncode}):\n{combined}",
-            file=sys.stderr,
-        )
-        return proc.returncode
-
-    aixiv_id = parse_aixiv_id(proc.stdout or "")
-    if not aixiv_id:
-        print(
-            f"[aixiv-queue] ERROR: Could not parse aixiv_id from output:\n{proc.stdout}",
-            file=sys.stderr,
-        )
+    try:
+        cmd = build_publish_cmd(aixiv_bin, pdf_path, manifest, repo_url)
+    except ValueError as exc:
+        print(f"[aixiv-queue] ERROR invalid manifest for {slug}: {exc}", file=sys.stderr)
         return 1
+
+    aixiv_id = ""
+    if runner is subprocess.run:
+        aixiv_id = find_existing_remote_aixiv_id(
+            aixiv_bin, str(manifest.get("title") or ""), paper_dir.resolve(), runner=runner
+        )
+        if aixiv_id:
+            print(f"[aixiv-queue] Found existing remote submission for {slug} -> aiXiv:{aixiv_id}; backfilling.")
+
+    if not aixiv_id:
+        print(f"[aixiv-queue] Publishing {slug} ({len(pending)} queued)...")
+        proc = runner(cmd, cwd=str(paper_dir.resolve()), capture_output=True, text=True)
+        combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+        if proc.returncode != 0:
+            if "rate_limited" in combined:
+                print(f"[aixiv-queue] Rate-limited on {slug}; will retry on next scheduled tick.")
+                return 0
+            print(
+                f"[aixiv-queue] ERROR publishing {slug} (rc={proc.returncode}):\n{combined}",
+                file=sys.stderr,
+            )
+            return proc.returncode
+
+        aixiv_id = parse_aixiv_id(proc.stdout or "")
+        if not aixiv_id:
+            print(
+                f"[aixiv-queue] ERROR: Could not parse aixiv_id from output:\n{proc.stdout}",
+                file=sys.stderr,
+            )
+            return 1
 
     manifest["aixiv_id"] = aixiv_id
     manifest.setdefault("zenodo_doi", None)

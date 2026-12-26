@@ -38,8 +38,9 @@ def load_paper_manifests(papers_dir: pathlib.Path) -> list[dict[str, Any]]:
         return manifests
     for path in sorted(papers_dir.glob("*/aixiv.json"), reverse=True):
         data = json.loads(path.read_text(encoding="utf-8"))
-        aixiv_id = str(data.get("aixiv_id") or "").strip()
+        aixiv_id = str(data.get("aixiv_id") or "").replace("aiXiv:", "").strip()
         if aixiv_id:
+            data["aixiv_id"] = aixiv_id
             data["_manifest_path"] = str(path)
             manifests.append(data)
     return manifests
@@ -144,21 +145,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--listed-only", action="store_true", help="Only render badges once listed=true")
     args = parser.parse_args(argv)
 
+    readme_path = pathlib.Path(args.readme)
+    old_text = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+
     manifests = load_paper_manifests(pathlib.Path(args.papers_dir))
     records: list[dict[str, Any]] = []
     for m in manifests:
         aid = str(m["aixiv_id"])
         status = fetch_aixiv_status(aid)
+        is_listed = bool(status.get("listed"))
+        if status.get("error"):
+            prev_green = format_badge(aid, listed=True)
+            if prev_green and prev_green in old_text:
+                is_listed = True
+                print(f"[aixiv-badge] {aid}: transient error ({status['error']}); preserving listed=True")
         records.append({
             "aixiv_id": aid,
-            "listed": bool(status.get("listed")),
+            "listed": is_listed,
             "zenodo_doi": str(m.get("zenodo_doi") or "").strip(),
             "error": status.get("error"),
         })
-        print(f"[aixiv-badge] {aid}: listed={bool(status.get('listed'))}, zenodo_doi={m.get('zenodo_doi') or 'none'}")
-
-    readme_path = pathlib.Path(args.readme)
-    old_text = readme_path.read_text(encoding="utf-8")
+        print(f"[aixiv-badge] {aid}: listed={is_listed}, zenodo_doi={m.get('zenodo_doi') or 'none'}")
     new_text = update_readme_content(old_text, render_badges_block(records, listed_only=args.listed_only))
     if new_text != old_text:
         readme_path.write_text(new_text, encoding="utf-8")

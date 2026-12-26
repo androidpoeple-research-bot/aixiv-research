@@ -75,5 +75,24 @@ class TestAuditPaperPreflight(unittest.TestCase):
             self.assertTrue(any("HTTP 404" in e for e in errs))
 
 
+
+    def test_auto_publish_requires_abstract_and_pdf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdir = root / "papers" / "2026-12-demo"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "aixiv.json").write_text(
+                json.dumps({
+                    "title": "Demo",
+                    "ai_contribution": "ai-assisted",
+                    "ai_statement": "Verified.",
+                    "auto_publish": True,
+                }),
+                encoding="utf-8",
+            )
+            errs = preflight.audit_paper_dir(pdir, repo_root=root)
+            self.assertTrue(any("abstract" in e for e in errs), errs)
+            self.assertTrue(any("main.pdf" in e for e in errs), errs)
+
 if __name__ == "__main__":
     unittest.main()

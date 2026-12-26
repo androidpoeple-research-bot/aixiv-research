@@ -1,0 +1,134 @@
+name: Release Train (aiXiv -> Zenodo -> Badges)
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'papers/*/aixiv.json'
+      - 'scripts/sync_aixiv_badges.py'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run Zenodo step only (do not create or publish on Zenodo)'
+        required: false
+        default: false
+        type: boolean
+      max_zenodo_per_run:
+        description: 'Maximum number of aiXiv-listed papers to publish to Zenodo in this run'
+        required: false
+        default: '1'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-release-train
+  cancel-in-progress: false
+
+jobs:
+  release-train:
+    name: Serialized Publish & Badge Sync (1 aiXiv + 1 Zenodo per tick)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Check pending aiXiv and Zenodo queues
+        id: check
+        run: |
+          python3 - << 'PY'
+          import os, pathlib, sys
+          sys.path.insert(0, "scripts")
+          from publish_aixiv_queue import find_pending_manifests
+          from publish_zenodo_queue import find_pending_zenodo_manifests
+
+          aixiv_pending = find_pending_manifests(pathlib.Path("papers"))
+          zenodo_pending = find_pending_zenodo_manifests(pathlib.Path("papers"))
+          print(f"Pending aiXiv ({len(aixiv_pending)}): {[p.parent.name for p in aixiv_pending]}")
+          print(f"Pending Zenodo ({len(zenodo_pending)}): {[p.parent.name for p in zenodo_pending]}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"aixiv_count={len(aixiv_pending)}\n")
+              fh.write(f"zenodo_count={len(zenodo_pending)}\n")
+          PY
+
+      - name: Install pinned aixiv CLI (only when aiXiv queue non-empty)
+        if: steps.check.outputs.aixiv_count != '0'
+        run: npm install -g aixiv@0.5.0
+
+      - name: Step 1 - Publish next queued paper to aiXiv
+        id: aixiv_pub
+        if: steps.check.outputs.aixiv_count != '0'
+        continue-on-error: true
+        env:
+          AIXIV_TOKEN: ${{ secrets.AIXIV_TOKEN }}
+        run: python3 scripts/publish_aixiv_queue.py --papers-dir papers --readme README.md
+
+      - name: Step 2 - Publish next aiXiv-listed paper to Zenodo
+        id: zenodo_pub
+        if: steps.check.outputs.zenodo_count != '0'
+        continue-on-error: true
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          MAX_PER_RUN: ${{ inputs.max_zenodo_per_run || '1' }}
+        run: |
+          set -euo pipefail
+          EXTRA_FLAGS=()
+          if [ "${DRY_RUN}" = "true" ]; then
+            EXTRA_FLAGS+=(--dry-run)
+          fi
+          python3 scripts/publish_zenodo_queue.py \
+            --papers-dir papers \
+            --readme README.md \
+            --max-per-run "${MAX_PER_RUN}" \
+            "${EXTRA_FLAGS[@]}"
+
+      - name: Step 3 - Sync collapsed aiXiv & Zenodo badges into README.md
+        id: badge_sync
+        if: always()
+        continue-on-error: true
+        run: python3 scripts/sync_aixiv_badges.py --papers-dir papers --readme README.md
+
+      - name: Step 4 - Atomic commit & bounded rebase-push back to main
+        if: always()
+        run: |
+          set -euo pipefail
+          if git diff --quiet README.md papers/; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git config user.name "androidpoeple-research-bot"
+          git config user.email "sumingkai1@outlook.com"
+          git add README.md papers/*/aixiv.json
+          git commit -m "chore(release): publish queues and sync badges [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin main; then
+              echo "Pushed release-train updates on attempt ${attempt}."
+              exit 0
+            fi
+            echo "Push attempt ${attempt} rejected; rebasing onto origin/main..."
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              git checkout origin/main -- README.md
+              python3 scripts/sync_aixiv_badges.py --papers-dir papers --readme README.md
+              git add README.md papers/*/aixiv.json
+              git commit --amend --no-edit || true
+              git rebase origin/main
+            fi
+          done
+          echo "::error::Failed to push release-train commit after 3 attempts."
+          exit 1
+
+      - name: Step 5 - Fail job if any publisher or badge sync step errored
+        if: steps.aixiv_pub.outcome == 'failure' || steps.zenodo_pub.outcome == 'failure' || steps.badge_sync.outcome == 'failure'
+        run: |
+          echo "::error::Release train step failed (aixiv=${{ steps.aixiv_pub.outcome }}, zenodo=${{ steps.zenodo_pub.outcome }}, badges=${{ steps.badge_sync.outcome }})."
+          exit 1
