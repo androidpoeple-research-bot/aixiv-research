@@ -50,7 +50,7 @@
 \[
   \Pf(S(T)) \equiv (-1)^{\inv(T)}\bigl(1 + 4\, c_3(T)\bigr) \pmod{8}, \qquad \Pf(S(T))^2 \equiv 1 + 8\, c_3(T) \pmod{16},
 \]
-其中 $\inv(T)$ 为逆序弧数，$c_3(T)$ 为有向 $3$-圈数。第二，结合 Kendall--Babington Smith 恒等式，我们证明凡 $c_3(T)$ 为偶数的竞赛图——特别是任意 $2k$ 阶近正则竞赛图（其 $c_3(T) = 2\binom{k+1}{3}$ 恒为偶数）——均满足 $|\Pf(S(T))| \equiv \pm 1 \pmod 8$ 与 $\det(S(T)) \equiv 1 \pmod{16}$，从而排除了全部正奇数中的一半；反过来，对传递竞赛图 $U_{2k}$ 翻转单条弧 $(0,2)$ 对一切 $k \ge 2$ 给出 $\Pf = 3$，确立严格真包含 $\Dnr(2k) \subsetneq \Dspec(2k)$。第三，我们构造了 $k$ 阶竞赛图上的普适斜加倍映射 $A \mapsto \mathcal{D}(A)$，证明 $S(\mathcal{D}(A))$ 恒为 $2k$ 阶近正则竞赛图 Seidel 矩阵，且在 $\mathbb{Z}$ 上拥有显式竞赛图 Seidel 逆矩阵，从而产出 $2^{\binom{k}{2}}$ 个标号幺模近正则竞赛图并证明 $1 \in \Dnr(2k)$ 对一切 $k \ge 1$ 成立。全部 $14$ 条主定理已在纯 \code{Init} 的 Lean~4.37.1 中完成机器形式化证明（零 Mathlib、零 \code{sorry}、零 \code{native\_decide}），并通过零 \code{unsafe}、纯整数 Rust 验证器与 $6/6$ 负向篡改测试交叉核验。
+其中 $\inv(T)$ 为逆序弧数，$c_3(T)$ 为有向 $3$-圈数。第二，结合 Kendall--Babington Smith 恒等式，我们证明凡 $c_3(T)$ 为偶数的竞赛图——特别是任意 $2k$ 阶近正则竞赛图（其 $c_3(T) = 2\binom{k+1}{3}$ 恒为偶数）——均满足 $|\Pf(S(T))| \equiv \pm 1 \pmod 8$ 与 $\det(S(T)) \equiv 1 \pmod{16}$，从而排除了全部正奇数中的一半；反过来，对传递竞赛图 $U_{2k}$ 翻转单条弧 $(0,2)$ 对一切 $k \ge 2$ 给出 $\Pf = 3$，确立严格真包含 $\Dnr(2k) \subsetneq \Dspec(2k)$。第三，我们构造了 $k$ 阶竞赛图上的普适斜加倍映射 $A \mapsto \Phi(A)$，证明 $S(\Phi(A))$ 恒为 $2k$ 阶近正则竞赛图 Seidel 矩阵，且在 $\mathbb{Z}$ 上拥有显式竞赛图 Seidel 逆矩阵，从而产出 $2^{\binom{k}{2}}$ 个标号幺模近正则竞赛图并证明 $1 \in \Dnr(2k)$ 对一切 $k \ge 1$ 成立。全部 $3$ 条主定理（共 $14$ 条导出 Lean 定理）已在纯 \code{Init} 的 Lean~4.37.1 中完成机器形式化证明（零 Mathlib、零 \code{sorry}、零 \code{native\_decide}），并通过零 \code{unsafe}、纯整数 Rust 验证器与 $6/6$ 负向篡改测试交叉核验。
 \end{abstract}
 
 \section{引言}
@@ -61,11 +61,11 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 \[
   \Dspec(2k) := \bigl\{ |\Pf(S(T))| : T \text{ 为 } 2k \text{ 阶竞赛图} \bigr\} \subseteq 2\mathbb{Z}_{\ge 0} + 1,
 \]
-探讨了奇数谱的可达性、单弧翻转对 Pfaffian 的扰动及结构子类的行为；同时，Greaves~\cite{Greaves2025} 对 $\{\pm 1\}$ 矩阵特征多项式模 $2^e$ 的研究进一步凸显了素数 $2$ 处的算术刚性。
+探讨了奇数谱的可达性、单弧翻转对 Pfaffian 的扰动及结构子类的行为；同时，Greaves 与 Phan~\cite{Greaves2025} 对 $\{\pm 1\}$ 矩阵特征多项式模 $2^e$ 的研究进一步凸显了素数 $2$ 处的算术刚性。
 
 由此自然引出偶数阶竞赛图的两个核心问题：其一，究竟由何种组合不变量精确支配 $\Pf(S(T)) \bmod 8$ 与 $\det(S(T)) \bmod 16$？其二，\emph{近正则}竞赛图（每个顶点出度均属于 $\{k-1, k\}$）所生成的谱 $\Dnr(2k)$ 在全谱 $\Dspec(2k)$ 中处于何种位置？
 
-本文对所有 $k \ge 1$ 无条件回答了上述两个问题。定理~\ref{thm:mod8} 给出精确的带符号模 $8$ 同余式，揭示 $\Pf(S(T)) \bmod 8$ 完全由逆序数 $\inv(T)$ 的奇偶性与有向 $3$-圈数 $c_3(T)$ 的奇偶性决定；平方消去标号符号后即得同构不变的模 $16$ 行列式同余式。定理~\ref{thm:obstruction} 进而导出尖锐的\emph{半谱障碍}：任意近正则竞赛图都无法实现任何 $\equiv \pm 3 \pmod 8$ 的 Pfaffian，而传递图单弧翻转给出 $\Pf = 3$ 的普适见证，从而对一切 $k \ge 2$ 证明 $\Dnr(2k) \subsetneq \Dspec(2k)$。最后，定理~\ref{thm:skewdouble} 构造了普适斜加倍幺模族 $\mathcal{D}(A)$，证明谱底元素 $1$ 在所有 $k \ge 1$ 下均以 $2^{\binom{k}{2}}$ 的指数重数落入 $\Dnr(2k)$。
+本文对所有 $k \ge 1$ 无条件回答了上述两个问题。定理~\ref{thm:mod8} 给出精确的带符号模 $8$ 同余式，揭示 $\Pf(S(T)) \bmod 8$ 完全由逆序数 $\inv(T)$ 的奇偶性与有向 $3$-圈数 $c_3(T)$ 的奇偶性决定；平方消去标号符号后即得同构不变的模 $16$ 行列式同余式。定理~\ref{thm:obstruction} 进而导出尖锐的\emph{半谱障碍}：任意近正则竞赛图都无法实现任何 $\equiv \pm 3 \pmod 8$ 的 Pfaffian，而传递图单弧翻转给出 $\Pf = 3$ 的普适见证，从而对一切 $k \ge 2$ 证明 $\Dnr(2k) \subsetneq \Dspec(2k)$。最后，定理~\ref{thm:skewdouble} 构造了普适斜加倍幺模族 $\Phi(A)$，证明谱底元素 $1$ 在所有 $k \ge 1$ 下均以 $2^{\binom{k}{2}}$ 的指数重数落入 $\Dnr(2k)$。
 
 \section{定义与记号}
 
@@ -119,7 +119,7 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 \end{lemma}
 
 \begin{proof}
-翻转弧 $(u, v)$ 仅影响包含 $\{u, v\}$ 的三元组 $\{u, v, w\}$（$w \notin \{u, v\}$）。按 $w < u$、$u < w < v$、$w > v$ 三个区间统计每个 $w$ 对 $\Delta c_3 \bmod 2$ 与边界逆序数之差 $\inv(S) - \inv(S - \{u, v\})$ 的贡献：在 $w < u$ 与 $w > v$ 上两者模 $2$ 一致，在中间区间 $u < w < v$（共 $v - u - 1$ 个顶点）上两者恰好相差 $1 \pmod 2$，补上弧 $(u, v)$ 自身的逆序示性项 $\mathbf{1}_{S_{uv} = -1}$ 即得~\eqref{eq:c3-parity}.
+翻转弧 $(u, v)$ 仅影响包含 $\{u, v\}$ 的三元组 $\{u, v, w\}$（$w \notin \{u, v\}$）。按 $w < u$、$u < w < v$、$w > v$ 三个区间统计每个 $w$ 对 $\Delta c_3 \bmod 2$ 与边界逆序数之差 $\inv(S) - \inv(S - \{u, v\})$ 的贡献：在 $w < u$ 与 $w > v$ 上两者模 $2$ 一致，在中间区间 $u < w < v$（共 $v - u - 1$ 个顶点）上两者恰好相差 $1 \pmod 2$，由于 $\inv(S) - \inv(S - \{u, v\})$ 已计入边界弧 $(u, v)$，再加 $\mathbf{1}_{S_{uv} = -1}$ 在模 $2$ 下恰好将其抵消，即得~\eqref{eq:c3-parity}。
 \end{proof}
 
 \begin{theorem}[普适带符号模 8 Pfaffian 与模 16 行列式同余]\label{thm:mod8}
@@ -131,12 +131,12 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 \end{theorem}
 
 \begin{proof}
-对外层 $k$ 归纳，对内层 $\inv(S)$ 强归纳。$\inv(S) = 0$ 时 $S = U_{2k}$，由引理~\ref{lem:trans} 成立。若 $\inv(S) > 0$，任取逆序弧 $u < v$（$S_{uv} = -1$），令 $S_0 = S \oplus (u, v)$，则 $(S_0)_{uv} = +1$ 且 $\inv(S_0) = \inv(S) - 1$。由引理~\ref{lem:flip} 与内外归纳假设（特别地 $\Pf(S_0 - \{u, v\}) \equiv (-1)^{\inv(S_0 - \{u, v\})} \pmod 4$）：
+对一切 $k \ge 0$ 施外层归纳（$k = 0$ 空矩阵基例满足 $\Pf(\emptyset) = 1$、$\inv = c_3 = 0$，显然成立），对固定 $k \ge 1$ 施内层 $\inv(S)$ 强归纳。$\inv(S) = 0$ 时 $S = U_{2k}$，由引理~\ref{lem:trans} 成立。若 $\inv(S) > 0$，任取逆序弧 $u < v$（$S_{uv} = -1$），令 $S_0 = S \oplus (u, v)$，则 $(S_0)_{uv} = +1$ 且 $\inv(S_0) = \inv(S) - 1$。由引理~\ref{lem:flip} 与内外归纳假设（特别地 $\Pf(S_0 - \{u, v\}) \equiv (-1)^{\inv(S_0 - \{u, v\})} \pmod 4$）：
 \begin{align*}
   \Pf(S) &\equiv (-1)^{\inv(S_0)}\bigl(1 + 4\, c_3(S_0)\bigr) - 2(-1)^{v - u - 1 + \inv(S_0 - \{u, v\})} \\
          &\equiv (-1)^{\inv(S)}\Bigl(-1 - 4\, c_3(S_0) + 2(-1)^{\inv(S_0) - \inv(S_0 - \{u, v\}) + (v - u - 1)}\Bigr) \pmod{8}.
 \end{align*}
-由引理~\ref{lem:parity}（此时 $\mathbf{1}_{(S_0)_{uv} = -1} = 0$），指数与 $e = c_3(S) - c_3(S_0)$ 同奇偶。利用恒等式 $-1 + 2(-1)^e \equiv 1 + 4e \pmod 8$ 即得~\eqref{eq:pf-mod8}.将 $\Pf(S) = \pm(1 + 4\, c_3(S)) + 8q$ 平方即直接得到~\eqref{eq:det-mod16}.
+由引理~\ref{lem:parity}（此时 $\mathbf{1}_{(S_0)_{uv} = -1} = 0$），指数与 $e = c_3(S) - c_3(S_0)$ 同奇偶。利用恒等式 $-1 + 2(-1)^e \equiv 1 + 4e \pmod 8$ 即得~\eqref{eq:pf-mod8}。将 $\Pf(S) = \pm(1 + 4\, c_3(S)) + 8q$ 平方即直接得到~\eqref{eq:det-mod16}。
 \end{proof}
 
 \section{近正则半谱障碍与严格真包含}
@@ -145,7 +145,7 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 设 $k \ge 1$。
 \begin{enumerate}
   \item 若 $2k$ 阶竞赛图 $T$ 的 $c_3(T)$ 为偶数，则 $\Pf(S(T)) \equiv \pm 1 \pmod 8$ 且 $\det(S(T)) \equiv 1 \pmod{16}$，从而 $|\Pf(S(T))| \notin 8\mathbb{Z} \pm 3$。
-  \item 任意 $2k$ 阶近正则竞赛图 $T$ 均满足 $6\, c_3(T) = 2(k-1)k(k+1)$，故 $c_3(T) = 2\binom{k+1}{3}$ 恒为偶数，因而 $\Dnr(2k) \cap (8\mathbb{Z} \pm 3) = \emptyset$。
+  \item 任意 $2k$ 阶近正则竞赛图 $T$ 均满足 $6\, c_3(T) = 2(k-1)k(k+1)$，故 $c_3(T) = 2\binom{k+1}{3}$（按常规约定 $k=1$ 时 $\binom{2}{3}=0$）恒为偶数，因而 $\Dnr(2k) \cap (8\mathbb{Z} \pm 3) = \emptyset$。
   \item 对一切 $k \ge 2$，在传递竞赛图 $U_{2k}$ 中翻转单条弧 $(0, 2)$ 满足 $\Pf(U_{2k} \oplus (0, 2)) = 3$（$\det = 9 \equiv 9 \pmod{16}$），故 $\Dnr(2k) \subsetneq \Dspec(2k)$ 对一切 $k \ge 2$ 成立。
 \end{enumerate}
 \end{theorem}
@@ -160,27 +160,29 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 
 \section{普适斜加倍近正则幺模族}
 
-\begin{theorem}[普适斜加倍族 $\mathcal{D}(A)$]\label{thm:skewdouble}
+\begin{theorem}[普适斜加倍族 $\Phi(A)$]\label{thm:skewdouble}
 对一切 $k \ge 1$ 及任意 $k$ 阶竞赛图 Seidel 矩阵 $A \in \{0, \pm 1\}^{k \times k}$，定义 $2k \times 2k$ 分块矩阵
 \[
-  S(\mathcal{D}(A)) := \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}, \qquad
+  S(\Phi(A)) := \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}, \qquad
   M(A) := \begin{pmatrix} A & A - I_k \\ A + I_k & A \end{pmatrix}.
 \]
 则：
 \begin{enumerate}
-  \item $S(\mathcal{D}(A))$ 与 $M(A)$ 均为合法的 $2k$ 阶反对称竞赛图 Seidel 矩阵。
-  \item 对前 $k$ 个顶点有 $d^+(i) = k$，对后 $k$ 个顶点有 $d^+(k+i) = k - 1$，故 $\mathcal{D}(A)$ 恒为近正则竞赛图。
-  \item 在 $\mathbb{Z}$ 上恒有 $S(\mathcal{D}(A))\, M(A) = I_{2k}$，从而 $|\Pf(S(\mathcal{D}(A)))| = 1$，给出 $2^{\binom{k}{2}}$ 个互异标号幺模近正则竞赛图并证明 $1 \in \Dnr(2k)$ 对一切 $k \ge 1$ 成立。
+  \item $S(\Phi(A))$ 与 $M(A)$ 均为合法的 $2k$ 阶反对称竞赛图 Seidel 矩阵。
+  \item 对前 $k$ 个顶点有 $d^+(i) = k$，对后 $k$ 个顶点有 $d^+(k+i) = k - 1$，故 $\Phi(A)$ 恒为近正则竞赛图。
+  \item 在 $\mathbb{Z}$ 上恒有 $S(\Phi(A))\, M(A) = I_{2k}$，从而 $|\Pf(S(\Phi(A)))| = 1$，给出 $2^{\binom{k}{2}}$ 个互异标号幺模近正则竞赛图并证明 $1 \in \Dnr(2k)$ 对一切 $k \ge 1$ 成立。
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-由 $A^\top = -A$ 与 $A_{ii} = 0$，易验 $(I_k - A)^\top = -(-I_k - A)$，且非对角元均取 $\pm 1$，故两矩阵均为合法竞赛图 Seidel 矩阵。对出度，前 $k$ 行的右块 $I_k - A$ 在对角元贡献 $+1$、在 $A_{ij} = -1$ 处贡献 $k - 1 - d^+_A(i)$ 个 $+1$，与左块 $d^+_A(i)$ 相加恰为 $k$；后 $k$ 行对称地得 $k - 1$。直接分块相乘并消去 $A^2$ 交叉项即得 $S(\mathcal{D}(A))\, M(A) = I_{2k}$。
+由 $A^\top = -A$ 与 $A_{ii} = 0$，易验 $(I_k - A)^\top = -(-I_k - A)$，且非对角元均取 $\pm 1$，故两矩阵均为合法竞赛图 Seidel 矩阵。对出度，前 $k$ 行的右块 $I_k - A$ 在对角元贡献 $+1$、在 $A_{ij} = -1$ 处贡献 $k - 1 - d^+_A(i)$ 个 $+1$，与左块 $d^+_A(i)$ 相加恰为 $k$；后 $k$ 行对称地得 $k - 1$。直接分块相乘并消去 $A^2$ 交叉项即得 $S(\Phi(A))\, M(A) = I_{2k}$。
 \end{proof}
 
 \section{形式化验证与计算交叉审计}
 
-全部 $14$ 条主定理已在纯 \code{Init} 的 Lean~4.37.1（\code{TIER\_A\_INIT\_STD}，零 Mathlib、零 \code{sorry}、零 \code{native\_decide}）中完成证明，覆盖 \code{Core.lean}、\code{Mod8.lean}、\code{Obstruction.lean}、\code{SkewDouble.lean} 与 \code{Verify.lean}.运行 \code{lake env lean Verify.lean} 确认全部 $14$ 条导出定理仅依赖标准公理 \code{[propext, Classical.choice, Quot.sound]}（见表~\ref{tab:lean}）。
+\subsection{纯 \code{Init} Lean~4.37.1 形式化}
+
+全部 $3$ 条主定理及其辅助引理（共 $14$ 条导出 Lean 定理）已在纯 \code{Init} 的 Lean~4.37.1（\code{TIER\ul A\ul INIT\ul STD}，零 Mathlib、零 \code{sorry}、零 \code{native\ul decide}）中完成证明，覆盖 \code{Core.lean}、\code{Mod8.lean}、\code{Obstruction.lean}、\code{SkewDouble.lean} 与 \code{Verify.lean}。运行 \code{lake env lean Verify.lean} 确认全部 $14$ 条导出定理仅依赖标准公理 \code{[propext, Classical.choice, Quot.sound]}（见表~\ref{tab:lean}）。需要说明的是，Lean 形式化直接在 $\mathbb{Z}$ 上证明全部 Pfaffian 平方同余式（$\Pf(S)^2$）及显式整数逆恒等式 $S(\Phi(A))\, M(A) = I_{2k}$；由此经 Cayley 恒等式 $\det(S) = \Pf(S)^2$ 推出的行列式表述、$|\Pf(S(\Phi(A)))| = 1$ 及 $2^{\binom{k}{2}}$ 单射计数为正文中的经典初等推论。
 
 \begin{table}[H]
 \centering
@@ -192,6 +194,7 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 \midrule
 引理~\ref{lem:trans} & \code{Mod8.lean} & \code{pf\ul trans} \\
 引理~\ref{lem:flip} & \code{Mod8.lean} & \code{pf\ul flip} \\
+引理~\ref{lem:parity} & \code{Mod8.lean} & \code{c3Count\ul flip\ul parity}, \code{invCount\ul delTwo}（内部引理） \\
 定理~\ref{thm:mod8} & \code{Mod8.lean} & \code{pf\ul mod8}, \code{pf\ul sq\ul mod16} \\
 定理~\ref{thm:obstruction}(1--2) & \code{Obstruction.lean} & \code{kendall\ul babington\ul smith}, \code{near\ul regular\ul c3\ul even}, \\
  & & \code{c3\ul even\ul pf\ul mod8}, \code{near\ul regular\ul pf\ul mod8} \\
@@ -203,7 +206,9 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 \end{tabular}}
 \end{table}
 
-作为独立计算交叉验证，\code{scripts/verify\ul tournament\ul pfaffian\ul mod8.rs} 在 \code{rustc -O --edition 2024 -F unsafe-code -D warnings} 下零警告编译，全程仅使用精确整数运算（无浮点），完成了 $n=2,4,6$ 全枚举、$n=8..14$ 随机抽样、$\mathcal{D}(A)$ 全枚举与随机抽样以及 $6/6$ 负向故障注入篡改测试（见表~\ref{tab:rust}）。
+\subsection{零 \code{unsafe} 纯整数 Rust 验证器与篡改测试}
+
+作为独立计算交叉验证，\code{scripts/verify\ul tournament\ul pfaffian\ul mod8.rs} 在 \code{rustc -O --edition 2024 -F unsafe-code -D warnings} 下零警告编译，全程仅使用精确整数运算（无浮点），完成了 $n=2,4,6$ 全枚举、$n=8..14$ 随机抽样、$\Phi(A)$ 全枚举与随机抽样以及 $6/6$ 负向故障注入篡改测试（见表~\ref{tab:rust}）。
 
 \begin{table}[H]
 \centering
@@ -216,9 +221,9 @@ Klanderman、Montee、Piotrowski、Rice 与 Shader~\cite{Klanderman2025} 系统�
 定理~\ref{thm:mod8} 全枚举 & $n{=}2,4,6$（$32{,}834$） & $0$ 失配；$\Dnr(6)=\{1,7\} \subsetneq \{1,3,5,7,9\}$ \\
 定理~\ref{thm:mod8} 抽样 & $n{=}8$（$5\text{k}$）；$10..14$（$3\text{k}$） & $0$ 失配（模 $8$ / 行列式模 $16$） \\
 定理~\ref{thm:obstruction}(3) 见证 & $U_{2k} \oplus (0, 2)$，$2 \le k \le 10$ & 全部满足 $\det = 9$（$|\Pf| = 3$） \\
-定理~\ref{thm:skewdouble} $\mathcal{D}(A)$ & $k{=}1..5$（$1{,}099$）+$6..8$（$600$） & $100\%$ 近正则、$SM=I_{2k}$、$\det=1$ \\
+定理~\ref{thm:skewdouble} $\Phi(A)$ & $k{=}1..5$（$1{,}099$）+$6..8$（$600$） & $100\%$ 近正则、$SM=I_{2k}$、$\det=1$ \\
 篡改 1--3 & 删 $4c_3$ / 符号 / 全图 $\det{\equiv}1$ & 检出 $12{,}288$ / $16{,}384$ / $12{,}288$（$n=6$） \\
-篡改 4--6 & 篡改 $M$ / 翻转 / 强推模 $16$ & $SM \neq I$ / $|\Pf|=3$ / $17{,}280$ 违例 \\
+篡改 4--6 & 篡改 $M$ / 翻转 / 强推定理~\ref{thm:mod8} 模 $16$ & $SM \neq I$ / $|\Pf|=3$ / $17{,}280$（$n=6$） \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -232,7 +237,7 @@ Linear Algebra and its Applications \textbf{707} (2025), 126--151.
 \href{https://arxiv.org/abs/2406.09697}{arXiv:2406.09697}.
 
 \bibitem{Greaves2025}
-G.~Greaves,
+G.~Greaves and H.~A. Phan,
 \emph{Characteristic polynomials of $\{\pm 1\}$-matrices modulo a power of $2$},
 Preprint (2025).
 \href{https://arxiv.org/abs/2511.08333}{arXiv:2511.08333}.
