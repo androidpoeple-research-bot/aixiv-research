@@ -1,0 +1,279 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[english,provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{chinese}
+\babelfont[chinese]{rm}[ItalicFont={Noto Serif CJK SC}]{Noto Serif CJK SC}
+\usepackage[hidelinks,
+  pdftitle={偏党八进制博弈 0.55:0.33 与 0.53:0.33 的无条件单计数器 SPA 分类},
+  pdfauthor={苏铭楷 (MingKai Su)}]{hyperref}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+\sloppy
+
+\title{偏党八进制博弈 0.55:0.33 与 0.53:0.33 的\\无条件单计数器 SPA 分类}
+
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者（Qedium） \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{2026 年 12 月 27 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+在《偏党八进制博弈的预算层次》（\texttt{arXiv:2612.33204v1}）中，Liang 将 $46$ 个非平凡两位偏党八进制博弈遗留在混合预算层次与已验证结果 DFA 之外（问题~8.1），并仅用单计数器半线性 Parikh 自动机（SPA）解决了 \code{0.45:0.22}。随后的机器验证工作（\texttt{aiXiv:2612.10263} 与 \texttt{aiXiv:2612.10639}）解决了其中 $7$ 个博弈——包括 \code{0.57:0.31}、\code{0.57:0.33}、\code{0.53:0.31} 与 \code{0.55:0.31}——将问题~8.1 缩减至 $38$ 个未解博弈，而 \code{0.55:0.33} 与 \code{0.53:0.33} 因恢复右方 $b_1$ 减堆位后破坏了斜率~$1$ 的上星结构、并在 \code{0.55:0.33} 中催生单堆 $\oR$-异常与在 \code{0.53:0.33} 中催生精确加性逆元对而保持开放。
+
+本文对所有正整数堆有限多重集无条件解决了 \code{0.55:0.33} 与 \code{0.53:0.33}，将问题~8.1 从 $38$ 个进一步缩减至 $36$ 个未解博弈，并彻底封闭了 $6$-博弈矩形块 $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$。对于 \code{0.55:0.33}，我们证明了基于斜率~$1/2$ 整数计数器 $W$、宇称位 $p$ 与布尔或标志 $c$ 的精确分类，并推出 $h=5$ 是隐形 $\oP$-堆（$[5]=0$）且 $h=6$ 是唯一的单堆 $\oR$-局面（$[6] \equiv [1,2]$）。对于 \code{0.53:0.33}，我们证明了基于斜率~$1/2$ 计数器 $W$、宇称位 $p = n_1 \bmod 2$ 与四元吸收交换幺半群 $q \in \{0,1,2,\infty\}$ 的精确分类：任意堆 $h \ge 6$ 吸收至 $\infty$ 并对 $p=0$ 窗口产生非对称偏移，同时保持 $p=1$ 单元格完全不变；作为推论，$h=4$ 是隐形 $\oP$-堆，$[2,5]=0$ 构成精确加性逆元对，且不存在任何单堆 $\oR$-局面。我们进一步证明了两个博弈的 Myhill--Nerode 不可正则性，并建立了整个 $6$-博弈块上的斜率倍增二分法（清除右方 $b_1$ 位使渐近斜率 $\alpha$ 统一由 $1/2$ 倍增至 $1$）。全部 $9$ 个导出定理均在纯 \code{Init} Lean~4.37.1 中完成形式化证明（\code{0}~\code{sorry}、\code{0}~\code{native\_decide}），并由独立的零 \code{unsafe}、纯整数 Rust 动态规划验证器在全部 $18{,}460$ 个整数划分（$0 \le N \le 28$）上实现 $0$ 偏差与 $6/6$ 故障注入负向篡改测试通过。
+\end{abstract}
+
+\section{引言}
+
+两位偏党八进制博弈 \code{0.$d_1 d_2$:0.$e_1 e_2$} 推广了经典的无偏八进制博弈~\cite{GuySmith1956,FraenkelKotzig1987,BerlekampConwayGuy1982,Siegel2013}，为左方（Left）和右方（Right）分别指定两位八进制规则：第 $k \in \{1,2\}$ 位的二进制位 $b_j$（$j \in \{0,1,2\}$）为 $1$ 时，允许从单个堆中取走 $k$ 枚石子并将剩余部分拆分为 $j$ 个非空正整数堆。在~\cite{Liang2026Budget} 中，Liang 提出了混合预算层次并结合有限状态结果自动机~\cite{Liang2026DFA}，将 $46$ 个非平凡两位博弈留作问题~8.1，并用单计数器半线性 Parikh 自动机（SPA）解决了 \code{0.45:0.22}。
+
+两篇先前的形式化工作~\cite{Su2026OctalSPA,Su2026UpStarSPA} 相继解决了问题~8.1 中的 $7$ 个未解博弈：
+\begin{itemize}
+\item 整个 $4$-博弈块 $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$ 以及 \code{0.57:0.33} 和 \code{0.57:0.31}~\cite{Su2026OctalSPA}；
+\item 两个上星（up-star）博弈 \code{0.53:0.31} 与 \code{0.55:0.31}~\cite{Su2026UpStarSPA}，其大堆表现为渐近斜率 $\alpha = 1$ 的 $\uparrow*$ 倍数。
+\end{itemize}
+由此，矩形块 $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ 中仅余 \code{0.55:0.33} 与 \code{0.53:0.33} 尚未解决。恢复右方的 $b_1$ 减堆位（$e_2 = 3$ 取代 $1$）允许右方将任意 $h \ge 3$ 的堆直接减为 $[h-2]$，使渐近斜率减半至 $\alpha = 1/2$，并在两个博弈中分别诱发出单堆 $\oR$-局面（\code{0.55:0.33} 中的 $[6]$）与宇称非对称吸收态（\code{0.53:0.33} 中的 $h \ge 6$）。
+
+\paragraph{主要贡献。}
+\begin{enumerate}
+\item \textbf{定理~\ref{thm:055033}（\code{0.55:0.33}）：} 给出所有正整数堆有限多重集上基于 $(W, p, c) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1\}$ 的无条件 SPA 分类，并证明 $[5]=0$ 以及 $h=6$ 是唯一的单堆 $\oR$-局面。
+\item \textbf{定理~\ref{thm:053033}（\code{0.53:0.33}）：} 给出基于 $(W, p, q) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1,2,\infty\}$ 的无条件 SPA 分类，并证明 $[4]=0$、精确逆元对 $[2,5]=0$ 以及不存在单堆 $\oR$-局面。
+\item \textbf{定理~\ref{thm:barriers}（不可正则性与 $6$-博弈块二分法）：} 给出两个博弈的 Myhill--Nerode 无 DFA 证明，并完整归纳 $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ 块上的统一斜率倍增规律（$\alpha : 1/2 \to 1$）。
+\end{enumerate}
+
+\section{预备知识}
+
+局面 $M$ 是正整数堆大小的有限多重集（在 Lean 4 中以 \code{List Nat} 配合正性谓词 \code{AllPos M} 表示）。在正常玩法（normal play）下，最后走步者胜。由于每一步合法走法都严格减少总石子数 $N(M) = \sum_{h \in M} h$，左胜谓词 $\mathrm{WinsL}(G, M)$ 与右胜谓词 $\mathrm{WinsR}(G, M)$ 通过对 $N(M)$ 的良基递归定义，从而唯一划分出四个互斥结果类 $\oL, \oR, \oN, \oP$。
+
+本文两个博弈的右方规则均为 \code{0.33}（$e_1 = e_2 = 3 = 011_2$），允许单堆走法 $1 \to \emptyset$、$2 \to \emptyset$、$h \to [h-1]$（$h \ge 2$）与 $h \to [h-2]$（$h \ge 3$）。左方在 \code{0.55:0.33} 中遵循 \code{0.55}（$d_1 = d_2 = 5 = 101_2$：取 $1$ 或 $2$ 枚并留 $0$ 或 $2$ 堆），在 \code{0.53:0.33} 中遵循 \code{0.53}（$d_1 = 5 = 101_2$，$d_2 = 3 = 011_2$：取 $1$ 枚留 $0$ 或 $2$ 堆，或取 $2$ 枚留 $0$ 或 $1$ 堆）。
+
+\section{\code{0.55:0.33} 的无条件分类}
+
+\begin{definition}[\code{0.55:0.33} 的 SPA 同态]
+对每个正整数 $h \ge 1$，定义 $(w_{55}(h), p_{55}(h), c_{55}(h)) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1\}$：
+\[
+w_{55}(h) = \begin{cases}
+0 & h \in \{1, 3, 4, 5\}, \\
+-1 & h \in \{2, 6\}, \\
+\lfloor (h - 7)/2 \rfloor & h \ge 7,
+\end{cases}
+\qquad
+p_{55}(h) = \mathbf{1}_{h \in \{1, 6\} \cup [7, \infty)},
+\qquad
+c_{55}(h) = \mathbf{1}_{h \in \{3, 4\} \cup [7, \infty)}.
+\]
+对任意有限多重集 $M$，令 $W_{55}(M) = \sum_{h \in M} w_{55}(h)$、$P_{55}(M) = \bigoplus_{h \in M} p_{55}(h)$、$C_{55}(M) = \bigvee_{h \in M} c_{55}(h)$。
+\end{definition}
+
+\begin{theorem}[\code{0.55:0.33} 的无条件分类；Lean：\code{thm\_055\_033}]
+\label{thm:055033}
+对任意正整数有限多重集 $M$，其在 \code{0.55:0.33} 中的正常玩法结果类 $o(M)$ 由 $(W, p, c) = (W_{55}(M), P_{55}(M), C_{55}(M))$ 按表~\ref{tab:055033} 唯一确定。
+\end{theorem}
+
+\begin{table}[H]
+\centering
+\caption{\code{0.55:0.33} 的精确 SPA 结果表。}
+\label{tab:055033}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+计数器 $W$ & 宇称 $p$ & 标志 $c$ & 结果类 $o(M)$ \\
+\midrule
+$W \ge 1$ & 任意 & 任意 & $\oL$ \\
+$W = 0$ & $1$ & 任意 & $\oN$ \\
+$W = 0$ & $0$ & $1$ & $\oL$ \\
+$W = 0$ & $0$ & $0$ & $\oP$ \\
+$W = -1$ & $0$ & 任意 & $\oN$ \\
+$W = -1$ & $1$ & 任意 & $\oR$ \\
+$W \le -2$ & 任意 & 任意 & $\oR$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[证明概要（已在 \code{Octal33SPA/Game055033.lean} 中形式化）]
+设 $\mathrm{predL}_{55}(W,p,c) \iff (W \ge 1) \lor (W = 0 \land (p=1 \lor c=1)) \lor (W = -1 \land p=0)$，$\mathrm{predR}_{55}(W,p,c) \iff (W \le -1) \lor (W = 0 \land p=1)$。对总石子数 $N(M)$ 施强归纳：
+\begin{itemize}
+\item \emph{左方可靠性：} 任意左方走法满足 $\Delta W \le 1$，且 $\Delta W = +1$ 仅发生于 $2 \to \emptyset$、$6 \to [1,4]$ 与 $6 \to [1,3]$，三者均保持宇称（$\Delta p = 0$）。在 $(0,0,0)$ 处所有堆必属 $\{1,5\}$，左方任一步均落入 $\mathrm{predR}_{55}$。
+\item \emph{右方可靠性：} 任意右方走法满足 $\Delta W \ge -1$，且不存在 $(\Delta W, \Delta p) = (-1, 1)$ 的右方走法。当 $W = 1$ 时必存在堆 $h \ge 9$，对其减 $1$ 或 $2$ 后仍有 $h' \ge 7$ 故 $c' = 1$；在 $(0,0,1)$ 处不存在使 $(\Delta W, \Delta p, c') = (0,0,0)$ 的 $c$-堆走法。
+\item \emph{左方完备性：} 当 $W \ge 2$ 或 $(W,p) = (1,1)$ 时，对任意 $h \ge 9$ 执行 $h \to [1, h-2]$（$\Delta W = -1, \Delta p = 1$）。当 $(W,p) = (1,0)$ 时，若无 $\{1,2,6,7,8\}$ 堆则必恰有一堆属于 $\{9,10\}$，与 $p=0$ 矛盾。在 $W=0$ 且 $p=1$ 或 $c=1$ 处，若存在 $h \ge 9$ 则必伴随 $\{2,6\}$ 负权堆（给 $\Delta W = +1$），否则由小堆见证走法直接落入 $(0,0)$ 或 $W'=1$。
+\item \emph{右方完备性：} 当 $c=1$ 时任一 $c$-堆均存在 $(\Delta W, \Delta p) = (-1, 0)$ 的右方走法（$3,4 \to [2]$、$7,8 \to [6]$、$h \ge 9 \to [h-2]$）；当 $c=0$ 且 $(W,p) = (-1,1)$（特别是 $[6]$ 与 $[1,2]$）时，走法 $6 \to [5]$ 与 $2 \to [1]$ 直接落入 $(0,0,0) = \oP$。 \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[隐形 $\oP$-堆与唯一单堆 $\oR$-异常；Lean：\code{p\_heap\_invisible\_055\_033}, \code{unique\_single\_heap\_R\_055\_033}]
+在 \code{0.55:0.33} 中：(a) 对任意正多重集 $M$ 有 $o(5 :: M) = o(M)$（$[5] = 0$）；(b) $o([6]) = \oR$（且 $[6] \equiv [1,2]$），而对任意 $h \ne 6$ 均有 $o([h]) \ne \oR$。
+\end{corollary}
+
+\section{\code{0.53:0.33} 的无条件分类}
+
+\begin{definition}[\code{0.53:0.33} 的 SPA 同态]
+令 $Q = \{0, 1, 2, \infty\}$ 为带截断加法与吸收元 $\infty$ 的四元交换幺半群。对每个 $h \ge 1$，定义 $(w_{53}(h), p_{53}(h), q_{53}(h)) \in \mathbb{Z} \times \mathbb{F}_2 \times Q$：
+\[
+w_{53}(h) = \begin{cases}
+0 & h \in \{1, 3, 4\}, \\
+-1 & h = 2, \\
+1 & h \in \{5, 6\}, \\
+\lfloor (h - 3)/2 \rfloor & h \ge 7,
+\end{cases}
+\qquad
+p_{53}(h) = \mathbf{1}_{h = 1},
+\qquad
+q_{53}(h) = \begin{cases}
+1 & h = 3, \\
+\infty & h \ge 6, \\
+0 & h \in \{1, 2, 4, 5\}.
+\end{cases}
+\]
+将其可加延拓至有限多重集 $M$，记 $n_3(M) = |\{h \in M : h = 3\}|$ 与 $h_6(M) = \mathbf{1}_{\exists h \in M,\, h \ge 6}$，则 $q(M) = \infty \iff h_6(M) = 1$，否则 $q(M) = \min(2, n_3(M))$。
+\end{definition}
+
+\begin{theorem}[\code{0.53:0.33} 的无条件分类；Lean：\code{thm\_053\_033}]
+\label{thm:053033}
+对任意正整数有限多重集 $M$，其在 \code{0.53:0.33} 中的正常玩法结果类 $o(M)$ 由 $(W, p, q) = (W_{53}(M), P_{53}(M), q(M))$ 按表~\ref{tab:053033} 唯一确定。
+\end{theorem}
+
+\begin{table}[H]
+\centering
+\caption{\code{0.53:0.33} 的精确 SPA 结果表。从 $q=0$ 跃迁至 $q=\infty$ 保持所有 $p=1$ 单元格不变，同时对 $p=0$ 边界产生非对称偏移：$(-1,0): \oN \to \oR$ 且 $(0,0): \oP \to \oR$。}
+\label{tab:053033}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(W, p)$ & $q = 0$ & $q = 1$ & $q = 2$ & $q = \infty$（$h_6 = 1$） \\
+\midrule
+$W \ge 2$，任意 $p$ & $\oL$ & $\oL$ & $\oL$ & $\oL$ \\
+$(1, 1)$ & $\oL$ & $\oL$ & $\oL$ & $\oL$ \\
+$(1, 0)$ & $\oN$ & $\oN$ & $\oL$ & $\oN$ \\
+$(0, 1)$ & $\oN$ & $\oN$ & $\oN$ & $\oN$ \\
+$(0, 0)$ & $\oP$ & $\oL$ & $\oL$ & $\oR$ \\
+$(-1, 0)$ & $\oN$ & $\oN$ & $\oN$ & $\oR$ \\
+$(-1, 1)$ & $\oR$ & $\oR$ & $\oR$ & $\oR$ \\
+$W \le -2$，任意 $p$ & $\oR$ & $\oR$ & $\oR$ & $\oR$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[吸收态 $q = \infty$ 的宇称非对称性]
+若将 $q = \infty$ 粗略视为 $q = 0$ 表格的均匀平移 $W \mapsto W - 1$，则在 $N \le 28$ 上会产生 $3{,}786$ 个误判（第~\ref{sec:verify} 节篡改测试~6）：事实上所有 $p = 1$ 单元格在全部 $q \in Q$ 上保持不变，而 $p = 0$ 上吸收态 $q = \infty$ 将左胜区由 $W \ge -1$ 收缩至 $W \ge 1$，并将右胜区由 $W \le -1$ 扩张至 $W \le 0$。
+\end{remark}
+
+\begin{proof}[证明概要（已在 \code{Octal33SPA/Game053033.lean} 中形式化）]
+按表~\ref{tab:053033} 定义 $\mathrm{predL}_{53}$ 与 $\mathrm{predR}_{53}$，对总石子数 $N(M)$ 施强归纳：
+\begin{itemize}
+\item \emph{左方可靠性：} 对任意 $h \ge 4$，所有左方走法均有 $\Delta W \le -1$，而 $\Delta W = +1$ 仅发生在 $2 \to \emptyset$。因此一旦左方走法销毁唯一的 $h \ge 6$ 堆（$h_6: 1 \to 0$），必有 $\Delta W \le -1$，使任意 $\neg\mathrm{predL}_{53}$ 局面落入 $W' \le -1$。
+\item \emph{右方可靠性：} 任意右方走法满足 $\Delta W \ge -1$ 且不存在 $(\Delta W, \Delta p) = (-1, 1)$。当 $h < 6$ 时，$\Delta W = -1$ 至多使 $n_3$ 减 $1$（保护 $(1,0, n_3 \ge 2)$），而唯一满足 $(\Delta W, \Delta p) = (0,0)$ 的走法为 $4 \to [3]$，产生 $n_3' \ge 1$（保护 $(0,0)$）。
+\item \emph{左方完备性：} $W \ge 3$ 时对任一 $h \ge 5$ 执行 $h \to [h-2]$；$W = 2$ 且无 $\{1,2,3\}$ 时通过 $h \to [1, h-2]$ 落入 $(1,1)$；$W = 1$ 且无 $2$ 时必恰有一堆 $h \in \{5,6\}$ 且其余堆全在 $\{1,3,4\}$，走 $5 \to [1,3]/[3]$ 或 $6 \to [1,4]/[4]$ 同时清除 $h_6$ 并落入 $(0,0,0)$。
+\item \emph{右方完备性（含唯一 $6$-堆销毁）：} 关键边界在 $(W,p,h_6) = (0,0,1)$（如 $[2,6]$）与 $(1,0,1)$（如 $[6]$）。若存在 $h \ge 7$、另一堆 $6$ 或 $\{3,4,5\}$ 堆，右方可实现 $(\Delta W, \Delta p) = (-1,0)$ 并保持 $h_6' = 1$；否则 $M$ 仅含唯一一堆 $6$ 且其余堆全属 $\{1,2\}$（故 $n_3 = 0$），右方在 $(0,0,1)$ 走 $6 \to [5]$（如 $[2,6] \to [2,5] \in \oP$）、在 $(1,0,1)$ 走 $6 \to [4]$（如 $[6] \to [4] \in \oP$），精确落入 $(0,0,0,0) = \oP$。 \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[隐形 $\oP$-堆、精确逆元对与无单堆 $\oR$；Lean：\code{p\_heap\_invisible\_053\_033}, \code{exact\_inverse\_pair\_053\_033}, \code{no\_single\_heap\_R\_053\_033}]
+在 \code{0.53:0.33} 中：(a) 对任意正多重集 $M$ 有 $o(4 :: M) = o(M)$（$[4]=0$）；(b) 对任意正多重集 $M$ 有 $o(2 :: 5 :: M) = o(M)$（$[2,5]=0$）；(c) 对一切 $h \ge 1$ 有 $o([h]) \ne \oR$。
+\end{corollary}
+
+\section{不可正则性与完整的 $6$-博弈块二分法}
+
+\begin{theorem}[Myhill--Nerode 无 DFA 不可能性；Lean：\code{no\_dfa\_055\_033}, \code{no\_dfa\_053\_033}]
+\label{thm:barriers}
+\code{0.55:0.33} 与 \code{0.53:0.33} 均不存在正整数堆字母表上的确定有限自动机（DFA）结果分类器。
+\end{theorem}
+
+\begin{proof}
+对任意 $K$-态候选 DFA $A$，由抽屉原理存在 $0 \le i < j$ 使前缀状态碰撞：在 \code{0.55:0.33} 中取前缀 $[9]^{2m}$ 与后缀 $[2]^{2j}$，得结果 $\oR$ 与 $\oL$ 分离；在 \code{0.53:0.33} 中取前缀 $[5]^m$ 与后缀 $[2]^j$，得非 $\oP$（$\oN/\oR$）与 $\oP$ 分离。
+\end{proof}
+
+综合~\cite{Su2026OctalSPA}、\cite{Su2026UpStarSPA} 与定理~\ref{thm:055033}--\ref{thm:053033}，我们彻底封闭了~\cite{Liang2026Budget} 问题~8.1 中的整个 $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ 矩形块。表~\ref{tab:block} 展示了清除右方 $b_1$ 位（\code{0.33} $\to$ \code{0.31}）后渐近权重斜率 $\alpha$ 在全部三行中统一由 $1/2$ 倍增至 $1$ 的完整二分结构。
+
+\begin{table}[H]
+\centering
+\caption{$\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ 矩形块的完整无条件分类。}
+\label{tab:block}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+博弈 & 斜率 $\alpha$ & 有限状态分量 & 隐形 $\oP$ / 特殊结构 & 来源 \\
+\midrule
+\code{0.57:0.31} & $1$ & $p \in \mathbb{F}_2$ & 无 & \cite{Su2026OctalSPA} \\
+\code{0.55:0.31} & $1$ & $(p, c) \in \mathbb{F}_2 \times \{0,1,2\}$ & $[5]=0$，上星 & \cite{Su2026UpStarSPA} \\
+\code{0.53:0.31} & $1$ & $(p, c) \in \mathbb{F}_2 \times \{0,1,2\}$ & $[4]=0$，上星 & \cite{Su2026UpStarSPA} \\
+\code{0.57:0.33} & $1/2$ & $p \in \mathbb{F}_2$ & 无 & \cite{Su2026OctalSPA} \\
+\code{0.55:0.33} & $1/2$ & $(p, c) \in \mathbb{F}_2 \times \{0,1\}$ & $[5]=0$，唯一 $[6]=\oR$ & 定理~\ref{thm:055033} \\
+\code{0.53:0.33} & $1/2$ & $(p, q) \in \mathbb{F}_2 \times \{0,1,2,\infty\}$ & $[4]=0$，$[2,5]=0$ & 定理~\ref{thm:053033} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{机器验证与可复现性}
+\label{sec:verify}
+
+全部 $9$ 个导出定理（\code{thm\_055\_033}、\code{p\_heap\_invisible\_055\_033}、\code{unique\_single\_heap\_R\_055\_033}、\code{thm\_053\_033}、\code{p\_heap\_invisible\_053\_033}、\code{exact\_inverse\_pair\_053\_033}、\code{no\_single\_heap\_R\_053\_033}、\code{no\_dfa\_055\_033}、\code{no\_dfa\_053\_033}）均在纯 \code{Init} Lean~4.37.1（\code{Octal33SPA}）中通过机器检验，含 $0$~\code{sorry}、$0$~\code{native\_decide}、$0$ 伞式导入，\code{\#print axioms} 严格落于 \code{[propext, Classical.choice, Quot.sound]} 之内。
+
+作为独立交叉验证，零 \code{unsafe}、纯整数 Rust 验证器（\code{scripts/verify\_octal\_33\_spa.rs}，使用 \code{rustc -O --edition 2024 -F unsafe-code -D warnings} 编译）在全部 $18{,}460$ 个整数划分（$0 \le N \le 28$）上计算精确动态规划结果（表~\ref{tab:dp}），检验了 $1 \le h \le 100$ 的全部单堆权重增量（两博弈均有 $\min \Delta W_R = -1, \max \Delta W_L = +1$）、$78$ 组 Myhill--Nerode 分离见证（$0 \le m < n \le 12$），并全部通过 $6/6$ 实时故障注入负向篡改测试（移除 $c$ 标志：$1{,}708$ 处偏差；篡改 $p(6)=0$：$1{,}368$ 处；\code{0.55:0.33} 斜率~$1$ 扰动：$3{,}070$ 处；移除吸收态 $q=\infty$：$1{,}245$ 处；将 $n_3$ 上限截为 $1$：$98$ 处；对 $q=\infty$ 采用朴素 $W-1$ 均匀平移：$3{,}786$ 处）。
+
+\begin{table}[H]
+\centering
+\caption{全部 $18{,}460$ 个整数划分（$0 \le N \le 28$）上的穷举精确动态规划核验。}
+\label{tab:dp}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+博弈 & 单堆序列（$h=1\dots 16$） & $\oL$ & $\oR$ & $\oN$ & $\oP$ & 偏差数 \\
+\midrule
+\code{0.55:0.33} & \code{NNLLPRNNLLLLLLLL} & $6{,}395$ & $8{,}644$ & $3{,}370$ & $51$ & $0$ \\
+\code{0.53:0.33} & \code{NNLPNNLLLLLLLLLL} & $11{,}594$ & $4{,}516$ & $2{,}223$ & $127$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{讨论}
+
+\code{0.55:0.33} 与 \code{0.53:0.33} 的解决将~\cite{Liang2026Budget} 问题~8.1 的未解博弈缩减至 $36$ 个，并揭示了单计数器 SPA 内部两类此前未见的结构机制：隐形 $\oP$-堆与孤立单堆 $\oR$-异常的共存（\code{0.55:0.33}），以及具有宇称非对称结果窗口的吸收交换幺半群（\code{0.53:0.33}）。二者为继续攻克邻近的 \code{0.5x:0.3x} 与 \code{0.6x:0.3x} 未解博弈提供了直接模板。
+
+\paragraph{AI 使用声明。}
+本研究在人工智能科研与形式化工具（Gemini）辅助下完成；全部数学定理、Lean~4 证明内核与 Rust 验证输出均经确定性机器核验，不依赖未经核实的大模型输出。
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{Su2026OctalSPA}
+M.~Su, \emph{Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games}, aiXiv:2612.10263 [math.CO], December 2026.
+
+\bibitem{Su2026UpStarSPA}
+M.~Su, \emph{Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31}, aiXiv:2612.10639 [math.CO], December 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}

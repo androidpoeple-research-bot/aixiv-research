@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "state": "WAVE1_DONE",
+  "state": "WAVE2_DONE",
   "branch": "night/2026-12-27-octal-33-spa",
   "paper_dir": "papers/2026-12-octal-33-spa",
   "seed_id": "SEED-18",
@@ -20,9 +20,27 @@
     "partitions_checked": 18460,
     "max_n": 28,
     "mismatches_055_033": 0,
-    "mismatches_053_033": 0
+    "mismatches_053_033": 0,
+    "tamper_tests_passed": "6/6"
+  },
+  "lean_audit": {
+    "toolchain": "leanprover/lean4:v4.37.1",
+    "files": 6,
+    "exported_theorems": 9,
+    "sorry_count": 0,
+    "native_decide_count": 0,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "paper_preflight": {
+    "en_pdf": "papers/2026-12-octal-33-spa/paper/main.pdf",
+    "zh_pdf": "papers/2026-12-octal-33-spa/paper/main_zh.pdf",
+    "preflight_status": "PASS"
   },
   "subagents_used_this_wakeup": 1,
   "subagent_cap": 10,
-  "updated_at": "2026-12-27T02:58:00+08:00"
+  "updated_at": "2026-12-27T03:16:00+08:00"
 }

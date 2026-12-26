@@ -1,0 +1,8 @@
+name = "Octal33SPA"
+defaultTargets = ["Octal33SPA", "Verify"]
+
+[[lean_lib]]
+name = "Octal33SPA"
+
+[[lean_lib]]
+name = "Verify"

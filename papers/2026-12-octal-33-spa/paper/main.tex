@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[hidelinks,
+  pdftitle={Unconditional One-Counter SPA Classification for the Partizan Octal Games 0.55:0.33 and 0.53:0.33},
+  pdfauthor={MingKai Su}]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\oL}{\mathrm{L}}
+\newcommand{\oR}{\mathrm{R}}
+\newcommand{\oN}{\mathrm{N}}
+\newcommand{\oP}{\mathrm{P}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\ul}{\_\allowbreak}
+\sloppy
+
+\title{Unconditional One-Counter SPA Classification\\
+for the Partizan Octal Games 0.55:0.33 and 0.53:0.33}
+
+\author{MingKai Su\\
+\small Independent Researcher (Qedium) \quad ORCID: 0009-0006-7494-9943\\
+\small \texttt{su@qedium.org}}
+
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In \emph{The Budgetary Hierarchy of Partizan Octal Games} (\texttt{arXiv:2612.33204v1}), Liang leaves $46$ nontrivial two-digit partizan octal games outside both the mixed-budget hierarchy and verified outcome DFAs (Problem~8.1), resolving \code{0.45:0.22} via a one-counter semilinear Parikh automaton (SPA). Subsequent machine-checked studies (\texttt{aiXiv:2612.10263} and \texttt{aiXiv:2612.10639}) resolved seven more games—including \code{0.57:0.31}, \code{0.57:0.33}, \code{0.53:0.31}, and \code{0.55:0.31}—reducing Problem~8.1 to $38$ open games while leaving \code{0.55:0.33} and \code{0.53:0.33} open because restoring Right's $b_1$ reduction bit breaks the slope-$1$ up-star structure and introduces a single-heap $\oR$-anomaly in \code{0.55:0.33} and an exact additive inverse pair in \code{0.53:0.33}.
+
+We resolve both \code{0.55:0.33} and \code{0.53:0.33} unconditionally for all finite multisets of positive integer heaps, reducing Problem~8.1 from $38$ to $36$ open games and completely closing the $6$-game rectangular block $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$. For \code{0.55:0.33}, we prove an exact classification via a slope-$1/2$ integer counter $W$, a parity bit $p$, and a boolean-OR flag $c$, establishing that $h=5$ is an invisible $\oP$-heap ($[5]=0$) and $h=6$ is the unique single-heap $\oR$-position ($[6] \equiv [1,2]$). For \code{0.53:0.33}, we prove an exact classification via a slope-$1/2$ counter $W$, a parity bit $p = n_1 \bmod 2$, and a $4$-element absorbing commutative monoid $q \in \{0,1,2,\infty\}$ where any heap $h \ge 6$ absorbs to $\infty$ and shifts the $p=0$ outcome boundary asymmetrically while leaving $p=1$ invariant; as corollaries, $h=4$ is an invisible $\oP$-heap, $[2,5]=0$ is an exact additive inverse pair, and no single-heap $\oR$-position exists. We further prove Myhill--Nerode no-DFA impossibility for both games and establish a uniform slope-doubling dichotomy ($\alpha : 1/2 \to 1$ upon clearing Right's $b_1$ bit) across the entire $6$-game block. All $9$ exported theorems are formally verified in pure-\code{Init} Lean~4.37.1 (\code{0}~\code{sorry}, \code{0}~\code{native\_decide}), corroborated by an independent zero-\code{unsafe}, integer-only Rust dynamic-programming verifier with $0$ mismatches across all $18{,}460$ partitions ($0 \le N \le 28$) and $6/6$ fault-injection tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+Two-digit partizan octal games \code{0.$d_1 d_2$:0.$e_1 e_2$} generalize classical impartial octal games~\cite{GuySmith1956,FraenkelKotzig1987,BerlekampConwayGuy1982,Siegel2013} by assigning distinct move digits to Left and Right: bit~$b_j$ ($j \in \{0,1,2\}$) of digit~$k \in \{1,2\}$ permits removing $k$ tokens from a single heap and splitting the remainder into $j$ nonempty heaps. In~\cite{Liang2026Budget}, Liang introduced the mixed-budget hierarchy and combined it with finite-state outcome automata~\cite{Liang2026DFA}, leaving $46$ nontrivial two-digit games outside both frameworks (Problem~8.1) and solving \code{0.45:0.22} by a one-counter semilinear Parikh automaton (SPA).
+
+Two companion formalizations~\cite{Su2026OctalSPA,Su2026UpStarSPA} resolved seven additional open games in Problem~8.1:
+\begin{itemize}
+\item the entire $4$-game block $\{\code{0.45}, \code{0.47}\} \times \{\code{0.22}, \code{0.23}\}$ plus \code{0.57:0.33} and \code{0.57:0.31}~\cite{Su2026OctalSPA};
+\item the two up-star games \code{0.53:0.31} and \code{0.55:0.31}~\cite{Su2026UpStarSPA}, where removing Left's $2$-token split or reduction bit converts large heaps into multiples of $\uparrow*$ with asymptotic slope $\alpha = 1$.
+\end{itemize}
+This left exactly two games in the $6$-game rectangular block $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$: namely \code{0.55:0.33} and \code{0.53:0.33}. Both resisted the up-star framework because restoring Right's $b_1$ reduction bit ($e_2 = 3$ instead of $1$) allows Right to reduce any heap $h \ge 3$ to $[h-2]$, halving the asymptotic counter slope from $\alpha = 1$ to $\alpha = 1/2$ and creating qualitatively new finite-state phenomena: a single-heap $\oR$-position at $h=6$ in \code{0.55:0.33} and a parity-asymmetric absorbing state triggered by $h \ge 6$ in \code{0.53:0.33}.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item \textbf{Theorem~\ref{thm:055033} (\code{0.55:0.33}):} Complete unconditional SPA classification for all finite multisets $M$ of positive integers via $(W, p, c) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1\}$, with corollaries proving $[5]=0$ and that $h=6$ is the unique single-heap $\oR$-position.
+\item \textbf{Theorem~\ref{thm:053033} (\code{0.53:0.33}):} Complete unconditional SPA classification via $(W, p, q) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1,2,\infty\}$, with corollaries proving $[4]=0$, the exact inverse pair $[2,5]=0$, and the absence of any single-heap $\oR$-position.
+\item \textbf{Theorem~\ref{thm:barriers} (Non-regularity and $6$-game dichotomy):} Formal Myhill--Nerode proof that neither game admits a finite-state DFA classifier, together with a complete synthesis of the $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ block showing uniform slope-doubling $\alpha : 1/2 \to 1$ upon clearing Right's $b_1$ bit.
+\end{enumerate}
+
+\section{Preliminaries}
+
+A position $M$ is a finite multiset (represented as a \code{List Nat} with predicate \code{AllPos M} requiring $h \ge 1$ for all $h \in M$) of positive heap sizes. Under normal play, the last player to move wins. For a partizan octal game $G = (\code{0.}d_1 d_2, \code{0.}e_1 e_2)$, a single-heap move replaces one heap $h \in M$ with $0$, $1$, or $2$ positive heaps whose total token count is $h - k$ ($k \in \{1,2\}$) whenever bit $b_j$ of the player's $k$-th digit is $1$. Since every legal move strictly decreases the total token count $N(M) = \sum_{h \in M} h$, the winning predicates $\mathrm{WinsL}(G, M)$ and $\mathrm{WinsR}(G, M)$ are defined by well-founded recursion on $N(M)$, yielding the four mutually exclusive normal-play outcome classes:
+\[
+\oL: (\mathrm{WinsL} \land \neg\mathrm{WinsR}), \quad
+\oR: (\neg\mathrm{WinsL} \land \mathrm{WinsR}), \quad
+\oN: (\mathrm{WinsL} \land \mathrm{WinsR}), \quad
+\oP: (\neg\mathrm{WinsL} \land \neg\mathrm{WinsR}).
+\]
+
+In both games studied here, Right has ruleset \code{0.33} ($e_1 = e_2 = 3 = 011_2$), permitting single-heap moves $1 \to \emptyset$, $2 \to \emptyset$, $h \to [h-1]$ ($h \ge 2$), and $h \to [h-2]$ ($h \ge 3$). Left has ruleset \code{0.55} ($d_1 = d_2 = 5 = 101_2$: take $1$ or $2$ leaving $0$ or $2$ heaps) in \code{0.55:0.33}, and \code{0.53} ($d_1 = 5 = 101_2$, $d_2 = 3 = 011_2$: take $1$ leaving $0$ or $2$ heaps, or take $2$ leaving $0$ or $1$ heap) in \code{0.53:0.33}.
+
+\section{Classification of \code{0.55:0.33}}
+
+\begin{definition}[SPA homomorphism for \code{0.55:0.33}]
+For each positive integer $h \ge 1$, define $(w_{55}(h), p_{55}(h), c_{55}(h)) \in \mathbb{Z} \times \mathbb{F}_2 \times \{0,1\}$ by
+\[
+w_{55}(h) = \begin{cases}
+0 & h \in \{1, 3, 4, 5\}, \\
+-1 & h \in \{2, 6\}, \\
+\lfloor (h - 7)/2 \rfloor & h \ge 7,
+\end{cases}
+\qquad
+p_{55}(h) = \mathbf{1}_{h \in \{1, 6\} \cup [7, \infty)},
+\qquad
+c_{55}(h) = \mathbf{1}_{h \in \{3, 4\} \cup [7, \infty)}.
+\]
+Extend to any finite multiset $M$ by $W_{55}(M) = \sum_{h \in M} w_{55}(h)$, $P_{55}(M) = \bigoplus_{h \in M} p_{55}(h)$, and $C_{55}(M) = \bigvee_{h \in M} c_{55}(h)$.
+\end{definition}
+
+\begin{theorem}[Unconditional classification of \code{0.55:0.33}; Lean: \code{thm\_055\_033}]
+\label{thm:055033}
+For every finite multiset $M$ of positive integers, the normal-play outcome $o(M)$ in \code{0.55:0.33} is determined by $(W, p, c) = (W_{55}(M), P_{55}(M), C_{55}(M))$ according to Table~\ref{tab:055033}.
+\end{theorem}
+
+\begin{table}[H]
+\centering
+\caption{Exact SPA outcome table for \code{0.55:0.33}.}
+\label{tab:055033}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Counter $W$ & Parity $p$ & Flag $c$ & Outcome $o(M)$ \\
+\midrule
+$W \ge 1$ & any & any & $\oL$ \\
+$W = 0$ & $1$ & any & $\oN$ \\
+$W = 0$ & $0$ & $1$ & $\oL$ \\
+$W = 0$ & $0$ & $0$ & $\oP$ \\
+$W = -1$ & $0$ & any & $\oN$ \\
+$W = -1$ & $1$ & any & $\oR$ \\
+$W \le -2$ & any & any & $\oR$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof sketch (mechanized in \code{Octal33SPA/Game055033.lean})]
+Set $\mathrm{predL}_{55}(W,p,c) \iff (W \ge 1) \lor (W = 0 \land (p=1 \lor c=1)) \lor (W = -1 \land p=0)$ and $\mathrm{predR}_{55}(W,p,c) \iff (W \le -1) \lor (W = 0 \land p=1)$. We prove $(\mathrm{WinsL}(M) \iff \mathrm{predL}_{55}) \land (\mathrm{WinsR}(M) \iff \mathrm{predR}_{55})$ by strong induction on total tokens $N(M)$:
+\begin{itemize}
+\item \emph{Left soundness:} Every Left move satisfies $\Delta W \le 1$, with $\Delta W = +1$ occurring exclusively on $2 \to \emptyset$, $6 \to [1,4]$, and $6 \to [1,3]$, all of which preserve parity ($\Delta p = 0$). At $(W,p,c) = (0,0,0)$, every heap lies in $\{1, 2, 5, 6\}$ with $w_{55}(h) \le 0$, forcing all heaps into $\{1,5\}$; every Left move on $1$ or $5$ lands in $\mathrm{predR}_{55}$.
+\item \emph{Right soundness:} Every Right move satisfies $\Delta W \ge -1$, and no Right move achieves $(\Delta W, \Delta p) = (-1, 1)$. At $W = 1$, some heap $h \ge 9$ exists, and reducing $h$ by $1$ or $2$ leaves $h' \ge 7$ with $c_{55}(h') = 1$. At $(0,0,1)$, no $c$-heap has a Right move with $(\Delta W, \Delta p, c') = (0, 0, 0)$.
+\item \emph{Left completeness:} From $W \ge 2$ or $(W,p) = (1,1)$, split any $h \ge 9$ as $h \to [1, h-2]$ ($\Delta W = -1$, $\Delta p = 1$). From $(W,p) = (1,0)$, either some heap lies in $\{1,2,6,7,8\}$ (admitting $\Delta W \ge 0$), or all heaps lie in $\{3,4,5\} \cup [9,\infty)$, forcing a unique heap in $\{9,10\}$ and contradicting $p=0$. From $W=0$ with $p=1$ or $c=1$, either a heap $h \ge 9$ forces a negative heap in $\{2,6\}$ (giving $\Delta W = +1$), or a small witness ($1 \to \emptyset$, $3 \to [1,1]$, $4 \to [1,1]$, $6 \to [1,4]$, $7,8 \to [3,3]$ or $[1,5]$) reaches $(0,0)$ or $W'=1$. From $(-1,0)$, a heap in $\{2,6\}$ achieves $(\Delta W, \Delta p) = (+1, 0)$.
+\item \emph{Right completeness:} From $W \le -3$, reducing a heap in $\{2,6\}$ gives $W' \le -2$. Whenever $c = 1$, any $c$-heap admits a Right move with $(\Delta W, \Delta p) = (-1, 0)$ ($3,4 \to [2]$, $7,8 \to [6]$, $h \ge 9 \to [h-2]$). When $c = 0$, every heap lies in $\{1,2,5,6\}$; for $W = -1$ and $p=1$ (in particular $M = [6]$ or $[1,2]$), the moves $6 \to [5]$ and $2 \to [1]$ land directly in $(0,0,0) = \oP$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[Invisible $\oP$-heap and unique single-heap $\oR$-anomaly; Lean: \code{p\_heap\_invisible\_055\_033}, \code{unique\_single\_heap\_R\_055\_033}]
+In \code{0.55:0.33}: (a) $o(5 :: M) = o(M)$ for all positive multisets $M$ ($[5] = 0$); (b) $o([6]) = \oR$ (with $[6] \equiv [1,2]$), whereas $o([h]) \ne \oR$ for every $h \ne 6$.
+\end{corollary}
+
+\section{Classification of \code{0.53:0.33}}
+
+\begin{definition}[SPA homomorphism for \code{0.53:0.33}]
+Let $Q = \{0, 1, 2, \infty\}$ be the $4$-element commutative monoid under capped addition ($a \oplus b = \min(2, a+b)$ for $a,b \in \{0,1,2\}$ and $x \oplus \infty = \infty$). For each $h \ge 1$, define $(w_{53}(h), p_{53}(h), q_{53}(h)) \in \mathbb{Z} \times \mathbb{F}_2 \times Q$ by
+\[
+w_{53}(h) = \begin{cases}
+0 & h \in \{1, 3, 4\}, \\
+-1 & h = 2, \\
+1 & h \in \{5, 6\}, \\
+\lfloor (h - 3)/2 \rfloor & h \ge 7,
+\end{cases}
+\qquad
+p_{53}(h) = \mathbf{1}_{h = 1},
+\qquad
+q_{53}(h) = \begin{cases}
+1 & h = 3, \\
+\infty & h \ge 6, \\
+0 & h \in \{1, 2, 4, 5\}.
+\end{cases}
+\]
+Extend additively to any finite multiset $M$, writing $n_3(M) = |\{h \in M : h = 3\}|$ and $h_6(M) = \mathbf{1}_{\exists h \in M,\, h \ge 6}$, so $q(M) = \infty$ iff $h_6(M) = 1$ and $q(M) = \min(2, n_3(M))$ otherwise.
+\end{definition}
+
+\begin{theorem}[Unconditional classification of \code{0.53:0.33}; Lean: \code{thm\_053\_033}]
+\label{thm:053033}
+For every finite multiset $M$ of positive integers, the normal-play outcome $o(M)$ in \code{0.53:0.33} is determined by $(W, p, q) = (W_{53}(M), P_{53}(M), q(M))$ according to Table~\ref{tab:053033}.
+\end{theorem}
+
+\begin{table}[H]
+\centering
+\caption{Exact SPA outcome table for \code{0.53:0.33}. Transitioning from $q=0$ to $q=\infty$ leaves every $p=1$ cell invariant while shifting the $p=0$ boundary asymmetrically: $(-1,0): \oN \to \oR$ and $(0,0): \oP \to \oR$.}
+\label{tab:053033}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$(W, p)$ & $q = 0$ & $q = 1$ & $q = 2$ & $q = \infty$ ($h_6 = 1$) \\
+\midrule
+$W \ge 2$, any $p$ & $\oL$ & $\oL$ & $\oL$ & $\oL$ \\
+$(1, 1)$ & $\oL$ & $\oL$ & $\oL$ & $\oL$ \\
+$(1, 0)$ & $\oN$ & $\oN$ & $\oL$ & $\oN$ \\
+$(0, 1)$ & $\oN$ & $\oN$ & $\oN$ & $\oN$ \\
+$(0, 0)$ & $\oP$ & $\oL$ & $\oL$ & $\oR$ \\
+$(-1, 0)$ & $\oN$ & $\oN$ & $\oN$ & $\oR$ \\
+$(-1, 1)$ & $\oR$ & $\oR$ & $\oR$ & $\oR$ \\
+$W \le -2$, any $p$ & $\oR$ & $\oR$ & $\oR$ & $\oR$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Parity asymmetry of the absorbing state $q = \infty$]
+A naive reading might conjecture that $q = \infty$ acts as a uniform shift $W \mapsto W - 1$ of the $q = 0$ table. That conjecture fails on $3{,}786$ partitions for $N \le 28$ (Tamper~6 in Section~\ref{sec:verify}): every $p = 1$ cell is invariant across all $q \in Q$, whereas on $p = 0$ the absorbing state $q = \infty$ contracts Left's winning region from $W \ge -1$ to $W \ge 1$ and expands Right's winning region from $W \le -1$ to $W \le 0$.
+\end{remark}
+
+\begin{proof}[Proof sketch (mechanized in \code{Octal33SPA/Game053033.lean})]
+Define $\mathrm{predL}_{53}$ and $\mathrm{predR}_{53}$ matching Table~\ref{tab:053033} and induct on $N(M)$:
+\begin{itemize}
+\item \emph{Left soundness:} Every Left move on $h \ge 4$ satisfies $\Delta W \le -1$, while $\Delta W = +1$ occurs solely on $2 \to \emptyset$ (preserving $p$, $n_3$, and $h_6$). Consequently, whenever a Left move destroys the unique $h \ge 6$ heap ($h_6: 1 \to 0$), we automatically have $\Delta W \le -1$, forcing $W' \le -1$ from any $\neg\mathrm{predL}_{53}$ position ($W \le 0$).
+\item \emph{Right soundness:} Every Right move satisfies $\Delta W \ge -1$, and no Right move achieves $(\Delta W, \Delta p) = (-1, 1)$. For $h < 6$, any Right move with $\Delta W = -1$ decreases $n_3$ by at most $1$ (protecting $n_3 \ge 2$ at $(1,0)$), and any Right move with $(\Delta W, \Delta p) = (0,0)$ is $4 \to [3]$, which creates $n_3' \ge 1$ (protecting $(0,0)$).
+\item \emph{Left completeness:} From $W \ge 3$, $h \to [h-2]$ on any $h \ge 5$ gives $W' \ge 2$. From $W = 2$, a heap in $\{1,2,3\}$ preserves $W' \ge 2$; otherwise $p = 0$ and any $h \ge 5$ splits via $h \to [1, h-2]$ ($5 \to [1,3]$, $6 \to [1,4]$) to $(W', p') = (1, 1)$. From $W = 1$, either $2 \in M$ ($2 \to \emptyset$ gives $W' = 2$), or no $2$ exists and $W = 1$ forces a unique heap $h \in \{5,6\}$ with all other heaps in $\{1,3,4\}$ (so removing $h$ clears $h_6$ to $0$!): Left plays $5 \to [1,3]/[3]$ or $6 \to [1,4]/[4]$ according to $p$, landing in $(W', p', h_6') = (0, 0, 0)$.
+\item \emph{Right completeness (including unique-$6$ destruction):} The delicate boundary is $(W, p, h_6) = (0, 0, 1)$ (e.g.\ $M = [2,6]$) and $(1, 0, 1)$ (e.g.\ $M = [6]$). Whenever $M$ contains a heap $h \ge 7$ ($7 \to [6]$, $8 \to [6]$, $h \ge 9 \to [h-2]$), a second copy of $6$ ($6 \to [4]$), or a heap in $\{3,4,5\}$ ($3,4 \to [2]$, $5 \to [4]$), Right achieves $(\Delta W, \Delta p) = (-1, 0)$ while preserving $h_6' = 1$. Otherwise, $M$ has a \emph{unique} $6$ and all remaining heaps lie in $\{1,2\}$ (so $n_3 = 0$): Right plays $6 \to [5]$ from $(0,0,1)$ (e.g.\ $[2,6] \to [2,5] \in \oP$) or $6 \to [4]$ from $(1,0,1)$ (e.g.\ $[6] \to [4] \in \oP$), landing cleanly in $(W', p', n_3', h_6') = (0,0,0,0) = \oP$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[Invisible $\oP$-heap, exact inverse pair, and no single-heap $\oR$; Lean: \code{p\_heap\_invisible\_053\_033}, \code{exact\_inverse\_pair\_053\_033}, \code{no\_single\_heap\_R\_053\_033}]
+In \code{0.53:0.33}: (a) $o(4 :: M) = o(M)$ for all positive $M$ ($[4]=0$); (b) $o(2 :: 5 :: M) = o(M)$ for all positive $M$ ($[2,5]=0$); (c) $o([h]) \ne \oR$ for all $h \ge 1$.
+\end{corollary}
+
+\section{Non-Regularity and the Complete $6$-Game Block Dichotomy}
+
+\begin{theorem}[Myhill--Nerode no-DFA impossibility; Lean: \code{no\_dfa\_055\_033}, \code{no\_dfa\_053\_033}]
+\label{thm:barriers}
+Neither \code{0.55:0.33} nor \code{0.53:0.33} admits a deterministic finite automaton (DFA) outcome classifier over the positive-heap alphabet.
+\end{theorem}
+
+\begin{proof}
+For any candidate DFA $A$ with $K$ states, the pigeonhole principle yields $0 \le i < j$ with colliding prefixes:
+\begin{itemize}
+\item In \code{0.55:0.33}, take $\mathrm{pref}(m) = [9]^{2m}$ (weight $+2m$, parity $0$) and suffix $\mathrm{suf} = [2]^{2j}$ (weight $-2j$, parity $0$). Then $W(\mathrm{pref}(i) \mathbin{\Vert} \mathrm{suf}) = 2(i-j) \le -2 \implies \oR$, whereas $\mathrm{pref}(j) \mathbin{\Vert} \mathrm{suf}$ has $(W, p, c) = (0, 0, 1) \implies \oL$.
+\item In \code{0.53:0.33}, take $\mathrm{pref}(m) = [5]^m$ and suffix $\mathrm{suf} = [2]^j$. Then $\mathrm{pref}(i) \mathbin{\Vert} \mathrm{suf}$ has $W = i - j \le -1$ (outcome $\oN$ or $\oR$, never $\oP$), whereas $\mathrm{pref}(j) \mathbin{\Vert} \mathrm{suf}$ has $(W, p, q) = (0, 0, 0) \implies \oP$. \qedhere
+\end{itemize}
+\end{proof}
+
+Combining~\cite{Su2026OctalSPA},~\cite{Su2026UpStarSPA}, and Theorems~\ref{thm:055033}--\ref{thm:053033} completes the entire $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ rectangular block in Problem~8.1 of~\cite{Liang2026Budget}. Table~\ref{tab:block} exhibits the resulting structural dichotomy: clearing Right's $b_1$ reduction bit (\code{0.33} $\to$ \code{0.31}) uniformly doubles the asymptotic weight slope $\alpha$ from $1/2$ to $1$ across all three Left rulesets.
+
+\begin{table}[H]
+\centering
+\caption{Complete unconditional classification of the $\{\code{0.53}, \code{0.55}, \code{0.57}\} \times \{\code{0.31}, \code{0.33}\}$ block.}
+\label{tab:block}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Game & Slope $\alpha$ & Finite State & Invisible $\oP$ / Special & Source \\
+\midrule
+\code{0.57:0.31} & $1$ & $p \in \mathbb{F}_2$ & none & \cite{Su2026OctalSPA} \\
+\code{0.55:0.31} & $1$ & $(p, c) \in \mathbb{F}_2 \times \{0,1,2\}$ & $[5]=0$, up-star & \cite{Su2026UpStarSPA} \\
+\code{0.53:0.31} & $1$ & $(p, c) \in \mathbb{F}_2 \times \{0,1,2\}$ & $[4]=0$, up-star & \cite{Su2026UpStarSPA} \\
+\code{0.57:0.33} & $1/2$ & $p \in \mathbb{F}_2$ & none & \cite{Su2026OctalSPA} \\
+\code{0.55:0.33} & $1/2$ & $(p, c) \in \mathbb{F}_2 \times \{0,1\}$ & $[5]=0$, unique $[6]=\oR$ & Thm.~\ref{thm:055033} \\
+\code{0.53:0.33} & $1/2$ & $(p, q) \in \mathbb{F}_2 \times \{0,1,2,\infty\}$ & $[4]=0$, $[2,5]=0$ & Thm.~\ref{thm:053033} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Machine Verification and Reproducibility}
+\label{sec:verify}
+
+All $9$ exported theorems (\code{thm\_055\_033}, \code{p\_heap\_invisible\_055\_033}, \code{unique\_single\_heap\_R\_055\_033}, \code{thm\_053\_033}, \code{p\_heap\_invisible\_053\_033}, \code{exact\_inverse\_pair\_053\_033}, \code{no\_single\_heap\_R\_053\_033}, \code{no\_dfa\_055\_033}, \code{no\_dfa\_053\_033}) are verified in pure-\code{Init} Lean~4.37.1 (\code{Octal33SPA}) with $0$~\code{sorry}, $0$~\code{native\_decide}, $0$ umbrella imports, and \code{\#print axioms} strictly within \code{[propext, Classical.choice, Quot.sound]}.
+
+Independently, a zero-\code{unsafe}, integer-only Rust verifier (\code{scripts/verify\_octal\_33\_spa.rs}, compiled with \code{rustc -O --edition 2024 -F unsafe-code -D warnings}) computes exact normal-play DP outcomes across all $18{,}460$ integer partitions with $0 \le N \le 28$ (Table~\ref{tab:dp}), audits single-heap move deltas for $1 \le h \le 100$ ($\min \Delta W_R = -1$, $\max \Delta W_L = +1$ for both games), checks $78$ Myhill--Nerode separating pairs ($0 \le m < n \le 12$), and passes $6/6$ live fault-injection negative tamper tests (dropping $c$: $1{,}708$ mismatches; corrupting $p(6)=0$: $1{,}368$; slope-$1$ perturbation in \code{0.55:0.33}: $3{,}070$; dropping $q=\infty$: $1{,}245$; capping $n_3$ at $1$: $98$; naive uniform $W-1$ shift on $q=\infty$: $3{,}786$).
+
+\begin{table}[H]
+\centering
+\caption{Exhaustive exact DP verification over all $18{,}460$ partitions ($0 \le N \le 28$).}
+\label{tab:dp}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Game & Single-heap ($h=1\dots 16$) & $\oL$ & $\oR$ & $\oN$ & $\oP$ & Mismatches \\
+\midrule
+\code{0.55:0.33} & \code{NNLLPRNNLLLLLLLL} & $6{,}395$ & $8{,}644$ & $3{,}370$ & $51$ & $0$ \\
+\code{0.53:0.33} & \code{NNLPNNLLLLLLLLLL} & $11{,}594$ & $4{,}516$ & $2{,}223$ & $127$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+Resolving \code{0.55:0.33} and \code{0.53:0.33} reduces Problem~8.1 of~\cite{Liang2026Budget} to $36$ open two-digit partizan octal games and reveals two new mechanisms within one-counter SPAs: isolated single-heap $\oR$-anomalies coexisting with invisible $\oP$-heaps (\code{0.55:0.33}), and absorbing commutative monoids with parity-asymmetric outcome windows (\code{0.53:0.33}). Both mechanisms are natural templates for probing the remaining $36$ open games, especially neighboring \code{0.5x:0.3x} and \code{0.6x:0.3x} rulesets.
+
+\paragraph{AI Disclosure.}
+This work was produced with the assistance of AI research and formalization tooling (Gemini); every mathematical theorem, Lean~4 proof kernel, and Rust verification output was mechanically checked deterministically without trust in unverified model claims.
+
+\begin{thebibliography}{9}
+
+\bibitem{Liang2026Budget}
+K.~Liang, \emph{The Budgetary Hierarchy of Partizan Octal Games}, arXiv:2612.33204v1 [math.CO], December 20, 2026.
+
+\bibitem{Liang2026DFA}
+K.~Liang, \emph{A finite automaton approach to combinatorial games}, arXiv:2608.13273 [math.CO], 2026.
+
+\bibitem{Su2026OctalSPA}
+M.~Su, \emph{Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games}, aiXiv:2612.10263 [math.CO], December 2026.
+
+\bibitem{Su2026UpStarSPA}
+M.~Su, \emph{Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31}, aiXiv:2612.10639 [math.CO], December 2026.
+
+\bibitem{GuySmith1956}
+R.~K.~Guy and C.~A.~B.~Smith, \emph{The $G$-values of various games}, Proc.\ Cambridge Philos.\ Soc.\ \textbf{52} (1956), 514--526.
+
+\bibitem{FraenkelKotzig1987}
+A.~S.~Fraenkel and A.~Kotzig, \emph{Partizan octal games: partizan subtraction games}, Internat.\ J.\ Game Theory \textbf{16} (1987), 145--154.
+
+\bibitem{BerlekampConwayGuy1982}
+E.~R.~Berlekamp, J.~H.~Conway, and R.~K.~Guy, \emph{Winning Ways for your Mathematical Plays}, Academic Press, 1982.
+
+\bibitem{Siegel2013}
+A.~N.~Siegel, \emph{Combinatorial Game Theory}, Graduate Studies in Mathematics \textbf{146}, American Mathematical Society, 2013.
+
+\end{thebibliography}
+
+\end{document}
