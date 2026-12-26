@@ -6,8 +6,8 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Complete Arithmetic Classification of Weight-5 Signed Orthogonal Circulants over Z/4Z},pdfauthor={MingKai Su}]{hyperref}
 
 \emergencystretch=2em
 
@@ -106,7 +106,7 @@ When $n = 2m$ is even, the self-inverse shift $d = m$ is unpaired in~\eqref{eq:s
 Let $n = 2m \ge 2$ be even, and let $L$ be a signed orthogonal circulant over $\ZZ/4\ZZ$ of weight $w \equiv 5 \pmod 8$.
 \begin{enumerate}
   \item The half-period autocorrelation satisfies $c_m(L) \equiv 4 \pmod 8$.
-  \item When $w = 5$, we have $c_m(L) \in \{+4, -4\}$, and $L$ can be permuted into the form $[(a_0,\varepsilon_{a_0}), (a_1,\varepsilon_{a_1}), (b_0,\varepsilon_{b_0}), (b_1,\varepsilon_{b_1}), (z,\varepsilon_z)]$ consisting of two disjoint antipodal pairs
+  \item When $w = 5$ (which forces $2m \ge 5$, hence $m \ge 3$), we have $c_m(L) \in \{+4, -4\}$, and $L$ can be permuted into the form $[(a_0,\varepsilon_{a_0}), (a_1,\varepsilon_{a_1}), (b_0,\varepsilon_{b_0}), (b_1,\varepsilon_{b_1}), (z,\varepsilon_z)]$ consisting of two disjoint antipodal pairs
   \[
     (a_0 - a_1) \bmod 2m = m, \qquad (b_0 - b_1) \bmod 2m = m,
   \]
@@ -156,7 +156,7 @@ For every integer $n \ge 1$, a weight-$5$ signed orthogonal circulant over $\ZZ/
 \end{itemize}
 Applying Lemma~\ref{lem:lift} to $L_6$ produces weight-$5$ witnesses for every $n = 6m$ ($m \ge 1$), and applying it to $L_8$ produces weight-$5$ witnesses for every $n = 8m$ ($m \ge 1$).
 
-\textbf{Necessity.} Suppose $L$ is a weight-$5$ signed orthogonal circulant of order $n \ge 1$. By Theorem~\ref{thm:odd-mod8}, $n$ cannot be odd, so write $n = 2m$ with $m \ge 1$. By Theorem~\ref{thm:even-antipodal}, $L$ permutes into two disjoint antipodal pairs with equal sign product plus a fifth element. Cyclic shifts $s \mapsto (s + k) \bmod 2m$ and global sign negation $\varepsilon \mapsto -\varepsilon$ preserve $c_d(L)$ for every $d$ and hence preserve~\eqref{eq:orth-system}. Shifting one element of the first antipodal pair to $0$ and scaling so its sign is $+1$, and orienting the second antipodal pair so its smaller residue $b$ satisfies $0 < b < m$, we obtain a normalized signed orthogonal circulant
+\textbf{Necessity.} Suppose $L$ is a weight-$5$ signed orthogonal circulant of order $n \ge 1$. By Theorem~\ref{thm:odd-mod8}, $n$ cannot be odd, so write $n = 2m$; since $L$ has $5$ distinct positions in $\{0, \dots, 2m-1\}$, we have $2m \ge 5$ and hence $m \ge 3$. By Theorem~\ref{thm:even-antipodal}, $L$ permutes into two disjoint antipodal pairs with equal sign product plus a fifth element. Cyclic shifts $s \mapsto (s + k) \bmod 2m$ and global sign negation $\varepsilon \mapsto -\varepsilon$ preserve $c_d(L)$ for every $d$ and hence preserve~\eqref{eq:orth-system}. Shifting one element of the first antipodal pair to $0$ and scaling so its sign is $+1$, and orienting the second antipodal pair so its smaller residue $b$ satisfies $0 < b < m$, we obtain a normalized signed orthogonal circulant
 \[
   L' \;=\; \bigl[(0, 1),\; (m, \sigma),\; (b, \tau),\; (b + m, \sigma\tau),\; (z, \eta)\bigr],
 \]

@@ -9,8 +9,8 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{xcolor}
-\usepackage[margin=1in]{geometry}
-\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage[margin=0.9in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black,pdftitle={Z/4Z 上 5 权有符号正交循环矩阵的完整算术分类},pdfauthor={MingKai Su}]{hyperref}
 
 \emergencystretch=3em
 
@@ -113,7 +113,7 @@
 设 $n = 2m \ge 2$ 为偶数，$L$ 为 $\ZZ/4\ZZ$ 上权重 $w \equiv 5 \pmod 8$ 的有符号正交循环矩阵。
 \begin{enumerate}
   \item 半周期自相关满足 $c_m(L) \equiv 4 \pmod 8$。
-  \item 当 $w=5$ 时，必有 $c_m(L) \in \{+4,-4\}$，且 $L$ 可重排为 $[(a_0,\varepsilon_{a_0}),\allowbreak (a_1,\varepsilon_{a_1}),\allowbreak (b_0,\varepsilon_{b_0}),\allowbreak (b_1,\varepsilon_{b_1}),\allowbreak (z,\varepsilon_z)]$，由两对不相交的对径点对
+  \item 当 $w=5$（从而 $2m \ge 5$，即 $m \ge 3$）时，必有 $c_m(L) \in \{+4,-4\}$，且 $L$ 可重排为 $[(a_0,\varepsilon_{a_0}),\allowbreak (a_1,\varepsilon_{a_1}),\allowbreak (b_0,\varepsilon_{b_0}),\allowbreak (b_1,\varepsilon_{b_1}),\allowbreak (z,\varepsilon_z)]$，由两对不相交的对径点对
   \[
     (a_0 - a_1) \bmod 2m = m, \qquad (b_0 - b_1) \bmod 2m = m
   \]
@@ -163,7 +163,7 @@
 \end{itemize}
 对 $L_6$ 与 $L_8$ 应用引理~\ref{lem:lift-zh}，即得所有 $n=6m$ 与 $n=8m$（$m \ge 1$）的 $5$ 权见证。
 
-\textbf{必要性。} 设 $L$ 是阶为 $n \ge 1$ 的 $5$ 权有符号正交循环矩阵。由定理~\ref{thm:odd-mod8-zh}，$n$ 必为偶数，记 $n=2m$（$m \ge 1$）。由定理~\ref{thm:even-antipodal-zh}，$L$ 可重排为两对符号乘积相等的对径点对与第五个元素。循环平移 $s \mapsto (s+k)\bmod 2m$ 与整体反号 $\varepsilon \mapsto -\varepsilon$ 均保持全部自相关 $c_d(L)$ 不变。将第一对径点对的一个元素平移至 $0$ 并缩放到符号 $+1$，同时将第二对径点对定向使其较小剩余 $b$ 满足 $0 < b < m$，即得正规化支撑
+\textbf{必要性。} 设 $L$ 是阶为 $n \ge 1$ 的 $5$ 权有符号正交循环矩阵。由定理~\ref{thm:odd-mod8-zh}，$n$ 必为偶数，记 $n=2m$；因 $L$ 在 $\{0,\dots,2m-1\}$ 中有 $5$ 个互异位置，故 $2m \ge 5$，即 $m \ge 3$。由定理~\ref{thm:even-antipodal-zh}，$L$ 可重排为两对符号乘积相等的对径点对与第五个元素。循环平移 $s \mapsto (s+k)\bmod 2m$ 与整体反号 $\varepsilon \mapsto -\varepsilon$ 均保持全部自相关 $c_d(L)$ 不变。将第一对径点对的一个元素平移至 $0$ 并缩放到符号 $+1$，同时将第二对径点对定向使其较小剩余 $b$ 满足 $0 < b < m$，即得正规化支撑
 \[
   L' \;=\; \bigl[(0,1),\; (m,\sigma),\; (b,\tau),\; (b+m,\sigma\tau),\; (z,\eta)\bigr],
 \]
@@ -245,7 +245,7 @@ $5$ 权全穷举 $1 \le n \le 40$ & 命中 $\{6,8,12,16,18,24,30,32,36,40\}$；$
 
 \subsection{纯 Init Lean 4.37.1 形式化证明}
 
-第~2 节的全部定理与引理均已在 \code{lean/} 目录下采用纯内置 \code{Init} 库完成 Lean~4.37.1 形式化验证（零 Mathlib、零 \code{Std}、零 \code{sorry}、零 \code{native\_\allowbreak decide}）。执行 \code{lake build} 与 \code{lake env lean Verify.lean} 认证了表~\ref{tab:lean-theorems-zh} 所列的全部 $12$ 个导出定理，其公理依赖严格限定在标准 Lean 公理集 \code{[propext, Classical.choice, Quot.sound]} 内。
+第~2 节的全部定理与引理均已在 \code{lean/} 目录下采用纯内置 \code{Init} 库完成 Lean~4.37.1 形式化验证（零 Mathlib、零 \code{Std}、零 \code{sorry}、零 \code{native\_\allowbreak decide}）。执行 \code{lake build} 与 \code{lake env lean Verify.lean} 认证了表~\ref{tab:lean-theorems-zh} 所列的全部 $12$ 个导出定理，其公理依赖严格限定在标准 Lean 公理集 \code{[propext, Classical.\allowbreak choice, Quot.\allowbreak sound]} 内。
 
 \begin{table}[ht]
 \centering
