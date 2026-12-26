@@ -2,13 +2,7 @@
   "title": "Complete Arithmetic Classification of Weight-5 Orthogonal Binary Circulants via K_5 Edge-Pairing Obstructions",
   "zh_title": "基于 K_5 边配对障碍的权 5 正交二元循环矩阵完整算术分类",
   "authors": [
-    {
-      "name": "MingKai Su",
-      "zh_name": "苏铭楷",
-      "affiliation": "Independent Researcher (Qedium)",
-      "orcid": "0009-0006-7494-9943",
-      "email": "su@qedium.org"
-    }
+    "MingKai Su"
   ],
   "date": "2026-12-27",
   "category": "math.CO",
@@ -25,5 +19,20 @@
   "pdf_path": "paper/main.pdf",
   "zh_pdf_path": "paper/main_zh.pdf",
   "lean_path": "lean",
-  "scripts_path": "scripts"
+  "scripts_path": "scripts",
+  "short_title": "Weight-5 Orthogonal Binary Circulants via K5 Edge-Pairing",
+  "author_details": [
+    {
+      "name": "MingKai Su",
+      "zh_name": "苏铭楷",
+      "affiliation": "Independent Researcher (Qedium)",
+      "orcid": "0009-0006-7494-9943",
+      "email": "su@qedium.org"
+    }
+  ],
+  "repo": "https://github.com/Qedium/aixiv-research",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "All main theorems are machine-verified in pure-Init Lean 4.37.1 (zero sorry, zero native_decide, standard axioms only) and cross-checked by a zero-unsafe, zero-float Rust verifier.",
+  "auto_publish": false
 }
