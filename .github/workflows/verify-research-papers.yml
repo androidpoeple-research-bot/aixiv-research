@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: verify-research-papers-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   policy-unit-tests:
     name: Governance Policy & Lean Import Audit
@@ -53,11 +57,16 @@ jobs:
                 continue
               fi
               echo "=== Pure-kernel Lake build: $d ==="
-              (cd "$d" && lake build)
+              OUT=$((cd "$d" && lake build) 2>&1)
+              echo "$OUT"
+              if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+                echo "::error file=$d::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected in lake build!"
+                exit 1
+              fi
             else
               for f in "$d"/*.lean; do
                 echo "=== Pure-kernel Lean 4 check: $f ==="
-                OUT=$(lean "$f")
+                OUT=$(lean "$f" 2>&1)
                 echo "$OUT"
                 if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
                   echo "::error file=$f::Forbidden axiom (sorryAx / native_decide / trustCompiler) detected!"
@@ -112,9 +121,11 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Build changed Tier-B/C Lake projects with targeted cache fetch
         if: steps.detect.outputs.dirs != ''
+        env:
+          CHANGED_DIRS: ${{ steps.detect.outputs.dirs }}
         run: |
           set -euo pipefail
-          for d in ${{ steps.detect.outputs.dirs }}; do
+          for d in $CHANGED_DIRS; do
             echo "=== Tier-B/C Targeted Lake build: $d ==="
             python3 scripts/audit_lean_imports_and_axioms.py "$d"
             MODS=$(python3 scripts/audit_lean_imports_and_axioms.py --print-mathlib-imports "$d")
@@ -139,13 +150,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Audit, compile, and run every Rust verifier under papers/*/rust/
+      - name: Audit, compile, and run every Rust verifier under papers/*/rust/ and papers/*/scripts/verify*.rs
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(papers/*/rust/*.rs)
+          files=(papers/*/rust/*.rs papers/*/scripts/verify*.rs)
           if [ ${#files[@]} -eq 0 ]; then
-            echo "No Rust verifiers found under papers/*/rust/."
+            echo "No Rust verifiers found."
             exit 0
           fi
           for f in "${files[@]}"; do
@@ -159,6 +170,6 @@ jobs:
               exit 1
             fi
             BIN="/tmp/verify_$(basename "$f" .rs)"
-            rustc -O --edition 2024 -D warnings "$f" -o "$BIN"
+            rustc -O --edition 2024 -F unsafe-code -D warnings "$f" -o "$BIN"
             "$BIN"
           done

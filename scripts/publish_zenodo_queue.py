@@ -157,6 +157,7 @@ def build_zenodo_metadata(
     repo_url = str(
         manifest.get("repository_url")
         or manifest.get("repo_url")
+        or manifest.get("repo")
         or manifest.get("github_url")
         or f"{DEFAULT_REPO_TREE_BASE}/{paper_dir.name}"
     ).strip()
@@ -200,23 +201,43 @@ def _normalize_title(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
+def _normalize_url(url: str) -> str:
+    u = url.strip().lower().rstrip("/")
+    if u.startswith("http://"):
+        u = "https://" + u[len("http://"):]
+    return u
+
+
 def find_existing_deposition(
     depositions: list[dict[str, Any]], aixiv_id: str, title: str
 ) -> dict[str, Any] | None:
-    """Detect an existing Zenodo deposition matching the aiXiv URL or exact title."""
-    target_url = f"https://aixiv.online/abs/{aixiv_id.replace('aiXiv:', '').strip()}".lower()
+    """Detect an existing Zenodo deposition matching the aiXiv URL or exact title.
+
+    Scans all depositions and prefers any `submitted: true` record over an
+    unpublished draft so a stale draft can never shadow a published Concept DOI.
+    """
+    target_url = _normalize_url(f"https://aixiv.online/abs/{aixiv_id.replace('aiXiv:', '').strip()}")
     norm_title = _normalize_title(title)
+    draft_match: dict[str, Any] | None = None
 
     for dep in depositions:
         meta = dep.get("metadata") or {}
+        matched = False
         for rel in meta.get("related_identifiers") or []:
-            ident = str(rel.get("identifier") or "").strip().lower()
+            ident = _normalize_url(str(rel.get("identifier") or ""))
             if ident == target_url:
+                matched = True
+                break
+        if not matched:
+            dep_title = _normalize_title(str(dep.get("title") or meta.get("title") or ""))
+            if norm_title and dep_title == norm_title:
+                matched = True
+        if matched:
+            if dep.get("submitted"):
                 return dep
-        dep_title = _normalize_title(str(dep.get("title") or meta.get("title") or ""))
-        if norm_title and dep_title == norm_title:
-            return dep
-    return None
+            if draft_match is None:
+                draft_match = dep
+    return draft_match
 
 
 def extract_concept_doi(deposition: dict[str, Any]) -> str:
@@ -299,9 +320,17 @@ def publish_next_paper(
     base = api_base(sandbox)
     existing_depositions: list[dict[str, Any]] = []
     if not dry_run:
-        _, raw_list = requester("GET", f"{base}/deposit/depositions?size=100", token)
-        if isinstance(raw_list, list):
-            existing_depositions = raw_list
+        page = 1
+        while True:
+            _, raw_list = requester("GET", f"{base}/deposit/depositions?size=100&page={page}", token)
+            if not isinstance(raw_list, list):
+                raise RuntimeError(
+                    f"Unexpected non-list Zenodo depositions response on page {page}: {type(raw_list).__name__}"
+                )
+            existing_depositions.extend(raw_list)
+            if len(raw_list) < 100:
+                break
+            page += 1
 
     results: list[dict[str, Any]] = []
     for manifest_path in pending:
@@ -313,7 +342,11 @@ def publish_next_paper(
 
         status_info = status_fetcher(aixiv_id)
         if not status_info.get("listed"):
-            print(f"Skipping {slug} (aiXiv:{aixiv_id} not yet listed).")
+            err = status_info.get("error")
+            if err:
+                print(f"Skipping {slug} (aiXiv:{aixiv_id} status check error: {err}).")
+            else:
+                print(f"Skipping {slug} (aiXiv:{aixiv_id} not yet listed).")
             continue
 
         pdfs = resolve_pdf_paths(manifest_path.parent)
@@ -362,9 +395,16 @@ def publish_next_paper(
             )
             dep_id = draft["id"]
             bucket_url = (draft.get("links") or {}).get("bucket")
-            if not bucket_url:
-                raise RuntimeError(f"Zenodo draft {dep_id} missing bucket URL.")
-            upload_and_verify_md5(bucket_url, pdfs, token, requester=requester)
+            try:
+                if not bucket_url:
+                    raise RuntimeError(f"Zenodo draft {dep_id} missing bucket URL.")
+                upload_and_verify_md5(bucket_url, pdfs, token, requester=requester)
+            except Exception:
+                try:
+                    requester("DELETE", f"{base}/deposit/depositions/{dep_id}", token)
+                except Exception:
+                    pass
+                raise
             _, published = requester(
                 "POST",
                 f"{base}/deposit/depositions/{dep_id}/actions/publish",

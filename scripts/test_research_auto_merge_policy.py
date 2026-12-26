@@ -97,5 +97,26 @@ class TestResearchAutoMergePolicy(unittest.TestCase):
         self.assertEqual(reason2, "non_green_check:Lean 4 Pure-Kernel")
 
 
+
+    def test_skipped_mandatory_check_rejected_and_truncated_files_fail_closed(self) -> None:
+        pr = {
+            "isDraft": False,
+            "isCrossRepository": False,
+            "author": {"login": "androidpoeple-research-bot"},
+            "labels": [],
+            "changedFiles": 105,
+            "files": [{"path": "papers/demo/main.tex"}],
+            "autoMergeRequest": None,
+            "statusCheckRollup": [
+                {"__typename": "CheckRun", "name": "Governance Policy & Lean Import Audit", "status": "COMPLETED", "conclusion": "SKIPPED"},
+            ],
+        }
+        ok, reason = is_clean_ready(pr)
+        self.assertFalse(ok)
+        self.assertIn("non_green_check", reason)
+        decision = evaluate_pr(pr)
+        self.assertFalse(decision["eligible"])
+        self.assertTrue(any("truncated_files_list" in r for r in decision["reasons"]))
+
 if __name__ == "__main__":
     unittest.main()

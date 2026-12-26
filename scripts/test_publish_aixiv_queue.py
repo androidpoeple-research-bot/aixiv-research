@@ -9,6 +9,7 @@ import tempfile
 import types
 import unittest
 
+import publish_aixiv_queue as paq
 from publish_aixiv_queue import (
     find_pending_manifests,
     inject_aixiv_link_into_readme,
@@ -95,6 +96,34 @@ class TestPublishAixivQueue(unittest.TestCase):
         self.assertEqual(once, twice)
         self.assertEqual(once.count("2612.09999"), 2)
 
+
+
+    def test_parse_aixiv_id_handles_trailing_text(self) -> None:
+        raw = 'Checking...\n{"aixiv_id": "2612.12345"}\nDone!\n'
+        self.assertEqual(paq.parse_aixiv_id(raw), "2612.12345")
+
+    def test_missing_abstract_returns_error_without_crash(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            papers = pathlib.Path(tmp) / "papers"
+            pdir = papers / "bad-paper"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "paper" / "main.pdf").write_bytes(b"%PDF-1.4")
+            (pdir / "aixiv.json").write_text(
+                json.dumps({"title": "No Abstract", "auto_publish": True}),
+                encoding="utf-8",
+            )
+            rc = paq.publish_next(papers, pathlib.Path(tmp) / "README.md")
+            self.assertEqual(rc, 1)
+
+    def test_find_existing_remote_aixiv_id(self) -> None:
+        def fake_run(cmd, **kwargs):
+            return types.SimpleNamespace(
+                returncode=0,
+                stdout='[{"aixiv_id": "aiXiv:2612.77777", "title": "  My   Paper "}]',
+                stderr="",
+            )
+        aid = paq.find_existing_remote_aixiv_id("aixiv", "my paper", pathlib.Path("."), runner=fake_run)
+        self.assertEqual(aid, "2612.77777")
 
 if __name__ == "__main__":
     unittest.main()

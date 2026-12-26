@@ -185,7 +185,7 @@ class TestPublishZenodoQueue(unittest.TestCase):
 
             def fake_req(method: str, url: str, token: str, **kwargs):
                 calls.append((method, url))
-                if method == "GET" and url.endswith("/deposit/depositions?size=100"):
+                if method == "GET" and "/deposit/depositions?size=100" in url:
                     return 200, []
                 if method == "POST" and url.endswith("/deposit/depositions"):
                     return 201, {
@@ -221,6 +221,84 @@ class TestPublishZenodoQueue(unittest.TestCase):
             self.assertEqual(updated_manifest["zenodo_doi"], "10.5281/zenodo.776")
             self.assertIn("10.5281/zenodo.776", readme.read_text(encoding="utf-8"))
 
+
+
+    def test_find_existing_deposition_prefers_submitted_over_draft(self) -> None:
+        deps = [
+            {
+                "id": 10,
+                "submitted": False,
+                "title": "Demo Paper",
+                "metadata": {"related_identifiers": [{"identifier": "https://aixiv.online/abs/2612.99999/"}]},
+            },
+            {
+                "id": 11,
+                "submitted": True,
+                "conceptdoi": "10.5281/zenodo.99999",
+                "title": "Demo Paper",
+                "metadata": {"related_identifiers": [{"identifier": "http://aixiv.online/abs/2612.99999"}]},
+            },
+        ]
+        found = pzq.find_existing_deposition(deps, "2612.99999", "Demo Paper")
+        self.assertIsNotNone(found)
+        self.assertEqual(found["id"], 11)
+        self.assertTrue(found["submitted"])
+
+    def test_pagination_and_non_list_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            papers = pathlib.Path(tmp) / "papers"
+            readme = pathlib.Path(tmp) / "README.md"
+            readme.write_text("# Demo\n", encoding="utf-8")
+            pdir = papers / "2026-12-paged"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "paper" / "main.pdf").write_bytes(b"%PDF-1.4 paged")
+            (pdir / "aixiv.json").write_text(
+                json.dumps({"title": "Paged Paper", "aixiv_id": "2612.88888", "zenodo_doi": None}),
+                encoding="utf-8",
+            )
+            pages_seen = []
+
+            def paged_req(method, url, token, **kwargs):
+                if method == "GET" and "page=1" in url:
+                    pages_seen.append(1)
+                    return 200, [{"id": i, "submitted": True, "title": f"Other {i}"} for i in range(100)]
+                if method == "GET" and "page=2" in url:
+                    pages_seen.append(2)
+                    return 200, [{
+                        "id": 200,
+                        "submitted": True,
+                        "conceptdoi": "10.5281/zenodo.200",
+                        "title": "Paged Paper",
+                        "metadata": {"related_identifiers": [{"identifier": "https://aixiv.online/abs/2612.88888"}]},
+                    }]
+                raise AssertionError(f"Unexpected call: {method} {url}")
+
+            res = pzq.publish_next_paper(
+                papers,
+                readme,
+                token="fake",
+                status_fetcher=lambda aid: {"aixiv_id": aid, "listed": True},
+                requester=paged_req,
+            )
+            self.assertEqual(pages_seen, [1, 2])
+            self.assertEqual(res[0]["action"], "backfilled")
+            self.assertEqual(res[0]["zenodo_doi"], "10.5281/zenodo.200")
+
+            def bad_req(method, url, token, **kwargs):
+                return 200, {"error": "not-a-list"}
+
+            (pdir / "aixiv.json").write_text(
+                json.dumps({"title": "Paged Paper", "aixiv_id": "2612.88888", "zenodo_doi": None}),
+                encoding="utf-8",
+            )
+            with self.assertRaises(RuntimeError):
+                pzq.publish_next_paper(
+                    papers,
+                    readme,
+                    token="fake",
+                    status_fetcher=lambda aid: {"aixiv_id": aid, "listed": True},
+                    requester=bad_req,
+                )
 
 if __name__ == "__main__":
     unittest.main()
