@@ -1,41 +1,28 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "slug": "2026-12-upstar-octal-spa",
-  "branch": "night/2026-12-25-upstar-octal-spa",
-  "worktree": "/home/spark/worktrees/wt-20261225-upstar-octal-spa",
-  "paper_dir": "papers/2026-12-upstar-octal-spa",
-  "category": "math.CO",
-  "status": "READY_FOR_REVIEW",
-  "offload_pending": false,
-  "lean_tier": "TIER_A_INIT_STD",
-  "aixiv_auth_ready": true,
-  "updated_at_cst": "2026-12-25T07:19:00+08:00",
+  "state": "WAVE1_DONE",
+  "branch": "night/2026-12-27-octal-33-spa",
+  "paper_dir": "papers/2026-12-octal-33-spa",
+  "seed_id": "SEED-18",
+  "title": "Unconditional One-Counter SPA Classification for the Partizan Octal Games 0.55:0.33 and 0.53:0.33",
   "primary_anchor": "arXiv:2612.33204v1",
-  "wave2_verification": {
-    "lean_version": "4.37.1",
-    "lean_jobs": 17,
-    "lean_exported_theorems": 9,
-    "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
-    "lean_audit_pass": true,
-    "rust_max_n": 28,
-    "rust_partitions_checked": 18460,
-    "rust_mismatches": 0,
-    "rust_tampers_caught": "6/6",
-    "rust_runtime_ms": 35,
-    "en_pdf_compiled": true,
-    "zh_pdf_compiled": true,
-    "aixiv_dry_run_ok": true
+  "lean_tier": "TIER_A_INIT_STD",
+  "wave1_referee": {
+    "subagent_id": "c_2f9a7ba38b2259ab",
+    "verdict": "CONDITIONAL_APPROVE",
+    "conditions_addressed": [
+      "Refined Theorem 2 q=infty characterization to exact parity-asymmetric window (p=1 invariant; p=0 shifts (-1,0):N->R and (0,0):P->R)",
+      "Flagged q=infty destruction transitions and h<=10 split boundaries for explicit Lean 4 case-splitting"
+    ]
   },
-  "wave3_audit": {
-    "verdict": "APPROVE_WITH_MINOR_PATCH",
-    "auditors": ["D1", "D2", "D3", "D4", "E1", "01_Cold_Arbiter", "D0"],
-    "blockers": 0,
-    "patches_applied": 6,
-    "en_zh_pdf_warnings": 0,
-    "aixiv_dry_run_ok": true,
-    "derivative_seeds": ["SEED-18", "SEED-19"],
-    "discussion_draft": ".night-relay/DISCUSSION_DRAFT.md"
+  "empirical_probe": {
+    "partitions_checked": 18460,
+    "max_n": 28,
+    "mismatches_055_033": 0,
+    "mismatches_053_033": 0
   },
-  "summary": "Wave 3 complete (READY_FOR_REVIEW): 5 blind auditors (D1-D4, E1) + Cold Arbiter returned APPROVE_WITH_MINOR_PATCH (0 blockers); all 6 mandatory patches applied; EN/ZH PDFs recompiled with 0 warnings/0 Overfull hbox/0 missing chars; aixiv --dry-run PASS (ok: true); D0 appended SEED-18 & SEED-19 to PROBLEM_BACKLOG.md; bilingual DISCUSSION_DRAFT.md generated."
+  "subagents_used_this_wakeup": 1,
+  "subagent_cap": 10,
+  "updated_at": "2026-12-27T02:58:00+08:00"
 }
