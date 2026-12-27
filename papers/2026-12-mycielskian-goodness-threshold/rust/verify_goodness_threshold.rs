@@ -1002,7 +1002,7 @@ fn main() {
     println!("[TAMPER 1 PASS] Peak-sink inversion at r=2 detected: {} bad 5-cycles", bad1);
     tamper_passed += 1;
 
-    // Tamper 2: Omit peak-source rule completely (apply_peak_rule = false) at r=3 with tie=u>v
+    // Tamper 2: Omit peak-source rule completely (apply_peak_rule = false) at r=3 with tie=u<v
     // At r=3, v_peak has higher rank than its mono neighbors (r-2, r-1, r-2/r), so tie=u<v gives sink!
     let (_, _, _, bad2) = verify_dr_instance(3, false, true, false, false);
     assert!(bad2 > 0, "Tamper 2 MUST fail!");
@@ -1015,7 +1015,7 @@ fn main() {
     println!("[TAMPER 3 PASS] Corrupting χ(v_peak) at r=2 detected: {} bad 5-cycles", bad3);
     tamper_passed += 1;
 
-    // Tamper 4: Drop the first cited cycle from M_2(M_2(C_5)) UNSAT certificate
+    // Tamper 4: Drop the last cited cycle from M_2(M_2(C_5)) UNSAT certificate
     let mut assign4 = vec![0i8; cert_m2_2.edges.len()];
     assign4[0] = 1;
     let truncated_cycs = &cert_m2_2.used_cycles[..cert_m2_2.used_cycles.len() - 1];
