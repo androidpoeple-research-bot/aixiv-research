@@ -2,7 +2,12 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do\-\do\_\do\.\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\emergencystretch=3em
 \usepackage[chinese,provide=*]{babel}
 \babelfont{rm}{Noto Serif CJK SC}
 \babelfont{sf}{Noto Sans CJK SC}
@@ -150,9 +155,12 @@
 \begin{proof}
 取 $X_1 = (\alpha_0, \beta_1), X_2 = (-\alpha_0, -\beta_0), X_3 = (\alpha_1, \beta_0)$，则 $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$ 且 $L_M(X_2) = L_M(\alpha_0, \beta_0)$。由二次型精确 SOS 恒等式
 \begin{align*}
-  3(L_M(X_1)+L_M(X_2)+L_M(X_3)) - L_M(X_1+X_2+X_3) &= L_M(X_1-X_2)+L_M(X_2-X_3)+L_M(X_3-X_1) \ge 0, \\
-  2L_M(X_1)+4L_M(X_2)+4L_M(X_3)-L_M(X_1+X_2+X_3) &= L_M(X_1-X_2-X_3)+2L_M(X_2-X_3) \ge 0, \\
-  5L_M(X_3)+10L_M(X_2)+5L_M(X_1)-2L_M(X_1+X_2+X_3) &= L_M(X_3-2X_2)+L_M(X_1-2X_2)+2L_M(X_3-X_1) \ge 0,
+  &3(L_M(X_1)+L_M(X_2)+L_M(X_3)) - L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_1-X_2)+L_M(X_2-X_3)+L_M(X_3-X_1) \ge 0, \\
+  &2L_M(X_1)+4L_M(X_2)+4L_M(X_3)-L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_1-X_2-X_3)+2L_M(X_2-X_3) \ge 0, \\
+  &5L_M(X_3)+10L_M(X_2)+5L_M(X_1)-2L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_3-2X_2)+L_M(X_1-2X_2)+2L_M(X_3-X_1) \ge 0,
 \end{align*}
 同除以 4 即得 \eqref{eq:zh-3term}--\eqref{eq:zh-5-10-5}。性质~(i) 由平行四边形恒等式 $2L_M(Y)+2L_M(Z)-L_M(Y+Z)=L_M(Y-Z)\ge 0$ 得证。对性质~(ii)，若 \eqref{eq:zh-3term} 取等，则 $X_1 - X_2 = (2\alpha_0, \beta_1 + \beta_0) \in \ker(L_M) = \mathrm{span}(\mathbf{1}, \mathbf{1})$；由 $\alpha_0, \beta_0, \beta_1 \in \{\pm 1\}^N$ 必有 $\alpha_0 = \sigma\mathbf{1}$ 且 $\beta_0 = \beta_1 = \sigma\mathbf{1}$，与 $\cut_M(\alpha_0, \beta_0) > 0$ 矛盾。
 \end{proof}
@@ -201,12 +209,12 @@
 \end{equation}
 在 $c \ge 11$ 下所有边剩余权重均严格为正（$2c - 12 \ge 10 > 0$）。对任意非常数 $(\zeta, \xi)$：
 \begin{itemize}
-  \item \textbf{Case 1（全常数切片）：}存在异号常数边 $E_i = d(M) \ge 3g$，由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case1\_strict} 得 $6\,\cut \ge 9(2c - 12)g > 6(c - 1)g$。
+  \item \textbf{Case 1（全常数切片）：}存在异号常数边 $E_i = d(M) \ge 3g$，由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_\allowbreak p11\_\allowbreak case1\_\allowbreak strict} 得 $6\,\cut \ge 9(2c - 12)g > 6(c - 1)g$。
   \item \textbf{Case 2（仅一个端点非常数，其余全等于同一常数）：}精确割权为 $(c - 1)E_0$（或 $(c - 1)E_{2j}$），一般情形 $\ge \frac{2}{3}(c-1)g$，终端分离时由终端切片下界 $\ge (c-1)g$ 且唯一取等。
   \item \textbf{Case 3（$E_0, E_{2j} > 0$ 且全部内部边为零）：}因 $j \ge 2$，割权精确等于 $(c-1)(E_0 + E_{2j}) \ge \frac{4}{3}(c-1)g$，即 $6\,\cut \ge (8c - 8)g$。
   \item \textbf{Case 4a（$E_0 = E_{2j} = 0$ 且存在非常数内部切片）：}
     若\emph{仅有一个}内部切片 $v_i$ 非常数且其余全等于同一常数 $\sigma\mathbf{1}$（Case~4a-i），因三弦仅连接偶指标与奇指标，$v_i$ 仅属于一条三弦，精确割权为 $c E_{\mathrm{odd}} + (c-2)E_{\mathrm{even}} \ge \frac{2}{3}(2c-2)g$（即 $6\,\cut \ge (8c-8)g$）。
-    否则（Case~4a-ii），若存在间距 $\le 2$ 的异号常数切片，则由异号常数和恒等式有 1--2 条内部边之和 $\ge d(M) \ge 3g$，得 $6\,\cut \ge (18c - 108)g$；若至少有两个非常数内部切片，则至少产生 3 条不同非零内部边（含至少一条奇始边），由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case4aii\_strict} 得 $6\,\cut \ge (12c - 68)g > 6(c - 1)g$。
+    否则（Case~4a-ii），若存在间距 $\le 2$ 的异号常数切片，则由异号常数和恒等式有 1--2 条内部边之和 $\ge d(M) \ge 3g$，得 $6\,\cut \ge (18c - 108)g$；若至少有两个非常数内部切片，则至少产生 3 条不同非零内部边（含至少一条奇始边），由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_\allowbreak p11\_\allowbreak case4aii\_\allowbreak strict} 得 $6\,\cut \ge (12c - 68)g > 6(c - 1)g$。
   \item \textbf{Case 4b（至少一条端点边与至少一条内部边非零）：}
     若 $E_0, E_{2j} > 0$，由 \eqref{eq:zh-5-10-5-res} 与 \texttt{general\_p11\_case4b\_both\_strict} 得 $6\,\cut \ge (8c - 20)g > 6(c - 1)g$。
     若仅 $E_0 > 0$（$E_{2j} = 0$，另一端对称）：(i) 若 $E_1 = 0$，则 $v_1 = v_2$ 为常数，首个非零内部边处要么撞上异号常数（$6\,\cut \ge (18c-108)g$），要么产生两条非零内部边配 $E_0$，由 \texttt{general\_p11\_case4b\_e1zero\_strict} 得 $6\,\cut \ge (12c - 58)g$；(ii) 若 $E_1 > 0, E_2 = 0$，对首条外三弦用 \eqref{eq:zh-2term} 并由 \texttt{general\_p11\_case4b\_e2zero\_strict} 得 $6\,\cut \ge (8c - 16)g$；(iii) 若 $E_0, E_1, E_2 > 0$，由 \texttt{general\_p11\_case4b\_three\_strict} 得 $6\,\cut \ge (12c - 54)g$。
@@ -219,14 +227,14 @@
 \section{Lean~4 纯内核形式化与零浮点 Rust 验证}
 定理~\ref{thm:zh-main} 主体依赖本文书面证明，配套源码公开归档于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-icg-odd-maximal-energy}。基于纯内核 Lean~4.37.1（\texttt{lean/IcgMaximalEnergy.lean}，仅 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}；\texttt{\#print axioms} 仅依赖 \texttt{[propext, Classical.choice, Quot.sound]}），Lean 文件机检了以下 24 条精确代数与标量定理：
 \begin{itemize}
-  \item \texttt{four\_point\_bipLap\_three}、\texttt{four\_point\_bipLap\_weighted}、\texttt{four\_point\_bipLap\_5\_10\_5}、\texttt{three\_point\_bipLap\_two}：任意维数 $N$、任意二分半正定整数矩阵 $M$ 上的三项、加权 $2/4/4$、加权 $5/10/5$（$2 L_M(a_1, b_1) \le 5 L_M(a_1, b_0) + 10 L_M(a_0, b_0) + 5 L_M(a_0, b_1)$），以及在平移不变性（核）假设 \texttt{heq}：$\forall x, y \in \mathbb{Z}^N,\; L_M(x + a_0, y + b_1) = L_M(x, y)$ 下的两项不等式（定理~\ref{thm:zh-four-point}）；
-  \item \texttt{kron\_cut\_slice\_id}：任意有限整数矩阵 $A, M$ 与分块向量的精确 Kronecker 割切片恒等式；
-  \item \texttt{three\_chord\_sos\_minus}、\texttt{three\_chord\_sos\_plus}：三弦二次转移不等式 $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$；
-  \item \texttt{gSeq\_closed}、\texttt{gSeq\_step2}、\texttt{base\_ratio\_two\_thirds\_caseA}、\texttt{base\_ratio\_two\_thirds\_step}：闭式 $(p+1)g_a(p) = p^a(p-1) + 2(-1)^a$、精确两步恒等式 $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$（$p \ge 3, a \ge 2$），以及 $p \ge 7, a \ge 2$ 下的 $2/3$ 基步割比例不等式；
-  \item \texttt{sqfree\_step\_two\_strict}、\texttt{sqfree\_step\_three\_strict\_of\_lt}：无平方因子 $p \ge 5$（$c \ge 4$）两非零边与三非零边收口不等式；
-  \item \texttt{general\_a1\_two\_strict}、\texttt{general\_a1\_three\_strict}：$a = 1$（$c \ge 10$，$\rho = 2/3$）收口不等式；
-  \item \texttt{general\_p11\_case1\_strict}、\texttt{general\_p11\_case4aii\_strict}、\texttt{general\_p11\_case4b\_both\_strict}、\texttt{general\_p11\_case4b\_e1zero\_strict}、\texttt{general\_p11\_case4b\_e2zero\_strict}、\texttt{general\_p11\_case4b\_three\_strict}：$c \ge 11$、$\rho = 2/3$ 下 $H_j(c) \otimes M$ 的全部 6 条块级主导不等式；
-  \item \texttt{outermost\_block\_dominates\_ga\_4aii}、\texttt{outermost\_block\_dominates\_ga\_both}、\texttt{energy\_dual\_opt}：$p \ge 11, a \ge 2$ 下最外层块主导界 $6 g_a(p) < p^{a-2}(p-1)(12p - 68)$ 与 $6 g_a(p) < p^{a-2}(p-1)(8p - 20)$，以及单调性引理 $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$。
+  \item \texttt{four\_\allowbreak point\_\allowbreak bipLap\_\allowbreak three}、\allowbreak\texttt{four\_\allowbreak point\_\allowbreak bipLap\_\allowbreak weighted}、\allowbreak\texttt{four\_\allowbreak point\_\allowbreak bipLap\_\allowbreak 5\_\allowbreak 10\_\allowbreak 5}、\allowbreak\texttt{three\_\allowbreak point\_\allowbreak bipLap\_\allowbreak two}：任意维数 $N$、任意二分半正定整数矩阵 $M$ 上的三项、加权 $2/4/4$、加权 $5/10/5$（$2 L_M(a_1, b_1) \le 5 L_M(a_1, b_0) + 10 L_M(a_0, b_0) + 5 L_M(a_0, b_1)$），以及在平移不变性（核）假设 \texttt{heq}：$\forall x, y \in \mathbb{Z}^N,\; L_M(x + a_0, y + b_1) = L_M(x, y)$ 下的两项不等式（定理~\ref{thm:zh-four-point}）；
+  \item \texttt{kron\_\allowbreak cut\_\allowbreak slice\_\allowbreak id}：任意有限整数矩阵 $A, M$ 与分块向量的精确 Kronecker 割切片恒等式；
+  \item \texttt{three\_\allowbreak chord\_\allowbreak sos\_\allowbreak minus}、\allowbreak\texttt{three\_\allowbreak chord\_\allowbreak sos\_\allowbreak plus}：三弦二次转移不等式 $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$；
+  \item \texttt{gSeq\_\allowbreak closed}、\allowbreak\texttt{gSeq\_\allowbreak step2}、\allowbreak\texttt{base\_\allowbreak ratio\_\allowbreak two\_\allowbreak thirds\_\allowbreak caseA}、\allowbreak\texttt{base\_\allowbreak ratio\_\allowbreak two\_\allowbreak thirds\_\allowbreak step}：闭式 $(p+1)g_a(p) = p^a(p-1) + 2(-1)^a$、精确两步恒等式 $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$（$p \ge 3, a \ge 2$），以及 $p \ge 7, a \ge 2$ 下的 $2/3$ 基步割比例不等式；
+  \item \texttt{sqfree\_\allowbreak step\_\allowbreak two\_\allowbreak strict}、\allowbreak\texttt{sqfree\_\allowbreak step\_\allowbreak three\_\allowbreak strict\_\allowbreak of\_\allowbreak lt}：无平方因子 $p \ge 5$（$c \ge 4$）两非零边与三非零边收口不等式；
+  \item \texttt{general\_\allowbreak a1\_\allowbreak two\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak a1\_\allowbreak three\_\allowbreak strict}：$a = 1$（$c \ge 10$，$\rho = 2/3$）收口不等式；
+  \item \texttt{general\_\allowbreak p11\_\allowbreak case1\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak p11\_\allowbreak case4aii\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak both\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak e1zero\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak e2zero\_\allowbreak strict}、\allowbreak\texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak three\_\allowbreak strict}：$c \ge 11$、$\rho = 2/3$ 下 $H_j(c) \otimes M$ 的全部 6 条块级主导不等式；
+  \item \texttt{outermost\_\allowbreak block\_\allowbreak dominates\_\allowbreak ga\_\allowbreak 4aii}、\allowbreak\texttt{outermost\_\allowbreak block\_\allowbreak dominates\_\allowbreak ga\_\allowbreak both}、\allowbreak\texttt{energy\_\allowbreak dual\_\allowbreak opt}：$p \ge 11, a \ge 2$ 下最外层块主导界 $6 g_a(p) < p^{a-2}(p-1)(12p - 68)$ 与 $6 g_a(p) < p^{a-2}(p-1)(8p - 20)$，以及单调性引理 $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$。
 \end{itemize}
 一般 $a$ 的伸缩分解 \eqref{eq:zh-decomp}、矩阵级 PSD/PD 组装、Case~1--4b 穷举与向 $B_a(p) \otimes M$ 的提升由书面证明完成，未在 Lean 中形式化。
 同时，零浮点 Rust 验证器（\texttt{rust/verify\_icg\_energy.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{rustc -O --edition 2024 -D warnings}）通过了 56 组伸缩分解与算术不等式核验、25 组精确有理 $LDL^T$ 半正定/正定核验、14 组 $r \in \{2,3,4\}$ 精确 \texttt{i128} 全局穷举计算（含 12 组覆盖情形~(a)(b)(c) 的定理样本与 2 组探索小素数样本，见表~\ref{tab:zh-exhaustive}）以及 5 项负向篡改测试（含验证 $H_3(5)$ 块级不满足二分半正定性）。

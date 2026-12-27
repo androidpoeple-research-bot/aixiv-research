@@ -9,6 +9,7 @@
 \babelfont{tt}{Noto Sans Mono CJK SC}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\emergencystretch=2em
 
 \hypersetup{
   colorlinks=true,
@@ -53,7 +54,7 @@ Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 系统研究了哪些图存在使�
 
 本文通过初等、闭式且完全形式化的构造彻底肯定地解决了上述问题。我们不直接搜索定向，而是将问题提升到顶点二染色 $\chi_{r,k}$，利用引理~\ref{lem:unique-mono}：只要奇圈 $C$ 在二染色下恰有一条单色边，其诱导定向就必然使 $C$ 交替。
 
-\begin{theorem}[主定理；Lean：\texttt{almasi\_simonyi\_q4\_all\_r\_k}]
+\begin{theorem}[主定理；Lean：\texttt{almasi\_\allowbreak{}simonyi\_\allowbreak{}q4\_\linebreak[4]{}all\_\allowbreak{}r\_\allowbreak{}k}]
 \label{thm:main}
 对任意整数 $r \ge 1$ 与 $k \ge 1$，$\MrC$ 的奇围长为 $g_{\mathrm{odd}}(\MrC) = \min(2k+1, 2r+1)$，且由普适楔形二染色 $\chi_{r,k}$ 诱导的显式定向 $D_{r,k}$ 使 $\MrC$ 的每一条最短奇圈均为交替圈。
 \end{theorem}
@@ -119,7 +120,7 @@ V(\MrC) = \bigl(\Z_{2k+1} \times \{0, 1, \dots, r-1\}\bigr) \cup \{\omega\},
 \section{单色边精确分类与奇围长}
 \label{sec:mono-girth}
 
-\begin{proposition}[$E_M$ 的精确分类；Lean：\texttt{mono\_level0\_iff}, \texttt{mono\_inter\_iff}, \texttt{mono\_apex\_iff}, \texttt{no\_mono\_apex\_of\_ge}]
+\begin{proposition}[$E_M$ 的精确分类；Lean：\texttt{mono\_\allowbreak{}level0\_\allowbreak{}iff}, \texttt{mono\_\allowbreak{}inter\_\allowbreak{}iff}, \texttt{mono\_\allowbreak{}apex\_\allowbreak{}iff}, \texttt{no\_\allowbreak{}mono\_\allowbreak{}apex\_\allowbreak{}of\_\allowbreak{}ge}]
 \label{prop:EM}
 在 $\chi_{r,k}$ 下，边 $e \in E(\MrC)$ 为单色边当且仅当它属于以下三类互不相交的边之一：
 \begin{enumerate}
@@ -181,7 +182,7 @@ $\MrC$ 中任意不经过 $\omega$ 的长度 $2k+1$ 闭游走 $C$ 均满足 $\mu
 
 \subsection{顶点最短奇圈（\texorpdfstring{$L = 2r+1$}{L = 2r+1}）}
 
-\begin{lemma}[楔形外上闭性与单支路上界；Lean：\texttt{outside\_wedge\_closed\_upward}, \texttt{ascLeg\_total\_le\_one}]
+\begin{lemma}[楔形外上闭性与单支路上界；Lean：\texttt{outside\_\allowbreak{}wedge\_\allowbreak{}closed\_\allowbreak{}upward}, \texttt{ascLeg\_\allowbreak{}total\_\allowbreak{}le\_\allowbreak{}one}]
 \label{lem:leg}
 对任意从第 $0$ 层严格上升至 $\omega$ 的支路 $(w_0,0), (w_1,1), \dots, (w_{r-1},r-1), \omega$：
 （1）一旦 $(w_i,i) \notin W_k$，则 $(w_{i+1},i+1) \notin W_k$ 且该步双色；
@@ -225,14 +226,14 @@ $\MrC$ 中任意经过 $\omega$ 的长度 $2r+1$ 闭游走 $C$ 均满足 $\mu(\c
 \label{sec:verification}
 
 \subsection{纯内核 Lean 4.37.1 形式化}
-完整证明实现于 \texttt{lean/Statement.lean}、\texttt{lean/MycielskianAlternating.lean} 与 \texttt{lean/Verify.lean}，基于 Lean~4.37.1 且仅导入 \texttt{Init}（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告）。\texttt{lake build} 与 \texttt{\#print axioms} 确认全部 20 条导出定理与圈构造见证仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+完整证明实现于 \texttt{lean/\allowbreak{}Statement.lean}、\texttt{lean/\allowbreak{}MycielskianAlternating.lean} 与 \texttt{lean/\allowbreak{}Verify.lean}，基于 Lean~4.37.1 且仅导入 \texttt{Init}（零外部依赖、零 \texttt{sorry}、零 \texttt{native\_decide}、零编译警告）。\texttt{lake build} 与 \texttt{\#print axioms} 确认全部 20 条导出定理与圈构造见证仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
 \subsection{零浮点、零 unsafe Rust 验证器}
-独立 Rust 验证器（\texttt{rust/verify\_mycielskian.rs}，\texttt{rustc -O --edition 2024 -D warnings}，\texttt{\#![forbid(unsafe\_code)]}，纯整数运算）完成三项核验：
+独立 Rust 验证器（\texttt{rust/\allowbreak{}verify\_\allowbreak{}mycielskian.rs}，\texttt{rustc -O --edition 2024 -D warnings}，\linebreak[3]{}\texttt{\#![forbid(unsafe\_code)]}，纯整数运算）完成三项核验：
 \begin{itemize}
   \item \textbf{42 组穷举核验（$1 \le r \le 7, 1 \le k \le 6$）}：验证精确奇围长、精确 $E_M$，并穷举检查全部 $35{,}120$ 条最短奇圈，单色边违例 $0$，交替违例 $0$。
   \item \textbf{72 组大参数核验（$8 \le r \le 15, 7 \le k \le 15$）}：验证精确奇围长与 $E_M$ 分类。
-  \item \textbf{6/6 负向篡改测试}：翻转楔内 $(1,0)$（$M_2(C_5)$，$9/31$ 单色与交替违例）、翻转顶点 $\omega$（$M_2(C_5)$，$12/31$ 单色与交替违例）、翻转边界 $(1,1)$（$M_3(C_7)$，$51/169$ 单色违例、$41/169$ 交替违例）、反转单条双色边 $(0,0)\text{--}(1,0)$（$M_2(C_5)$，$0/31$ 单色违例、$7/31$ 交替违例）、朴素 $v\bmod 2$ 染色（$M_2(C_5)$，$7/31$ 单色违例、$3/31$ 交替违例）、非对称楔形偏移 $i \le v \le 2k-i-2$（$M_3(C_7)$，$19/169$ 单色违例、$9/169$ 交替违例）全部被精准捕获。
+  \item \textbf{6/6 负向篡改测试}：翻转楔内 $(1,0)$（$M_2(C_5)$，$9/31$ 单色与交替违例）、\allowbreak{}翻转顶点 $\omega$（$M_2(C_5)$，$12/31$ 单色与交替违例）、\allowbreak{}翻转边界 $(1,1)$（$M_3(C_7)$，$51/169$ 单色违例、$41/169$ 交替违例）、\allowbreak{}反转单条双色边 $(0,0)\text{--}(1,0)$（$M_2(C_5)$，$0/31$ 单色违例、$7/31$ 交替违例）、\allowbreak{}朴素 $v\bmod 2$ 染色（$M_2(C_5)$，$7/31$ 单色违例、$3/31$ 交替违例）、\allowbreak{}非对称楔形偏移 $i \le v \le 2k-i-2$（$M_3(C_7)$，$19/169$ 单色违例、$9/169$ 交替违例）全部被精准捕获。
 \end{itemize}
 
 \begin{table}[ht]

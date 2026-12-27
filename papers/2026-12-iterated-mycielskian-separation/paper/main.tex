@@ -7,9 +7,11 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{microtype}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\setlength{\emergencystretch}{2em}
 
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
@@ -252,22 +254,22 @@ All combinatorial and certificate-checking theorems in this paper are formalized
 \centering
 \caption{Lean~4.37.1 module architecture (\texttt{Init}-only; all $19$ exported theorems pass \texttt{\#print axioms} with only standard axioms \texttt{[propext, Classical.choice, Quot.sound]}).}
 \label{tab:lean}
-\begin{tabular}{ll}
+\begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X}
 \toprule
 Module & Formally Verified Results \\
 \midrule
 \texttt{Statement.lean} & \texttt{SimpleGraph}, \texttt{GenMycielskian}, \texttt{IsGoodAt}, \texttt{IsOneMonoAt}, \texttt{iterMyc} \\
 \texttt{Dichotomy.lean} & Lemma~\ref{lem:pullback}, walk-anatomy lemmas, fixed-length dichotomy (Theorem~\ref{thm:dichotomy}) \\
-\texttt{LratChecker.lean} & Verified RUP/LRAT kernel checker and \texttt{checkLratProof\_sound} \\
+\texttt{LratChecker.lean} & Verified RUP/LRAT kernel checker and \texttt{checkLratProof\_\allowbreak sound} \\
 \texttt{CertData.lean} & $106$-bit orientation, $49$-clause $4$-step LRAT, $429$-clause $41$-step LRAT \\
 \texttt{FiniteCertificates.lean} & Level-preserving \texttt{Hom}s, fixed-length $g=5$ Theorem~\ref{thm:m2m2c5} \& Theorem~\ref{thm:separation}(2)--(3) \\
 \texttt{Verify.lean} & $19$ \texttt{\#print axioms} checks ($3$ axiom-free, $16$ standard axioms only) \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{Explicit Formalization Boundary.}
-The Lean~4 development formally proves the fixed-length walk-level dichotomy (\texttt{sub\_girth\_level\_parity\_one\_mono}, \texttt{super\_girth\_good\_iff}, \texttt{super\_girth\_one\_mono\_iff}) together with the walk-anatomy lemmas (\texttt{walk\_no\_level0\_even}, \texttt{odd\_walk\_has\_level0}, \texttt{walk\_apex\_level0\_len}), non-goodness at walk length $g=5$ for all $M_2^{(t+2)}(C_5)$ ($t \ge 0$, via \texttt{theorem\_2\_iterM2\_C5\_not\_good}), and parts~(2)--(3) of Theorem~\ref{thm:separation} at fixed walk length $g=5$ for constant $r \ge 3$ and all $t \ge 0$ (via \texttt{theorem\_3\_infinite\_triangle\_free\_separation}; arbitrary sequences $r_{t+1} \ge 3$ follow immediately by repeated application of \texttt{super\_girth\_good\_iff} and \texttt{super\_girth\_one\_mono\_iff}). The odd-girth equalities $\godd(M_r(H)) = \min(\godd(H), 2r+1)$ and $\godd(G_t) = 5$ (Theorem~\ref{thm:separation}(1), verified computationally for $G_0$ by the Rust solver) and part~(4) ($\chi(G_t) = 5+t \to \infty$, relying on Stiebitz's topological chromatic-number theorem~\cite{Stiebitz1985} as cited in~\cite{AlmasiSimonyi2025}, Section~2.2) are established in the paper proof rather than formalized in Lean.
+The Lean~4 development formally proves the fixed-length walk-level dichotomy (\texttt{sub\_\allowbreak girth\_\allowbreak level\_\allowbreak parity\_\allowbreak one\_\allowbreak mono}, \texttt{super\_\allowbreak girth\_\allowbreak good\_\allowbreak iff}, \texttt{super\_\allowbreak girth\_\allowbreak one\_\allowbreak mono\_\allowbreak iff}) together with the walk-anatomy lemmas (\texttt{walk\_\allowbreak no\_\allowbreak level0\_\allowbreak even}, \texttt{odd\_\allowbreak walk\_\allowbreak has\_\allowbreak level0}, \texttt{walk\_\allowbreak apex\_\allowbreak level0\_\allowbreak len}), non-goodness at walk length $g=5$ for all $M_2^{(t+2)}(C_5)$ ($t \ge 0$, via \texttt{theorem\_\allowbreak 2\_\allowbreak iterM2\_\allowbreak C5\_\allowbreak not\_\allowbreak good}), and parts~(2)--(3) of Theorem~\ref{thm:separation} at fixed walk length $g=5$ for constant $r \ge 3$ and all $t \ge 0$ (via \texttt{theorem\_\allowbreak 3\_\allowbreak infinite\_\allowbreak triangle\_\allowbreak free\_\allowbreak separation}; arbitrary sequences $r_{t+1} \ge 3$ follow immediately by repeated application of \texttt{super\_\allowbreak girth\_\allowbreak good\_\allowbreak iff} and \texttt{super\_\allowbreak girth\_\allowbreak one\_\allowbreak mono\_\allowbreak iff}). The odd-girth equalities $\godd(M_r(H)) = \min(\godd(H), 2r+1)$ and $\godd(G_t) = 5$ (Theorem~\ref{thm:separation}(1), verified computationally for $G_0$ by the Rust solver) and part~(4) ($\chi(G_t) = 5+t \to \infty$, relying on Stiebitz's topological chromatic-number theorem~\cite{Stiebitz1985} as cited in~\cite{AlmasiSimonyi2025}, Section~2.2) are established in the paper proof rather than formalized in Lean.
 
 \subsection{Standalone Rust Verifier and Negative Tamper Suite}
 The standalone Rust verifier (\texttt{rust/verify\_iterated\_mycielskian.rs}, compiled with \texttt{rustc -O --edition 2024 -D warnings}, \texttt{\#![forbid(unsafe\_code)]}, zero floating-point operations) independently:

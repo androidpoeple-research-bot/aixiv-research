@@ -12,6 +12,8 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.}
+\emergencystretch=1.5em
 
 \definecolor{linkblue}{HTML}{1A5276}
 \hypersetup{
@@ -159,6 +161,7 @@
   \centering
   \caption{6 格点外环算符 $\alpha H_1 + \beta H_2$ 在全部 $S_{\mathrm{rim}}$ 扇区上的完整精确 $D_6 \times \mathbb{Z}_2$ 谱（计及 $(2S_{\mathrm{rim}}+1)$ 重简并后总维数为 $1\cdot 7 + 5\cdot 5 + 9\cdot 3 + 5\cdot 1 = 64$）。每个表达式对所有实数 $(\alpha, \beta) \in \mathbb{R}^2$ 严格成立；对应 $H_{\mathrm{rim}}(u, j_2, j_3)$ 时取 $\alpha = u - 2j_3,\; \beta = j_2 - 2j_3$ 并加上 $(S_{\mathrm{rim}}(S_{\mathrm{rim}}+1) - \frac{9}{2})j_3$。}
   \label{tab:ring-spectrum}
+  {\small\setlength{\tabcolsep}{4pt}%
   \begin{tabular}{@{}lll@{}}
     \toprule
     扇区（$S_{\mathrm{rim}}$） & 对称分块 & $\alpha H_1 + \beta H_2$ 精确本征值 \\
@@ -178,7 +181,7 @@
                            & $k=0, r=+1, f=+1$（$1\times 1$，MG 二聚体） & $-\frac{3}{2}(\alpha + \beta)$ \\
                            & $k=\pm 2\pi/3$（$2\times 1$） & $-\frac{1}{2}\alpha - \frac{3}{2}\beta$ \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}}
 \end{table}
 
 \begin{theorem}[$j_3 = 0$ 切片全局扇区最小值（$b > 0, c_2 \ge 0$）]
@@ -294,7 +297,7 @@
 
 全部验证代码公开于 \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-triangular-j1j2-hex7}：
 \begin{enumerate}
-  \item \textbf{纯内核 Lean~4.37.1 形式化}（\texttt{lean/TriangularJ1J2Hex7.lean}）：仅依赖 Lean~4 \texttt{Init}（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理；24 条 \texttt{\#print axioms} 仅含标准公理或无公理）。明确地，Lean~4 证明的是\emph{整数与有理数代数命题}而非算符谱或实数 $e_0$ 本身：包含通用 $2\times 2$ 整数 SOS 引理（含 $A=0$ 边界）、$L \ge 4$ 七格点互异与 \texttt{Fin 6} 外环位移恒等式、$L \ge 5$ 对径 3NN 无碰撞定理（\texttt{shift\_3nn\_no\_wraparound}）、任意符号 $(\alpha, \beta) \in \mathbb{Z}^2$ 的全局二维分块正定证书，以及全部一维四区间与二维四项通用定理（\texttt{regime2D\_IIIA\_universal\_plane}、\texttt{regime2D\_IIIB\_universal\_plane}、\texttt{regime2D\_casimir\_ridge\_corollary}、\texttt{regime2D\_global\_peak\_certified}、\texttt{regime2D\_V\_singlet\_plane}）和曲面 QSL 基准。将其解读为 $e_0(j_2, j_3)$ 的下界依赖于正文证明的定理~\ref{thm:covering}--\ref{thm:ring-minima}、命题~\ref{prop:casimir-h3} 以及 Rust 的 64 维算符核验。
+  \item \textbf{纯内核 Lean~4.37.1 形式化}（\texttt{lean/\allowbreak TriangularJ1J2Hex7.lean}）：仅依赖 Lean~4 \texttt{Init}（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_\allowbreak decide}、零自定义公理；24 条 \texttt{\#print axioms} 仅含标准公理或无公理）。明确地，Lean~4 证明的是\emph{整数与有理数代数命题}而非算符谱或实数 $e_0$ 本身：包含通用 $2\times 2$ 整数 SOS 引理（含 $A=0$ 边界）、$L \ge 4$ 七格点互异与 \texttt{Fin 6} 外环位移恒等式、$L \ge 5$ 对径 3NN 无碰撞定理（\texttt{shift\_\allowbreak 3nn\_\allowbreak no\_\allowbreak wraparound}）、任意符号 $(\alpha, \beta) \in \mathbb{Z}^2$ 的全局二维分块正定证书，以及全部一维四区间与二维四项通用定理（\texttt{regime2D\_\allowbreak IIIA\_\allowbreak universal\_\allowbreak plane}、\allowbreak \texttt{regime2D\_\allowbreak IIIB\_\allowbreak universal\_\allowbreak plane}、\allowbreak \texttt{regime2D\_\allowbreak casimir\_\allowbreak ridge\_\allowbreak corollary}、\allowbreak \texttt{regime2D\_\allowbreak global\_\allowbreak peak\_\allowbreak certified}、\allowbreak \texttt{regime2D\_\allowbreak V\_\allowbreak singlet\_\allowbreak plane}）和曲面 QSL 基准。将其解读为 $e_0(j_2, j_3)$ 的下界依赖于正文证明的定理~\ref{thm:covering}--\ref{thm:ring-minima}、命题~\ref{prop:casimir-h3} 以及 Rust 的 64 维算符核验。
   \item \textbf{零浮点 Rust 验证器}（\texttt{rust/verifier.rs}）：以 \texttt{\#![forbid(unsafe\_code)]}、\texttt{rustc -O --edition 2024 -D warnings} 及零 \texttt{f32}/\texttt{f64} 编译，通过精确大整数与无分数 Bareiss 消元独立验证 87/87 项检查：（i）全 64$\times$64（4,096 项）卡西米尔恒等式 $4H_3 = 2\mathbf{S}_{\mathrm{rim}}^2 - 9I - 4H_1 - 4H_2$ 与 $[H_3, \mathbf{S}_{\mathrm{rim}}^2] = 0$；（ii）$J_1$--$J_2$（$L=4..8$ 通过、$L=3$ 拒绝）与 $J_1$--$J_2$--$J_3$（$L=5..9$ 通过、$L=4$ 拒绝）周期环面覆盖；（iii）16 个有理基准点（8 个 $j_3 = 0$ + 8 个 $j_3 > 0$）上完整 64 维 $H_{\mathrm{rim}}$ 的正定认证；（iv）10 项对抗篡改负测试全部被精准拒绝。
 \end{enumerate}
 

@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\emergencystretch=3em
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -47,7 +48,7 @@ These concrete audits leave open three sharp structural questions that govern wh
 
 We resolve Q1, Q2, and Q3 rigorously in Sections~\ref{sec:btn}--\ref{sec:rho}, and document our pure-kernel Lean~4.37.1 and zero-float Rust verification artifacts in Section~\ref{sec:verification}.
 
-\section{Shannon-Entropy Degree Barrier for Deterministic BTN Label-Lookup}\label{sec:btn}
+\section[Shannon-Entropy Degree Barrier for Deterministic BTN Label-Lookup]{Shannon-Entropy Degree Barrier for Deterministic\\ BTN Label-Lookup}\label{sec:btn}
 
 In Stage~II of~\cite{LiuZhangRen2026}, the deterministic HNF coset solver produces an arbitrary candidate discrete-log table $y \in (\mathbb{Z}/M_{\mathrm{lab}}\mathbb{Z})^{N_0}$ addressed by $k = \Theta(b/m)$ bits, evaluated inside $4m$ label-lookup tensors over $B_{P_0,\ell} = (\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ with $S = \Theta(mb)$, $P_0 = \Theta(mb)$, and $\ell = 8m+3$.
 
@@ -122,7 +123,7 @@ Direct integer evaluation gives $3^{10}\cdot 256 > 5^{10}$ and $3^{11}\cdot 257 
 In~\cite{Zhang2026} (Theorem~9.1) and~\cite{Kiltz2026} (\S1.3, Appendix~C), Kiltz's $L_\ell[1/2, 2]$ constant arises from balancing column cost $2n/d$ against row cost $\log_2 N_G = (\gamma + o(1))\,d\log_2 n$, where minimizing $2n/d + \gamma d \log_2 n$ gives $c(\gamma) = 2\sqrt{2\gamma}$ ($c(1/2) = 2$). Crucially, $\gamma = 1/2$ does \emph{not} come from enumerating Gaussian Fourier frequencies (which are absorbed into lattice variables), but from the $d$-fold dyadic telescoping product $N_G = \prod_{i=1}^d (1 + 2J_i)$ with $J_i = \lceil \log_2(2 A_0 Y) \rceil \asymp \sqrt{n\log_2 n}$.
 
 \begin{theorem}[Additive $\rho$-Scaling Smoothing Threshold]\label{thm:rho-scaling}
-Let $Y = 2^{n/d}$ with $d = \Theta(\sqrt{n/\log_2 n})$, and replace dyadic halving ($\rho = 2$) in Kiltz Appendix~C / Zhang \S9.2 by super-dyadic scaling $\rho = 2^{n^\beta}$ ($0 \le \beta < 1/2$). Suppose the resulting short-box evaluator at endpoint scale $B_0 = 2^{O(n^\beta)}$ incurs multiplicative path/rank overhead $n^{C_0' \beta d + o(d)}$. Then the combined row exponent is
+Let $Y =\allowbreak 2^{n/d}$ with $d = \allowbreak\Theta(\sqrt{n/\log_2 n})$, and replace dyadic halving ($\rho = 2$) in Kiltz Appendix~C / Zhang \S9.2 by super-dyadic scaling $\rho = 2^{n^\beta}$ ($0 \le \beta < 1/2$). Suppose the resulting short-box evaluator at endpoint scale $B_0 = 2^{O(n^\beta)}$ incurs multiplicative path/rank overhead $n^{C_0' \beta d + o(d)}$. Then the combined row exponent is
 \begin{equation}\label{eq:gamma-beta}
   \gamma(\beta) \;=\; \frac{1}{2} + (C_0' - 1)\beta.
 \end{equation}

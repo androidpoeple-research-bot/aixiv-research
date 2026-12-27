@@ -32,7 +32,7 @@
 \date{December 11, 2026}
 
 \allowdisplaybreaks
-\emergencystretch=1.5em
+\emergencystretch=3em
 \begin{document}
 
 \maketitle
@@ -57,7 +57,7 @@ Despite their remarkable numerical precision, conventional bootstrap workflows s
 In this paper, we resolve both limitations simultaneously by turning the non-perturbative Hankel bootstrap into a \emph{zero-float, computer-verified algebraic theorem prover} built on a three-pillar verification triad:
 \begin{enumerate}
   \item \textbf{Candidate generation and exact rationalization:} A floating-point solver is used solely as an untrusted oracle to search for candidate dual witness vectors on adaptively refined parameter subintervals $[a_\ell, b_\ell]$. Every candidate dual vector, weight, and subinterval endpoint is rationalized to exact fractions $p/q \in \mathbb{Q}$ and serialized in a self-contained JSON artifact (\texttt{certificates.json}).
-  \item \textbf{Independent zero-float Rust verifier:} A standalone Rust executable (\texttt{\#![forbid(unsafe\_code)]}, \texttt{\#![deny(warnings)]}, zero external dependencies, zero floating-point types) verifies all 14 certificates using exact arbitrary-precision integer/rational arithmetic, Bareiss fraction-free integer determinant PSD checks~\cite{Bareiss1968}, exact rational Bernstein-basis positivity checks on every subinterval, and 6 negative tamper tests confirming that perturbed invalid certificates are deterministically rejected.
+  \item \textbf{Independent zero-float Rust verifier:} A standalone Rust executable (\texttt{\#![forbid(\allowbreak unsafe\_\allowbreak code)]}, \texttt{\#![deny(\allowbreak warnings)]}, zero external dependencies, zero floating-point types) verifies all 14 certificates using exact arbitrary-precision integer/rational arithmetic, Bareiss fraction-free integer determinant PSD checks~\cite{Bareiss1968}, exact rational Bernstein-basis positivity checks on every subinterval, and 6 negative tamper tests confirming that perturbed invalid certificates are deterministically rejected.
   \item \textbf{Pure-kernel Lean 4 formalization:} A self-contained Lean 4 library built strictly on Lean 4 \texttt{Init} (zero Mathlib, 16\,MB total build footprint) separates human-auditable physics definitions (\texttt{Statements.lean}), exact rational verification and soundness proofs over any linearly ordered field $F$ (\texttt{Engine.lean}), certificate data (\texttt{Certificates.lean}), and pure-kernel theorem instantiations (\texttt{Proofs.lean}). All 17 main theorems are proved using pure-kernel \texttt{by decide} with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms, and are independently validated by \texttt{leanchecker}.
 \end{enumerate}
 
@@ -95,7 +95,7 @@ Our verification pipeline enforces a strict separation between \emph{discovery} 
 \begin{itemize}
   \item \textbf{Untrusted candidate generator:} A Python script solves small floating-point eigenvalue / linear-programming subproblems using hierarchical truncation levels $K \in \{2, 3, \dots, K_{\max}\}$ with adaptive interval bisection, then rounds dual vectors to small-denominator fractions via continued-fraction approximation and verifies strict Bernstein positivity before saving \texttt{certificates.json}.
   \item \textbf{Zero-float Rust verifier (\texttt{rust\_verifier/src/main.rs}):} Implemented in 100\% safe Rust (\texttt{\#![forbid(unsafe\_code)]}, \texttt{\#![deny(warnings)]}) with zero external crates and custom arbitrary-precision \texttt{BigInt}/\texttt{BigRat}. For every subinterval, it recomputes the exact symbolic moment polynomials, verifies exact cancellation of $t_2$ (in QM), checks positivity of weights and positive semidefiniteness of the rank-sum dual matrix via Bareiss fraction-free integer determinants~\cite{Bareiss1968}, checks contiguity of subintervals, and checks strict positivity of all rational Bernstein coefficients. It also executes 6 negative tamper tests (modifying $E_{\mathrm{LB}}$, flipping a weight sign, introducing a subinterval gap, perturbing a dual vector to break $t_2$-cancellation, shifting $t_2$ bounds, and corrupting a Bernstein certificate) and confirms all 6 are rejected.
-  \item \textbf{Pure-kernel Lean 4 formalization (\texttt{lean/BootstrapSOS/}):} Comprises four clean modules: \texttt{Statements.lean} (definitions of \texttt{Q}, \texttt{OrderedField}, \texttt{QMMomentState}, \texttt{MatrixModelPlanarState}), \texttt{Engine.lean} (decidable rational checkers \texttt{checkQMCert}, \texttt{checkMMCert} and general soundness theorems \texttt{qm\_cert\_sound}, \texttt{mm\_cert\_sound}), \texttt{Certificates.lean} (all 14 exact rational certificates), and \texttt{Proofs.lean} (17 theorems verified by pure-kernel \texttt{by decide} plus \texttt{\#print axioms}).
+  \item \textbf{Pure-kernel Lean 4 formalization (\texttt{lean/\allowbreak BootstrapSOS/}):} Comprises four clean modules: \texttt{Statements.lean} (definitions of \texttt{Q}, \texttt{OrderedField}, \texttt{QMMomentState}, \texttt{MatrixModel\allowbreak PlanarState}), \texttt{Engine.lean} (decidable rational checkers \texttt{checkQMCert}, \texttt{checkMMCert} and general soundness theorems \texttt{qm\_\allowbreak cert\_\allowbreak sound}, \texttt{mm\_\allowbreak cert\_\allowbreak sound}), \texttt{Certificates.lean} (all 14 exact rational certificates), and \texttt{Proofs.lean} (17 theorems verified by pure-kernel \texttt{by decide} plus \texttt{\#print axioms}).
 \end{itemize}
 
 \section{Model 1: 1D Quartic Anharmonic Oscillator and Double-Well Potential}
@@ -161,6 +161,7 @@ Table~\ref{tab:qm_results} summarizes all five certified 1D quantum mechanics gr
   \caption{Certified exact rational ground-state energy lower bounds for 1D quantum mechanics ($H = p^2 + \mu x^2 + g x^4$). Every bound is proved over an arbitrary linearly ordered field $F$ in Lean 4 (\texttt{BootstrapSOS/Proofs.lean}) and verified by the zero-float Rust verifier. Exact $E_0$ and $E_1$ are reference numerical diagonalization values for comparison only.}
   \label{tab:qm_results}
   \small
+  \setlength{\tabcolsep}{4.5pt}
   \begin{tabular}{@{}lccccccc@{}}
     \toprule
     Model ($\mu, g$) & $E_{\mathrm{tail}}$ & Certified $E_{\mathrm{LB}}$ & Decimal $E_{\mathrm{LB}}$ & Exact $E_0$ & $E_{\mathrm{LB}}/E_0$ & $K_{\max}$ & Subint. \\
@@ -218,6 +219,7 @@ Table~\ref{tab:mm_results} presents all nine certified two-sided rational interv
   \caption{Certified exact rational two-sided bounds $L < t_2 < U$ for the 0D Hermitian one-matrix model in the large-$N$ planar limit, compared against the exact BIPZ (1978) analytical solution~\cite{BrezinItzyksonParisiZuber1978}. All 9 $t_2$ bounds and 3 $K=5$ $t_4$ corollaries are proved in pure-kernel Lean 4 and verified by the zero-float Rust verifier.}
   \label{tab:mm_results}
   \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}cccccc@{}}
     \toprule
     $g$ (Exact $t_2^{\mathrm{BIPZ}}$) & $K$ & Certified Lower $L$ & Certified Upper $U$ & Width $U - L$ & Subint. ($L + U$) \\
