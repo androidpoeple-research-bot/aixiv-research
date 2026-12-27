@@ -1,62 +1,16 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "state": "READY_FOR_REVIEW",
-  "branch": "night/2026-12-27-octal-33-spa",
-  "paper_dir": "papers/2026-12-octal-33-spa",
-  "seed_id": "SEED-18",
-  "title": "Unconditional One-Counter SPA Classification for the Partizan Octal Games 0.55:0.33 and 0.53:0.33",
-  "primary_anchor": "arXiv:2612.33204v1",
-  "lean_tier": "TIER_A_INIT_STD",
-  "wave1_referee": {
-    "subagent_id": "c_2f9a7ba38b2259ab",
-    "verdict": "CONDITIONAL_APPROVE",
-    "conditions_addressed": [
-      "Refined Theorem 2 q=infty characterization to exact parity-asymmetric window (p=1 invariant; p=0 shifts (-1,0):N->R and (0,0):P->R)",
-      "Flagged q=infty destruction transitions and h<=10 split boundaries for explicit Lean 4 case-splitting"
-    ]
-  },
-  "wave3_tavern_audit": {
-    "auditors": ["D1", "D2", "D3", "D4", "E1", "Cold Arbiter", "D0"],
-    "ruling": "PASS_AFTER_P0_PATCHES",
-    "patches_applied": [
-      "P0: Fixed main_zh.tex 755.3pt overfull hbox via \\ul and \\allowbreak",
-      "P0: Localized main_zh.tex labels (摘要, 表, 证明, 参考文献) via \\AtBeginDocument",
-      "P0: Fixed main.tex line 71 15.3pt overfull hbox using two-row align*",
-      "P1: Clarified outcome-equivalence quotient semantics, 0.45:0.22 overlap count, Def 4 formula in ZH, 0.53:0.33 proof-sketch clauses, and aixiv.json abstract/keywords/pdf_path",
-      "P2: Fixed hyperref $6$ bookmark warning, Def 1 spacing, external-library-imports wording, and removed untracked lean/.lake/"
-    ],
-    "post_patch_overfull_hbox": 0,
-    "post_patch_preflight": "PASS"
-  },
-  "empirical_probe": {
-    "partitions_checked": 18460,
-    "max_n": 28,
-    "mismatches_055_033": 0,
-    "mismatches_053_033": 0,
-    "tamper_tests_passed": "6/6"
-  },
-  "lean_audit": {
-    "toolchain": "leanprover/lean4:v4.37.1",
-    "files": 6,
-    "exported_theorems": 9,
-    "sorry_count": 0,
-    "native_decide_count": 0,
-    "axioms": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ]
-  },
-  "paper_preflight": {
-    "en_pdf": "papers/2026-12-octal-33-spa/paper/main.pdf",
-    "en_pages": 7,
-    "zh_pdf": "papers/2026-12-octal-33-spa/paper/main_zh.pdf",
-    "zh_pages": 6,
-    "preflight_status": "PASS"
-  },
-  "derivative_seeds_added": ["SEED-21", "SEED-22"],
-  "subagents_used_this_wakeup": 8,
-  "subagent_cap": 10,
-  "updated_at": "2026-12-27T03:22:00+08:00"
+  "status": "WAVE1_DONE",
+  "slug": "2026-12-mycielskian-goodness-threshold",
+  "branch": "night/2026-12-28-mycielskian-goodness-threshold",
+  "base_commit": "887d0f3",
+  "created_at_utc": "2026-12-27T19:26:00Z",
+  "updated_at_utc": "2026-12-27T19:28:00Z",
+  "formalization_tier": "TIER_A_INIT_STD",
+  "aixiv_auth_ready": true,
+  "offload_pending": false,
+  "wave1_referee_verdict": "CONDITIONAL_APPROVE",
+  "slots_used_this_wakeup": 1,
+  "notes": "Wave 1 complete: all-r peak-source staircase orientation proof derived; Rust probe confirms r=2,3,4 good and M_2(M_2(C_5)), M_3(M_3(C_7)), M_3(M_4(C_7)) not good."
 }
