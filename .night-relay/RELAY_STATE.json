@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "slug": "2026-12-mycielskian-goodness-threshold",
   "branch": "night/2026-12-28-mycielskian-goodness-threshold",
   "base_commit": "887d0f3",
@@ -12,5 +12,12 @@
   "offload_pending": false,
   "wave1_referee_verdict": "CONDITIONAL_APPROVE",
   "slots_used_this_wakeup": 1,
-  "notes": "Wave 1 complete: all-r peak-source staircase orientation proof derived; Rust probe confirms r=2,3,4 good and M_2(M_2(C_5)), M_3(M_3(C_7)), M_3(M_4(C_7)) not good."
+  "notes": "Wave 1 complete: all-r peak-source staircase orientation proof derived; Rust probe confirms r=2,3,4 good and M_2(M_2(C_5)), M_3(M_3(C_7)), M_3(M_4(C_7)) not good.",
+  "state": "WAVE2_DONE",
+  "wave2_completed_at_utc": "2026-12-27T20:20:00Z",
+  "lean_verified": true,
+  "lean_theorems": 9,
+  "rust_verified": true,
+  "tamper_tests_passed": "6/6",
+  "pdf_preflight_passed": true
 }

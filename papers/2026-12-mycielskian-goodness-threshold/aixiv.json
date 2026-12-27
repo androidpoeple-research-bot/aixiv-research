@@ -1,0 +1,21 @@
+{
+  "title": "Critical-Boundary Goodness Threshold and Arbitrary Odd-Girth Separation of Alternating Odd Cycles in Iterated Generalized Mycielskians",
+  "short_title": "2026-12: Goodness Threshold & Odd-Girth Separation in Generalized Mycielskians",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO"
+  ],
+  "problem": "critical-boundary-goodness-threshold-and-arbitrary-odd-girth-separation-generalized-mycielskians",
+  "license": "CC-BY-4.0",
+  "abstract": "We determine the universal upper bound and exact small-r values of the critical-boundary goodness threshold r_1^{good}(r) for doubly iterated generalized Mycielskians M_r(M_{r_1}(C_{2r+1})), resolving the open threshold problem left by the complete 1-mono-2-colorability classification (r_1 >= 2r). First, we prove the Universal Peak-Source Orientation Theorem: for every integer r >= 2, M_r(M_{2r-1}(C_{2r+1})) has odd girth 2r + 1 and admits an alternating shortest-odd-cycle orientation (is good), witnessed by modifying the staircase-wedge 2-coloring orientation so that all monochromatic edges incident to the unique peak vertex v_peak = ((r - 1, r), r - 1) are directed outward from v_peak; hence r_1^{good}(r) <= 2r - 1 for all r >= 2. Second, combining this orientation with the critical-boundary 1-mono-2-colorability obstruction and super-girth lifting produces explicit good, non-1-mono-2-colorable graphs M_{s_t}(... M_{s_1}(M_r(M_{2r-1}(C_{2r+1}))) ...) of arbitrary odd girth 2r + 1 >= 5 and arbitrary chromatic number. Third, we determine the exact goodness threshold for r in {1, 2, 3}: r_1^{good}(1) = 1, r_1^{good}(2) = 3, and r_1^{good}(3) = 5 = 2*3 - 1, proving via pure-kernel binary refutation trees that M_2(M_2(C_5)), M_3(M_3(C_7)), and M_3(M_4(C_7)) are not good. All nine theorems are machine-checked in Init-only Lean 4.37.1 (zero Mathlib, zero sorry, zero native_decide, standard axioms only) and cross-verified by a zero-float, zero-unsafe Rust verifier through 257 vertices (602,755 9-cycles) and 6 fault-injection tamper tests.",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-mycielskian-goodness-threshold",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust",
+  "repo": "androidpoeple-research-bot/aixiv-research",
+  "zenodo_doi": null,
+  "aixiv_id": null,
+  "auto_publish": false
+}

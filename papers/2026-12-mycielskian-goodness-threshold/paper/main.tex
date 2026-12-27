@@ -1,0 +1,340 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do_}
+\usepackage{hyperref}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\godd}{g_{\mathrm{odd}}}
+
+\title{\textbf{Critical-Boundary Goodness Threshold and Arbitrary Odd-Girth Separation of Alternating Odd Cycles in Iterated Generalized Mycielskians}}
+
+\author{
+  MingKai Su\\
+  \small Independent Researcher\\
+  \small \texttt{ORCID: 0009-0008-0381-8065}
+}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A finite simple graph $G$ of finite odd girth $\godd(G) = 2\ell + 1$ is \emph{good} if it admits an edge orientation in which every shortest odd cycle is \emph{alternating} (having exactly one pair of consecutive edges directed consistently around the cycle), and \emph{$1$-mono-$2$-colorable} if it admits a vertex $2$-coloring under which every shortest odd cycle contains exactly one monochromatic edge. Every $1$-mono-$2$-colorable graph is good, and prior work~\cite{Su2026Double} completely classified $1$-mono-$2$-colorability across all doubly iterated generalized Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$, showing that on the critical boundary $r_2 = k \le r_1$, $M_r(M_{r_1}(C_{2r+1}))$ is $1$-mono-$2$-colorable if and only if $r_1 \ge 2r$. This left open the exact \emph{goodness} threshold $r_1^{\mathrm{good}}(r) \in [r, 2r]$ at which $M_r(M_{r_1}(C_{2r+1}))$ first admits an alternating shortest-odd-cycle orientation, as well as whether the separation between goodness and $1$-mono-$2$-colorability persists at arbitrarily large odd girth and chromatic number.
+
+We resolve the upper bound universally for all $r \ge 2$ and determine the exact threshold for $r \in \{1, 2, 3\}$:
+\begin{enumerate}
+  \item \textbf{Universal Peak-Source Orientation Theorem (Theorem~\ref{thm:peak_source}).} For every integer $r \ge 2$, the graph $M_r(M_{2r-1}(C_{2r+1}))$ has odd girth $2r + 1$ and is good. The witness is an explicit \emph{peak-source orientation} $\vec{D}_r$ obtained from the staircase-wedge $2$-coloring $\chi_r$ by orienting all $\chi_r$-bichromatic edges from $0$ to $1$, orienting all $\chi_r$-monochromatic edges incident to the unique peak vertex $v_{\mathrm{peak}} = ((r - 1, r), r - 1)$ outward from $v_{\mathrm{peak}}$, and orienting all remaining monochromatic edges by an arbitrary antisymmetric tie-breaker. Consequently, $r_1^{\mathrm{good}}(r) \le 2r - 1$ for all $r \ge 2$.
+  \item \textbf{Arbitrary Odd-Girth and Chromatic-Number Separation (Theorem~\ref{thm:separation}).} For every $r \ge 2$ and every finite super-girth sequence $s_1, \dots, s_t > r$, the iterated graph $M_{s_t}(\cdots M_{s_1}(G_r)\cdots)$ (with $G_r = M_r(M_{2r-1}(C_{2r+1}))$) has odd girth $2r + 1$, is good, and is \emph{not} $1$-mono-$2$-colorable. Since each generalized Mycielskian step raises chromatic number on odd-cycle bases (via Stiebitz's theorem~\cite{Stiebitz1985}), this yields an explicit family of good, non-$1$-mono-$2$-colorable graphs of arbitrarily large odd girth and arbitrarily large chromatic number.
+  \item \textbf{Exact Threshold for $r \in \{1, 2, 3\}$ (Theorem~\ref{thm:exact_small}).} At $r = 1$, $M_1(M_1(C_3)) \cong K_5$ is already good, giving $r_1^{\mathrm{good}}(1) = 1$. At $r = 2$, $M_2(M_2(C_5))$ is not good, giving $r_1^{\mathrm{good}}(2) = 3$. At $r = 3$, both $M_3(M_3(C_7))$ and $M_3(M_4(C_7))$ are \emph{not} good, giving $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$. Together with Theorem~\ref{thm:peak_source}, these values confirm $r_1^{\mathrm{good}}(r) = 2r - 1$ for $r \in \{2, 3\}$ and motivate the conjecture $r_1^{\mathrm{good}}(r) = 2r - 1$ for all $r \ge 2$.
+\end{enumerate}
+Every theorem in this paper is machine-checked at the closed-walk level in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_\allowbreak decide}, standard axioms only), including pure-kernel refutation-tree verification of the three non-goodness certificates ($317$, $1{,}508$, and $2{,}488$ cited cycles), and independently cross-checked by a zero-float, \texttt{\#![forbid(\allowbreak unsafe\_code)]} Rust verifier covering all simple shortest odd cycles through $257$ vertices ($602{,}755$ $9$-cycles) and $6$ live fault-injection tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+In their study of alternating odd cycles and orientations of Kneser-like graphs, Alm\'asi and Simonyi~\cite{AlmasiSimonyi2025} investigate finite simple graphs $G$ of finite odd girth $\godd(G)$ that admit an edge orientation under which every shortest odd cycle is \emph{alternating}, meaning that its edges alternate in direction except at a single vertex (equivalently, exactly one pair of consecutive edges along the cycle is directed consistently). Following~\cite{Su2026Separation}, we call such a graph \emph{good}. A stronger sufficient condition noted in~\cite[Remark~2]{AlmasiSimonyi2025} is that $G$ admits a vertex $2$-coloring $\chi : V(G) \to \{0, 1\}$ under which every shortest odd cycle contains exactly one monochromatic edge; we call such a graph \emph{$1$-mono-$2$-colorable}. Orienting every $\chi$-bichromatic edge from color $0$ to color $1$ and every monochromatic edge arbitrarily yields a good orientation, so $1$-mono-$2$-colorability implies goodness.
+
+For a finite simple graph $G$ and integer $r \ge 1$, the \emph{generalized Mycielskian} $M_r(G)$ (introduced by Stiebitz~\cite{Stiebitz1985}) has vertex set
+\[
+  V(M_r(G)) = (V(G) \times \{0, 1, \dots, r-1\}) \cup \{\omega\},
+\]
+with base edges $(u, 0) \sim (v, 0)$ for $u \sim_G v$, inter-level edges $(u, b) \sim (v, b+1)$ and $(u, b+1) \sim (v, b)$ for $u \sim_G v$ and $0 \le b \le r - 2$, and apex edges $\omega \sim (v, r - 1)$ for all $v \in V(G)$. Whenever $E(G) \neq \emptyset$, the odd girth satisfies $\godd(M_r(G)) = \min(\godd(G), 2r + 1)$.
+
+Three recent developments frame the problem resolved here. First, Tomar~\cite{Tomar2026} resolved several questions of Alm\'asi and Simonyi on alternating odd cycles in Kneser-like graphs. Second,~\cite{Su2026Wedge,Su2026Separation} proved that every single-step generalized Mycielskian $M_r(C_{2k+1})$ ($r, k \ge 1$) is $1$-mono-$2$-colorable, established the non-critical dichotomy (sub-girth steps $2r + 1 < \godd(H)$ are always $1$-mono-$2$-colorable; super-girth steps $2r + 1 > \godd(H)$ preserve both goodness and $1$-mono-$2$-colorability), and separated goodness from $1$-mono-$2$-colorability among triangle-free graphs (odd girth $5$) of arbitrarily high chromatic number via $M_2(M_3(C_5))$ and iterated super-girth lifts. Third,~\cite{Su2026Double} completely classified $1$-mono-$2$-colorability across all doubly iterated generalized Mycielskians $M_{r_2}(M_{r_1}(C_{2k+1}))$: it holds if and only if $\neg(r_2 = k \wedge k \le r_1 \le 2k - 1)$. In particular, on the critical boundary $r_2 = k = r \le r_1$, the $1$-mono-$2$-colorability threshold sits at $r_1 = 2r$.
+
+That classification left open the exact \emph{goodness} threshold on the critical boundary:
+\[
+  r_1^{\mathrm{good}}(r) := \min\bigl\{r_1 \ge r : M_r(M_{r_1}(C_{2r+1})) \text{ is good at odd girth } 2r+1\bigr\}.
+\]
+Since $M_r(M_{2r}(C_{2r+1}))$ is $1$-mono-$2$-colorable, $r_1^{\mathrm{good}}(r) \le 2r$ for all $r \ge 1$. At $r = 2$,~\cite{Su2026Separation} showed that $M_2(M_2(C_5))$ is not good whereas $M_2(M_3(C_5))$ is good, giving $r_1^{\mathrm{good}}(2) = 3$. For $r \ge 3$, it remained unknown whether $r_1^{\mathrm{good}}(r)$ stays near $r + 1$ (additive gap $1$ above $r$) or tracks $2r - 1$ (additive gap $1$ below $2r$), and whether the separation between goodness and $1$-mono-$2$-colorability extends to arbitrarily large odd girth $2r + 1$.
+
+In this paper we settle both questions. Universally for every $r \ge 2$, an explicit \emph{peak-source orientation} $\vec{D}_r$ proves that $M_r(M_{2r-1}(C_{2r+1}))$ is good (Theorem~\ref{thm:peak_source}), establishing $r_1^{\mathrm{good}}(r) \le 2r - 1$ and, via super-girth lifting, separating goodness from $1$-mono-$2$-colorability at every odd girth $2r + 1 \ge 5$ and every chromatic number (Theorem~\ref{thm:separation}). On the lower-bound side, machine-checked pure-kernel UNSAT refutation trees prove that both $M_3(M_3(C_7))$ and $M_3(M_4(C_7))$ are \emph{not} good (Theorem~\ref{thm:exact_small}), ruling out $r_1^{\mathrm{good}}(r) = r + 1$ at the first decisive case $r = 3$ and pinning down $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$.
+
+\section{Preliminaries and Walk-Level Formalization}
+
+Let $G = (V, E)$ be a finite simple graph and $L \ge 1$. A \emph{closed walk of length $L$} in $G$ is a map $w : \mathbb{Z}/L\mathbb{Z} \to V$ such that $w(i) \sim_G w(i+1)$ for all $i \in \mathbb{Z}/L\mathbb{Z}$. An \emph{orientation} of $G$ is a relation $D : V \times V \to \{\mathrm{false}, \mathrm{true}\}$ such that $D(u, v) = \neg D(v, u)$ whenever $u \sim_G v$ (we interpret $D(u, v) = \mathrm{true}$ as the directed arc $u \to v$). For a closed walk $w$ of length $L$, define its \emph{transitive-corner count}
+\[
+  \mathrm{trans}(D, w) = \bigl|\{i \in \mathbb{Z}/L\mathbb{Z} : D(w(i), w(i+1)) = D(w(i+1), w(i+2))\}\bigr|.
+\]
+\begin{definition}
+A closed walk $w$ of length $L$ is \emph{alternating} under $D$ if $\mathrm{trans}(D, w) = 1$. A graph $G$ is \emph{good at length $L$} (written $\mathrm{IsGoodAt}(G, L)$) if there exists an orientation $D$ of $G$ under which every closed walk of length $L$ is alternating.
+\end{definition}
+
+When $L = \godd(G)$ is the odd girth of $G$, every closed walk of length $L$ is automatically a simple cycle (any repeated vertex splits an odd closed walk into two strictly shorter closed walks, one of which is odd), so $\mathrm{IsGoodAt}(G, \godd(G))$ coincides with the cycle-level definition of goodness. Likewise, $G$ is \emph{$1$-mono-$2$-colorable at length $L$} ($\mathrm{IsOneMonoAt}(G, L)$) if there exists $\chi : V(G) \to \{0, 1\}$ such that every closed walk $w$ of length $L$ has $\mathrm{mono}(\chi, w) := |\{i : \chi(w(i)) = \chi(w(i+1))\}| = 1$.
+
+We label the vertices of $C_{2r+1}$ by $\mathbb{Z}/(2r+1)\mathbb{Z} = \{0, 1, \dots, 2r\}$ with $u \sim v \iff (u - v) \bmod (2r+1) \in \{1, 2r\}$. In the doubly iterated generalized Mycielskian $G_{r, r_1} := M_r(M_{r_1}(C_{2r+1}))$, every vertex has one of three forms:
+\begin{itemize}
+  \item \emph{Grid vertices} $((v, a), b)$ with $v \in \{0, \dots, 2r\}$, $0 \le a \le r_1 - 1$, and $0 \le b \le r - 1$;
+  \item \emph{Inner-apex copies} $(\omega_1, b)$ with $0 \le b \le r - 1$;
+  \item \emph{Outer apex} $\omega_2$.
+\end{itemize}
+The number of vertices is $|V(G_{r, r_1})| = 1 + r + r \cdot r_1 \cdot (2r + 1)$. We define the \emph{outer level} $\ell_2(x) \in \{0, \dots, r\}$ by $\ell_2(\omega_2) = r$ and $\ell_2(y, b) = b$, and for $x \neq \omega_2$ the \emph{inner level} $\ell_1(x) \in \{0, \dots, r_1\}$ by $\ell_1(\omega_1, b) = r_1$ and $\ell_1((v, a), b) = a$.
+
+A closed walk $w$ of length $2r + 1$ in $G_{r, r_1}$ is \emph{Type~II} if it visits $\omega_2$, and \emph{Type~I} if it avoids $\omega_2$. We isolate the key walk-local compatibility lemma that lets a single orientation $\vec{D}_r$ simultaneously satisfy two \emph{different} $1$-mono-$2$-colorings on Type~I and Type~II walks.
+
+\begin{lemma}[Walk-Local Compatibility]\label{lem:compat}
+Let $G$ be a simple graph, $g \ge 3$, $D$ an orientation of $G$, $\chi : V(G) \to \{0, 1\}$, and $w$ a closed walk of length $g$ in $G$. Suppose $\mathrm{mono}(\chi, w) = 1$, and for every step $k \in \mathbb{Z}/g\mathbb{Z}$ with $\chi(w(k)) \neq \chi(w(k+1))$, we have $D(w(k), w(k+1)) = \neg \chi(w(k))$ (i.e., $D$ directs every $\chi$-bichromatic step of $w$ from color $0$ to color $1$). Then $\mathrm{trans}(D, w) = 1$.
+\end{lemma}
+\begin{proof}
+Let $j \in \mathbb{Z}/g\mathbb{Z}$ be the unique index with $\chi(w(j)) = \chi(w(j+1))$, and write $j^- := j - 1 \pmod g$ and $j^+ := j + 1 \pmod g$. For every $k \notin \{j^-, j\}$, both steps $k \to k+1$ and $k+1 \to k+2$ are $\chi$-bichromatic, so $\chi(w(k)) = \chi(w(k+2)) \neq \chi(w(k+1))$, whence
+\[
+  D(w(k), w(k+1)) = \neg \chi(w(k)) = \chi(w(k+1)) = \neg D(w(k+1), w(k+2)).
+\]
+Thus no index $k \notin \{j^-, j\}$ is a transitive corner. At the two remaining corners $j^-$ and $j$, we have $D(w(j^-), w(j)) = \neg \chi(w(j^-)) = \chi(w(j))$ and $D(w(j^+), w(j^+ + 1)) = \neg \chi(w(j^+)) = \neg \chi(w(j))$. Since $\chi(w(j))$ and $\neg \chi(w(j))$ are distinct Booleans, whichever value $D(w(j), w(j^+))$ takes agrees with exactly one of them, giving $\mathrm{trans}(D, w) = 1$.
+\end{proof}
+
+\section{Universal Peak-Source Orientation at $r_1 = 2r - 1$}
+
+Fix an integer $r \ge 2$, set $r_1 = 2r - 1$, and write $G_r := M_r(M_{2r-1}(C_{2r+1}))$. Define the staircase-wedge support predicate $f_r : V(G_r) \to \{0, 1\}$ by
+\[
+  f_r(x) = \begin{cases}
+    1 & \text{if } x = ((v, a), b) \text{ with } a + b \le 2r - 2,\; b \le v \le 2r - 2 - b,\; v \equiv b \pmod 2, \\
+    0 & \text{otherwise},
+  \end{cases}
+\]
+and the associated vertex $2$-coloring
+\[
+  \chi_r(x) = f_r(x) \oplus \bigl((r - \ell_2(x)) \bmod 2\bigr).
+\]
+This is the $2$D staircase-wedge coloring of~\cite{Su2026Double} evaluated at $r_1 = 2r - 1$, one step below the $1$-mono-$2$-colorability threshold $r_1 = 2r$. At $r_1 = 2r - 1$, the single grid vertex
+\[
+  v_{\mathrm{peak}} := \bigl((r - 1,\, r),\, r - 1\bigr) \in V(G_r)
+\]
+is well-defined (since $r \le 2r - 2$ for $r \ge 2$) and lies at the exact apex of the wedge: it satisfies $b \le v \le 2r - 2 - b$ and $v \equiv b \pmod 2$ (with $v = b = r - 1$), yet violates the staircase cutoff $a + b \le 2r - 2$ by $1$ because $a + b = 2r - 1$.
+
+\begin{definition}[Peak-Source Orientation $\vec{D}_r$]\label{def:peak_source}
+Let $r \ge 2$ and let $\tau : V(G_r) \times V(G_r) \to \{\mathrm{false}, \mathrm{true}\}$ be any antisymmetric tie-breaker on $E(G_r)$. Define the orientation $\vec{D}_r$ of $G_r = M_r(M_{2r-1}(C_{2r+1}))$ on every edge $u \sim v$ by:
+\begin{enumerate}
+  \item If $\chi_r(u) \neq \chi_r(v)$, orient $u \to v$ iff $\chi_r(u) = 0$ and $\chi_r(v) = 1$.
+  \item If $\chi_r(u) = \chi_r(v)$ and $u = v_{\mathrm{peak}}$, orient $u \to v$ (outward from $v_{\mathrm{peak}}$).
+  \item If $\chi_r(u) = \chi_r(v)$ and $v = v_{\mathrm{peak}}$, orient $v \to u$ (outward from $v_{\mathrm{peak}}$).
+  \item Otherwise ($\chi_r(u) = \chi_r(v)$ and $v_{\mathrm{peak}} \notin \{u, v\}$), orient according to $\tau(u, v)$.
+\end{enumerate}
+\end{definition}
+
+Since $G_r$ is loopless, $u$ and $v$ cannot both equal $v_{\mathrm{peak}}$, so $\vec{D}_r$ is a valid antisymmetric orientation of $G_r$.
+
+\begin{theorem}[Universal Peak-Source Orientation Theorem]\label{thm:peak_source}
+For every integer $r \ge 2$ and every antisymmetric tie-breaker $\tau$, the orientation $\vec{D}_r$ makes every closed walk of length $2r + 1$ in $G_r = M_r(M_{2r-1}(C_{2r+1}))$ alternating. Hence $G_r$ is good at length $2r + 1$, and $r_1^{\mathrm{good}}(r) \le 2r - 1$ for all $r \ge 2$.
+\end{theorem}
+\begin{proof}
+Let $w$ be any closed walk of length $2r + 1$ in $G_r$. We split according to whether $w$ visits the outer apex $\omega_2$.
+
+\textbf{Case 1: $w$ is Type~II (visits $\omega_2$).}
+We check the three hypotheses of the Monotone-Support Apex Criterion~\cite[Lemma~2.2]{Su2026Double} for $f_r$:
+\begin{enumerate}
+  \item $f_r(\omega_2) = 0$.
+  \item \emph{Downward monotonicity:} If $x = ((v, a), b+1) \sim (z, b)$ with $0 \le b \le r - 2$ and $f_r(x) = 1$, then $a + b + 1 \le 2r - 2$, so $a \le 2r - 3 < 2r - 2 = r_1 - 1$. Thus $z$ cannot be $\omega_1$, so $z = (v', a')$ with $v' \sim_{C_{2r+1}} v$ and $a' \le a + 1$. Because $1 \le b + 1 \le v \le 2r - 3 - b$, we have $v' = v \pm 1$ without wrap-around, so $b \le v' \le 2r - 2 - b$, $v' \equiv b \pmod 2$, and $a' + b \le a + b + 1 \le 2r - 2$, giving $f_r(z, b) = 1$.
+  \item \emph{Level-$0$ independence:} If $((v, a), 0) \sim ((v', a'), 0)$ with $f_r((v, a), 0) = 1$, then $v$ is even and $0 \le v \le 2r - 2$. Every neighbor $v'$ of $v$ in $C_{2r+1}$ is either odd or equals $2r > 2r - 2$, so $f_r((v', a'), 0) = 0$.
+\end{enumerate}
+Hence $\mathrm{mono}(\chi_r, w) = 1$. By clause~(1) of Definition~\ref{def:peak_source}, $\vec{D}_r$ agrees with $\chi_r$ on every $\chi_r$-bichromatic edge of $w$, so Lemma~\ref{lem:compat} yields $\mathrm{trans}(\vec{D}_r, w) = 1$.
+
+\textbf{Case 2: $w$ is Type~I (avoids $\omega_2$).}
+Every vertex of $w$ has the form $w(i) = (y_i, b_i)$ with $y_i \in V(M_{2r-1}(C_{2r+1}))$ and $0 \le b_i \le r - 1$. Thus $y_0, \dots, y_{2r}$ is a closed walk of length $2r + 1$ in $M_{2r-1}(C_{2r+1})$. Because $r \ge 2$ implies $2r - 1 \ge r + 1$, any closed walk in $M_{2r-1}(C_{2r+1})$ visiting $\omega_1$ has length at least $2(2r - 1) + 1 = 4r - 1 > 2r + 1$. Moreover, by the level-descent lemma on $M_{2r-1}(C_{2r+1})$ (a closed $(2r+1)$-walk must contain an inner-level-$0$ edge $a_{j_a} = a_{j_a+1} = 0$, and at each step $a$ changes by at most $1$), every vertex $y_i = (v_i, a_i)$ satisfies
+\[
+  0 \le a_i \le r \quad \text{and} \quad 0 \le b_i \le r - 1.
+\]
+Now define the \emph{lifted single-step wedge coloring} $\psi_r$ on grid vertices $((v, a), b)$ by forgetting the inner level $a$:
+\[
+  g_r(v, b) := \mathbf{1}\bigl[b \le v \le 2r - 2 - b \;\wedge\; v \equiv b \pmod 2\bigr], \qquad
+  \psi_r((v, a), b) := g_r(v, b) \oplus \bigl((r - b) \bmod 2\bigr).
+\]
+Projecting $w$ via $\pi((v, a), b) = (v, b)$ yields a closed $(2r+1)$-walk $\pi(w)$ in the single-step generalized Mycielskian $M_r(C_{2r+1})$ (avoiding its apex). By the Single-Step Wedge Theorem~\cite{Su2026Wedge}, $\mathrm{mono}(\psi_r, w) = 1$.
+
+We compare $\chi_r$ and $\psi_r$ on every vertex $x = ((v, a), b)$ of $w$:
+Since $a \le r$ and $b \le r - 1$, we have $a + b \le 2r - 1$, with equality $a + b = 2r - 1$ if and only if $a = r$ and $b = r - 1$. When $b = r - 1$, the wedge interval $b \le v \le 2r - 2 - b$ collapses to the singleton $v = r - 1$. Therefore:
+\begin{itemize}
+  \item For every vertex $x \neq v_{\mathrm{peak}}$ on $w$, $f_r(x) = g_r(v, b)$, and hence $\chi_r(x) = \psi_r(x)$.
+  \item At $x = v_{\mathrm{peak}} = ((r - 1, r), r - 1)$, we have $f_r(v_{\mathrm{peak}}) = 0$ and $g_r(r - 1, r - 1) = 1$, while $(r - (r - 1)) \bmod 2 = 1$; thus
+  \[
+    \psi_r(v_{\mathrm{peak}}) = 1 \oplus 1 = 0, \qquad \chi_r(v_{\mathrm{peak}}) = 0 \oplus 1 = 1.
+  \]
+\end{itemize}
+Now let $(u, v) = (w(k), w(k+1))$ be any $\psi_r$-bichromatic step of $w$.
+\begin{itemize}
+  \item If $v_{\mathrm{peak}} \notin \{u, v\}$, then $\chi_r(u) = \psi_r(u) \neq \psi_r(v) = \chi_r(v)$, so clause~(1) of Definition~\ref{def:peak_source} gives $\vec{D}_r(u, v) = \neg \chi_r(u) = \neg \psi_r(u)$.
+  \item If $u = v_{\mathrm{peak}}$, then $\psi_r(u) = 0$ and $\psi_r(v) = 1$ (since $(u, v)$ is $\psi_r$-bichromatic). Since $v \neq v_{\mathrm{peak}}$, $\chi_r(v) = \psi_r(v) = 1 = \chi_r(v_{\mathrm{peak}})$, so $(u, v)$ is $\chi_r$-monochromatic! Clause~(2) of Definition~\ref{def:peak_source} directs $(v_{\mathrm{peak}}, v)$ outward: $\vec{D}_r(u, v) = \mathrm{true} = \neg \psi_r(u)$.
+  \item If $v = v_{\mathrm{peak}}$, then symmetrically $\psi_r(v) = 0$, $\psi_r(u) = 1 = \chi_r(u) = \chi_r(v)$, and clause~(3) directs $(u, v_{\mathrm{peak}})$ away from $v_{\mathrm{peak}}$: $\vec{D}_r(u, v) = \mathrm{false} = \neg \psi_r(u)$.
+\end{itemize}
+Thus $\vec{D}_r$ agrees with $\psi_r$ on \emph{every} $\psi_r$-bichromatic edge of $w$. Applying Lemma~\ref{lem:compat} to $\psi_r$ yields $\mathrm{trans}(\vec{D}_r, w) = 1$.
+\end{proof}
+
+\begin{remark}
+Notice how completely independent of the tie-breaker $\tau$ Theorem~\ref{thm:peak_source} is: $\vec{D}_r$ is good for \emph{every} antisymmetric tie-breaker $\tau$ on non-peak monochromatic edges. At $r = 1$, the single-vertex peak trick is unnecessary because $M_1(M_1(C_3)) \cong K_5$ already admits an acyclic (transitive) orientation in which every $3$-cycle is alternating.
+\end{remark}
+
+\section{Arbitrary Odd-Girth and Chromatic-Number Separation}
+
+Combining Theorem~\ref{thm:peak_source} with the critical-boundary $1$-mono-$2$-colorability obstruction of~\cite{Su2026Double} and the super-girth preservation theorem of~\cite{Su2026Separation} yields a simultaneous separation at every odd girth $2r + 1 \ge 5$ and arbitrarily high chromatic number.
+
+\begin{lemma}[Exact Odd Girth of Iterated Generalized Mycielskians]\label{lem:odd_girth}
+For every $r \ge 1$, $C_{2r+1}$ has no closed odd walk of length $< 2r + 1$. Moreover, if a simple graph $H$ has no closed odd walk of length $< g$ and $2s + 1 \ge g$, then $M_s(H)$ has no closed odd walk of length $< g$.
+\end{lemma}
+\begin{proof}
+In $C_{2r+1}$, every edge changes the vertex index by $\pm 1 \pmod{2r+1}$; a closed walk of odd length $L < 2r + 1$ cannot close modulo $2r + 1$ because the sum of $L$ signs in $\{-1, +1\}$ is odd and lies in $[-L, L] \subseteq [-(2r-1), 2r-1]$, which contains no multiple of $2r + 1$. For $M_s(H)$, any closed odd walk of length $L < g$ cannot visit the apex $\omega$ (since $L < g \le 2s + 1$), hence projects to a closed odd walk of length $L$ in $H$, contradicting the hypothesis on $H$.
+\end{proof}
+
+\begin{theorem}[Arbitrary Odd-Girth and Chromatic-Number Separation]\label{thm:separation}
+For every integer $r \ge 2$ and every finite sequence of integers $s_1, \dots, s_t > r$ ($t \ge 0$), define
+\[
+  G_{r; s_1, \dots, s_t} := M_{s_t}\bigl(\cdots M_{s_1}\bigl(M_r(M_{2r-1}(C_{2r+1}))\bigr)\cdots\bigr).
+\]
+Then:
+\begin{enumerate}
+  \item $G_{r; s_1, \dots, s_t}$ has exact odd girth $2r + 1$ (no closed odd walk of length $< 2r + 1$, and $C_{2r+1}$ embeds as a subgraph);
+  \item $G_{r; s_1, \dots, s_t}$ is good at length $2r + 1$;
+  \item $G_{r; s_1, \dots, s_t}$ is \emph{not} $1$-mono-$2$-colorable at length $2r + 1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Part~(1) follows by induction on $t$ from Lemma~\ref{lem:odd_girth}, since $2r - 1 > r$ and $s_i > r$ imply $2(2r - 1) + 1 > 2r + 1$ and $2s_i + 1 > 2r + 1$. For $t = 0$, $G_r = M_r(M_{2r-1}(C_{2r+1}))$ is good at $2r + 1$ by Theorem~\ref{thm:peak_source}, and is not $1$-mono-$2$-colorable at $2r + 1$ by the Exact Critical-Boundary Threshold Theorem~\cite[Theorem~4.2]{Su2026Double} (since $r \le 2r - 1 \le 2r - 1$). For $t \ge 1$, every step $s_i > r$ satisfies $2s_i + 1 > 2r + 1$, so the super-girth dichotomy~\cite{Su2026Separation} preserves both goodness and non-$1$-mono-$2$-colorability at length $2r + 1$ at each step.
+\end{proof}
+
+\begin{remark}
+By Stiebitz's topological lower bound on generalized Mycielskians~\cite{Stiebitz1985}, starting from $\chi(C_{2r+1}) = 3$, each generalized Mycielskian operator increases the chromatic number by at least $1$, so $\chi(G_{r; s_1, \dots, s_t}) \ge t + 5$. Thus Theorem~\ref{thm:separation} produces explicit graphs of arbitrary odd girth $2r + 1 \ge 5$ and arbitrary chromatic number $\ge k$ that are good yet fail $1$-mono-$2$-colorability, extending the triangle-free ($r = 2$) separation of~\cite{Su2026Separation} to all odd girths.
+\end{remark}
+
+\section{Exact Goodness Threshold for $r \in \{1, 2, 3\}$ via Pure-Kernel Refutation}
+
+To determine whether $r_1^{\mathrm{good}}(r)$ equals $r + 1$ or $2r - 1$ for $r \ge 3$, the decisive first test case is $r = 3$: specifically, whether $M_3(M_4(C_7))$ is good.
+
+An orientation of a finite simple graph $G = (V, E)$ with $m = |E|$ edges is a Boolean assignment $x \in \{\mathrm{false}, \mathrm{true}\}^m$ (fixing a canonical direction $u_e \to v_e$ for each edge $e \in \{0, \dots, m-1\}$). A simple cycle $C$ of length $g = 2r + 1$ is alternating under $x$ if and only if its sequence of relative edge directions $(d_0, \dots, d_{g-1}) \in \{\mathrm{false}, \mathrm{true}\}^g$ (where $d_i = x_{e_i}$ if $C$ traverses $e_i$ forward and $\neg x_{e_i}$ if backward) has exactly one index $i \in \mathbb{Z}/g\mathbb{Z}$ with $d_i = d_{i+1}$. Equivalently, any two consecutive equal directions $(d_i = d_{i+1})$ and $(d_j = d_{j+1})$ at distinct indices $i \neq j$ forbid the orientation $x$.
+
+Notice that this constraint is \emph{unit-propagating}: as soon as a partial assignment fixes $g - 1$ edges of $C$ (or fixes a transitive corner $d_i = d_{i+1}$ plus one edge adjacent to an unassigned edge), the remaining edge directions along $C$ are forced to alternate, or else an immediate contradiction arises. We formalize a compact, self-contained \emph{binary refutation tree} calculus in Lean~4 (\texttt{RefTreeChecker.lean}) with three constructors:
+\begin{itemize}
+  \item $\mathsf{conflict}(c)$: the cited cycle $c$ has at least $2$ transitive corners under the current partial assignment;
+  \item $\mathsf{prop}(c, e, b, T)$: under the current partial assignment, setting edge $e \mapsto \neg b$ causes cited cycle $c$ to have at least $2$ transitive corners (so every valid extension must satisfy $e \mapsto b$), and $T$ refutes the extended assignment;
+  \item $\mathsf{branch}(e, T_0, T_1)$: $T_0$ refutes adding $e \mapsto \mathrm{false}$ and $T_1$ refutes adding $e \mapsto \mathrm{true}$.
+\end{itemize}
+We prove in pure-kernel Lean~4 (\texttt{RefTreeChecker.checkRefTree\_sound}) that if every cited cycle in the certificate is a valid closed $g$-walk in $G$ and \texttt{checkRefTree} returns \texttt{true} starting from the empty assignment, then $G$ admits \emph{no} good orientation at length $g$ (\texttt{¬ IsGoodAt G g}).
+
+Our zero-float Rust solver generates lookahead-pruned refutation trees (with dead-step pruning to remove unused propagations) for $M_2(M_2(C_5))$, $M_3(M_3(C_7))$, and $M_3(M_4(C_7))$, and emits them directly into \texttt{CertData.lean} as balanced binary trees (\texttt{BinTree}). Lean~4.37.1 then verifies all three certificates by pure kernel reduction (\texttt{rfl} — zero \texttt{native\_decide}, zero external SAT solver trust).
+
+\begin{theorem}[Exact Goodness Threshold for $r \in \{1, 2, 3\}$]\label{thm:exact_small}
+On the critical boundary $G_{r, r_1} = M_r(M_{r_1}(C_{2r+1}))$:
+\begin{enumerate}
+  \item For $r = 1$, $M_1(M_1(C_3)) \cong K_5$ is good at length $3$ (via any strict total order on $V(K_5)$), so $r_1^{\mathrm{good}}(1) = 1$.
+  \item For $r = 2$, $M_2(M_2(C_5))$ is not good at length $5$, while $M_2(M_{r_1}(C_5))$ is good for all $r_1 \ge 3$; hence $r_1^{\mathrm{good}}(2) = 3$.
+  \item For $r = 3$, both $M_3(M_3(C_7))$ and $M_3(M_4(C_7))$ are not good at length $7$, while $M_3(M_{r_1}(C_7))$ is good for all $r_1 \ge 5$; hence $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+For $r = 1$, orienting every edge $u \sim v$ of $M_1(M_1(C_3))$ by strict vertex-rank order $\mathrm{rank}(u) < \mathrm{rank}(v)$ makes every $3$-cycle transitive (one source, one sink, one transitive corner), giving $\mathrm{trans}(D, w) = 1$. For $r \in \{2, 3\}$, goodness at $r_1 = 2r - 1$ is Theorem~\ref{thm:peak_source}, and goodness for $r_1 \ge 2r$ follows from $1$-mono-$2$-colorability~\cite{Su2026Double}. Non-goodness of $M_2(M_2(C_5))$, $M_3(M_3(C_7))$, and $M_3(M_4(C_7))$ is established by the pure-kernel Lean~4 refutation-tree theorems \texttt{m2\_m2\_c5\_not\_good}, \texttt{m3\_m3\_c7\_not\_good}, and \texttt{m3\_m4\_c7\_not\_good} summarized in Table~\ref{tab:certs}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Pure-kernel Lean~4 UNSAT refutation certificates for Theorem~\ref{thm:exact_small}. Every certificate is verified in \texttt{Init}-only Lean~4.37.1 via \texttt{rfl} (zero \texttt{native\_decide}).}
+\label{tab:certs}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+Graph Instance & $|V|$ & $|E|$ & Total $g$-Cycles & Cited Cycles & Branches & Propagations \\
+\midrule
+$M_2(M_2(C_5))$ & $23$ & $71$ & $616$ & $317$ & $27$ & $706$ \\
+$M_3(M_3(C_7))$ & $67$ & $232$ & $19{,}706$ & $1{,}508$ & $41$ & $2{,}889$ \\
+$M_3(M_4(C_7))$ & $88$ & $309$ & $17{,}305$ & $2{,}488$ & $116$ & $6{,}817$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Machine-Checked Verification and Cross-Audit}
+
+\subsection{Pure-Kernel Lean~4 Formalization}
+All theorems are formalized in $12$ pure-kernel Lean~4.37.1 files (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}). Running \texttt{lake env lean Verify.lean} prints \texttt{\#print axioms} for all $9$ exported theorems in namespace \texttt{GoodnessThreshold}:
+\begin{itemize}
+  \item \texttt{peakSourceOrientation\_\allowbreak is\_good}, \texttt{critical\_\allowbreak boundary\_good} (Theorem~\ref{thm:peak_source});
+  \item \texttt{critical\_\allowbreak boundary\_separation}, \texttt{super\_girth\_\allowbreak sequence\_separation} (Theorem~\ref{thm:separation});
+  \item \texttt{m1\_m1\_c3\_good}, \texttt{m2\_m2\_c5\_not\_good}, \texttt{m3\_m3\_c7\_not\_good},\\ \texttt{m3\_m4\_c7\_not\_good}, and \texttt{exact\_goodness\_threshold\_r1\_r2\_r3} (Theorem~\ref{thm:exact_small}).
+\end{itemize}
+Every theorem depends strictly on \texttt{[propext, Classical.choice, Quot.sound]} (zero custom axioms, zero \texttt{Lean.ofReduceBool}). To keep pure-kernel \texttt{rfl} fast on the $2{,}488$-cycle $M_3(M_4(C_7))$ certificate, \texttt{RefTreeChecker.lean} represents partial edge assignments via a binary radix trie (\texttt{AssignMap}) using only \texttt{div 2}/\texttt{mod 2} lookups instead of \texttt{Nat.bitwise}, building all three certificates in $114$ seconds.
+
+\subsection{Independent Zero-Unsafe Rust Verifier and Tamper Tests}
+Independently of Lean~4, \texttt{rust/verify\_goodness\_\allowbreak threshold.rs} (compiled with \texttt{rustc -O -D warnings}, \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic) exhaustively enumerates all simple $(2r+1)$-cycles on $G_r = M_r(M_{2r-1}(C_{2r+1}))$ for $r \in \{2, 3, 4\}$ under both tie-breaker polarities ($u < v$ and $u > v$), builds and self-checks all three UNSAT refutation trees, and runs $6$ live fault-injection negative tamper tests (Table~\ref{tab:rust}).
+
+\begin{table}[ht]
+\centering
+\caption{Independent zero-float, zero-unsafe Rust verification and live fault-injection tamper tests.}
+\label{tab:rust}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r >{\raggedleft\arraybackslash}p{4.6cm}}
+\toprule
+Verification Check & $|V|$ & $|E|$ & Exact Outcome \\
+\midrule
+$M_2(M_3(C_5))$ peak-source ($\tau: u<v$ and $u>v$) & $33$ & $106$ & $611$ $5$-cycles, $0$ bad (both) \\
+$M_3(M_5(C_7))$ peak-source ($\tau: u<v$ and $u>v$) & $109$ & $386$ & $20{,}889$ $7$-cycles, $0$ bad (both) \\
+$M_4(M_7(C_9))$ peak-source ($\tau: u<v$ and $u>v$) & $257$ & $946$ & $602{,}755$ $9$-cycles, $0$ bad (both) \\
+Tamper 1: Peak-sink inversion at $r = 2$ & $33$ & $106$ & Caught ($1$ bad $5$-cycle) \\
+Tamper 2: Omit peak-source rule at $r = 3$ & $109$ & $386$ & Caught ($3$ bad $7$-cycles) \\
+Tamper 3: Corrupt $\chi_2(v_{\mathrm{peak}})$ at $r = 2$ & $33$ & $106$ & Caught ($15$ bad $5$-cycles) \\
+Tamper 4--6: Drop cycle / flip root / corrupt node & $23$--$88$ & $71$--$309$ & $3/3$ certificates rejected \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Open Problems}
+
+\begin{conjecture}[Exact Critical-Boundary Goodness Threshold]\label{conj:threshold}
+For every integer $r \ge 2$, the critical-boundary goodness threshold satisfies $r_1^{\mathrm{good}}(r) = 2r - 1$; equivalently, $M_r(M_{r_1}(C_{2r+1}))$ is not good for all $r \le r_1 \le 2r - 2$.
+\end{conjecture}
+
+Theorem~\ref{thm:peak_source} establishes the universal upper bound $r_1^{\mathrm{good}}(r) \le 2r - 1$ for all $r \ge 2$, and Theorem~\ref{thm:exact_small} proves Conjecture~\ref{conj:threshold} for $r \in \{2, 3\}$. Proving the matching lower bound $r_1^{\mathrm{good}}(r) \ge 2r - 1$ uniformly for all $r \ge 4$ remains open: whereas $1$-mono-$2$-colorability fails on $r \le r_1 \le 2r - 1$ via a purely local two-leg apex-forcing obstruction~\cite{Su2026Double}, orientation-level forcing on $M_r(M_{2r-2}(C_{2r+1}))$ appears to require tracking a global parity/orientation invariant across multiple interlocking Type~I and Type~II $(2r+1)$-cycles. A second natural question is whether a multi-peak orientation construction extends to triply iterated generalized Mycielskians $M_{r_3}(M_{r_2}(M_{r_1}(C_{2k+1})))$.
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1, August 2025.
+\url{https://arxiv.org/abs/2508.18487}
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitationsschrift, Technische Hochschule Ilmenau, 1985.
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+Hexagon:2612.05181v1, December 2026.
+\url{https://hexagonmath.org/2612.05181v1}
+
+\bibitem{Su2026Wedge}
+M.~Su,
+\emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
+aiXiv:2612.09079 (DOI: 10.5281/zenodo.25550061), December 2026.
+\url{https://aixiv.online/abs/2612.09079}
+
+\bibitem{Su2026Separation}
+M.~Su,
+\emph{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability},
+aiXiv:2612.09082 (DOI: 10.5281/zenodo.25576843), December 2026.
+\url{https://aixiv.online/abs/2612.09082}
+
+\bibitem{Su2026Double}
+M.~Su,
+\emph{Complete Classification of 1-Mono-2-Colorability for Doubly Iterated Generalized Mycielskians of Odd Cycles},
+Research preprint, December 2026.
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-double-mycielskian-classification}
+
+\end{thebibliography}
+
+\end{document}
