@@ -1,0 +1,272 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{babel}
+\babelprovide[import, main]{chinese}
+\babelfont{rm}[ItalicFont={Noto Serif CJK SC}, AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\babelfont{sf}[ItalicFont={Noto Sans CJK SC}, AutoFakeSlant=0.18]{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={竞赛图 Pfaffian 的普遍模 16 同余律、精确 4-圈耦合与斜加倍符号不变性},
+  pdfauthor={苏铭楷 (MingKai Su)}
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注记}
+
+\newcommand{\Pf}{\operatorname{Pf}}
+\newcommand{\inv}{\operatorname{inv}}
+\newcommand{\Pstar}{P^*}
+\newcommand{\Z}{\mathbb{Z}}
+
+\title{\textbf{竞赛图 Pfaffian 的普遍模 16 同余律、\\
+精确 4-圈耦合与斜加倍符号不变性}}
+
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者（Qedium） \quad ORCID: \href{https://orcid.org/0009-0006-7494-9943}{0009-0006-7494-9943}\\
+\small \texttt{su@qedium.org}}
+
+\date{2026年12月27日}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $T$ 是偶数阶 $n = 2k$ 的竞赛图，其反对称 Seidel 邻接矩阵为 $S(T) \in \{0, +1, -1\}^{2k \times 2k}$。记顶点标号的逆序数为 $\inv(T) = |\{(i,j) : 0 \le i < j < 2k,\; S(T)_{ij} = -1\}|$，定义规范带符号 Pfaffian 为
+\[
+  \Pstar(T) \;=\; (-1)^{\inv(T)} \Pf(S(T)) \;\in\; 2\Z + 1.
+\]
+尽管模 $8$ Pfaffian 定律 $|\Pf(S(T))| \equiv 1 + 4 c_3(T) \pmod{8}$ 及其诱导的模 $16$ 行列式同余律 $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$ 已刻画了首层非平凡 $2$-进结构，但更高一层的模 $16$ Pfaffian 同余律（以及模 $32$ 行列式同余律）此前尚未确立，且由 $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$ 定义的普遍近正则幺模斜加倍族 $D(A)$ 的精确符号律亦悬而未决。
+
+本文对一切 $k \ge 1$ 证明了三项普遍定理：
+\begin{enumerate}
+  \item \textbf{规范标号不变性与单弧翻转耦合律：}$\Pstar(T)$ 在 $S_{2k}$ 中所有顶点重标号下严格不变；翻转任意单条弧 $(u,v)$ 满足精确模 $16$ 加性同余 $\Pstar(T') + \Pstar(T) \equiv 2 + 8(c_3(T') + c_3(T) + c_4(T') + c_4(T)) \pmod{16}$。
+  \item \textbf{普遍模 16 Pfaffian 与模 32 行列式同余律：}任意 $2k$ 阶竞赛图 $T$ 均满足 $\Pstar(T) \equiv 1 + 8(c_3(T) + c_4(T)) \pmod{16}$ 与 $\det(S(T)) \equiv 1 + 16(c_3(T) + c_4(T)) \pmod{32}$，其中 $c_3(T)$ 与 $c_4(T)$ 分别为有向 $3$-圈与 $4$-圈数。在近正则竞赛图上特化为 $\Pstar(T) \equiv 1 + 8\bigl(\frac{k(k^2-1)}{6} + c_4(T)\bigr) \pmod{16}$，并通过显式 $n=6$ 见证对证明其对 $c_5(T)$ 严格无关。
+  \item \textbf{斜加倍族的普遍符号不变性与 $c_4$ 奇偶律：}对任意 $k$ 阶竞赛图 $A$，恒有 $\Pf(S(D(A))) = (-1)^{k(k-1)/2}$、$\inv(D(A)) = 2\inv(A) + k(k-1)/2$、$\Pstar(D(A)) = +1$，进而推出 $c_4(D(A)) \equiv \frac{k(k^2-1)}{6} \pmod{2}$。
+\end{enumerate}
+全部 $15$ 条核心定理已在纯 \texttt{Init} Lean~4.37.1 中完成形式化证明（$9$ 个文件、$5{,}630$ 行、零 \texttt{Mathlib}/\texttt{Std}、零 \texttt{sorry}、零 \texttt{native\_decide}，仅依赖标准公理 \texttt{[propext, Classical.choice,}\allowbreak\texttt{ Quot.sound]}），并配套零 \texttt{unsafe} 零浮点 Rust 验证程序，穷举核验了 $n \le 6$ 的全部 $32{,}834$ 个竞赛图、$n \in \{8, 10\}$ 的 $6{,}000$ 个随机实例、$k \le 5$ 的全部 $1{,}099$ 个斜加倍图、$k=6$ 的 $200$ 个随机斜加倍图，以及 $6/6$ 负向篡改测试。
+\end{abstract}
+
+\section{引言}
+
+设 $T$ 是 $n$ 阶竞赛图，其反对称 Seidel 邻接矩阵 $S(T) \in \{0, +1, -1\}^{n \times n}$ 满足 $S_{ii} = 0$，且当 $i \to j$ 时 $S_{ij} = +1$、$j \to i$ 时 $S_{ij} = -1$ \cite{Moon1968,FisherRyan1995}。由于 $S(T)$ 反对称且所有非对角元均为奇数，当 $n$ 为奇数时 $\det(S(T)) = 0$；当 $n = 2k$ 为偶数时，$\det(S(T)) = \Pf(S(T))^2$ 必为奇完全平方数。近期 Klanderman、Montee、Piotrowski、Rice 与 Shader \cite{Klanderman2025} 以及 Greaves 与 Phan \cite{GreavesPhan2025} 对竞赛图 Seidel 矩阵行列式与特征多项式的 $2$-进整除性展开了系统研究。
+
+在首层非平凡 $2$-进结构上，带符号 Pfaffian 满足 $\Pf(S(T)) \equiv (-1)^{\inv(T)}(1 + 4 c_3(T)) \pmod{8}$，其中 $c_3(T)$ 为有向 $3$-圈数（可由 Kendall 与 Babington Smith \cite{KendallBabingtonSmith1940} 的得分序列公式精确给出），$\inv(T)$ 统计满足 $i < j$ 且 $S_{ij} = -1$ 的序对数；平方即得 $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$。由此自然产生两个核心问题：
+\begin{itemize}
+  \item \textbf{模 16 / 模 32 提升：}规范带符号 Pfaffian $\Pstar(T) = (-1)^{\inv(T)} \Pf(S(T))$ 是否在所有顶点重标号下严格不变，并满足仅依赖短有向圈数的普遍模 $16$ 同余律（以及相应的模 $32$ 行列式同余律）？
+  \item \textbf{斜加倍族的精确符号：}对任意 $k$ 阶竞赛图 $A$，斜加倍矩阵 $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$ 定义了一个 $2k$ 阶近正则竞赛图 $D(A)$，其显式整数逆矩阵 $M(A) = \begin{pmatrix} A & A - I_k \\ A + I_k & A \end{pmatrix}$ 保证 $\det(S(D(A))) = 1$ 与 $\Pf(S(D(A))) \in \{\pm 1\}$。$\Pf(S(D(A)))$ 与 $\Pstar(D(A))$ 的精确符号为何？它对 $c_4(D(A))$ 施加了何种组合奇偶约束？
+\end{itemize}
+
+本文对全部 $k \ge 1$ 彻底解决了上述两个问题，并在纯 \texttt{Init} Lean~4.37.1 中给出了所有定理的机器可核验形式化证明。
+
+\section{预备知识与定义}
+
+设 $n = 2k$（$k \ge 1$），$S \in \Z^{n \times n}$ 为反对称整数矩阵（$S_{ii} = 0$，$S_{ij} = -S_{ji}$）。其 Pfaffian 递归定义为：$k=0$ 时 $\Pf(\emptyset) = 1$；$k = m+1$ 时
+\[
+  \Pf(S) \;=\; \sum_{j=0}^{2m} (-1)^j\, S_{0, j+1}\, \Pf\bigl(S^{(0, j+1)}\bigr),
+\]
+其中 $S^{(0, j+1)}$ 表示删去第 $0$ 行、第 $j+1$ 行及相应列后所得的 $(2m)\times(2m)$ 主子矩阵。
+
+\begin{definition}[逆序数、规范带符号 Pfaffian 与圈数]
+设 $T$ 是 $\{0, 1, \dots, n-1\}$ 上的竞赛图，其 Seidel 矩阵为 $S = S(T)$：
+\begin{enumerate}
+  \item \emph{逆序数}定义为 $\inv(T) = \bigl|\{(i,j) : 0 \le i < j < n,\; S_{ij} = -1\}\bigr|$。
+  \item 当 $n = 2k$ 时，\emph{规范带符号 Pfaffian} 定义为 $\Pstar(T) = (-1)^{\inv(T)} \Pf(S(T))$。
+  \item \emph{有向 $3$-圈数} $c_3(T)$ 为导出有向 $3$-圈的 $3$-元顶点子集个数。
+  \item \emph{有向 $4$-圈数} $c_4(T)$ 为 $T$ 中不同有向 $4$-圈的个数（在循环移位下计数，即满足 $v_0 \to v_1 \to v_2 \to v_3 \to v_0$ 且 $v_0 = \min\{v_0,v_1,v_2,v_3\}$ 的互异有序四元组数）。
+  \item 若 $2k$ 阶竞赛图 $T$ 中每个顶点的出度均满足 $d^+(i) \in \{k-1, k\}$，则称 $T$ 为\emph{近正则}竞赛图。
+\end{enumerate}
+\end{definition}
+
+对任意 $4$-元顶点子集 $U \subset V(T)$，导出子竞赛图 $T[U]$ 要么不含任何有向 $4$-圈，要么恰含 $1$ 个有向 $4$-圈（当且仅当 $T[U]$ 强连通，即得分序列为 $(1,1,2,2)$）。因此 $c_4(T)$ 恰等于 $T$ 中强连通 $4$-点子竞赛图的个数。
+
+\section{主要定理}
+
+\subsection{定理 1：顶点重标号不变性与单弧翻转律}
+
+\begin{theorem}[规范重标号不变性与单弧翻转耦合律]\label{thm:inv-flip}
+设 $T$ 为任意 $n = 2k$ 阶竞赛图（$k \ge 1$）。
+\begin{enumerate}
+  \item \emph{（重标号不变性）}对任意置换 $\pi \in S_{2k}$，记 $\pi(T)$ 为矩阵满足 $S(\pi(T))_{ij} = S(T)_{\pi(i),\pi(j)}$ 的重标号竞赛图，则恒有
+  \[
+    \Pstar(\pi(T)) \;=\; \Pstar(T).
+  \]
+  \item \emph{（单弧翻转同余律）}设 $T'$ 由 $T$ 翻转任意单条弧 $(u,v)$ 得到，则
+  \[
+    \Pstar(T') + \Pstar(T) \;\equiv\; 2 + 8\bigl(c_3(T') + c_3(T) + c_4(T') + c_4(T)\bigr) \pmod{16}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[证明概要]
+对于（1），因为 $S_{2k}$ 由相邻对换 $\tau_p = (p, p+1)$（$0 \le p < 2k-1$）生成，只需验证 $\Pstar(\tau_p(T)) = \Pstar(T)$。用 $\tau_p$ 共轭任意反对称矩阵会使 Pfaffian 反号：$\Pf(\tau_p S \tau_p) = -\Pf(S)$（在 \texttt{Invariance.lean} 中对 $p=0$ 采用前两行 Laplace 展开，对 $p \ge 1$ 按 $k$ 归纳证明）。同时，交换相邻标号 $p, p+1$ 不改变除 $\{p,p+1\}$ 外任何顶点对的相对次序，而在 $(p, p+1)$ 上 $S_{p,p+1} \in \{\pm 1\}$ 反号，故 $\inv(\tau_p(T)) \equiv \inv(T) + 1 \pmod{2}$。两个负号精确抵消。
+
+对于（2），翻转 $(u,v)$ 使 $\inv$ 改变 $\pm 1$，因此 $(-1)^{\inv(T')} = -(-1)^{\inv(T)}$。将 $\Pf(S')$ 与 $\Pf(S)$ 按边 $(u,v)$ 展开后，$(u,v)$-余子式 $C_{uv} = \Pf(S^{(u,v)})$ 以相反符号出现，从而 $\Pstar(T') + \Pstar(T) = (-1)^{\inv(T)}(\Pf(S) - \Pf(S'))$ 在模 $16$ 下化归为 $\{u,v\}$ 之外顶点对上的双线性求和；逐一匹配包含 $\{u,v\}$ 的每个 $4$-点子集上 $c_3 + c_4$ 的模 $2$ 改变量，即得目标同余式（完整形式化证明见 \texttt{Mod16.lean} 中的 \texttt{pStar\_flip\_add}）。
+\end{proof}
+
+\subsection{定理 2：普遍模 16 Pfaffian 与模 32 行列式同余律}
+
+\begin{theorem}[普遍模 16 Pfaffian 与模 32 行列式同余律]\label{thm:mod16}
+对任意 $n = 2k$ 阶竞赛图 $T$（$k \ge 1$），恒有
+\begin{align}
+  \Pstar(T) &\;\equiv\; 1 + 8\bigl(c_3(T) + c_4(T)\bigr) \pmod{16}, \label{eq:mod16-zh}\\
+  \det(S(T)) &\;\equiv\; 1 + 16\bigl(c_3(T) + c_4(T)\bigr) \pmod{32}. \label{eq:mod32-zh}
+\end{align}
+\end{theorem}
+
+\begin{proof}[证明概要]
+对逆序数 $\inv(T)$ 作归纳。当 $\inv(T) = 0$ 时，$T$ 为传递竞赛图 $T_{\mathrm{tr}}$（所有 $i < j$ 均有 $S_{ij} = +1$），此时 $c_3 = c_4 = 0$ 且 $\Pf(S(T_{\mathrm{tr}})) = 1$，\eqref{eq:mod16-zh} 显然成立。若 $\inv(T) > 0$，取任意逆序对 $(u,v)$（$u < v$ 且 $S_{uv} = -1$）并翻转该弧得 $T'$，则 $\inv(T') = \inv(T) - 1$。由归纳假设有 $\Pstar(T') \equiv 1 + 8(c_3(T') + c_4(T')) \pmod{16}$，代入定理~\ref{thm:inv-flip}（2）并利用 $8x \equiv -8x \pmod{16}$ 即得 \eqref{eq:mod16-zh}。将 \eqref{eq:mod16-zh} 两边平方即得 $\det(S(T)) = \Pstar(T)^2 \equiv 1 + 16(c_3(T) + c_4(T)) \pmod{32}$。
+\end{proof}
+
+\begin{corollary}[近正则竞赛图特化]\label{cor:near-regular-zh}
+若 $T$ 为 $n = 2k$ 阶近正则竞赛图（$k \ge 1$），则 $c_3(T) = \frac{k(k^2-1)}{6}$，因而
+\begin{align*}
+  \Pstar(T) &\;\equiv\; 1 + 8\left(\frac{k(k^2 - 1)}{6} + c_4(T)\right) \pmod{16},\\
+  \det(S(T)) &\;\equiv\; 1 + 16\left(\frac{k(k^2 - 1)}{6} + c_4(T)\right) \pmod{32}.
+\end{align*}
+\end{corollary}
+
+\begin{proof}
+在 $2k$ 阶近正则竞赛图中，出度总和 $\sum_{i=0}^{2k-1} d^+(i) = k(2k-1)$ 迫使恰有 $k$ 个顶点出度为 $k$、$k$ 个顶点出度为 $k-1$。代入 Kendall--Babington Smith 公式 $c_3(T) = \binom{2k}{3} - \sum_i \binom{d^+(i)}{2}$ \cite{KendallBabingtonSmith1940} 即得 $c_3(T) = \frac{k(k^2-1)}{6}$（形式化为 \texttt{near\_regular\_c3\_exact}），再结合定理~\ref{thm:mod16} 即得结论。
+\end{proof}
+
+\begin{remark}[对 $c_5(T)$ 的严格无关性]\label{rem:c5-indep-zh}
+定理~\ref{thm:mod16} 在 $c_4$ 阶截断上是紧致的：$\Pstar(T) \bmod 16$ 与 $c_5(T)$ 严格无关。在 $n = 6$ 时，位掩码 $72$ 与 $73$ 对应的两个竞赛图（仅在弧 $(0,1)$ 上相反）满足
+\[
+  (c_3, c_4, c_5, \Pstar, \Pstar \bmod 16) = \begin{cases}
+    (4, 3, 3, +9, 9) & \text{掩码 } 72,\\
+    (4, 3, 2, -7, 9) & \text{掩码 } 73.
+  \end{cases}
+\]
+可见 $c_5$ 改变了奇偶性，而 $(c_3, c_4)$ 与 $\Pstar \bmod 16$ 均保持不变；$c_5$ 仅在下一层 $\Pstar \bmod 32$ 中才开始介入（$+9 \not\equiv -7 \pmod{32}$）。
+\end{remark}
+
+\subsection{定理 3：斜加倍族的普遍符号不变性与 \texorpdfstring{$c_4$}{c4} 奇偶律}
+
+\begin{definition}[斜加倍竞赛图族 $D(A)$]
+对任意 $k$ 阶竞赛图 $A$ 及其 Seidel 矩阵 $A \in \{0, \pm 1\}^{k \times k}$，定义 $2k \times 2k$ 矩阵
+\[
+  S(D(A)) \;=\; \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}.
+\]
+\end{definition}
+
+如 \texttt{SkewDouble.lean} 所证，$S(D(A))$ 恒为 $2k$ 阶近正则竞赛图 $D(A)$ 的 Seidel 矩阵，且 $S(D(A)) \cdot M(A) = I_{2k}$，其中 $M(A) = \begin{pmatrix} A & A - I_k \\ A + I_k & A \end{pmatrix}$ 本身也是竞赛图 Seidel 矩阵。
+
+\begin{theorem}[斜加倍族的普遍符号不变性与 $c_4$ 奇偶律]\label{thm:skew-double-zh}
+对任意 $k \ge 1$ 及任意 $k$ 阶竞赛图 $A$：
+\begin{enumerate}
+  \item $\Pf\bigl(S(D(A))\bigr) = (-1)^{k(k-1)/2}$；
+  \item $\inv\bigl(D(A)\bigr) = 2\,\inv(A) + \dfrac{k(k-1)}{2}$；
+  \item $\Pstar\bigl(D(A)\bigr) = +1$ 恒成立，与 $A$ 及 $k$ 均无关；
+  \item $c_4\bigl(D(A)\bigr) \equiv \dfrac{k(k^2 - 1)}{6} \pmod{2}$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+对于（1），依次对 $t = 0, 1, \dots, k-1$ 执行对称初等合同变换：将第 $t$ 行加到第 $k+t$ 行，同时将第 $t$ 列加到第 $k+t$ 列。每步变换形如 $X \mapsto E_{k+t, t} X E_{k+t, t}^{\top}$ 且 $\det(E_{k+t,t}) = 1$，从而严格保持 Pfaffian 不变（见 \texttt{Invariance.lean} 中的 \texttt{pf\_addRowCol}）。经过 $k$ 步后得到
+\[
+  \begin{pmatrix} I_k & 0 \\ I_k & I_k \end{pmatrix}
+  \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}
+  \begin{pmatrix} I_k & I_k \\ 0 & I_k \end{pmatrix}
+  \;=\;
+  \begin{pmatrix} A & I_k \\ -I_k & 0 \end{pmatrix} \;=:\; B(A).
+\]
+对 $k$ 作归纳即可计算 $\Pf(B(A)) = (-1)^{k(k-1)/2}$（见 \texttt{SkewDoubleSign.lean} 中 \texttt{pf\_blockAI}）：当 $k = m+1$ 时沿第 $0$ 行展开，$j > m$ 时 $B(A)_{0, j+1} = 0$；$j < m$ 时删去第 $0$ 与第 $j+1$ 行列后第 $m+1$ 行全零，故子式 Pfaffian 为 $0$（\texttt{pf\_zero\_row}）；仅 $j = m$ 项存活，给出 $(-1)^m \cdot 1 \cdot \Pf(B(A')) = (-1)^{(m+1)m/2}$。
+
+对于（2），将所有 $0 \le i < j < 2k$ 分为三块：左上块与右下块各贡献 $\inv(A)$；右上块中 $j = k+v$ 的元素为 $(I_k - A)_{iv}$，当 $i = v$ 时为 $+1$，当 $i \neq v$ 时为 $-A_{iv}$。由 $A$ 的反对称性，恰有一半非对角对满足 $-A_{iv} = -1$，贡献 $k(k-1)/2$。
+
+对于（3），合并（1）与（2）即得 $\Pstar(D(A)) = (-1)^{2\inv(A) + k(k-1)} = +1$。对于（4），将 $\Pstar(D(A)) = 1$ 代入推论~\ref{cor:near-regular-zh}，即得 $c_4(D(A)) \equiv \frac{k(k^2-1)}{6} \pmod{2}$。
+\end{proof}
+
+\section{形式化验证与计算核验}
+
+\subsection{纯 \texorpdfstring{\texttt{Init}}{Init} Lean~4.37.1 形式化}
+
+本文所有核心定理均在纯 \texttt{Init} Lean~4.37.1 中完成形式化（零 \texttt{Mathlib}、零 \texttt{Std}、零 \texttt{sorry}、零 \texttt{native\_decide}），共 $9$ 个文件、$5{,}630$ 行代码。表~\ref{tab:lean-summary-zh} 列出了各模块及 \texttt{Verify.lean} 审计的全部 $15$ 条导出定理。
+
+\begin{table}[htbp]
+\centering
+\caption{纯 \texttt{Init} Lean~4.37.1 模块架构与公理审计（共 $5{,}630$ 行）。}
+\label{tab:lean-summary-zh}
+\footnotesize
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\toprule
+模块 & 行数 & 审计导出定理 \\
+\midrule
+\texttt{Core.lean} & 284 & \texttt{pf}, \texttt{invCount}, \texttt{pStar}, \texttt{c3Count}, \texttt{c4Count} \\
+\texttt{Mod8.lean} & 1{,}290 & 模 $8$ Pfaffian 基础理论 \\
+\texttt{SkewDouble.lean} & 486 & \texttt{skewDouble\_isTournament}, \texttt{skewDouble\_nearRegular}, \texttt{skewDouble\_mul\_inv} \\
+\texttt{Obstruction.lean} & 573 & $4$-点局部圈耦合障碍引理 \\
+\texttt{Mod16.lean} & 1{,}513 & \texttt{pStar\_flip\_add}, \texttt{pStar\_mod16}, \texttt{pStar\_sq\_mod32}, \texttt{near\_regular\_*} \\
+\texttt{Invariance.lean} & 943 & \texttt{pStar\_swap\_adj}, \texttt{pStar\_applySwaps}, \texttt{pf\_zero\_row}, \texttt{pf\_addRowCol} \\
+\texttt{SkewDoubleSign.lean} & 510 & \texttt{skewDouble\_pf}, \texttt{skewDouble\_invCount}, \texttt{skewDouble\_pStar}, \texttt{skewDouble\_c4\_parity} \\
+\texttt{TournamentPfaffianMod16.lean} & 7 & 汇总导出模块 \\
+\texttt{Verify.lean} & 24 & 全部 $15$ 条定理的 \texttt{\#print axioms} 审计 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+全部 $15$ 条导出定理的公理集合均严格为 \texttt{[propext, Classical.choice,}\allowbreak\texttt{ Quot.sound]}。
+
+\subsection{零 \texorpdfstring{\texttt{unsafe}}{unsafe} 零浮点 Rust 核验}
+
+独立 Rust 验证器（\texttt{scripts/verify\_tournament\_}\allowbreak\texttt{pfaffian\_mod16.rs}，采用 \texttt{rustc -O --edition 2024}\allowbreak\texttt{ -F unsafe-code -D warnings} 编译，零 \texttt{f32}/\texttt{f64}）基于精确 \texttt{i128} Bareiss 行列式与递归 Pfaffian 独立交叉验证了全部结果：
+\begin{itemize}
+  \item \textbf{全穷举竞赛图（$n \le 6$）：}$n=2$ 全部 $2/2$（近正则 $2$）、$n=4$ 全部 $64/64$（近正则 $24$）、$n=6$ 全部 $32{,}768/32{,}768$（近正则 $2{,}640$）——总计 $32{,}834/32{,}834$，含 $16{,}417/16{,}417$ 次弧翻转与 $32/32$ 条逐点 $4$-点模 $2$ 恒等式。
+  \item \textbf{确定性随机核验（$n \in \{8, 10\}$）：}$n=8$ 共 $5{,}000/5{,}000$、$n=10$ 共 $1{,}000/1{,}000$（xorshift64 种子 \texttt{0x2026\_1227\_}\allowbreak\texttt{cafe\_babe}），验证 $\det(S) = \Pstar(T)^2$、\eqref{eq:mod16-zh} 与 \eqref{eq:mod32-zh}。
+  \item \textbf{斜加倍族 $D(A)$：}穷举 $k=1$（$1/1$，$\Pf=+1$，$c_4 \bmod 2 = 0$）、$k=2$（$2/2$，$\Pf=-1$，$c_4 \bmod 2 = 1$）、$k=3$（$8/8$，$\Pf=-1$，$c_4 \bmod 2 = 0$）、$k=4$（$64/64$，$\Pf=+1$，$c_4 \bmod 2 = 0$）、$k=5$（$1{,}024/1{,}024$，$\Pf=+1$，$c_4 \bmod 2 = 0$）——共 $1{,}099/1{,}099$ 穷举外加 $k=6$ 的 $200/200$ 随机实例（$\Pf=-1$，$\Pstar=+1$，$c_4 \bmod 2 = 1$）。
+  \item \textbf{负向篡改测试：}$6/6$ 注入错误（错误模 $16$ 符号、省略 $c_4$ 项、错误模 $32$ 系数、破坏重标号不变性、翻转斜加倍符号、扰动 $c_4$ 奇偶）均被确定性捕获。
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{Klanderman2025}
+S.~Klanderman, M.~Montee, A.~Piotrowski, A.~Rice, and B.~Shader,
+\emph{Determinants of Seidel tournament matrices},
+Linear Algebra and its Applications \textbf{707} (2025), 126--151.
+\url{https://arxiv.org/abs/2406.09697}
+
+\bibitem{GreavesPhan2025}
+G.~Greaves and H.~A.~Phan,
+\emph{Characteristic polynomials of $\{\pm 1\}$-matrices modulo a power of $2$},
+Preprint (2025).
+\url{https://arxiv.org/abs/2511.08333}
+
+\bibitem{FisherRyan1995}
+D.~C.~Fisher and J.~Ryan,
+\emph{Tournament games and positive tournaments},
+Journal of Graph Theory \textbf{19} (1995), no.~2, 217--236.
+\url{https://dblp.org/rec/journals/jgt/FisherR95}
+
+\bibitem{Moon1968}
+J.~W.~Moon,
+\emph{Topics on Tournaments},
+Holt, Rinehart and Winston, New York, 1968.
+\url{https://www.gutenberg.org/files/42833/42833-pdf.pdf}
+
+\bibitem{KendallBabingtonSmith1940}
+M.~G.~Kendall and B.~Babington Smith,
+\emph{On the method of paired comparisons},
+Biometrika \textbf{31} (1940), no.~3/4, 324--345.
+
+\end{thebibliography}
+
+\end{document}

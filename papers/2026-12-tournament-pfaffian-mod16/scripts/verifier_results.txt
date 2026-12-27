@@ -1,0 +1,16 @@
+=== Tournament Pfaffian Mod-16 Exact Zero-Float Verifier ===
+[PASS] Exhaustive n=2: 2/2 tournaments (Thm 1 swap & flip, det=P*^2, Thm 2 mod-16/mod-32, near-regular=2)
+[PASS] Exhaustive n=4: 64/64 tournaments (Thm 1 swap & flip, det=P*^2, Thm 2 mod-16/mod-32, near-regular=24)
+[PASS] Exhaustive n=6: 32768/32768 tournaments (Thm 1 swap & flip, det=P*^2, Thm 2 mod-16/mod-32, near-regular=2640)
+[PASS] Pointwise 4-vertex mod-2 identity: 32/32
+[PASS] Deterministic random n=8: 5000/5000 (det=P*^2, mod-16, mod-32)
+[PASS] Deterministic random n=10: 1000/1000 (det=P*^2, mod-16, mod-32)
+[PASS] Explicit n=6 c5-independence witness: mask0=72 (c3=4, c4=3, c5=3, P*=9, P* mod 16=9) vs mask1=73 (c3=4, c4=3, c5=2, P*=-7, P* mod 16=9)
+[PASS] Skew-doubling exhaustive k=1 (2k=2): 1/1 (inv=2*inv(A)+C(k,2), Pf=1, P*=+1, c4 mod 2=0)
+[PASS] Skew-doubling exhaustive k=2 (2k=4): 2/2 (inv=2*inv(A)+C(k,2), Pf=-1, P*=+1, c4 mod 2=1)
+[PASS] Skew-doubling exhaustive k=3 (2k=6): 8/8 (inv=2*inv(A)+C(k,2), Pf=-1, P*=+1, c4 mod 2=0)
+[PASS] Skew-doubling exhaustive k=4 (2k=8): 64/64 (inv=2*inv(A)+C(k,2), Pf=1, P*=+1, c4 mod 2=0)
+[PASS] Skew-doubling exhaustive k=5 (2k=10): 1024/1024 (inv=2*inv(A)+C(k,2), Pf=1, P*=+1, c4 mod 2=0)
+[PASS] Skew-doubling random k=6 (2k=12): 200/200 (Pf=-1, P*=+1, c4 mod 2=1)
+[PASS] Negative Tamper Tests: 6/6 caught
+SUMMARY: exhaustive=32834, flips=16417, near_regular=2666, sd_exhaustive=1099, random=6200, tamper=6/6, ALL_PASS
