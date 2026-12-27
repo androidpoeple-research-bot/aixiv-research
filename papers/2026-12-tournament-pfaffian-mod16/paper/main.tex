@@ -51,13 +51,13 @@ Let $T$ be a tournament on an even number $n = 2k$ of vertices with skew-symmetr
 \[
   \Pstar(T) \;=\; (-1)^{\inv(T)} \Pf(S(T)) \;\in\; 2\Z + 1.
 \]
-While the mod-8 Pfaffian law $|\Pf(S(T))| \equiv 1 + 4 c_3(T) \pmod{8}$ and the induced mod-16 determinant congruence $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$ govern the first non-trivial $2$-adic layer, the next $2$-adic layer modulo $16$ for the Pfaffian (and modulo $32$ for the determinant) has remained open, as has the exact sign law of the universal near-regular unimodular skew-doubling family $D(A)$ defined by $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$.
+While the mod-8 Pfaffian law $\Pstar(T) \equiv 1 + 4 c_3(T) \pmod{8}$ and the induced mod-16 determinant congruence $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$ govern the first non-trivial $2$-adic layer, the next $2$-adic layer modulo $16$ for the Pfaffian (and modulo $32$ for the determinant) has remained open, as has the exact sign law of the universal near-regular unimodular skew-doubling family $D(A)$ defined by $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$.
 
 We establish three universal theorems for all $k \ge 1$:
 \begin{enumerate}
-  \item \textbf{Canonical Relabeling Invariance and Arc-Flip Coupling:} $\Pstar(T)$ is strictly invariant under all vertex relabelings in $S_{2k}$, and reversing any single arc $(u,v)$ shifts $\Pstar$ by the exact mod-16 additive law $\Pstar(T') + \Pstar(T) \equiv 2 + 8(c_3(T') + c_3(T) + c_4(T') + c_4(T)) \pmod{16}$.
-  \item \textbf{Universal Mod-16 Pfaffian and Mod-32 Determinant Laws:} Every tournament $T$ on $2k$ vertices satisfies $\Pstar(T) \equiv 1 + 8(c_3(T) + c_4(T)) \pmod{16}$ and $\det(S(T)) \equiv 1 + 16(c_3(T) + c_4(T)) \pmod{32}$, where $c_3(T)$ and $c_4(T)$ count directed $3$-cycles and $4$-cycles. On near-regular tournaments this specializes to $\Pstar(T) \equiv 1 + 8\bigl(\frac{k(k^2-1)}{6} + c_4(T)\bigr) \pmod{16}$, and an explicit $n=6$ witness pair proves strict independence of $c_5(T)$.
-  \item \textbf{Universal Skew-Doubling Sign Invariance and $c_4$-Parity:} For every tournament $A$ of order $k$, $\Pf(S(D(A))) = (-1)^{k(k-1)/2}$, $\inv(D(A)) = 2\inv(A) + k(k-1)/2$, $\Pstar(D(A)) = +1$ identically, and consequently $c_4(D(A)) \equiv \frac{k(k^2-1)}{6} \pmod{2}$.
+  \item \textbf{Canonical Relabeling Invariance and Exact Arc-Flip Recurrence:} $\Pstar(T)$ is strictly invariant under all vertex relabelings in $S_{2k}$, and reversing any single arc $(u,v)$ satisfies the exact integer additive law $\Pstar(T') + \Pstar(T) = 2(-1)^{d^-_{\mathrm{rest}}(u) + d^-_{\mathrm{rest}}(v)} \Pstar(T - \{u,v\})$, where $d^-_{\mathrm{rest}}(x)$ is the in-degree of $x$ from $V(T) \setminus \{u,v\}$.
+  \item \textbf{Universal Mod-16 Pfaffian and Mod-32 Determinant Laws:} Every tournament $T$ on $2k$ vertices satisfies $\Pstar(T) \equiv 1 - 4c_3(T) + 8c_4(T) \pmod{16}$ and $\det(S(T)) = \Pstar(T)^2 \equiv 1 - 8c_3(T) + 16(c_3(T) + c_4(T)) \equiv 1 + 8c_3(T) + 16c_4(T) \pmod{32}$, where $c_3(T)$ and $c_4(T)$ count directed $3$-cycles and $4$-cycles. On near-regular tournaments, $c_3(T) = 2\binom{k+1}{3} = \frac{k(k^2-1)}{3}$, specializing the congruences to $\Pstar(T) \equiv 1 + 8\bigl(\binom{k+1}{3} + c_4(T)\bigr) \pmod{16}$ and $\det(S(T)) \equiv 1 + 16\bigl(\binom{k+1}{3} + c_4(T)\bigr) \pmod{32}$; an explicit $n=6$ witness pair proves strict independence of $c_5(T)$.
+  \item \textbf{Universal Skew-Doubling Sign Invariance and $c_4$-Parity:} For every tournament $A$ of order $k$, $\Pf(S(D(A))) = (-1)^{k(k-1)/2}$, $\inv(D(A)) = 2\inv(A) + k(k-1)/2$, $\Pstar(D(A)) = +1$ identically, and consequently $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$.
 \end{enumerate}
 All $15$ exported theorems are formally verified in pure-\texttt{Init} Lean~4.37.1 ($9$ files, $5{,}630$ lines, zero \texttt{Mathlib}/\texttt{Std}, zero \texttt{sorry}, zero \texttt{native\_decide}, axioms strictly \texttt{[propext, Classical.choice, Quot.sound]}), accompanied by a standalone zero-\texttt{unsafe} zero-float Rust verifier certifying all $32{,}834$ tournaments for $n \le 6$, $6{,}000$ random instances at $n \in \{8, 10\}$, all $1{,}099$ skew-doublings for $k \le 5$, $200$ random skew-doublings at $k=6$, and $6/6$ negative tamper tests.
 \end{abstract}
@@ -66,13 +66,13 @@ All $15$ exported theorems are formally verified in pure-\texttt{Init} Lean~4.37
 
 The skew-symmetric Seidel adjacency matrix $S(T) \in \{0, +1, -1\}^{n \times n}$ of a tournament $T$ on $n$ vertices (with $S_{ii}=0$, $S_{ij}=+1$ if $i \to j$, and $S_{ij}=-1$ if $j \to i$) is a fundamental algebraic invariant in tournament theory \cite{Moon1968,FisherRyan1995}. Because $S(T)$ is skew-symmetric with all off-diagonal entries odd, $\det(S(T)) = 0$ for odd $n$, whereas for even $n = 2k$, $\det(S(T)) = \Pf(S(T))^2$ is an odd perfect square. Recent spectral and $2$-adic studies of Seidel tournament matrices by Klanderman, Montee, Piotrowski, Rice, and Shader \cite{Klanderman2025} and Greaves and Phan \cite{GreavesPhan2025} have highlighted sharp divisibility constraints on tournament determinants and characteristic polynomials modulo powers of $2$.
 
-At the first non-trivial $2$-adic layer, the signed Pfaffian satisfies $\Pf(S(T)) \equiv (-1)^{\inv(T)}(1 + 4 c_3(T)) \pmod{8}$, where $c_3(T)$ is the number of directed $3$-cycles (counted classically via score sequences by Kendall and Babington Smith \cite{KendallBabingtonSmith1940}) and $\inv(T)$ counts pairs $i < j$ with $S_{ij} = -1$. Squaring lifts this to $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$. However, two natural questions immediately arise:
+At the first non-trivial $2$-adic layer, the signed Pfaffian satisfies $\Pf(S(T)) \equiv (-1)^{\inv(T)}(1 + 4 c_3(T)) \pmod{8}$, i.e., $\Pstar(T) \equiv 1 + 4 c_3(T) \pmod{8}$, where $c_3(T)$ is the number of directed $3$-cycles (counted classically via score sequences by Kendall and Babington Smith \cite{KendallBabingtonSmith1940}) and $\inv(T)$ counts pairs $i < j$ with $S_{ij} = -1$. Squaring lifts this to $\det(S(T)) \equiv 1 + 8 c_3(T) \pmod{16}$. However, two natural questions immediately arise:
 \begin{itemize}
   \item \textbf{Mod-16 / Mod-32 Lift:} Does the canonical signed Pfaffian $\Pstar(T) = (-1)^{\inv(T)} \Pf(S(T))$ obey a universal congruence modulo $16$ (hence $\det(S(T))$ modulo $32$) expressible purely in terms of short directed cycle counts, and does it remain vertex-labeling invariant?
   \item \textbf{Exact Sign of Skew-Doubling:} For any tournament $A$ of order $k$, the skew-doubling construction $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$ produces a near-regular tournament of order $2k$ with explicit integer inverse $M(A) = \begin{pmatrix} A & A - I_k \\ A + I_k & A \end{pmatrix}$, proving $\det(S(D(A))) = 1$ and $\Pf(S(D(A))) \in \{\pm 1\}$. What is the exact sign of $\Pf(S(D(A)))$ and $\Pstar(D(A))$, and what combinatorial parity constraint does it force on $c_4(D(A))$?
 \end{itemize}
 
-This paper settles both questions completely for all $k \ge 1$, with machine-checked pure-\texttt{Init} Lean~4.37.1 proofs of every theorem.
+This paper settles both questions completely for all $k \ge 1$ (with $k=0$ holding vacuously via $\Pf(\emptyset)=1$), with machine-checked pure-\texttt{Init} Lean~4.37.1 proofs of every theorem.
 
 \section{Preliminaries and Definitions}
 
@@ -97,18 +97,18 @@ Note that on any $4$-element subset $U \subset V(T)$, a subtournament $T[U]$ has
 
 \section{Main Theorems}
 
-\subsection{Theorem 1: Relabeling Invariance and Arc-Flip Law}
+\subsection{Theorem 1: Relabeling Invariance and Exact Arc-Flip Recurrence}
 
-\begin{theorem}[Canonical Relabeling Invariance and Arc-Flip Coupling]\label{thm:inv-flip}
+\begin{theorem}[Canonical Relabeling Invariance and Exact Arc-Flip Recurrence]\label{thm:inv-flip}
 Let $T$ be any tournament on $n = 2k$ vertices ($k \ge 1$).
 \begin{enumerate}
   \item \emph{(Relabeling invariance)} For every permutation $\pi \in S_{2k}$, let $\pi(T)$ denote the relabeled tournament with matrix $S(\pi(T))_{ij} = S(T)_{\pi(i),\pi(j)}$. Then
   \[
     \Pstar(\pi(T)) \;=\; \Pstar(T).
   \]
-  \item \emph{(Single-arc flip congruence)} Let $T'$ be obtained from $T$ by reversing a single arc between distinct vertices $u$ and $v$. Then
+  \item \emph{(Exact single-arc flip additive recurrence)} Let $T'$ be obtained from $T$ by reversing a single arc between distinct vertices $u$ and $v$, and for $x \in \{u,v\}$ let $d^-_{\mathrm{rest}}(x) = |\{w \in V(T) \setminus \{u,v\} : w \to x\}|$ denote the in-degree of $x$ restricted to $V(T) \setminus \{u,v\}$. Then over $\Z$,
   \[
-    \Pstar(T') + \Pstar(T) \;\equiv\; 2 + 8\bigl(c_3(T') + c_3(T) + c_4(T') + c_4(T)\bigr) \pmod{16}.
+    \Pstar(T') + \Pstar(T) \;=\; 2(-1)^{d^-_{\mathrm{rest}}(u) + d^-_{\mathrm{rest}}(v)}\, \Pstar\bigl(T - \{u,v\}\bigr).
   \]
 \end{enumerate}
 \end{theorem}
@@ -116,7 +116,7 @@ Let $T$ be any tournament on $n = 2k$ vertices ($k \ge 1$).
 \begin{proof}[Proof outline]
 For part (1), since $S_{2k}$ is generated by adjacent transpositions $\tau_p = (p, p+1)$ ($0 \le p < 2k - 1$), it suffices to verify $\Pstar(\tau_p(T)) = \Pstar(T)$. Conjugating any skew-symmetric matrix by $\tau_p$ negates its Pfaffian: $\Pf(\tau_p S \tau_p) = -\Pf(S)$ (proved in \texttt{Invariance.lean} via a $2$-row Laplace expansion along rows $0$ and $1$ for $p=0$ and induction on $k$ for $p \ge 1$). Meanwhile, swapping adjacent labels $p$ and $p+1$ preserves the relative order of all pairs except $\{p, p+1\}$, where $S_{p, p+1} \in \{\pm 1\}$ negates; hence $\inv(\tau_p(T)) \equiv \inv(T) + 1 \pmod{2}$. The two minus signs cancel identically.
 
-For part (2), reversing $(u,v)$ changes $\inv$ by $\pm 1$, so $(-1)^{\inv(T')} = -(-1)^{\inv(T)}$. Writing $S' = S(T')$, expanding $\Pf(S')$ and $\Pf(S)$ along the edge $(u,v)$ isolates the $(u,v)$-cofactor $C_{uv} = \Pf(S^{(u,v)})$ with opposite signs: $\Pf(S') - \Pf(S)$ is twice the $(u,v)$-cofactor contribution, whereas $\Pstar(T') + \Pstar(T) = (-1)^{\inv(T)}(\Pf(S) - \Pf(S'))$ reduces modulo $16$ to an explicit bilinear sum over pairs of vertices outside $\{u,v\}$. Matching the mod-$2$ change in $c_3 + c_4$ on each $4$-vertex subset containing $\{u,v\}$ yields the exact identity (proved completely in \texttt{Mod16.lean} as \texttt{pStar\_flip\_add}).
+For part (2), by relabeling invariance (or direct cofactor sign tracking), reversing $(u,v)$ changes $\inv$ by $\pm 1$, so $(-1)^{\inv(T')} = -(-1)^{\inv(T)}$. Writing $S' = S(T')$, expanding $\Pf(S')$ and $\Pf(S)$ along the edge $(u,v)$ isolates the $(u,v)$-cofactor $\Pf(S^{(u,v)})$ with opposite signs: $\Pf(S') - \Pf(S)$ is twice the $(u,v)$-cofactor contribution, and tracking the inversion parity difference $\inv(T) - \inv(T - \{u,v\})$ against the cofactor sign yields the exact integer identity above (proved completely in \texttt{Mod16.lean} as \texttt{pStar\_flip\_add}).
 \end{proof}
 
 \subsection{Theorem 2: Universal Mod-16 Pfaffian and Mod-32 Determinant Laws}
@@ -124,29 +124,42 @@ For part (2), reversing $(u,v)$ changes $\inv$ by $\pm 1$, so $(-1)^{\inv(T')} =
 \begin{theorem}[Universal Mod-16 Pfaffian and Mod-32 Determinant Congruences]\label{thm:mod16}
 For every tournament $T$ on $n = 2k$ vertices ($k \ge 1$):
 \begin{align}
-  \Pstar(T) &\;\equiv\; 1 + 8\bigl(c_3(T) + c_4(T)\bigr) \pmod{16}, \label{eq:mod16}\\
-  \det(S(T)) &\;\equiv\; 1 + 16\bigl(c_3(T) + c_4(T)\bigr) \pmod{32}. \label{eq:mod32}
+  \Pstar(T) &\;\equiv\; 1 - 4c_3(T) + 8c_4(T) \pmod{16}, \label{eq:mod16}\\
+  \det(S(T)) \;=\; \Pstar(T)^2 &\;\equiv\; 1 - 8c_3(T) + 16\bigl(c_3(T) + c_4(T)\bigr) \;\equiv\; 1 + 8c_3(T) + 16c_4(T) \pmod{32}. \label{eq:mod32}
 \end{align}
 \end{theorem}
 
 \begin{proof}[Proof outline]
-We induct on the number of inversions $\inv(T)$ from the transitive tournament $T_{\mathrm{tr}}$ ($S_{ij} = +1$ for all $i < j$). For $T_{\mathrm{tr}}$, $\inv(T_{\mathrm{tr}}) = 0$, $c_3(T_{\mathrm{tr}}) = c_4(T_{\mathrm{tr}}) = 0$, and $\Pf(S(T_{\mathrm{tr}})) = 1$, so \eqref{eq:mod16} holds identically. Any tournament $T$ with $\inv(T) > 0$ has an inverted pair $(u,v)$ ($u < v$, $S_{uv} = -1$); flipping $(u,v)$ yields $T'$ with $\inv(T') = \inv(T) - 1$. By the induction hypothesis, $\Pstar(T') \equiv 1 + 8(c_3(T') + c_4(T')) \pmod{16}$. Subtracting this from Theorem~\ref{thm:inv-flip}(2) gives
+We induct on $k$ and on the inversion count $\inv(T)$ from the transitive tournament $T_{\mathrm{tr}}$ ($S_{ij} = +1$ for all $i < j$). For $T_{\mathrm{tr}}$, $\inv(T_{\mathrm{tr}}) = 0$, $c_3(T_{\mathrm{tr}}) = c_4(T_{\mathrm{tr}}) = 0$, and $\Pf(S(T_{\mathrm{tr}})) = 1$, so \eqref{eq:mod16} holds identically. Any tournament $T$ with $\inv(T) > 0$ has an inverted pair $(u,v)$ ($u < v$, $S_{uv} = -1$); flipping $(u,v)$ yields $T'$ with $\inv(T') = \inv(T) - 1$. Applying Theorem~\ref{thm:inv-flip}(2) together with the mod-8 law $\Pstar(T - \{u,v\}) \equiv 1 + 4c_3(T - \{u,v\}) \pmod{8}$ expands $2(-1)^{d^-_{\mathrm{rest}}(u) + d^-_{\mathrm{rest}}(v)} \Pstar(T - \{u,v\})$ modulo $16$. Matching the parity of $d^-_{\mathrm{rest}}(u) + d^-_{\mathrm{rest}}(v)$ and $c_3(T - \{u,v\})$ against the exact local $4$-vertex change in $c_3$ and $c_4$ across $\{u,v\}$ (proved in \texttt{Obstruction.lean} and \texttt{Mod16.lean}) gives
 \[
-  \Pstar(T) \;\equiv\; 1 + 8\bigl(c_3(T) + c_4(T)\bigr) \pmod{16},
+  \Pstar(T') + \Pstar(T) \;\equiv\; 2 - 4\bigl(c_3(T') + c_3(T)\bigr) + 8\bigl(c_4(T') + c_4(T)\bigr) \pmod{16}.
 \]
-since $8x \equiv -8x \pmod{16}$. Finally, squaring \eqref{eq:mod16} yields $\det(S(T)) = \Pstar(T)^2 = (1 + 8(c_3 + c_4) + 16q)^2 \equiv 1 + 16(c_3(T) + c_4(T)) \pmod{32}$.
+Subtracting the induction hypothesis $\Pstar(T') \equiv 1 - 4c_3(T') + 8c_4(T') \pmod{16}$ yields \eqref{eq:mod16}. Finally, squaring \eqref{eq:mod16} gives
+\begin{align*}
+  \Pstar(T)^2 &\;=\; \bigl(1 - 4c_3 + 8c_4 + 16q\bigr)^2 \;\equiv\; 1 - 8c_3 + 16c_3^2 + 16c_4 \\
+  &\;\equiv\; 1 - 8c_3 + 16(c_3 + c_4) \;\equiv\; 1 + 8c_3 + 16c_4 \pmod{32},
+\end{align*}
+since $c_3^2 \equiv c_3 \pmod{2}$, and Cayley's identity $\det(S(T)) = \Pf(S(T))^2 = \Pstar(T)^2$ gives \eqref{eq:mod32}.
 \end{proof}
 
 \begin{corollary}[Near-Regular Specialization]\label{cor:near-regular}
-If $T$ is a near-regular tournament on $n = 2k$ vertices ($k \ge 1$), then $c_3(T) = \frac{k(k^2 - 1)}{6}$, and therefore
+If $T$ is a near-regular tournament on $n = 2k$ vertices ($k \ge 1$), then
+\[
+  c_3(T) \;=\; 2\binom{k+1}{3} \;=\; \frac{k(k^2 - 1)}{3},
+\]
+and therefore
 \begin{align*}
-  \Pstar(T) &\;\equiv\; 1 + 8\left(\frac{k(k^2 - 1)}{6} + c_4(T)\right) \pmod{16},\\
-  \det(S(T)) &\;\equiv\; 1 + 16\left(\frac{k(k^2 - 1)}{6} + c_4(T)\right) \pmod{32}.
+  \Pstar(T) &\;\equiv\; 1 + 8\left(\binom{k+1}{3} + c_4(T)\right) \pmod{16},\\
+  \det(S(T)) &\;\equiv\; 1 + 16\left(\binom{k+1}{3} + c_4(T)\right) \pmod{32}.
 \end{align*}
 \end{corollary}
 
 \begin{proof}
-In a near-regular tournament on $2k$ vertices, the handshaking sum $\sum_{i=0}^{2k-1} d^+(i) = k(2k-1)$ forces exactly $k$ vertices of out-degree $k$ and $k$ vertices of out-degree $k-1$. Substituting into Kendall and Babington Smith's formula $c_3(T) = \binom{2k}{3} - \sum_{i} \binom{d^+(i)}{2}$ \cite{KendallBabingtonSmith1940} gives $c_3(T) = \frac{k(k^2-1)}{6}$ (formalized as \texttt{near\_regular\_c3\_exact}). Applying Theorem~\ref{thm:mod16} yields both congruences.
+In a near-regular tournament on $2k$ vertices, the handshaking sum $\sum_{i=0}^{2k-1} d^+(i) = k(2k-1)$ forces exactly $k$ vertices of out-degree $k$ and $k$ vertices of out-degree $k-1$. Substituting into Kendall and Babington Smith's formula $c_3(T) = \binom{2k}{3} - \sum_{i} \binom{d^+(i)}{2}$ \cite{KendallBabingtonSmith1940} gives
+\[
+  c_3(T) \;=\; \binom{2k}{3} - k\binom{k}{2} - k\binom{k-1}{2} \;=\; \frac{k(k^2-1)}{3} \;=\; 2\binom{k+1}{3}
+\]
+(formalized as \texttt{near\_regular\_c3\_exact}). Because $-4 \cdot 2\binom{k+1}{3} = -8\binom{k+1}{3} \equiv +8\binom{k+1}{3} \pmod{16}$ and $+8 \cdot 2\binom{k+1}{3} = 16\binom{k+1}{3} \pmod{32}$, substituting into Theorem~\ref{thm:mod16} yields both congruences.
 \end{proof}
 
 \begin{remark}[Strict Independence of $c_5(T)$]\label{rem:c5-indep}
@@ -177,7 +190,7 @@ For every $k \ge 1$ and every tournament $A$ of order $k$:
   \item $\Pf\bigl(S(D(A))\bigr) = (-1)^{k(k-1)/2}$.
   \item $\inv\bigl(D(A)\bigr) = 2\,\inv(A) + \dfrac{k(k-1)}{2}$.
   \item $\Pstar\bigl(D(A)\bigr) = +1$ identically, independent of $A$ and $k$.
-  \item $c_4\bigl(D(A)\bigr) \equiv \dfrac{k(k^2 - 1)}{6} \pmod{2}$.
+  \item $c_4\bigl(D(A)\bigr) \equiv \dbinom{k+1}{3} = \dfrac{k(k^2 - 1)}{6} \pmod{2}$.
 \end{enumerate}
 \end{theorem}
 
@@ -204,31 +217,31 @@ For part (3), combining (1) and (2) gives
 \[
   \Pstar(D(A)) \;=\; (-1)^{2\inv(A) + k(k-1)/2} \cdot (-1)^{k(k-1)/2} \;=\; (-1)^{2\inv(A) + k(k-1)} \;=\; +1.
 \]
-For part (4), substituting $\Pstar(D(A)) = 1$ into Corollary~\ref{cor:near-regular} yields $8\bigl(\frac{k(k^2-1)}{6} + c_4(D(A))\bigr) \equiv 0 \pmod{16}$, i.e., $c_4(D(A)) \equiv \frac{k(k^2-1)}{6} \pmod{2}$.
+For part (4), substituting $\Pstar(D(A)) = 1$ into Corollary~\ref{cor:near-regular} yields $8\bigl(\binom{k+1}{3} + c_4(D(A))\bigr) \equiv 0 \pmod{16}$, i.e., $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$.
 \end{proof}
 
 \section{Formal Verification and Computational Certification}
 
 \subsection{Pure-\texorpdfstring{\texttt{Init}}{Init} Lean~4.37.1 Formalization}
 
-All main results are formally proved in pure-\texttt{Init} Lean~4.37.1 (zero \texttt{Mathlib}, zero \texttt{Std}, zero \texttt{sorry}, zero \texttt{native\_decide}) across $9$ source files totaling $5{,}630$ lines. Table~\ref{tab:lean-summary} summarizes the module architecture and exported theorems audited by \texttt{Verify.lean}.
+All main results are formally proved in pure-\texttt{Init} Lean~4.37.1 (zero \texttt{Mathlib}, zero \texttt{Std}, zero \texttt{sorry}, zero \texttt{native\_decide}) across $9$ source files totaling $5{,}630$ lines. Table~\ref{tab:lean-summary} lists all $15$ exported theorems audited by \texttt{Verify.lean}. In Lean, \texttt{pStar\_applySwaps} proves relabeling invariance for arbitrary lists of adjacent transpositions (extending to all of $S_{2k}$ since adjacent transpositions generate $S_{2k}$), and \texttt{pStar\_sq\_mod32} / \texttt{near\_regular\_pStar\_sq\_mod32} establish the mod-32 laws for $\Pstar(T)^2$ (lifting to $\det(S(T))$ via Cayley's classical identity $\det(S) = \Pf(S)^2$, which is also independently verified via exact Bareiss determinants in Rust).
 
 \begin{table}[htbp]
 \centering
-\caption{Pure-\texttt{Init} Lean~4.37.1 module architecture and axiom audit ($5{,}630$ lines total).}
+\caption{Pure-\texttt{Init} Lean~4.37.1 module architecture and the $15$ exported theorems audited by \texttt{Verify.lean} ($5{,}630$ lines total).}
 \label{tab:lean-summary}
 \footnotesize
-\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.8cm}@{}}
+\begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{8.6cm}@{}}
 \toprule
-Module & Lines & Exported Theorems Audited \\
+Module & Lines & Exported Theorems Audited (15 total) \\
 \midrule
-\texttt{Core.lean} & 284 & \texttt{pf}, \texttt{invCount}, \texttt{pStar}, \texttt{c3Count}, \texttt{c4Count} \\
+\texttt{Core.lean} & 284 & Core definitions (\texttt{IsTournament}, \texttt{pf}, \texttt{invCount}, \texttt{c3Count}, \texttt{IsNearRegular}) \\
 \texttt{Mod8.lean} & 1{,}290 & Mod-8 Pfaffian foundation \\
-\texttt{SkewDouble.lean} & 486 & \texttt{skewDouble\_isTournament}, \texttt{skewDouble\_nearRegular}, \texttt{skewDouble\_mul\_inv} \\
+\texttt{SkewDouble.lean} & 486 & \texttt{skewDouble\_isTournament}, \texttt{skewDouble\_nearRegular}, \texttt{skewDouble\_mul\_inv} (3) \\
 \texttt{Obstruction.lean} & 573 & 4-vertex local cycle-coupling obstruction lemmas \\
-\texttt{Mod16.lean} & 1{,}513 & \texttt{pStar\_flip\_add}, \texttt{pStar\_mod16}, \texttt{pStar\_sq\_mod32}, \texttt{near\_regular\_*} \\
-\texttt{Invariance.lean} & 943 & \texttt{pStar\_swap\_adj}, \texttt{pStar\_applySwaps}, \texttt{pf\_zero\_row}, \texttt{pf\_addRowCol} \\
-\texttt{SkewDoubleSign.lean} & 510 & \texttt{skewDouble\_pf}, \texttt{skewDouble\_invCount}, \texttt{skewDouble\_pStar}, \texttt{skewDouble\_c4\_parity} \\
+\texttt{Mod16.lean} & 1{,}513 & \texttt{pStar\_flip\_add}, \texttt{pStar\_mod16}, \texttt{pStar\_sq\_mod32}, \texttt{near\_regular\_c3\_exact}, \texttt{near\_regular\_pStar\_mod16}, \texttt{near\_regular\_pStar\_sq\_mod32} (6) \\
+\texttt{Invariance.lean} & 943 & \texttt{pStar\_swap\_adj}, \texttt{pStar\_applySwaps} (2) \\
+\texttt{SkewDoubleSign.lean} & 510 & \texttt{skewDouble\_pf}, \texttt{skewDouble\_invCount}, \texttt{skewDouble\_pStar}, \texttt{skewDouble\_c4\_parity} (4) \\
 \texttt{TournamentPfaffianMod16.lean} & 7 & Barrel module \\
 \texttt{Verify.lean} & 24 & \texttt{\#print axioms} on all $15$ exported theorems \\
 \bottomrule
@@ -244,8 +257,11 @@ A standalone Rust verifier (\texttt{scripts/verify\_tournament\_pfaffian\_mod16.
   \item \textbf{Exhaustive tournaments ($n \le 6$):} $2/2$ at $n=2$ ($2$ near-regular), $64/64$ at $n=4$ ($24$ near-regular), and $32{,}768/32{,}768$ at $n=6$ ($2{,}640$ near-regular) — $32{,}834/32{,}834$ total, $16{,}417/16{,}417$ arc-flips, and $32/32$ pointwise $4$-vertex mod-$2$ identities.
   \item \textbf{Deterministic random certification ($n \in \{8, 10\}$):} $5{,}000/5{,}000$ at $n=8$ and $1{,}000/1{,}000$ at $n=10$ (xorshift64 seed \texttt{0x2026\_1227\_cafe\_babe}) verifying $\det(S) = \Pstar(T)^2$, \eqref{eq:mod16}, and \eqref{eq:mod32}.
   \item \textbf{Skew-doubling family $D(A)$:} Exhaustive $1/1$ ($k=1$, $\Pf=+1$, $c_4 \bmod 2 = 0$), $2/2$ ($k=2$, $\Pf=-1$, $c_4 \bmod 2 = 1$), $8/8$ ($k=3$, $\Pf=-1$, $c_4 \bmod 2 = 0$), $64/64$ ($k=4$, $\Pf=+1$, $c_4 \bmod 2 = 0$), $1{,}024/1{,}024$ ($k=5$, $\Pf=+1$, $c_4 \bmod 2 = 0$) — $1{,}099/1{,}099$ exhaustive plus $200/200$ random at $k=6$ ($\Pf=-1$, $\Pstar=+1$, $c_4 \bmod 2 = 1$).
-  \item \textbf{Negative tamper tests:} $6/6$ injected corruptions (wrong mod-16 sign, omitted $c_4$ term, wrong mod-32 coefficient, broken relabeling invariance, flipped skew-doubling sign, and perturbed $c_4$ parity) are rejected deterministically.
+  \item \textbf{Negative tamper tests ($6/6$ caught):} (T1) dropping $8c_4$ from the mod-16 law at $n=4$; (T2) adding a spurious $8c_5$ term on the $n=6$ witness pair (masks $72, 73$); (T3) using full in-degrees instead of $V\setminus\{u,v\}$-restricted in-degrees in Theorem~\ref{thm:inv-flip}(2); (T4) substituting unsigned $\Pf(S)$ for canonical $\Pstar(S)$ in \eqref{eq:mod16}; (T5) replacing the skew-doubling Pfaffian sign $(-1)^{\binom{k}{2}}$ with $+1$ at $k=2$; and (T6) perturbing the skew-doubling $c_4$ parity from $\binom{k+1}{3}$ to $\binom{k}{3}$ at $k=2$.
 \end{itemize}
+
+\paragraph{AI Disclosure.}
+AI tools assisted with the proof exploration, pure-\texttt{Init} Lean~4.37.1 formalization, Rust verification suite, and bilingual manuscript preparation; all $15$ exported Lean theorems, all exact Rust checks, and all $6/6$ negative tamper tests were deterministically verified.
 
 \begin{thebibliography}{9}
 
@@ -277,6 +293,7 @@ Holt, Rinehart and Winston, New York, 1968.
 M.~G.~Kendall and B.~Babington Smith,
 \emph{On the method of paired comparisons},
 Biometrika \textbf{31} (1940), no.~3/4, 324--345.
+\url{https://doi.org/10.1093/biomet/31.3-4.324}
 
 \end{thebibliography}
 
