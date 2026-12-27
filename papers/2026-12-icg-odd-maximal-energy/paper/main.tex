@@ -2,7 +2,12 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
+\makeatletter
+\g@addto@macro\UrlBreaks{\do\/\do\-\do\_\do\.\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9}
+\makeatother
+\emergencystretch=3em
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -203,12 +208,12 @@ Furthermore, setting $X_1 = (\alpha_0, \beta_1)$, $X_2 = (-\alpha_0, -\beta_0)$,
 Write $X_1 = (\alpha_0, \beta_1)$, $X_2 = (-\alpha_0, -\beta_0)$, $X_3 = (\alpha_1, \beta_0)$ in $\mathbb{Z}^{2N}$, so $X_1 + X_2 + X_3 = (\alpha_1, \beta_1)$ and $L_M(X_2) = L_M(\alpha_0, \beta_0)$.
 Since $L_M$ is a quadratic form, expanding entrywise yields the exact polynomial SOS identities (formalized in \texttt{four\_point\_bipLap\_three}, \texttt{four\_point\_bipLap\_weighted}, \texttt{four\_point\_bipLap\_5\_10\_5}, and \texttt{three\_point\_bipLap\_two}):
 \begin{align*}
-  3\bigl(L_M(X_1) + L_M(X_2) + L_M(X_3)\bigr) - L_M(X_1+X_2+X_3)
-    &= L_M(X_1 - X_2) + L_M(X_2 - X_3) + L_M(X_3 - X_1) \ge 0, \\
-  2 L_M(X_1) + 4 L_M(X_2) + 4 L_M(X_3) - L_M(X_1+X_2+X_3)
-    &= L_M(X_1 - X_2 - X_3) + 2 L_M(X_2 - X_3) \ge 0, \\
-  5 L_M(X_3) + 10 L_M(X_2) + 5 L_M(X_1) - 2 L_M(X_1+X_2+X_3)
-    &= L_M(X_3 - 2 X_2) + L_M(X_1 - 2 X_2) + 2 L_M(X_3 - X_1) \ge 0.
+  &3\bigl(L_M(X_1) + L_M(X_2) + L_M(X_3)\bigr) - L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_1 - X_2) + L_M(X_2 - X_3) + L_M(X_3 - X_1) \ge 0, \\
+  &2 L_M(X_1) + 4 L_M(X_2) + 4 L_M(X_3) - L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_1 - X_2 - X_3) + 2 L_M(X_2 - X_3) \ge 0, \\
+  &5 L_M(X_3) + 10 L_M(X_2) + 5 L_M(X_1) - 2 L_M(X_1+X_2+X_3) \\
+  &\qquad = L_M(X_3 - 2 X_2) + L_M(X_1 - 2 X_2) + 2 L_M(X_3 - X_1) \ge 0.
 \end{align*}
 For~(i), when one $X_i \in \ker(L_M)$ (so adding it leaves $L_M$ unchanged by Cauchy--Schwarz for $L_M \succeq 0$), denoting the remaining two vectors by $Y, Z$ gives $2 L_M(Y) + 2 L_M(Z) - L_M(Y + Z) = L_M(Y - Z) \ge 0$.
 For~(ii), equality in \eqref{eq:3term} requires $L_M(X_1 - X_2) = 0$, hence $X_1 - X_2 = (2\alpha_0, \beta_1 + \beta_0) \in \ker(L_M) = \mathrm{span}(\mathbf{1}, \mathbf{1})$. Since $\alpha_0, \beta_0, \beta_1 \in \{\pm 1\}^N$, $2\alpha_0 = \lambda \mathbf{1}$ forces $\alpha_0 = \sigma \mathbf{1}$ ($\sigma \in \{\pm 1\}$) and $\lambda = 2\sigma$, which then forces $\beta_1 + \beta_0 = 2\sigma \mathbf{1}$ and hence $\beta_0 = \beta_1 = \sigma \mathbf{1}$, contradicting $\cut_M(\alpha_0, \beta_0) > 0$ and $\cut_M(\alpha_0, \beta_1) > 0$. Dividing by $4$ completes the proof.
@@ -350,11 +355,11 @@ Built purely on Lean~4.37.1 \texttt{Init} (zero Mathlib, zero \texttt{sorry}, ze
   \item \texttt{four\_point\_bipLap\_three}, \texttt{four\_point\_bipLap\_weighted}, \texttt{four\_point\_bipLap\_5\_10\_5}, \texttt{three\_point\_bipLap\_two}: for any finite $N \times N$ integer matrix $M$ with $L_M \ge 0$ and any $a_0, b_0, a_1, b_1 \in \mathbb{Z}^N$, the exact 3-term, weighted $2/4/4$, weighted $5/10/5$ ($2 L_M(a_1, b_1) \le 5 L_M(a_1, b_0) + 10 L_M(a_0, b_0) + 5 L_M(a_0, b_1)$), and---under the shift-invariance (kernel) hypothesis \texttt{heq}: $\forall x, y \in \mathbb{Z}^N,\; L_M(x + a_0, y + b_1) = L_M(x, y)$---the two-term inequality $L_M(a_1, b_1) \le 2(L_M(a_0, b_0) + L_M(a_1, b_0))$ (Theorem~\ref{thm:four-point});
   \item \texttt{kron\_cut\_slice\_id}: for arbitrary finite integer matrices $A, M$ and block vectors $(\zeta, \xi)$, the exact identity $L_{A \otimes M}(\zeta, \xi) = \sum_{u,v} A_{u,v} L_M(\zeta^{(u)}, \xi^{(v)})$ (Lemma~\ref{lem:kron-slice});
   \item \texttt{three\_chord\_sos\_minus}, \texttt{three\_chord\_sos\_plus}: for all $a,b,c,d \in \mathbb{Z}$, $(a \mp d)^2 \le 3((a \mp b)^2 + (b \mp c)^2 + (c \mp d)^2)$;
-  \item \texttt{gSeq\_closed}, \texttt{gSeq\_step2}, \texttt{base\_ratio\_two\_thirds\_caseA}, \texttt{base\_ratio\_two\_thirds\_step}: the closed form $(p+1)g_a(p) = p^a(p-1)+2(-1)^a$, the exact two-step identity $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$ ($p \ge 3, a \ge 2$), and the sharp $2/3$ base-case bounds $2 g_a(p) \le 3 p^{a-2}(p-1)^2$ and $2 g_a(p) \le 3 p^{a-2}(p-1)(p-3) + 2 g_{a-2}(p)$ for all $p \ge 7, a \ge 2$;
-  \item \texttt{sqfree\_step\_two\_strict}, \texttt{sqfree\_step\_three\_strict\_of\_lt}: the squarefree $p \ge 5$ ($c \ge 4$) closing inequalities for 2 and 3 nonzero edges;
-  \item \texttt{general\_a1\_two\_strict}, \texttt{general\_a1\_three\_strict}: the $a = 1$ ($c \ge 10$, $\rho = 2/3$) closing inequalities;
-  \item \texttt{general\_p11\_case1\_strict}, \texttt{general\_p11\_case4aii\_strict}, \texttt{general\_p11\_case4b\_both\_strict}, \texttt{general\_p11\_case4b\_e1zero\_strict}, \texttt{general\_p11\_case4b\_e2zero\_strict}, \texttt{general\_p11\_case4b\_three\_strict}: all six $c \ge 11$, $\rho = 2/3$ block-level dominance inequalities for $H_j(c) \otimes M$;
-  \item \texttt{outermost\_block\_dominates\_ga\_4aii}, \texttt{outermost\_block\_dominates\_ga\_both}, \texttt{energy\_dual\_opt}: for all $p \ge 11, a \ge 2$, both outermost-block dominance bounds $6 g_a(p) < p^{a-2}(p-1)(12p - 68)$ and $6 g_a(p) < p^{a-2}(p-1)(8p - 20)$, plus the monotonicity lemma $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$.
+  \item \texttt{gSeq\_\allowbreak closed}, \texttt{gSeq\_\allowbreak step2}, \texttt{base\_\allowbreak ratio\_\allowbreak two\_\allowbreak thirds\_\allowbreak caseA}, \texttt{base\_\allowbreak ratio\_\allowbreak two\_\allowbreak thirds\_\allowbreak step}: the closed form $(p+1)g_a(p) = p^a(p-1)+2(-1)^a$, the exact two-step identity $g_a(p) - g_{a-2}(p) = p^{a-2}(p-1)^2$ ($p \ge 3, a \ge 2$), and the sharp $2/3$ base-case bounds $2 g_a(p) \le 3 p^{a-2}(p-1)^2$ and $2 g_a(p) \le 3 p^{a-2}(p-1)(p-3) + 2 g_{a-2}(p)$ for all $p \ge 7, a \ge 2$;
+  \item \texttt{sqfree\_\allowbreak step\_\allowbreak two\_\allowbreak strict}, \texttt{sqfree\_\allowbreak step\_\allowbreak three\_\allowbreak strict\_\allowbreak of\_\allowbreak lt}: the squarefree $p \ge 5$ ($c \ge 4$) closing inequalities for 2 and 3 nonzero edges;
+  \item \texttt{general\_\allowbreak a1\_\allowbreak two\_\allowbreak strict}, \texttt{general\_\allowbreak a1\_\allowbreak three\_\allowbreak strict}: the $a = 1$ ($c \ge 10$, $\rho = 2/3$) closing inequalities;
+  \item \texttt{general\_\allowbreak p11\_\allowbreak case1\_\allowbreak strict}, \texttt{general\_\allowbreak p11\_\allowbreak case4aii\_\allowbreak strict}, \texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak both\_\allowbreak strict}, \texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak e1zero\_\allowbreak strict}, \texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak e2zero\_\allowbreak strict}, \texttt{general\_\allowbreak p11\_\allowbreak case4b\_\allowbreak three\_\allowbreak strict}: all six $c \ge 11$, $\rho = 2/3$ block-level dominance inequalities for $H_j(c) \otimes M$;
+  \item \texttt{outermost\_\allowbreak block\_\allowbreak dominates\_\allowbreak ga\_\allowbreak 4aii}, \texttt{outermost\_\allowbreak block\_\allowbreak dominates\_\allowbreak ga\_\allowbreak both}, \texttt{energy\_\allowbreak dual\_\allowbreak opt}: for all $p \ge 11, a \ge 2$, both outermost-block dominance bounds $6 g_a(p) < p^{a-2}(p-1)(12p - 68)$ and $6 g_a(p) < p^{a-2}(p-1)(8p - 20)$, plus the monotonicity lemma $\gamma \le \mathrm{cutVal} \Rightarrow n + \tau - 2\,\mathrm{cutVal} \le n + \tau - 2\gamma$.
 \end{itemize}
 For transparency, the general-$a$ telescopic decomposition \eqref{eq:decomp}, the matrix-level bipartite PSD/PD assembly of $B_a(p)$ from the 3-chord transfers, the exhaustiveness of Cases~1--4b with their residual-weight accounting, and the lifting step to $B_a(p) \otimes M$ are proved in Sections~2--5 above and are not formalized in Lean.
 
