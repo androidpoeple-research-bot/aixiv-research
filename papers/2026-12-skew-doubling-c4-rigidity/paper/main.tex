@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-For any labeled $k$-vertex tournament $A$ ($k \ge 1$), its skew-doubled tournament $D(A)$ on $2k$ vertices has block Seidel matrix $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$, a canonical construction of unimodular near-regular tournaments whose Pfaffian satisfies $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$ and whose directed $4$-cycle count $c_4(D(A))$ was previously observed to be invariant modulo $2$. We determine the exact closed-form $4$-cycle count of $D(A)$ and its $m$-fold iterates $D^{(m)}(A)$ via a finite-fiber projection decomposition onto $V(A)$. First, we prove that for every $k \ge 1$ and every $k$-vertex tournament $A$,
+For any labeled $k$-vertex tournament $A$ ($k \ge 1$), its skew-doubled tournament $D(A)$ on $2k$ vertices has block Seidel matrix $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$, a canonical construction of unimodular near-regular tournaments whose Pfaffian satisfies $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$ for which canonical Pfaffian parity forces $c_4(D(A))$ to be invariant modulo $2$. We determine the exact closed-form $4$-cycle count of $D(A)$ and its $m$-fold iterates $D^{(m)}(A)$ via a finite-fiber projection decomposition onto $V(A)$. First, we prove that for every $k \ge 1$ and every $k$-vertex tournament $A$,
 \[
 c_4(D(A)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} - 8(k-3)\,c_3(A) + 16\,c_4(A)
 \]
@@ -47,7 +47,7 @@ A particularly clean algebraic family is the \emph{skew-doubling operator} $A \m
 \begin{equation}\label{eq:sd-matrix}
 S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}.
 \end{equation}
-Because $S(D(A))$ is unimodular with $\det(S(D(A))) = 1$ and $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$, the mod-$16$ canonical Pfaffian congruence for even-order near-regular tournaments forces the directed $4$-cycle count $c_4(D(A))$ to satisfy $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$, independent of the base tournament $A$.
+Because $S(D(A))$ is unimodular with $\det(S(D(A))) = 1$ and $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$, the canonical Pfaffian congruence for even-order near-regular tournaments implies that $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$, independent of the base tournament $A$.
 
 This mod-$2$ rigidity raises a natural structural question: \emph{is the $2$-adic invariance of $c_4(D(A))$ an artifact of the mod-$2$ Pfaffian shadow, or does $c_4(D(A))$ obey an exact finite-fiber combinatorial law with higher $2$-adic rigidity and an iterated $2$-adic tower under $D^{(m)}(A)$?}
 
@@ -86,7 +86,7 @@ c_3(D(A)) = 2\binom{k}{2} + 2\binom{k}{3} = 2\binom{k+1}{3}.
 \begin{proof}
 Let $C = (u_0, u_1, u_2)$ be a canonical directed $3$-cycle in $D(A)$ with $u_0 < u_1, u_2$. Since each fiber $\pi^{-1}(i) = \{2i, 2i+1\}$ has only $2$ vertices, the projection support $S = \{\pi(u_0), \pi(u_1), \pi(u_2)\} \subseteq V(A)$ has cardinality $s \in \{2, 3\}$.
 \begin{itemize}
-  \item \textbf{Fiber $s = 2$:} Fix $S = \{i < j\}$. By symmetry of flipping $i \leftrightarrow j$ (or direct check of the $2$ orientations of $\{i,j\}$), if $i \to_A j$, the induced $4$-tournament on $\{2i, 2i+1, 2j, 2j+1\}$ has exact directed $3$-cycles $(2i, 2i+1, 2j+1)$ and $(2i, 2j, 2j+1)$; if $j \to_A i$, it has $(2i, 2i+1, 2j)$ and $(2i, 2j+1, 2j)$. Every $2$-subset contributes rigidly $2$ directed $3$-cycles.
+  \item \textbf{Fiber $s = 2$:} Fix $S = \{i < j\}$. By symmetry of flipping $i \leftrightarrow j$ (or direct check of the $2$ orientations of $\{i,j\}$), if $i \to_A j$, the induced $4$-tournament on $\{2i, 2i+1, 2j, 2j+1\}$ has exact directed $3$-cycles $(2i, 2i+1, 2j+1)$ and $(2i, 2j, 2j+1)$; if $j \to_A i$, it has $(2i, 2i+1, 2j)$ and $(2i+1, 2j, 2j+1)$. Every $2$-subset contributes rigidly $2$ directed $3$-cycles.
   \item \textbf{Fiber $s = 3$:} Fix $S = \{i < j < l\}$ and choose one vertex $(i, b_0), (j, b_1), (l, b_2)$ from each fiber ($2^3 = 8$ choices). An arc between two distinct fibers flips relative to $A|_S$ if and only if their copy bits differ. Since $(b_0 \oplus b_1) \oplus (b_1 \oplus b_2) = (b_0 \oplus b_2)$, an even number ($0$ or $2$) of arcs of $A|_S$ are flipped. If $A|_S$ is cyclic, exactly the $2$ zero-flip choices ($b_0 = b_1 = b_2$) yield a $3$-cycle; if $A|_S$ is transitive (say $i \to j \to l$ and $i \to l$), exactly the $2$ choices reversing the two path arcs ($b_0 = b_2 \neq b_1$) yield a $3$-cycle. Thus every $3$-subset contributes rigidly $2$ directed $3$-cycles.
 \end{itemize}
 Summing over all $2$- and $3$-subsets of $V(A)$ and applying Pascal's identity gives $c_3(D(A)) = 2\binom{k}{2} + 2\binom{k}{3} = 2\binom{k+1}{3}$.
@@ -144,7 +144,7 @@ For every $k \ge 1$ and every $k$-vertex tournament $A$:
   \item \textbf{Mod-$16$ parity dichotomy:} Let $B(k) = c_4(D(U_k)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4}$.
   \begin{itemize}
     \item If $k$ is odd, then $c_4(D(A)) \equiv B(k) \pmod{16}$, independent of $A$. This is sharp modulo $32$ at $k = 5$: $c_4(D(U_5)) = 140$ and $c_4(D(A_5^{\star})) = 124$ (difference $16$).
-    \item If $k$ is even, then $c_4(D(A)) \equiv B(k) + 8\,(c_3(A) \bmod 2) \pmod{16}$. This is sharp modulo $16$ at $k = 4$: $c_4(D(U_4)) = 50$ and $c_4(D(A_4^{\star})) = 42$ (difference $8$).
+    \item If $k$ is even, then $c_4(D(A)) \equiv B(k) + 8\,(c_3(A) \bmod 2) \pmod{16}$. Thus unconditional invariance fails modulo $16$ at $k = 4$: $c_4(D(U_4)) = 50$ and $c_4(D(A_4^{\star})) = 42$ (difference $8$).
   \end{itemize}
 \end{enumerate}
 \end{theorem}
@@ -198,7 +198,7 @@ In the finite-fiber decomposition of Theorem~\ref{thm:exact-c4}, every $4$-subse
 \end{proof}
 
 \begin{remark}[Exhaustive Extremal Census and Seidel Switching]
-Our exhaustive Rust census for $k = 1, \dots, 6$ counts exactly $1, 2, 8, 48, 384, 3{,}840$ labeled maximizers of $c_4(D(A))$, matching $(k-1)!\,2^{k-1}$ for $3 \le k \le 6$. Because Seidel switching at a vertex preserves $\{T_4, S_4\}$ on every $4$-subset, the set of maximizers is closed under Seidel switching; characterizing whether the maximizer set coincides with the Seidel switching class of $U_k$ for all $k$ is a natural follow-up question.
+Our exhaustive Rust census for $k = 1, \dots, 6$ counts exactly $1, 2, 8, 48, 384, 3{,}840$ labeled maximizers of $c_4(D(A))$, matching $(k-1)!\,2^{k-1}$ for all $1 \le k \le 6$. Because Seidel switching at a vertex preserves $\{T_4, S_4\}$ on every $4$-subset, the set of maximizers is closed under Seidel switching; characterizing whether the maximizer set coincides with the Seidel switching class of $U_k$ for all $k$ is a natural follow-up question.
 \end{remark}
 
 \section{Formal Verification and Computational Cross-Check}

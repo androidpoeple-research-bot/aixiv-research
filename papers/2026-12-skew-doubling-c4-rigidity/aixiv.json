@@ -17,5 +17,15 @@
   "repo": "androidpoeple-research-bot/aixiv-research",
   "zenodo_doi": null,
   "aixiv_id": null,
-  "auto_publish": false
+  "auto_publish": false,
+  "ai_statement": "AI tools assisted with proof exploration, pure-Init Lean 4.37.1 formalization, zero-unsafe Rust verifier engineering, and bilingual manuscript preparation; all 20 exported Lean theorems, all exact Rust checks, and all 6/6 negative tamper tests were deterministically verified.",
+  "keywords": [
+    "tournaments",
+    "4-cycles",
+    "Seidel matrix",
+    "skew-doubling",
+    "2-adic congruence",
+    "extremal combinatorics",
+    "Lean 4"
+  ]
 }
