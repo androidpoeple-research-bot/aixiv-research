@@ -21,7 +21,10 @@ import argparse
 import json
 import pathlib
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from typing import Iterable
@@ -36,6 +39,11 @@ AUDIT_ARTIFACT_NAMES = {
 BIBITEM_RE = re.compile(r"\\bibitem(?:\[[^\]]*\])?\{([^}]+)\}")
 GITHUB_URL_RE = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_./%-]*)?")
 MAIN_PAPER_PATH_RE = re.compile(r"https://github\.com/[^/]+/[^/]+/tree/main/(papers/[A-Za-z0-9_.-]+)")
+XURL_PKG_RE = re.compile(r"^[^%]*\\usepackage(?:\[[^\]]*\])?\{[^}]*\bxurl\b[^}]*\}", re.MULTILINE)
+OVERFULL_H_RE = re.compile(r"Overfull \\hbox \(([0-9.]+)pt too wide\)")
+MISSING_CHAR_RE = re.compile(r"Missing character:.*")
+LATEX_ERR_RE = re.compile(r"Undefined control sequence|LaTeX Error:")
+UNDEF_REF_RE = re.compile(r"(?:Reference|Citation) `.*?' on page .* undefined")
 
 USER_AGENT = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 
@@ -89,11 +97,65 @@ def check_live_url(url: str, timeout: float = 10.0) -> tuple[bool, str]:
         return False, str(e)
 
 
+def audit_latex_log_text(log_text: str, label: str, max_overfull_pt: float = 2.0) -> list[str]:
+    r"""Check a LaTeX compilation log for Overfull \hbox, Missing character, and errors."""
+    issues: list[str] = []
+    ov = [float(m.group(1)) for m in OVERFULL_H_RE.finditer(log_text)]
+    ov_bad = [x for x in ov if x >= max_overfull_pt]
+    if ov_bad:
+        issues.append(
+            f"{label}: {len(ov_bad)} Overfull \\hbox >= {max_overfull_pt:.1f}pt (max={max(ov_bad):.1f}pt)"
+        )
+    mc = MISSING_CHAR_RE.findall(log_text)
+    if mc:
+        issues.append(f"{label}: {len(mc)} Missing character warning(s)")
+    if LATEX_ERR_RE.search(log_text):
+        issues.append(f"{label}: LaTeX error or undefined control sequence in log")
+    if UNDEF_REF_RE.search(log_text):
+        issues.append(f"{label}: undefined reference or citation in log")
+    return issues
+
+
+def check_latex_compile(
+    tex_path: pathlib.Path,
+    engine: str,
+    max_overfull_pt: float = 2.0,
+    timeout: int = 120,
+) -> list[str]:
+    """Compile a TeX file twice sequentially in a temp copy and audit log + PDF text."""
+    label = str(tex_path)
+    issues: list[str] = []
+    with tempfile.TemporaryDirectory(prefix="preflight_tex_") as td:
+        work = pathlib.Path(td) / "src"
+        shutil.copytree(tex_path.parent, work)
+        cmd = [engine, "-interaction=nonstopmode", tex_path.name]
+        rc = 0
+        for _ in range(2):
+            res = subprocess.run(cmd, cwd=work, capture_output=True, text=True, errors="replace", timeout=timeout)
+            rc = res.returncode
+        log_path = work / tex_path.with_suffix(".log").name
+        pdf_path = work / tex_path.with_suffix(".pdf").name
+        if rc != 0:
+            issues.append(f"{label}: {engine} exited with code {rc}")
+        if not pdf_path.is_file():
+            issues.append(f"{label}: {engine} did not produce {pdf_path.name}")
+            return issues
+        if log_path.is_file():
+            log_text = log_path.read_text(encoding="utf-8", errors="replace")
+            issues.extend(audit_latex_log_text(log_text, label, max_overfull_pt=max_overfull_pt))
+        pdftotext = subprocess.run(["pdftotext", str(pdf_path), "-"], capture_output=True, text=True, errors="replace")
+        if "\ufffd" in pdftotext.stdout:
+            issues.append(f"{label}: U+FFFD replacement character detected in compiled PDF text")
+    return issues
+
+
 def audit_paper_dir(
     paper_dir: pathlib.Path,
     repo_root: pathlib.Path,
     check_urls: bool = False,
     url_checker=check_live_url,
+    check_latex: bool = False,
+    max_overfull_pt: float = 2.0,
 ) -> list[str]:
     """Return a list of deterministic violation messages for a single paper directory."""
     errors: list[str] = []
@@ -175,6 +237,19 @@ def audit_paper_dir(
                     f"{paper_dir.name}: auto_publish=true requires compiled paper/main.pdf or main.pdf"
                 )
 
+    # Gate 5: Static TeX package check (always on) & optional compile/typography check (--check-latex)
+    for name, tf in tex_files.items():
+        tex_content = tf.read_text(encoding="utf-8", errors="ignore")
+        if XURL_PKG_RE.search(tex_content):
+            errors.append(
+                f"{paper_dir.name}/{name}: uses \\usepackage{{xurl}} (absent in minimal TeX Live); "
+                f"use \\usepackage{{url}} + \\def\\UrlBreaks instead"
+            )
+    if check_latex:
+        for name, engine in (("main.tex", "pdflatex"), ("main_zh.tex", "lualatex")):
+            if name in tex_files:
+                errors.extend(check_latex_compile(tex_files[name], engine, max_overfull_pt=max_overfull_pt))
+
     return errors
 
 
@@ -193,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("target", nargs="?", default="papers", help="Paper directory or papers/ root")
     parser.add_argument("--repo-root", default=".", help="Repository root for static path checks")
     parser.add_argument("--check-urls", action="store_true", help="Perform live HTTP 200 checks on GitHub URLs")
+    parser.add_argument("--check-latex", action="store_true", help="Compile EN/ZH TeX sequentially and reject Overfull \\hbox / Missing character / U+FFFD")
+    parser.add_argument("--max-overfull-pt", type=float, default=2.0, help="Overfull \\hbox threshold in pt for --check-latex (default: 2.0)")
     args = parser.parse_args(argv)
 
     target = pathlib.Path(args.target)
@@ -204,7 +281,15 @@ def main(argv: list[str] | None = None) -> int:
     paper_dirs = list(iter_paper_dirs(target))
     all_errors: list[str] = []
     for pdir in paper_dirs:
-        all_errors.extend(audit_paper_dir(pdir, repo_root=repo_root, check_urls=args.check_urls))
+        all_errors.extend(
+            audit_paper_dir(
+                pdir,
+                repo_root=repo_root,
+                check_urls=args.check_urls,
+                check_latex=args.check_latex,
+                max_overfull_pt=args.max_overfull_pt,
+            )
+        )
 
     if all_errors:
         for err in all_errors:
