@@ -10,6 +10,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage{hyperref}
 
 \definecolor{primary}{RGB}{24,78,119}
@@ -19,9 +20,11 @@
   citecolor=primary,
   urlcolor=primary
 }
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m\do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z\do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M\do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\/\do-\do_\do.}
 
 \setlength{\parskip}{6pt plus 2pt minus 1pt}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
 
 \newtheorem{theorem}{定理}
 \newtheorem{lemma}[theorem]{引理}
@@ -214,7 +217,7 @@ $(4, 100, 32)$ & $729$ & $160.09\times$ \\
 引理~\ref{lem:telescoping}、定理~\ref{thm:universal} 和定理~\ref{thm:qubit} 均在 \texttt{PIQeccBounds.lean} 中仅使用 Lean~4.37.1 核心库 \texttt{Init} 完成形式化验证（零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。对全部五个导出定理运行 \texttt{\#print axioms}，均确认仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
 
 \paragraph{零浮点 Rust 认证与负向篡改测试。}
-配套校验器 \texttt{verify\_pi\_qecc.rs} 使用 \texttt{\#![forbid(unsafe\_code)]} 实现了任意精度 \texttt{BigUint}/\texttt{BigRat} 算术，并在 \texttt{rustc -O --edition 2024 -D warnings} 下无警告编译通过。除验证 80 个伸缩恒等式、57 次递推评估和表~\ref{tab:comparison} 外，它还执行三项负向篡改测试，确认在以下情形下校验会如期失败：（A）将 $\eta$ 虚假收紧 $4$ 倍；（B）将递推系数 $c_j$ 扰动 $+1$；（C）在 $(q=2, K=10, t=32)$ 处测试 $n_{\text{our}} - 1$。
+配套校验器 \texttt{verify\_pi\_qecc.rs} 使用 \texttt{\#![forbid(\allowbreak unsafe\_code)]} 实现了任意精度 \texttt{BigUint}/\texttt{BigRat} 算术，并在 \texttt{rustc -O --edition 2024 -D warnings} 下无警告编译通过。除验证 80 个伸缩恒等式、57 次递推评估和表~\ref{tab:comparison} 外，它还执行三项负向篡改测试，确认在以下情形下校验会如期失败：（A）将 $\eta$ 虚假收紧 $4$ 倍；（B）将递推系数 $c_j$ 扰动 $+1$；（C）在 $(q=2, K=10, t=32)$ 处测试 $n_{\text{our}} - 1$。
 
 \paragraph{智能体可复现性与已证边界。}
 完整的自主发现、推导、Lean~4 形式化、Rust 校验以及盲审 Doc Tavern v5.0 对抗性审计（由两名临时专家分别审查论文与 Lean 的语义等价性以及形式化/零浮点可靠性）均归档于我们的公开仓库及 Discussion~1：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-pi-qecc-bounds}。\emph{已证边界}：定理~\ref{thm:universal} 已对所有 $q \ge 2$ 完成形式化；Lean~4 中的闭式块长下界（定理~\ref{thm:qubit}）覆盖 $q = 2, t \ge 2$（排除 $u = 0$ 的 $t = 1$）；一般 $q \ge 3$ 的块长增益目前由定理~\ref{thm:universal} 结合精确 Rust 整数填充认证，而一般 $q$ 的闭式 Lean~4 渐近界留待未来工作。

@@ -39,7 +39,7 @@
 \date{2026年12月11日}
 
 \allowdisplaybreaks
-\emergencystretch=1.5em
+\emergencystretch=3em
 \begin{document}
 
 \maketitle
@@ -64,7 +64,7 @@
 本文通过构建一套基于“三重验证架构”的\emph{零浮点、计算机形式化验证的代数定理证明器}，同时克服了上述两项局限：
 \begin{enumerate}
   \item \textbf{候选解生成与精确有理化：} 浮点求解器仅作为不受信任的预言机（oracle），用于在自适应细化的参数子区间 $[a_\ell, b_\ell]$ 上搜索候选对偶见证向量。随后，所有候选对偶向量、权重与子区间端点均被有理化为精确分数 $p/q \in \mathbb{Q}$，并序列化至自包含的 JSON 工件（\texttt{certificates.json}）中。
-  \item \textbf{零浮点独立 Rust 验证器：} 一个独立的 Rust 可执行程序（启用 \texttt{\#![forbid(unsafe\_code)]} 与 \texttt{\#![deny(warnings)]}，零外部依赖，零浮点类型）利用精确任意精度整数与有理数算术、Bareiss 无分数整数行列式半正定性检验~\cite{Bareiss1968}以及每个子区间上的精确有理数 Bernstein 基正性检验，验证全部 14 份证书，并通过 6 项负向篡改测试确认受损的无效证书会被确定性地拒绝。
+  \item \textbf{零浮点独立 Rust 验证器：} 一个独立的 Rust 可执行程序（启用 \texttt{\#![forbid(\allowbreak unsafe\_\allowbreak code)]} 与 \texttt{\#![deny(\allowbreak warnings)]}，零外部依赖，零浮点类型）利用精确任意精度整数与有理数算术、Bareiss 无分数整数行列式半正定性检验~\cite{Bareiss1968}以及每个子区间上的精确有理数 Bernstein 基正性检验，验证全部 14 份证书，并通过 6 项负向篡改测试确认受损的无效证书会被确定性地拒绝。
   \item \textbf{纯内核 Lean 4 形式化：} 一个完全基于 Lean 4 \texttt{Init} 构建的自包含 Lean 4 库（零 Mathlib 依赖，总构建体积仅 16\,MB），将便于人工审计的物理定义（\texttt{Statements.lean}）、在任意线性序域 $F$ 上成立的精确有理数验证与可靠性证明（\texttt{Engine.lean}）、证书数据（\texttt{Certificates.lean}）以及纯内核定理实例化（\texttt{Proofs.lean}）清晰分离。全部 17 个主定理均通过纯内核 \texttt{by decide} 完成证明，零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理，并经由 \texttt{leanchecker} 独立检验通过。
 \end{enumerate}
 
@@ -102,7 +102,13 @@
 \begin{itemize}
   \item \textbf{不可信候选生成器：} 一个 Python 脚本在分层截断阶数 $K \in \{2, 3, \dots, K_{\max}\}$ 与自适应区间二分下求解小规模浮点特征值/线性规划子问题，随后通过连分数逼近将对偶向量舍入为小分母分数，在确认严格 Bernstein 正性后将其保存为 \texttt{certificates.json}。
   \item \textbf{零浮点 Rust 验证器（\texttt{rust\_verifier/src/main.rs}）：} 采用 100\% 安全 Rust（\texttt{\#![forbid(unsafe\_code)]}，\texttt{\#![deny(warnings)]}）编写，零外部 crate，内置自定义任意精度 \texttt{BigInt}/\texttt{BigRat}。对于每个子区间，验证器重新计算精确符号矩多项式，核验 $t_2$ 的精确消元（QM 模型）、权重的正性、秩和（rank-sum）对偶矩阵基于 Bareiss 无分数整数行列式的半正定性~\cite{Bareiss1968}、子区间的连续拼接性，以及全部有理数 Bernstein 系数的严格正性。它还运行 6 项负向篡改测试（修改 $E_{\mathrm{LB}}$、翻转权重符号、引入子区间间隙、扰动对偶向量破坏 $t_2$ 消元、偏移 $t_2$ 界限以及破坏 Bernstein 证书），确认 6 项测试全部被拒绝。
-  \item \textbf{纯内核 Lean 4 形式化（\texttt{lean/BootstrapSOS/}）：} 包含四个简洁模块：\texttt{Statements.lean}（定义 \texttt{Q}、\texttt{OrderedField}、\texttt{QMMomentState}、\texttt{MatrixModelPlanarState}）、\texttt{Engine.lean}（可判定有理数检验器 \texttt{checkQMCert}、\texttt{checkMMCert} 以及一般可靠性定理 \texttt{qm\_cert\_sound}、\texttt{mm\_cert\_sound}）、\texttt{Certificates.lean}（全部 14 份精确有理数证书）以及 \texttt{Proofs.lean}（经纯内核 \texttt{by decide} 验证的 17 个定理及 \texttt{\#print axioms} 检查）。
+  \item \textbf{纯内核 Lean 4 形式化（\texttt{lean/\allowbreak BootstrapSOS/}）：} 包含四个简洁模块：
+  \begin{itemize}
+    \item \texttt{Statements.lean}：定义 \texttt{Q}、\texttt{OrderedField}、\texttt{QMMomentState} 与\\ \texttt{MatrixModelPlanarState}；
+    \item \texttt{Engine.lean}：可判定有理数检验器 \texttt{checkQMCert}、\texttt{checkMMCert} 以及一般可靠性定理 \texttt{qm\_cert\_sound}、\texttt{mm\_cert\_sound}；
+    \item \texttt{Certificates.lean}：全部 14 份精确有理数证书；
+    \item \texttt{Proofs.lean}：经纯内核 \texttt{by decide} 验证的 17 个定理及 \texttt{\#print axioms} 检查。
+  \end{itemize}
 \end{itemize}
 
 \section{模型一：一维四次非谐振子与双势阱势}
@@ -202,7 +208,7 @@
   Z = \int dX \, \exp\!\left(-N \, \mathrm{Tr}\!\left(\frac{1}{2} X^2 + \frac{g}{4} X^4\right)\right), \qquad g > 0.
   \label{eq:mm_action}
 \end{equation}
-在大 $N$ 平面且 $\mathbb{Z}_2$ 对称的极限下，奇阶矩恒为零，归一化偶阶关联函数 $t_k = \lim_{N\to\infty} \langle \frac{1}{N} \mathrm{Tr}\, X^{2k} \rangle$ 满足 $t_0 = 1$、Hankel 正定性 $H^{\mathrm{even}}_{ij} = t_{i+j} \succeq 0$ 与 $H^{\mathrm{odd}}_{ij} = t_{i+j+1} \succeq 0$，以及精确的平面 Schwinger--Dyson 环方程~\cite{Lin2020}：
+在大 $N$ 平面且 $\mathbb{Z}_2$ 对称的极限下，奇阶矩恒为零，归一化偶阶关联函数\allowbreak $t_k = \lim_{N\to\infty} \langle \frac{1}{N} \mathrm{Tr}\, X^{2k} \rangle$ 满足 $t_0 = 1$、\allowbreak Hankel 正定性 $H^{\mathrm{even}}_{ij} = t_{i+j} \succeq 0$ 与 $H^{\mathrm{odd}}_{ij} = t_{i+j+1} \succeq 0$，\allowbreak 以及精确的平面 Schwinger--Dyson 环方程~\cite{Lin2020}：
 \begin{equation}
   t_m + g t_{m+1} = \sum_{k=0}^{m-1} t_k \, t_{m-1-k}, \qquad m \ge 1.
   \label{eq:mm_sd}
@@ -274,7 +280,7 @@ Lean 4 形式化库（\texttt{lean/BootstrapSOS/}）面向 Lean \texttt{v4.36.0}
 \[
   \texttt{[propext, Classical.choice, Quot.sound]}
 \]
-零 \texttt{sorryAx}、零 \texttt{Lean.ofReduceBool}（\texttt{native\_decide}）、零自定义公理。最后，在 \texttt{BootstrapSOS} 与 \texttt{BootstrapSOS.Proofs} 上调用独立内核验证器 \texttt{leanchecker} 均以状态码 0 退出，确认了端到端的内核可靠性。
+零 \texttt{sorryAx}、\allowbreak 零 \texttt{Lean.\allowbreak ofReduceBool}（\texttt{native\_\allowbreak decide}）、\allowbreak 零自定义公理。最后，在 \allowbreak \texttt{BootstrapSOS} 与 \allowbreak \texttt{BootstrapSOS.\allowbreak Proofs} 上调用独立内核验证器 \texttt{leanchecker} 均以状态码 0 退出，确认了端到端的内核可靠性。
 
 \section{结论}
 \label{sec:conclusion}

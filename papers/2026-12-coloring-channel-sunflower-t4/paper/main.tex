@@ -5,12 +5,13 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{geometry}
-\usepackage{xurl}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do_\do.}
 \usepackage{hyperref}
 \emergencystretch=3em
 
 \geometry{margin=1in}
-\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\hypersetup{colorlinks=true,breaklinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -95,7 +96,7 @@ Let $s_\perp = \sum_{2 \le |J| \le 3} \alpha_J$ and define the local cone $B_\va
   \frac{\partial N}{\partial \alpha_{ij}} \ge \zeta p_{\mathrm{lo}}^2(2p_{\mathrm{lo}}-1) - s_{\max}\zeta^2 \ge \frac{1}{40}, \qquad
   \frac{\partial N}{\partial \alpha_{ijk}} \ge \zeta p_{\mathrm{lo}}(3p_{\mathrm{lo}}^2-1) - 2s_{\max}\zeta^2 \ge \frac{1}{40}
 \]
-uniformly on $B_\varepsilon \times [0.527529, 0.528]$ (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}, zero axioms). Because every valid integer profile has $\alpha_{1234} = w_{1234}/c$ with $w_{1234} \in \{0,\dots,c\}$, the definition of $\zeta_4(c)$ ensures $N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) \ge 0$ (even though $N_{\mathrm{sun}}(a, 66/125) < 0$ inside $B_\varepsilon$). Consequently, for every integer $c \ge 21$ and every non-sunflower profile $\alpha \in B_\varepsilon$ (which has $s_\perp \ge 1/c > 0$), $N(\alpha, \zeta_4(c)) \ge N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) + \frac{1}{40} s_\perp > 0$.
+uniformly on $B_\varepsilon \times [0.527529, 0.528]$ (\texttt{pillar3\_\allowbreak pair\_\allowbreak deriv\_\allowbreak pos\_\allowbreak cert}, \texttt{pillar3\_\allowbreak triple\_\allowbreak deriv\_\allowbreak pos\_\allowbreak cert}, zero axioms). Because every valid integer profile has $\alpha_{1234} = w_{1234}/c$ with $w_{1234} \in \{0,\dots,c\}$, the definition of $\zeta_4(c)$ ensures $N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) \ge 0$ (even though $N_{\mathrm{sun}}(a, 66/125) < 0$ inside $B_\varepsilon$). Consequently, for every integer $c \ge 21$ and every non-sunflower profile $\alpha \in B_\varepsilon$ (which has $s_\perp \ge 1/c > 0$), $N(\alpha, \zeta_4(c)) \ge N_{\mathrm{sun}}(\alpha_{1234}, \zeta_4(c)) + \frac{1}{40} s_\perp > 0$.
 
 \subsection{Pillar 4: Global Exclusion on $\Delta_4 \setminus B_\varepsilon$ via Walsh--Hadamard Matching Bounds}
 
@@ -163,7 +164,7 @@ Pillar 4 ($\Delta_4 \setminus B_\varepsilon$) & $238$ (2D) + $332{,}777$ (5D) + 
 \end{table}
 
 \paragraph{Honest Formal Scope and Reproducibility.}
-All $21$ audited core theorems ($34$ public / $39$ total declarations) in \texttt{lean/SunflowerT4.lean}---Pillar~1 (\texttt{pillar1\_uniform\_zeta4\_lt\_66\_125}), Pillar~2 (\texttt{nested\_chain\_induction}), Pillar~3 (\texttt{pillar3\_pair\_deriv\_pos\_cert}, \texttt{pillar3\_triple\_deriv\_pos\_cert}), Pillar~4 algebraic identities (\texttt{walsh\_hadamard\_matching\_lb}, \texttt{triple\_degree\_sq\_cancel}), and the M\"obius--Descartes kernel (\texttt{mobius\_descartes\_cert}, \texttt{mobius\_t6\_c3\_x1\_pos})---are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; \texttt{\#print axioms} uses only standard Lean axioms). The $332{,}777$-box Pillar~4 branch-and-bound table and finite enumerations are certified by independently replayable zero-float Rust verifiers (\texttt{rust/pillar4\_verifier.rs}, \texttt{rust/finite\_frontier\_verifier.rs}, \texttt{probes/probe\_summary.rs}) with negative tamper tests. All code and proofs are archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}.
+All $21$ audited core theorems ($34$ public / $39$ total declarations) in \texttt{lean/\allowbreak SunflowerT4.lean}---Pillar~1 (\texttt{pillar1\_\allowbreak uniform\_\allowbreak zeta4\_\allowbreak lt\_\allowbreak 66\_\allowbreak 125}), Pillar~2 (\texttt{nested\_\allowbreak chain\_\allowbreak induction}), Pillar~3 (\texttt{pillar3\_\allowbreak pair\_\allowbreak deriv\_\allowbreak pos\_\allowbreak cert}, \texttt{pillar3\_\allowbreak triple\_\allowbreak deriv\_\allowbreak pos\_\allowbreak cert}), Pillar~4 algebraic identities (\texttt{walsh\_\allowbreak hadamard\_\allowbreak matching\_\allowbreak lb}, \texttt{triple\_\allowbreak degree\_\allowbreak sq\_\allowbreak cancel}), and the M\"obius--Descartes kernel (\texttt{mobius\_\allowbreak descartes\_\allowbreak cert}, \texttt{mobius\_\allowbreak t6\_\allowbreak c3\_\allowbreak x1\_\allowbreak pos})---are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init} only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; \texttt{\#print axioms} uses only standard Lean axioms). The $332{,}777$-box Pillar~4 branch-and-bound table and finite enumerations are certified by independently replayable zero-float Rust verifiers (\texttt{rust/\allowbreak pillar4\_\allowbreak verifier.rs}, \texttt{rust/\allowbreak finite\_\allowbreak frontier\_\allowbreak verifier.rs}, \texttt{probes/\allowbreak probe\_\allowbreak summary.rs}) with negative tamper tests. All code and proofs are archived at \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-coloring-channel-sunflower-t4}.
 
 \begin{thebibliography}{9}
 

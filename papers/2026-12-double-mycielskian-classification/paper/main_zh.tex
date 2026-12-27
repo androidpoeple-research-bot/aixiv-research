@@ -120,12 +120,16 @@ Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交�
 按 $r_2$ 与 $\min(r_1, k)$ 的大小关系分为四类：$r_2 > \min(r_1,k)$ 归约至单步楔形定理；$r_2 < \min(r_1,k)$ 由次围长层奇偶定理成立；$r_2 = r_1 < k$ 由定理~\ref{thm:zh-subgirth} 成立；$r_2 = k \le r_1$ 由定理~\ref{thm:zh-threshold} 给出精确阈值 $r_1 \ge 2k$。
 \end{proof}
 
-上述全部 $1$-单色边-$2$-可着色性结论已在游走级别于纯内核 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零警告、仅标准内核公理 \texttt{[propext, Classical.choice, Quot.sound]}）中机检认证（精确核验目标奇围长参数 \texttt{oddGirthTriple} 处的 \texttt{IsOneMonoAt} 性质及奇围长下界引理 \texttt{no\_odd\_walk\_below\_genMyc}/\texttt{no\_odd\_walk\_below\_cycle}；最短奇圈的存在性与游走-简单圈等价性见正文第~2 节），并经零浮点、无 \texttt{unsafe} 的 Rust 验证器独立交叉核验（表~\ref{tab:zh-rust}）。
+\begin{sloppypar}
+上述全部 $1$-单色边-$2$-可着色性结论已在游走级别于纯内核 Lean~4.37.1（\texttt{Init}-only，零 Mathlib、零 \texttt{sorry}、零警告、仅标准内核公理 \texttt{[propext, Classical.choice, Quot.sound]}）中机检认证（精确核验目标奇围长参数 \texttt{oddGirthTriple} 处的 \texttt{IsOneMonoAt} 性质及奇围长下界引理 \texttt{no\_\allowbreak odd\_\allowbreak walk\_\allowbreak below\_\allowbreak genMyc}/\allowbreak\texttt{no\_\allowbreak odd\_\allowbreak walk\_\allowbreak below\_\allowbreak cycle}；最短奇圈的存在性与游走-简单圈等价性见正文第~2 节），并经零浮点、无 \texttt{unsafe} 的 Rust 验证器独立交叉核验（表~\ref{tab:zh-rust}）。
+\end{sloppypar}
 
 \begin{table}[h]
 \centering
 \caption{独立零浮点 Rust 验证摘要（正例均 $0$ 错圈；临界以下穷举回溯均为 \texttt{false}；$6/6$ 负向篡改测试均被捕获）。}
 \label{tab:zh-rust}
+\small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrr}
 \toprule
 图实例 & 顶点数 $|V|$ & 验证结果 \\

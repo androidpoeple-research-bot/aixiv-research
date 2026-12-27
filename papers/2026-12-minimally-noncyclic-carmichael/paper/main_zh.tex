@@ -247,7 +247,7 @@ D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathr
 \end{proof}
 
 \paragraph{零搜索 $k = 4$ 与 $k = 6$ 空集。}
-对素因子 $k = 4$，定理~\ref{thm:parity-lock} 完全消除搜索树（\texttt{lean/ParityLock.lean} 中的 \texttt{k4\_carmichael\_empty\_zero\_search}）。对 $k = 6$，搜索空间坍缩至 $d_1 \in \{5, 11\}, m = 36$ 与 $d_1 = 1, m \in \{50, 56\}$；\texttt{rust/verify\_k6\_parity\_lock.rs} 认证全部 $3{,}942{,}982$ 个素节点（及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）均为零解。
+对素因子 $k = 4$，定理~\ref{thm:parity-lock} 完全消除搜索树（\texttt{lean/\allowbreak{}ParityLock.lean} 中的 \texttt{k4\_\allowbreak{}carmichael\_\allowbreak{}empty\_\allowbreak{}zero\_\allowbreak{}search}）。对 $k = 6$，搜索空间坍缩至 $d_1 \in \{5, 11\}, m = 36$ 与 $d_1 = 1, m \in \{50, 56\}$；\texttt{rust/\allowbreak{}verify\_\allowbreak{}k6\_\allowbreak{}parity\_\allowbreak{}lock.rs} 认证全部 $3{,}942{,}982$ 个素节点（及不带素性过滤的 $1{,}970{,}668{,}299$ 个模 6 锁定节点）均为零解。
 
 \section{全奇数 $k$ 奇偶锁定与 $k = 7$ 前沿}
 
@@ -262,7 +262,7 @@ D_r := \prod_{i=1}^r d_i, \quad P_r := \prod_{i=1}^r (2d_i + 1), \quad D_{\mathr
 
 \emph{模 3 与模 12 锁定：} 当所有 $d_i \equiv 2 \pmod{3}$ 时，$P \equiv 2^k \equiv 2 \pmod{3}$ 且 $2D \equiv 1 \pmod{3}$，得 $m \equiv 1 \pmod{3}$；当 $d_1 = 1$ 且 $d_i \equiv 2 \pmod{3}$（$i \ge 2$）时，$P-1 \equiv 2 \pmod{3}$ 且 $2D \equiv 2 \pmod{3}$，同样得 $m \equiv 1 \pmod{3}$。结合情形~(A) 即得 $m \equiv 1 \pmod{12}$。
 
-\emph{$k = 7$ 坍缩：} 由 $m > 64$ 与 $m \equiv 1 \pmod{12}$ 得 $m \ge 73$。对 $d_1 \ge 17$，$(17,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 71.72 < 73$（不依赖素性）；对 $d_1 \ge 11$，由 $2 \cdot 17 + 1 = 35$ 非素数排除 $d_2 = 17$，$(11,23,29,35,41,47,53)$ 给出 $P/(2D) \approx 72.84 < 73$；对 $d_1 = 5$，$(5,11,17,23,29,35,41)$ 给出 $P/(2D) \approx 80.85 < 85$，锁死 $m = 73$；对 $d_1 = 1$，引理~\ref{lem:prefix}(a) 给出 $m > 2^5 \cdot 3 = 96$，结合 $P/(2D) < 121$ 锁死 $m \in \{97, 109\}$。
+\emph{$k = 7$ 坍缩：} 由 $m > 64$ 与 $m \equiv 1 \pmod{12}$ 得 $m \ge 73$。对 $d_1 \ge 17$，$(17,23,\allowbreak 29,\allowbreak 35,\allowbreak 41,\allowbreak 47,\allowbreak 53)$ 给出 $P/(2D) \approx 71.72 < 73$（不依赖素性）；对 $d_1 \ge 11$，由 $2 \cdot 17 + 1 = 35$ 非素数排除 $d_2 = 17$，$(11,23,\allowbreak 29,\allowbreak 35,\allowbreak 41,\allowbreak 47,\allowbreak 53)$ 给出 $P/(2D) \approx 72.84 < 73$；对 $d_1 = 5$，$(5,11,\allowbreak 17,\allowbreak 23,\allowbreak 29,\allowbreak 35,\allowbreak 41)$ 给出 $P/(2D) \approx 80.85 < 85$，锁死 $m = 73$；对 $d_1 = 1$，引理~\ref{lem:prefix}(a) 给出 $m > 2^5 \cdot 3 = 96$，结合 $P/(2D) < 121$ 锁死 $m \in \{97, 109\}$。
 \end{proof}
 
 上述全部锁定与坍缩定理已在 \texttt{lean/OddParityLock.lean} 中机器证明。零浮点 Rust 验证器 \texttt{rust/verify\_k7\_mod12\_lock.rs}（精确 \texttt{U256} 边界，$7/7$ 负向篡改拒绝）的认证结果见表~\ref{tab:k7}。
@@ -335,7 +335,7 @@ $k \le 6$ Lucas--Carmichael 分类 & Rust + Lean~4（$k \le 4$） & $k=3$：$\{2
 \end{table}
 
 \paragraph{Lean~4 审计。}
-\texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\texttt{ParityLock.lean}、\texttt{PolynomialNoGo.lean}、\texttt{OddParityLock.lean}、\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build}（$25$ 任务）零警告构建，全部 $30$ 条定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+{\sloppy \texttt{lean/} 下的完整 Lake 工程（\texttt{Statement.lean}、\allowbreak\texttt{Minimally\allowbreak{}NonCyclic\allowbreak{}Carmichael.lean}、\allowbreak\texttt{ParityLock.lean}、\allowbreak\texttt{PolynomialNoGo.lean}、\allowbreak\texttt{OddParityLock.lean}、\allowbreak\texttt{Verify.lean}）仅导入 \texttt{Init}（零 \texttt{Mathlib}），不含 \texttt{sorry}、\texttt{admit}、\texttt{native\_decide} 或自定义 \texttt{axiom}，在 Lean~4.37.1 下通过 \texttt{lake build}（$25$ 任务）零警告构建，全部 $30$ 条定理仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。\par}
 
 \paragraph{Rust 审计。}
 {\sloppy 五个独立验证器/搜索器（\texttt{verify\_minimally\_noncyclic.rs}、\texttt{verify\_k6\_parity\_lock.rs}、\texttt{verify\_k7\_mod12\_lock.rs}、\texttt{verify\_lucas\_carmichael\_sibling.rs}、\texttt{search\_lucas\_k6\_sharded.rs}）均启用 \texttt{\#![forbid(unsafe\_code)]}，零浮点运算，采用带溢出检查的整数 / \texttt{U256}（及 $k=6$ 搜索器中的 \texttt{Mont128}）算术并显式断言确定性 Miller--Rabin 上界（$n < 3.317 \times 10^{24}$；$k=6$ 搜索器使用 $13$ 基并在 $\psi_{13}$ 以上启用广义 Pocklington $n-1$ 认证），在 \texttt{rustc -O --edition 2024 -D warnings} 下零警告编译通过。\par}
