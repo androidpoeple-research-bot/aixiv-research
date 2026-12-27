@@ -1,0 +1,15 @@
+name = "skew_doubling_c4_rigidity"
+version = "0.1.0"
+defaultTargets = ["Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "FiberDecomp"
+
+[[lean_lib]]
+name = "RigidityTower"
+
+[[lean_lib]]
+name = "Verify"

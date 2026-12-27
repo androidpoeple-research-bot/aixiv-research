@@ -1,0 +1,21 @@
+{
+  "title": "Exact Finite-Fiber 4-Cycle Decomposition, Sharp Mod-8/Mod-16 Rigidity, and the 2^(4m-1)-Adic Tower for Iterated Skew-Doubled Tournaments",
+  "short_title": "2026-12: Exact 4-Cycle Decomposition & 2^(4m-1)-Adic Tower for Skew-Doubled Tournaments",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO"
+  ],
+  "problem": "exact-finite-fiber-4-cycle-decomposition-and-2-adic-tower-for-iterated-skew-doubled-tournaments",
+  "license": "CC-BY-4.0",
+  "abstract": "For any labeled k-vertex tournament A (k >= 1), its skew-doubled tournament D(A) on 2k vertices has block Seidel matrix S(D(A)) = [[A, I_k - A], [-I_k - A, A]]. Via a finite-fiber projection decomposition onto V(A), we determine the exact closed-form 3-cycle and 4-cycle counts of D(A) and all its m-fold iterates D^(m)(A). First, we prove c_3(D(A)) = 2*C(k+1, 3) and c_4(D(A)) = C(k,2) + 9*C(k,3) + 8*C(k,4) - 8*(k-3)*c_3(A) + 16*c_4(A) over Z, showing that every 2-subset and 3-subset contributes rigidly 1 and 9 directed 4-cycles while each 4-subset H contributes 8 - 8*c_3(H) + 16*c_4(H) in {0, 8}. Second, this yields sharp universal mod-8 rigidity c_4(D(A)) = C(k+1, 3) (mod 8) and an exact mod-16 parity dichotomy: c_4(D(A)) mod 16 is independent of A for all odd k (sharp mod 32 at k=5), whereas for even k it depends solely on c_3(A) mod 2 (sharp mod 16 at k=4). Third, because c_3(D^(m)(A)) = 2*C(2^(m-1)*k + 1, 3) is independent of A for every m >= 1, all c_3-terms cancel identically at m >= 2, producing the exact 2-adic rigidity tower c_4(D^(m)(A)) - c_4(D^(m)(U_k)) = 2^(4m-1)*(-(k-3)*c_3(A) + 2*c_4(A)), invariant mod 2^(4m-1) for all k and mod 2^(4m) for all odd k, both strictly sharp for every m >= 1. Fourth, we prove the extremal upper bound c_4(D(A)) <= c_4(D(U_k)) with equality iff (k-3)*c_3(A) = 2*c_4(A) iff every induced 4-subtournament of A is transitive or strong. All 20 theorems are machine-checked in pure-Init Lean 4.37.1 (zero Mathlib, zero sorry, zero native_decide, standard axioms only) and cross-verified by a zero-unsafe, zero-float Rust verifier across 33,867 exhaustive D(A) instances (k <= 6), 75 exhaustive D^(2)(A) instances (k <= 4), 800 random instances (k = 7..10), and 6/6 fault-injection tamper tests.",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-skew-doubling-c4-rigidity",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust",
+  "repo": "androidpoeple-research-bot/aixiv-research",
+  "zenodo_doi": null,
+  "aixiv_id": null,
+  "auto_publish": false
+}
