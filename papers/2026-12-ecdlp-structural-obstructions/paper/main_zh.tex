@@ -7,6 +7,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{hyperref}
+\emergencystretch=3em
 
 \newtheorem{theorem}{定理}[section]
 \newtheorem{lemma}[theorem]{引理}
@@ -23,14 +24,14 @@
 \maketitle
 
 \begin{abstract}
-2026 年 12 月涌现的经典亚指数级椭圆曲线离散对数（ECDLP）算法主要分为两条路线：布尔张量网络（BTN）指数微积分路线（Akshima 等，ePrint~2026/3187；Liu、Zhang 与 Ren，ePrint~2026/3020；Saroha，ePrint~2026/3145）以及无光滑数假设的 Theta 求和 / 椭圆网计数路线（张凯羿，\texttt{hexagon:2612.02490v1}；Kiltz，\texttt{hexagon:2612.03048v1}）。尽管近期的具体开销审计（Khandaker，\texttt{hexagon:2612.03686v1}；Bulgaru，\texttt{hexagon:2612.02875v1}）表明现网 256-bit 曲线仍远低于公开构造的实际交叉点，但学界尚不清楚局部工程或代数改进——例如低度数 BTN 查表器件、更浅的短盒升维或超二进缩放平滑——能否缩小这一差距。
+2026 年 12 月涌现的经典亚指数级椭圆曲线离散对数（ECDLP）算法主要分为两条路线：布尔张量网络（BTN）指数微积分路线（Akshima 等，ePrint~2026/\allowbreak 3187；Liu、Zhang 与 Ren，ePrint~2026/\allowbreak 3020；Saroha，ePrint~2026/\allowbreak 3145）以及无光滑数假设的 Theta 求和 / 椭圆网计数路线（张凯羿，\texttt{hexagon:\allowbreak 2612.\allowbreak 02490v1}；Kiltz，\texttt{hexagon:\allowbreak 2612.\allowbreak 03048v1}）。尽管近期的具体开销审计（Khandaker，\texttt{hexagon:\allowbreak 2612.\allowbreak 03686v1}；Bulgaru，\texttt{hexagon:\allowbreak 2612.\allowbreak 02875v1}）表明现网 256-bit 曲线仍远低于公开构造的实际交叉点，但学界尚不清楚局部工程或代数改进——例如低度数 BTN 查表器件、更浅的短盒升维或超二进缩放平滑——能否缩小这一差距。
 
 本文在两条路线上同时证明了三条严格、无条件的结构性障碍：
-（1）\emph{确定性 BTN 标签查表的香农熵度数壁垒}：任意定义在环 $B_{P_0,\ell}=(\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ 上、边数不超过 $S$、最大度不超过 $\Delta$ 且能单射区分任意 $1$-bit 标签表 $y:\{0,1\}^k\to\{0,1\}$ 的二部 BTN 族，只要 $4S\lceil\log_2(2S)\rceil < 2^k$，就必然满足 $\Delta \ge k - \lceil\log_2(4SP_0\ell)\rceil$。因此，在 $S=O(mb)$ 规模下，不存在任何局部低度数器件能让 ePrint~2026/3020 在 $m=o(\sqrt{\log b})$ 时满足黑盒度数上限 $\Delta \le \lceil S^{9/10}\rceil$。
+（1）\emph{确定性 BTN 标签查表的香农熵度数壁垒}：任意定义在环 $B_{P_0,\ell}=(\mathbb{Z}/2^{P_0}\mathbb{Z})[z]/(z^\ell)$ 上、边数不超过 $S$、最大度不超过 $\Delta$ 且能单射区分任意 $1$-bit 标签表 $y:\{0,1\}^k\to\{0,1\}$ 的二部 BTN 族，只要 $4S\lceil\log_2(2S)\rceil < 2^k$，就必然满足 $\Delta \ge k - \lceil\log_2(4SP_0\ell)\rceil$。因此，在 $S=O(mb)$ 规模下，不存在任何局部低度数器件能让 ePrint~2026/\allowbreak 3020 在 $m=o(\sqrt{\log b})$ 时满足黑盒度数上限 $\Delta \le \lceil S^{9/10}\rceil$。
 （2）\emph{精确 $3/5$ 升维收缩下界与直接盒枚举占优阈值}：在 Kiltz 附录~E 的二次范数短盒升维框架中，单步位宽收缩指数 $\gamma(\beta)=\max(3\beta,1-2\beta)$ 在 $\beta^*=1/5$ 处取得唯一全局最小值 $\gamma^*=3/5$，迫使升维深度满足 $k=\Omega(\log_{5/3}\log_2(2B_0))$。进一步地，在 Coset-Dijkstra 单变量秩代价 $\kappa=6+2\log_2 6$ 下，直接盒枚举在全部 $w\le 256$ 区间严格优于附录~E 升维，精确交叉阈值为 $w^*(\kappa)=257$（在 256-bit ECDLP 上相对完整附录~E 开销 $5{,}974.10$ bit 可节省 $4{,}544.10$ bit——仅计 $4{,}669.03$ bit 额外秩项亦可节省 $3{,}239.03$ bit——但即便删除 $100\%$ 附录~E 开销，核心调用仍残留 $1{,}023.07$ bit 下界，超过 Pollard's $\rho$ 的 $7.99$ 倍）。
 （3）\emph{二进盒平滑的加性 $\rho$-缩放阈值}：将 Kiltz 附录~C 的二进减半（$\rho=2$）推广为超二进缩放 $\rho=2^{n^\beta}$（$0\le\beta<1/2$）后，综合行指数满足 $\gamma(\beta)=\tfrac{1}{2}+(C_0'-1)\beta$，其突破 $\gamma=1/2$（及 $c=2$）\emph{当且仅当}短盒求值器的单轴指数满足 $C_0'<1$。在张凯羿引理~9.2 / Kiltz 附录~E 递推下，$C_0'\ge \frac{m}{d}\frac{\log_2 3}{\log_2(5/3)} > 2.15\,(m/d) > 1$，证明 $\rho=2$ 在该框架内严格最优。
 
-全部 $17$ 条核心算术归约与整数区间内核引理均在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成机器校验，并由独立零浮点、零 \texttt{unsafe} Rust 验证器交叉复现且拒绝 $5/5$ 项对抗篡改测试。
+全部 $17$ 条核心算术归约与整数区间内核引理均在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_\allowbreak decide}）中完成机器校验，并由独立零浮点、零 \texttt{unsafe} Rust 验证器交叉复现且拒绝 $5/5$ 项对抗篡改测试。
 \end{abstract}
 
 \section{引言}
@@ -135,7 +136,7 @@ $b$ & $m$ & $k$ & $S_{\mathrm{full}}$ & $r = \lceil\log_2(4 S_{\mathrm{full}} P_
 
 \section{形式化验证与零浮点复现}\label{sec:verification}
 
-定理~\ref{thm:shannon}--\ref{thm:rho-scaling} 的全部 $17$ 条核心算术归约与整数区间内核均已在纯内核 Lean~4.37.1（\texttt{lean/EcdlpStructuralObstructions.lean}，仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理，其中 $11$ 条零公理、$6$ 条仅依赖标准核心公理）中通过机器验证；具体覆盖香农计数归约、$3/5$ 收缩下界与唯一极小点、精确升维深度 $k_{3/5}(65)=9$ 与 $k_{3/5}(256)=k_{3/5}(257)=11$、全部有理幂夹逼（$2^{18}<6^7$、$6^{46}<2^{119}$、$5^8<3^{12}$、$5^{43}<3^{63}$）、$7.99\times$ 后附录~E 下界及 AM--GM 跷跷板不等式，而二部多重图计数、$f_i$ 的全纯带分析与渐近递推由第~\ref{sec:btn}--\ref{sec:rho}~节解析证明。独立零浮点 Rust 验证器（\texttt{rust/verify\_ecdlp\_obstructions.rs}，\texttt{\#![forbid(unsafe\_code)]}，\texttt{-D warnings}）复现了表~\ref{tab:btn-shannon}、$1\le w\le 256$ 全量占优扫描与精确动态规划格球计数，并拒绝了 $5/5$ 项对抗篡改测试。
+定理~\ref{thm:shannon}--\ref{thm:rho-scaling} 的全部 $17$ 条核心算术归约与整数区间内核均已在纯内核 Lean~4.37.1（\texttt{lean/\discretionary{}{}{}Ecdlp\discretionary{}{}{}Structural\discretionary{}{}{}Obstructions.\discretionary{}{}{}lean}，仅依赖 \texttt{Init}，零 Mathlib、\allowbreak 零 \texttt{sorry}、\allowbreak 零 \texttt{native\_\allowbreak decide}、\allowbreak 零自定义公理，其中 $11$ 条零公理、\allowbreak $6$ 条仅依赖标准核心公理）中通过机器验证；具体覆盖香农计数归约、\allowbreak $3/5$ 收缩下界与唯一极小点、\allowbreak 精确升维深度 $k_{3/5}(65)=9$ 与 $k_{3/5}(256)=k_{3/5}(257)=11$、\allowbreak 全部有理幂夹逼（$2^{18}<6^7$、\allowbreak $6^{46}<2^{119}$、\allowbreak $5^8<3^{12}$、\allowbreak $5^{43}<3^{63}$）、\allowbreak $7.99\times$ 后附录~E 下界及 AM--GM 跷跷板不等式，而二部多重图计数、\allowbreak $f_i$ 的全纯带分析与渐近递推由第~\ref{sec:btn}--\ref{sec:rho}~节解析证明。独立零浮点 Rust 验证器（\texttt{rust/\discretionary{}{}{}verify\_\discretionary{}{}{}ecdlp\_\discretionary{}{}{}obstructions.rs}，\texttt{\#![forbid(\allowbreak unsafe\_code)]}，\texttt{-D warnings}）复现了表~\ref{tab:btn-shannon}、\allowbreak $1\le w\le 256$ 全量占优扫描与精确动态规划格球计数，并拒绝了 $5/5$ 项对抗篡改测试。
 
 综合三条定理，任何真正能威胁 256-bit 椭圆曲线的未公开经典突破，都绝非公开 BTN 或 Kiltz 附录~E 机制的局部调参，而必须突破这三堵结构墙之一：要么对候选标签空间做代数压缩以绕开香农查表熵，要么构造 $C_0'<1$ 的非升维短盒求值器并同时消除 $1{,}023$ bit 的后附录~E 核心下界。
 
@@ -162,25 +163,25 @@ Cryptology ePrint Archive, Paper 2026/3145, December 2026,
 \bibitem{Zhang2026}
 K.~Zhang,
 \emph{Elliptic Curve Discrete Logarithms in $L[1/2]$ Time},
-Hexagon Preprint \texttt{hexagon:2612.02490v1}, December 2026,
+Hexagon Preprint \texttt{hexagon:\allowbreak 2612.\allowbreak 02490v1}, December 2026,
 \url{https://hexagonmath.org/2612.02490v1}.
 
 \bibitem{Kiltz2026}
 E.~Kiltz,
 \emph{Elliptic Curve Discrete Logarithms in $L[1/2, 2]$ Time},
-Hexagon Preprint \texttt{hexagon:2612.03048v1}, December 2026,
+Hexagon Preprint \texttt{hexagon:\allowbreak 2612.\allowbreak 03048v1}, December 2026,
 \url{https://hexagonmath.org/2612.03048v1}.
 
 \bibitem{Khandaker2026}
 M.~A.-A.~Khandaker,
 \emph{Formal verification and cost estimates for two proposed $L[1/2]$ ECDLP algorithms},
-Hexagon Preprint \texttt{hexagon:2612.03686v1}, December 2026,
+Hexagon Preprint \texttt{hexagon:\allowbreak 2612.\allowbreak 03686v1}, December 2026,
 \url{https://hexagonmath.org/2612.03686v1}.
 
 \bibitem{Bulgaru2026}
 C.~Bulgaru,
 \emph{Information-Theoretic Obstructions, Concrete Crossover Brackets, and Subfield Space--Time Tradeoffs for Half-Scale Elliptic Curve Discrete Logarithms},
-Hexagon Preprint \texttt{hexagon:2612.02875v1}, December 2026,
+Hexagon Preprint \texttt{hexagon:\allowbreak 2612.\allowbreak 02875v1}, December 2026,
 \url{https://hexagonmath.org/2612.02875v1}.
 
 \bibitem{Pollard1978}

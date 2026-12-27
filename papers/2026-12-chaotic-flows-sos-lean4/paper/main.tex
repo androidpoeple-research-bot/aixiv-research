@@ -16,6 +16,8 @@
   citecolor=blue!60!black,
   urlcolor=blue!60!black
 }
+\def\UrlBreaks{\do\/\do-\do_\do.\do=\do?\do&}
+\setlength{\emergencystretch}{1.5em}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{theorem}{Theorem}
@@ -45,12 +47,12 @@ Rigorous quantitative bounds on chaotic dynamical systems are difficult to obtai
 To close the gap between floating-point SDP synthesis and formal mathematical proof, we combine three separated layers for Lorenz-63~\cite{lorenz1963} and Lorenz-84~\cite{lorenz1984}:
 \begin{enumerate}
   \item \textbf{Untrusted candidate synthesis:} Python scripts (\texttt{scripts/generate\_certificates.py}) invoke the Clarabel conic solver~\cite{goulart2024} to obtain candidate auxiliary polynomials $V(x,y,z)$ (or symmetric polynomial matrices $M(x,y,z)$) and Gram matrices $Q$, then round them to exact rationals and compute exact Bareiss $LDL^\top$ factorizations~\cite{bareiss1968}.
-  \item \textbf{Independent zero-float Rust verification:} \texttt{verifiers/rust\_bareiss\_verifier.rs} (882 lines, zero \texttt{f32}/\texttt{f64}, zero \texttt{unsafe}, zero external crates) parses \texttt{certificates/all\_certs.json}, recomputes exact polynomial identities over arbitrary-precision rationals, and verifies strict positive definiteness of every Gram matrix via exact fraction-free Bareiss $LDL^\top$ pivoting ($D_k > 0$ for all $k$).
+  \item \textbf{Independent zero-float Rust verification:} \texttt{verifiers/\allowbreak rust\_bareiss\_\allowbreak verifier.rs} (882 lines, zero \texttt{f32}/\texttt{f64}, zero \texttt{unsafe}, zero external crates) parses \texttt{certificates/\allowbreak all\_\allowbreak certs.json}, recomputes exact polynomial identities over arbitrary-precision rationals, and verifies strict positive definiteness of every Gram matrix via exact fraction-free Bareiss $LDL^\top$ pivoting ($D_k > 0$ for all $k$).
   \item \textbf{Pure-kernel Lean~4.36.0 verification:} \texttt{lean4/Statements.lean} (244 lines) defines exact rationals, sparse multivariate polynomials over $\mathbb{Q}$, Lie derivatives, Jacobians, and the 13 universal theorem statements (\texttt{stmt\_*}). \texttt{lean4/Certificates.lean} (292 lines) supplies denominator-cleared integer witnesses. \texttt{lean4/Proofs.lean} (1{,}251 lines) proves a sound binary-tree polynomial reduction (\texttt{PTree}) and discharges all 13 theorems solely via kernel reduction (\texttt{by decide})~\cite{demoura2021}.
 \end{enumerate}
 
-The complete repository artifact is available at:\\
-\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}.
+\noindent{\raggedright The complete repository artifact is available at:\\
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}.\par}
 
 \section{Dynamical Systems and Exact Formulations}
 We consider autonomous polynomial ordinary differential equations $\dot{\mathbf{x}} = f(\mathbf{x})$ with state $\mathbf{x} = (x,y,z)^\top \in \mathbb{R}^3$ and exact rational vector field $f \in \mathbb{Q}[x,y,z]^3$.
@@ -115,7 +117,7 @@ $\lambda_1 = \limsup_{t \to \infty} \frac{1}{t}\ln\|\boldsymbol{\xi}(t)\|_2 \le 
 \end{proposition}
 
 \begin{remark}[Scope of formalization]
-In \texttt{lean4/Statements.lean} and \texttt{lean4/Proofs.lean}, the 13 Lean~4 theorems prove the exact algebraic predicates \texttt{IsAbsorbingEllipsoid}, \texttt{IsTimeAvgUpperBound}, \texttt{IsTimeAvgLowerBound}, and \texttt{IsLyapunovUpperBound} over exact rationals $\mathbb{Q}$ with zero external library imports. The continuous-time calculus deductions in Propositions~1--3 (ODE existence/uniqueness, integration of $\dot{V}$, and Gr\"onwall's inequality) are classical analytical arguments stated in prose rather than formalized over Mathlib.
+In \texttt{lean4/\allowbreak Statements.lean} and \texttt{lean4/\allowbreak Proofs.lean}, the 13 Lean~4 theorems prove the exact algebraic predicates \texttt{IsAbsorbing\allowbreak Ellipsoid}, \texttt{IsTimeAvg\allowbreak UpperBound}, \texttt{IsTimeAvg\allowbreak LowerBound}, and \texttt{IsLyapunov\allowbreak UpperBound} over exact rationals $\mathbb{Q}$ with zero external library imports. The continuous-time calculus deductions in Propositions~1--3 (ODE existence/uniqueness, integration of $\dot{V}$, and Gr\"onwall's inequality) are classical analytical arguments stated in prose rather than formalized over Mathlib.
 \end{remark}
 
 \section{Summary of All 13 Certified Results}
@@ -154,7 +156,7 @@ L84 & \texttt{lorenz84\_lyapunov\_upper} & $\lambda_1 \le 10$ & $10.00$ & $2^\da
 \end{table}
 
 \section{Selected Exact Rational Auxiliary Functions}
-For transparency and direct inspection, we reproduce the exact rational auxiliary polynomials for the two absorbing ellipsoids and the three degree-$2$ Lorenz-63 time-average certificates verbatim from \texttt{certificates/all\_certs.json}. The larger degree-$4$ scalar polynomials (15--25 monomials) and $3\times 3$ quadratic metrics ($30\times 30$ Gram matrices) are stored in full in \texttt{certificates/all\_certs.json} and \texttt{lean4/Certificates.lean}, and can also be formatted to LaTeX via \texttt{scripts/gen\_latex\_appendix.py}.
+For transparency and direct inspection, we reproduce the exact rational auxiliary polynomials for the two absorbing ellipsoids and the three degree-$2$ Lorenz-63 time-average certificates verbatim from \texttt{certificates/\allowbreak all\_certs.json}. The larger degree-$4$ scalar polynomials (15--25 monomials) and $3\times 3$ quadratic metrics ($30\times 30$ Gram matrices) are stored in full in \texttt{certificates/\allowbreak all\_certs.json} and \texttt{lean4/\allowbreak Certificates.lean}, and can also be formatted to LaTeX via \texttt{scripts/\allowbreak gen\_latex\_\allowbreak appendix.py}.
 
 \paragraph{Lorenz-63 absorbing ellipsoid ($\alpha=1,\; R = 121208/25$).}
 \begin{equation}
@@ -180,7 +182,7 @@ A key design principle is that \textbf{no floating-point solver is in the truste
 The file \texttt{verifiers/rust\_bareiss\_verifier.rs} implements a self-contained arbitrary-precision integer (\texttt{BigInt}) and rational (\texttt{BigRat}) engine, JSON parser, sparse polynomial algebra, Lie derivative and Jacobian operators, and exact fraction-free Bareiss $LDL^\top$ positive-definiteness checker (\texttt{verify\_bareiss\_pd}). It contains zero \texttt{f32}/\texttt{f64} types, zero \texttt{unsafe} blocks, and zero external crate dependencies. In addition to verifying all 13 certificates in \texttt{certificates/all\_certs.json}, its unit test suite includes three negative tamper tests:
 \begin{itemize}
   \item \texttt{test\_reject\_tampered\_time\_avg\_bound}: tightens the Lorenz-63 $\overline{z}$ upper bound from $541/20$ to $26/1$ and asserts rejection;
-  \item \texttt{test\_reject\_tampered\_gram\_matrix\_non\_pd}: sets $Q_{0,0} = -1$ and asserts Bareiss rejects the non-positive-definite matrix;
+  \item \texttt{test\_reject\_tampered\_\allowbreak gram\_matrix\_non\_pd}: sets $Q_{0,0} = -1$ and asserts Bareiss rejects the non-positive-definite matrix;
   \item \texttt{test\_reject\_tampered\_lyapunov\_bound}: tightens the Lorenz-63 Lyapunov bound from $\lambda_1 \le 15$ to $\lambda_1 \le 14$ and asserts the polynomial identity check fails.
 \end{itemize}
 
