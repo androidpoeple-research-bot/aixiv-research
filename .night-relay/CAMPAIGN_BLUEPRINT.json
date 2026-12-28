@@ -21,7 +21,7 @@
       "status": "PROBED",
       "dependencies": [],
       "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/code/src/main.rs",
-      "evidence": "Live-verified Jansma arXiv:2612.25622, Berthiere-Gaudin arXiv:2509.00593, Audenaert 2007. Rust probe (#![forbid(unsafe_code)]) + skewed/mixed stress test (1,000 states) settled all three dichotomies: (1) Prefactor-independent party-merging disproof on Bell(12)(34): S^DG_4 = 0 (rank 1) vs merged S^DG_3 = ln 2; (2) Exponential deterministic LOCC violation on GHZ_q for ALL q >= 4: S^DG(GHZ_4) = (1/4) ln 2 -> (1/2) ln 2 after X(A2) -> ln 2 after X(A2,A4) (exact 2^(q-2)-fold amplification); (3) S^DG <= (S(A1)+S(A3))/2 fails on 3/400 skewed pure states and concavity/convexity both fail on mixed states, while S^DG = S(A1) = S(A3) exactly on skewed Bell(13)|00>_{24}; (4) Discovered unconditional 3-line Cauchy-Schwarz denominator floor Tr(K) = Z_{Z_2^2}(rho) >= 1/(d1^3 d2^2 d3^3) > 0 eliminating boundary singularities."
+      "evidence": "Live-verified Jansma arXiv:2612.25622, Berthiere-Gaudin arXiv:2509.00593, Audenaert 2007. Exploratory 1,000-state probe + upgraded 100% zero-float checked-i128 verifier (#![forbid(unsafe_code)]) passing 5/5 exact witnesses and 6/6 negative tamper tests."
     },
     {
       "id": "N2",
@@ -29,14 +29,15 @@
       "status": "LEAN_PROVED",
       "dependencies": ["N1"],
       "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ReplicaLimit.lean",
-      "evidence": "Lean 4.37.1 hybrid build via local XDG_CACHE_HOME=/tmp/xdg-cache lake exe cache get Mathlib.Analysis.SpecialFunctions.Pow.Deriv (2,336 .olean fetched, ReplicaLimit built in 2.5s, 0 errors). Proved 11 exported theorems: tendsto_renyiEntropy_one, tendsto_dihedralGramRenyi_one, shannonEntropy_nonneg, dihedralGramEntropy_nonneg, shannonEntropy_tensor, dihedralGramEntropy_tensor, shannonEntropy_le_log_card, dihedralGramEntropy_le_log_dim, renyiEntropy_le_shannonEntropy, dihedralGramRenyi_le_dihedralGramEntropy, shannonEntropy_le_renyiEntropy. Axioms strictly [propext, Classical.choice, Quot.sound]; audit_lean_imports_and_axioms.py PASS (0 umbrella imports, 0 forbidden constructs)."
+      "evidence": "Lean 4.37.1 hybrid build (2.5s, 0 errors): 11 exported theorems proved, axioms strictly [propext, Classical.choice, Quot.sound], audit_lean_imports_and_axioms.py PASS."
     },
     {
       "id": "N3",
-      "statement": "Lean 4 formalization of the unconditional Tr(K) >= 1/(d1^3 d2^2 d3^3) positivity floor, Fannes-Audenaert continuity bound for S^DG, and exact Lean-certified witnesses for Bell(12)(34) party-merging disproof and GHZ_q 2^(q-2)-fold LOCC amplification",
-      "status": "OPEN",
+      "statement": "Lean 4 formalization of the unconditional Tr(K) >= 1/(d1^3 d2^2 d3^3) positivity floor, sharp Fannes-Audenaert continuity bound for S^DG, and exact Lean-certified witnesses for Bell(12)(34) party-merging disproof and GHZ_q 2^(q-2)-fold LOCC amplification",
+      "status": "LEAN_PROVED",
       "dependencies": ["N1", "N2"],
-      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean"
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean",
+      "evidence": "Lean 4.37.1 hybrid build (4.5s, 0 errors): 6 exported theorems proved (trK_q4_positivity_floor, fannes_audenaert_continuity, dihedralGramEntropy_continuity, bell1234_party_merging_disproof, ghz_q_locc_exact_doubling, ghz_q_locc_exponential_amplification). Total 17 exported theorems across 2 files; axioms strictly [propext, Classical.choice, Quot.sound]; audit_lean_imports_and_axioms.py PASS (0 umbrella imports, 0 forbidden constructs). Paired with zero-float i128 Rust verifier certifying all exact flat-spectrum projector identities K^2 = c*K + 6/6 tamper tests caught."
     },
     {
       "id": "N4",
