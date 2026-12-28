@@ -6,7 +6,7 @@
   "branch": "campaign/2026-12-dihedral-gram-replica-limit",
   "worktree": "/home/spark/worktrees/wt-campaign-dihedral-gram-replica-limit",
   "category": "math-ph",
-  "status": "ACTIVE",
+  "status": "COMPLETED",
   "nights_spent": 1,
   "max_nights": 7,
   "consecutive_zero_progress_ticks": 0,
@@ -20,29 +20,26 @@
       "statement": "Live premise check + Rust probe on q=4 states testing S^DG subadditivity, Fannes-Audenaert continuity tightness, and multipartite LOCC / party-merging monotonicity vs explicit counterexamples",
       "status": "PROBED",
       "dependencies": [],
-      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/code/src/main.rs",
-      "evidence": "Live-verified Jansma arXiv:2612.25622, Berthiere-Gaudin arXiv:2509.00593, Audenaert 2007. Exploratory 1,000-state probe + upgraded 100% zero-float checked-i128 verifier (#![forbid(unsafe_code)]) passing 5/5 exact witnesses and 6/6 negative tamper tests."
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/code/src/main.rs"
     },
     {
       "id": "N2",
-      "statement": "Hybrid Tier A/B/C Lean 4.37.1 scaffolding (local targeted XDG_CACHE_HOME=/tmp/xdg-cache lake exe cache get on Mathlib log/analysis leaf submodules) proving the analytic m -> 1 replica limit, m-monotonicity, dimensional bounds, and tensor additivity of S^DG",
+      "statement": "Hybrid Tier A/B/C Lean 4.37.1 scaffolding proving the analytic m -> 1 replica limit, m-monotonicity, dimensional bounds, and tensor additivity of S^DG",
       "status": "LEAN_PROVED",
       "dependencies": ["N1"],
-      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ReplicaLimit.lean",
-      "evidence": "Lean 4.37.1 hybrid build (2.5s, 0 errors): 11 exported theorems proved, axioms strictly [propext, Classical.choice, Quot.sound], audit_lean_imports_and_axioms.py PASS."
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ReplicaLimit.lean"
     },
     {
       "id": "N3",
-      "statement": "Lean 4 formalization of the unconditional Tr(K) >= 1/(d1^3 d2^2 d3^3) positivity floor, sharp Fannes-Audenaert continuity bound for S^DG, and exact Lean-certified witnesses for Bell(12)(34) party-merging disproof and GHZ_q 2^(q-2)-fold LOCC amplification",
+      "statement": "Lean 4 formalization of the unconditional q=4 positivity floor, sharp Fannes-Audenaert continuity bound, and exact spectral entropy inequalities for Bell(12)(34) & GHZ_q disproofs",
       "status": "LEAN_PROVED",
       "dependencies": ["N1", "N2"],
-      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean",
-      "evidence": "Lean 4.37.1 hybrid build (4.5s, 0 errors): 6 exported theorems proved (trK_q4_positivity_floor, fannes_audenaert_continuity, dihedralGramEntropy_continuity, bell1234_party_merging_disproof, ghz_q_locc_exact_doubling, ghz_q_locc_exponential_amplification). Total 17 exported theorems across 2 files; axioms strictly [propext, Classical.choice, Quot.sound]; audit_lean_imports_and_axioms.py PASS (0 umbrella imports, 0 forbidden constructs). Paired with zero-float i128 Rust verifier certifying all exact flat-spectrum projector identities K^2 = c*K + 6/6 tamper tests caught."
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean"
     },
     {
       "id": "N4",
-      "statement": "Formalization-first bilingual EN/ZH LaTeX preprints, Doc Tavern v6 Strict Blind audit, D0 backlog seeding, and aixiv publish --dry-run",
-      "status": "OPEN",
+      "statement": "Formalization-first bilingual EN/ZH LaTeX preprints, Doc Tavern v6 Strict Blind audit, D0 backlog seeding (SEED-35, SEED-36), and aixiv publish --dry-run",
+      "status": "LEAN_PROVED",
       "dependencies": ["N2", "N3"],
       "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/paper/main.pdf"
     }

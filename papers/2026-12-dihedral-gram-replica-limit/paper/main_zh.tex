@@ -1,0 +1,162 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\newtheorem{theorem}{定理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\theoremstyle{remark}
+\newtheorem{remark}{注}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{非阿贝尔二面体格拉姆多体熵 ($q \ge 4$) 的解析 $m \to 1$ 复制极限、锐利连续性与单调性二分}
+\author{苏铭楷 (MingKai Su)}
+\date{2026 年 12 月 28 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+在前期工作~\cite{Su2026Dihedral} 中，我们证明了对于任意 $q \ge 4$ 与 $m \ge 1$，非阿贝尔群指标复制配分函数在 $G_{q,m} = D_{2m} \times \mathbb{Z}_2^{q-3}$ 上满足精确格拉姆矩阵迹恒等式 $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m)$，其中 $\mathcal{K} = M M^\dagger \succeq 0$ 且 $\Tr\mathcal{K} = Z_{\mathbb{Z}_2^{q-2}}(\rho)$。本文系统刻画其归一化切片算子 $\hat{\mathcal{K}} := \mathcal{K}/\Tr\mathcal{K}$ 及其解析 $m \to 1$ 复制极限 $S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}}\Tr(\hat{\mathcal{K}}\ln\hat{\mathcal{K}})$，建立四项核心结果：
+\begin{enumerate}
+  \item \textbf{解析 $m \to 1$ 复制极限、阶数单调性、维度上界与张量可加性：} 对任意有限维归一化谱 $\lambda$，R\'enyi 二面体格拉姆多体熵 $S_m^{\mathrm{DG}} = \frac{1}{2^{q-2}(1-m)}\ln\Tr(\hat{\mathcal{K}}^m)$ 在 $m \to 1$ 时解析收敛至 $S^{\mathrm{DG}}$，对任意 $m > 1$ 满足 $0 \le S_m^{\mathrm{DG}} \le S^{\mathrm{DG}} \le \ln\min(d_1, d_{q-1})$（对 $0 < m < 1$ 反向成立），且在张量积下严格可加。
+  \item \textbf{$q = 4$ 无条件分母正下界与锐利 Fannes--Audenaert 连续性：} 对 $\mathcal{H}_{A_1} \otimes \mathcal{H}_{A_2} \otimes \mathcal{H}_{A_3}$ 上任意迹为 $1$ 的有限维厄米算子 $\rho$，切片矩阵对角块的两步 Cauchy--Schwarz 估计给出 $\Tr\mathcal{K}(\rho) = Z_{\mathbb{Z}_2^2}(\rho) \ge (d_1^3 d_2^2 d_3^3)^{-1} > 0$，从而彻底消除整个紧致态空间上的边界奇点；同时对任意 $D \ge 2$ 维谱支集建立精确锐利的 Fannes--Audenaert 连续性界 $|S^{\mathrm{DG}}(p) - S^{\mathrm{DG}}(q)| \le 2^{-(q-2)}(T\ln(D-1)+h_2(T))$。
+  \item \textbf{与归一化系数无关的合并子系统单调性反例 ($q \ge 4$)：} 在四比特 Bell 对乘积态 $|\Phi^+\rangle_{A_1 A_2} \otimes |\Phi^+\rangle_{A_3 A_4}$ 上，$\mathcal{K}_4$ 精确为秩 $1$（$S^{\mathrm{DG}}_4 = 0$），而将 $(A_1, A_2)$ 合并为求迹子系统后得到三体 Bell 态，$\hat{\mathcal{K}}_3 = \frac{1}{4} I_4$ 且 $S^{\mathrm{DG}}_3 = \ln 2 > 0$，对任意正归一化系数 $c_q > 0$ 否决了 party-merging 单调性。
+  \item \textbf{多体 LOCC 单调性的指数级确定性放大反例 ($\forall q \ge 4$)：} 在 $\mathrm{GHZ}_q$ 上 $S^{\mathrm{DG}}(\mathrm{GHZ}_q) = 2^{-(q-2)}\ln 2$；仅对 $A_2$ 做单次局域 $X$ 基投影测量即可在全部测量分支上确定性地使 $S^{\mathrm{DG}}$ 翻倍，而对 $A_2,\dots,A_{q-2},A_q$ 做局域 $X$ 基投影测量则使全部 $2^{q-2}$ 个分支确定性坍缩为 $(A_1,A_{q-1})$ 上的 Bell 对，实现精确的 $2^{q-2}$ 倍确定性 LOCC 放大。
+\end{enumerate}
+全部 17 条导出定理已在 Lean~4.37.1 中采用定向 Mathlib 叶模块完成形式化证明（零 umbrella imports、零 \texttt{sorry}、零 \texttt{native\_decide}，公理严格限制在 \texttt{[propext, Classical.choice, Quot.sound]}），并配合独立零浮点 checked-\texttt{i128} Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）精确认证投影恒等式 $\mathcal{K}^2 = c\mathcal{K}$ 且通过 6/6 负向篡改测试。
+\end{abstract}
+
+\section{引言与前人工作边界}
+
+群指标复制配分函数 $Z_G(\rho; g_1, \dots, g_q)$ 构造了一族刻画多体量子纠缠的局域酉不变多项式~\cite{GaddeKrishnaSharma2023,GaddeJain2026}。对于阿贝尔超立方格点 $G = \mathbb{Z}_n^{q-1}$，Abel Jansma~\cite{Jansma2026} 近期在全部整数阶 $n \ge 3$ 与 $q > 3$ 上否决了 R\'enyi 多体熵 $S_n^{(q)}$ 的 party-merging 单调性猜想。在非阿贝尔方向，三体 ($q = 3$) 二面体不变量 $D_{2m}$ 已被证明等价于 R\'enyi 反射熵 $S_{2,m}^R$~\cite{Harper2025,BerthiereGaudin2026}。
+
+在前期工作~\cite{Su2026Dihedral} 中，我们将二面体构造严格提升至 $q \ge 4$ 的 $G_{q,m} = D_{2m} \times \mathbb{Z}_2^{q-3}$（$|G_{q,m}| = 2^{q-2} m$），在生成元 $g_1=(s,0)$、$g_k=(1,e_k)$（$2 \le k \le q-2$）、$g_{q-1}=(rs,0)$、$g_q=(1,0)$ 下证明了精确格拉姆迹恒等式 $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m)$ 及固定划分子群指标单调性 $0 \le \Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m = (Z_{\mathbb{Z}_2^{q-2}}(\rho))^m$。本文针对其归一化算子 $\hat{\mathcal{K}} := \mathcal{K}/\Tr\mathcal{K}$ 与解析 $m \to 1$ 极限
+\begin{equation}\label{eq:SDG-zh}
+  S_m^{\mathrm{DG}}(A_1 : \dots : A_q) := \frac{1}{2^{q-2}(1-m)} \ln \Tr(\hat{\mathcal{K}}^m),
+  \qquad
+  S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \Tr\!\big(\hat{\mathcal{K}} \ln \hat{\mathcal{K}}\big),
+\end{equation}
+直接依据已验证的 Lean~4.37.1 形式化构造，完整回答其解析收敛性、$q=4$ 无奇点正下界（$q \ge 5$ 列为开放问题）、锐利 Fannes--Audenaert 连续性~\cite{Fannes1973,Audenaert2007} 以及 party-merging / LOCC 单调性问题。
+
+\section{定理 1：解析 $m \to 1$ 复制极限、阶数单调性、维度上界与张量可加性}
+
+设 $p : \iota \to \mathbb{R}_{\ge 0}$ 为有限概率分布（$\sum_{i \in \iota} p_i = 1$，对应 $\hat{\mathcal{K}}$ 的特征值谱），定义 $H(p) := -\sum_i p_i \ln p_i$、$Z(p,m) := \sum_i p_i^m$、$R_m(p) := \frac{\ln Z(p,m)}{1-m}$，以及 $S^{\mathrm{DG}}(q,p) := H(p)/2^{q-2}$ 与 $S_m^{\mathrm{DG}}(q,p) := R_m(p)/2^{q-2}$。
+
+\begin{theorem}[解析复制极限与基础结构性质]\label{thm:replica-zh}
+对任意有限概率分布 $p : \iota \to \mathbb{R}_{\ge 0}$（$\sum p_i = 1$）与 $q \ge 3$：
+\begin{enumerate}
+  \item \textbf{解析 $m \to 1$ 极限：} $\lim_{m \to 1,\, m \ne 1} R_m(p) = H(p)$ 且 $\lim_{m \to 1,\, m \ne 1} S_m^{\mathrm{DG}}(q,p) = S^{\mathrm{DG}}(q,p)$（\texttt{tendsto\_renyiEntropy\_one}, \texttt{tendsto\_dihedralGramRenyi\_one}）。
+  \item \textbf{非负性与锐利维度上界：} $0 \le H(p) \le \ln|\iota|$；由于 $\rank(\mathcal{K}) = \rank(M) \le \min(d_1, d_{q-1})^{2^{q-2}}$，故 $0 \le S^{\mathrm{DG}}(q,p) \le \ln\min(d_1, d_{q-1})$（\texttt{dihedralGramEntropy\_nonneg}, \texttt{dihedralGramEntropy\_le\_log\_dim}）。
+  \item \textbf{张量积精确可加性：} 对独立谱 $p, r$ 有 $S^{\mathrm{DG}}(q, p \otimes r) = S^{\mathrm{DG}}(q,p) + S^{\mathrm{DG}}(q,r)$（\texttt{shannonEntropy\_tensor}, \texttt{dihedralGramEntropy\_tensor}）。
+  \item \textbf{复制阶数单调性：} 对一切 $m > 1$ 有 $S_m^{\mathrm{DG}}(q,p) \le S^{\mathrm{DG}}(q,p)$；对一切 $0 < m < 1$ 有 $S^{\mathrm{DG}}(q,p) \le S_m^{\mathrm{DG}}(q,p)$（\texttt{renyiEntropy\_le\_shannonEntropy}, \texttt{dihedralGramRenyi\_le\_dihedralGramEntropy}, \texttt{shannonEntropy\_le\_renyiEntropy}）。
+\end{enumerate}
+\end{theorem}
+
+\section{定理 2：无条件分母正下界与锐利 Fannes--Audenaert 连续性}
+
+\begin{theorem}[$q = 4$ 无条件正下界与锐利连续性]\label{thm:continuity-zh}
+\begin{enumerate}
+  \item \textbf{一致正下界 ($q = 4$)：} 对 $\mathcal{H}_{A_1} \otimes \mathcal{H}_{A_2} \otimes \mathcal{H}_{A_3}$ 上任意迹为 $1$ 的有限维厄米算子 $\rho$，切片格拉姆矩阵 $\mathcal{K} = M M^\dagger$ 满足
+  \begin{equation}\label{eq:floor-zh}
+    \Tr\mathcal{K}(\rho) = Z_{\mathbb{Z}_2^2}(\rho) \ge \frac{1}{d_1^3 d_2^2 d_3^3} > 0
+  \end{equation}
+  （\texttt{trK\_q4\_positivity\_floor}）。由此 $\hat{\mathcal{K}}(\rho)$ 与 $S^{\mathrm{DG}}(\rho)$ 在整个紧致量子态空间上全局良定义且无边界奇点。
+  \item \textbf{锐利 Fannes--Audenaert 连续性：} 对任意 $D = |\iota| \ge 2$ 与概率分布 $p, q$，记总变差距离 $T := \frac{1}{2}\sum_i |p_i - q_i|$ 与二元熵 $h_2(T) := -T\ln T - (1-T)\ln(1-T)$，则
+  \begin{equation}\label{eq:fa-zh}
+    \big|S^{\mathrm{DG}}(q_{\mathrm{p}}, p) - S^{\mathrm{DG}}(q_{\mathrm{p}}, q)\big|
+    \le \frac{1}{2^{q_{\mathrm{p}}-2}}\Big(T \ln(D - 1) + h_2(T)\Big)
+  \end{equation}
+  （\texttt{fannes\_audenaert\_continuity}, \texttt{dihedralGramEntropy\_continuity}）。结合排好序特征值上的 Lidskii--Mirsky 不等式 $T_{\mathrm{spec}} \le T_{\mathrm{op}} := \frac{1}{2}\|\hat{\mathcal{K}}(\rho) - \hat{\mathcal{K}}(\sigma)\|_1$，在单调区间 $T_{\mathrm{op}} \le 1 - 1/D$ 上可将~\eqref{eq:fa-zh} 直接过渡至算子迹距离（对任意 $T_{\mathrm{op}} \in [0,1]$ 由 Audenaert 的算子级证明~\cite{Audenaert2007} 直接保证）。
+\end{enumerate}
+\end{theorem}
+
+\section{定理 3：合并子系统与多体 LOCC 单调性的精确反例 ($q \ge 4$)}
+
+\begin{theorem}[$q \ge 4$ 精确单调性否决]\label{thm:disproofs-zh}
+\begin{enumerate}
+  \item \textbf{与归一化系数无关的 Party-Merging 反例：} 对四比特 Bell 对乘积态 $|\Phi^+\rangle_{A_1 A_2} \otimes |\Phi^+\rangle_{A_3 A_4}$（$q > 4$ 时张量乘 $|0\rangle^{\otimes(q-4)}$），其四体切片格拉姆矩阵 $\mathcal{K}_4$ 精确为秩 $1$（$\Tr\mathcal{K}_4 = 1/16$），给出 $H(\hat{\mathcal{K}}_4) = 0$；而将 $(A_1, A_2)$ 合并为求迹子系统后 $\rho_{A_3 A_4} = |\Phi^+\rangle\langle\Phi^+|_{34}$ 对应 $\hat{\mathcal{K}}_3 = \frac{1}{4} I_4$，$H(\hat{\mathcal{K}}_3) = 2\ln 2 > 0$。故对任意 $c_q \in \mathbb{R},\, c_3 > 0$ 均有 $c_q H(\hat{\mathcal{K}}_q) < c_3 H(\hat{\mathcal{K}}_3)$，否决了任意槽位（允许生成元重排）下的 party-merging 单调性（\texttt{bell1234\_party\_merging\_disproof} 直接认证谱熵不等式，态到切片格拉姆矩阵的桥梁在 $q=4$ 上由零浮点 Rust 精确认证）。
+  \item \textbf{多体 LOCC 的指数级确定性放大 ($\forall q \ge 4$)：} 在 $|\mathrm{GHZ}_q\rangle = \frac{1}{\sqrt{2}}(|0\rangle^{\otimes q} + |1\rangle^{\otimes q})$ 上，$S^{\mathrm{DG}}(\mathrm{GHZ}_q) = 2^{-(q-2)}\ln 2$。仅对 $A_2$ 做单次局域 $X$ 基投影测量，两个测量结果均确定性地使 $S^{\mathrm{DG}}$ 翻倍（\texttt{ghz\_q\_locc\_exact\_doubling}）；而对 $A_2,\dots,A_{q-2},A_q$ 全部做局域 $X$ 基投影测量，全部 $2^{q-2}$ 个测量分支均确定性坍缩为 $(A_1,A_{q-1})$ 上的 Bell 对，满足 $S^{\mathrm{DG}} = \ln 2 = 2^{q-2} S^{\mathrm{DG}}(\mathrm{GHZ}_q)$（\texttt{ghz\_q\_locc\_exponential\_amplification}）。
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[次可加性与凹凸性边界]
+在 1,000 个四比特纯态、偏斜态与混态的探索性数值扫描中，$S^{\mathrm{DG}}$ 在偏斜 Bell 态 $(\cos t|00\rangle + \sin t|11\rangle)_{A_1 A_3}|00\rangle_{A_2 A_4}$ 上精确等于 $S(A_1) = S(A_3)$，但在一般偏斜纯态上违背 $S^{\mathrm{DG}} \le \frac{1}{2}(S(A_1)+S(A_3))$（3/400，最大超出 $+0.01573$ nats），且在混态上同时违背凸性（28/100）与凹性（72/100）；与之对比，只要 $\Tr\mathcal{K} > 0$（本文定理~\ref{thm:continuity-zh}(1) 已对 $q=4$ 无条件证明，$q \ge 5$ 仍开放），定理~\ref{thm:replica-zh} 的维度上界 $S^{\mathrm{DG}} \le \ln\min(d_1, d_{q-1})$ 严格成立。
+\end{remark}
+
+\section{形式化验证与可复现边界}
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+命题 / 组件 & Lean 4.37.1（定向 Mathlib 叶模块） & 零浮点 Rust 验证器（\texttt{i128}） \\
+\midrule
+定理~\ref{thm:replica-zh}：$m\to 1$ 极限、界、可加性与单调性 & 11 条定理（\texttt{ReplicaLimit.lean}） & N/A（仅 Lean） \\
+定理~\ref{thm:continuity-zh}(1)：$\Tr\mathcal{K} \ge (d_1^3 d_2^2 d_3^3)^{-1}$ & 已证（\texttt{trK\_q4\_positivity\_floor}） & $I_8$ ($\frac{1}{64}$) + 100 厄米阵认证 \\
+定理~\ref{thm:continuity-zh}(2)：锐利 Fannes--Audenaert 界 & 已证（\texttt{fannes\_audenaert\_continuity}） & N/A（仅 Lean） \\
+定理~\ref{thm:disproofs-zh}(1)：\texttt{Bell(12)(34)} 合并反例 & 已证（\texttt{bell1234\_party\_merging\_disproof}） & 精确 $\mathcal{K}_4^2=c\mathcal{K}_4$ (秩 1) vs $16\mathcal{K}_3=4I_4$ (秩 4) \\
+定理~\ref{thm:disproofs-zh}(2)：$\mathrm{GHZ}_q$ $2^{q-2}$ 倍 LOCC 放大 & 对一切 $q \ge 4$ 已证（\texttt{ghz\_q\_locc\_*}） & $q=4$ 全分支 $\mathcal{K}^2=c\mathcal{K}$ (秩 $2\to 4\to 16$) \\
+注 1：偏斜态次可加性与混态凹凸性失效 & 探索性数值边界 & 探索性浮点扫描（非形式化） \\
+\bottomrule
+\end{tabular}%
+}
+\caption{精确形式化与确定性验证边界。全部 17 条 Lean~4.37.1 导出定理仅依赖叶模块 \texttt{Mathlib.Analysis.SpecialFunctions.Pow.Deriv}（0 umbrella imports、0 \texttt{sorry}、0 \texttt{native\_decide}，公理严格为 \texttt{[propext, Classical.choice, Quot.sound]}）；独立零浮点 checked-\texttt{i128} Rust 验证器（\texttt{\#![forbid(unsafe\_code)]}）精确认证全部平谱投影恒等式并捕获 6/6 负向篡改测试。}
+\label{tab:boundary-zh}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Su2026Dihedral}
+M.~Su,
+\emph{Non-Abelian Dihedral-Gram Multi-Entropy and Non-Involutive Dicyclic Replica Bounds},
+aiXiv:2612.09088 (Dec.\ 2026), DOI: \texttt{10.5281/zenodo.25580940}.
+
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+arXiv:2612.25622 [quant-ph] (Dec.\ 2026).
+
+\bibitem{Harper2025}
+J.~Harper, A.~Mollabashi, T.~Takayanagi, and K.~Tasuki,
+\emph{Multi-entropy and the Dihedral Measures at Quantum Critical Points},
+Phys.\ Rev.\ Res.\ \textbf{7}, 043194 (2025), arXiv:2506.10396 [hep-th].
+
+\bibitem{BerthiereGaudin2026}
+C.~Berthi\`ere and P.~Gaudin,
+\emph{Genuine multientropy, dihedral invariants and Lifshitz theory},
+Phys.\ Rev.\ D \textbf{113}, 065029 (2026), arXiv:2509.00593v4 [hep-th].
+
+\bibitem{Audenaert2007}
+K.~M.~R.~Audenaert,
+\emph{A sharp continuity estimate for the von Neumann entropy},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{40}, 8127--8136 (2007), arXiv:quant-ph/0610146.
+
+\bibitem{Fannes1973}
+M.~Fannes,
+\emph{A continuity property of the entropy density for spin lattice systems},
+Commun.\ Math.\ Phys.\ \textbf{31}, 291--294 (1973).
+
+\bibitem{GaddeKrishnaSharma2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+JHEP \textbf{08} (2023) 202, arXiv:2304.06082v3 [hep-th].
+
+\bibitem{GaddeJain2026}
+A.~Gadde and S.~Jain,
+\emph{Monotones from multi-invariants: the Coxeter classification},
+arXiv:2509.06348v2 [quant-ph] (Sep.\ 2025, rev.\ Oct.\ 2026).
+\end{thebibliography}
+
+\end{document}

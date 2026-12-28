@@ -7,16 +7,19 @@
   "worktree": "/home/spark/worktrees/wt-campaign-dihedral-gram-replica-limit",
   "paper_dir": "papers/2026-12-dihedral-gram-replica-limit",
   "category": "math-ph",
-  "status": "CAMPAIGN_IN_PROGRESS",
+  "status": "READY_FOR_REVIEW",
   "formalization_tier": "TIER_C_TARGETED_HYBRID",
   "aixiv_auth_ready": true,
+  "aixiv_dry_run_ok": true,
   "offload_pending": false,
   "offload_spec_path": null,
   "lean_theorems_count": 17,
   "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
   "rust_tamper_tests": "6/6 PASS",
-  "topic_summary": "SEED-08: Analytic m -> 1 replica limit S^DG = -(1/2^(q-2)) Tr(K_hat ln K_hat) of non-abelian dihedral-Gram multi-entropy (q >= 4), unconditional Tr(K) positivity floor, sharp Fannes-Audenaert continuity, and exact disproofs of party-merging & multipartite LOCC monotonicity via hybrid Tier A/B/C Lean 4.37.1.",
+  "tavern_audit": "Doc Tavern v6 Strict Blind (D1/D2/D3/E1): 0 P0, all P1/P2 patched",
+  "seeds_added": ["SEED-35", "SEED-36"],
+  "topic_summary": "SEED-08: Analytic m -> 1 replica limit S^DG = -(1/2^(q-2)) Tr(K_hat ln K_hat) of non-abelian dihedral-Gram multi-entropy (q >= 4), unconditional q=4 positivity floor, sharp Fannes-Audenaert continuity, and exact disproofs of arbitrary-slot party-merging & multipartite LOCC monotonicity via hybrid Tier A/B/C Lean 4.37.1.",
   "discussion_draft_path": "papers/2026-12-dihedral-gram-replica-limit/DISCUSSION_DRAFT.md",
   "last_verified_commit": null,
-  "updated_at_utc": "2026-12-28T08:19:00Z"
+  "updated_at_utc": "2026-12-28T08:41:00Z"
 }
