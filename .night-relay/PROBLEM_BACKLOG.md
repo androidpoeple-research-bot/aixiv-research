@@ -187,3 +187,18 @@
 - **Origin**: Distilled by `D0` from Theorem 3(2) of `2026-12-dihedral-gram-replica-limit` (exact $2^{q-2}$-fold deterministic LOCC amplification of $S^{\mathrm{DG}}$ on $\mathrm{GHZ}_q$ via local $X$-basis measurements).
 - **Problem Statement**: Determine whether replacing the raw slice normalization $\hat{\mathcal{K}} = \mathcal{K}/\operatorname{Tr}\mathcal{K}$ with the *unnormalized* log-ratio $-\ln \operatorname{Tr}(\mathcal{K}^m)$ or a convex-roof/symmetrized Coxeter average restores weak or strong LOCC monotonicity across $q \ge 4$ qubit pure states, or whether every non-abelian dihedral-Gram functional fails pure-state LOCC monotonicity on $\mathrm{GHZ}_q$.
 - **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HYBRID` (exact Rust optimization over local Kraus channels + Lean 4 certificate of any surviving monotone or minimal counterexample).
+## [SEED-29] Mod-32 $P^*(T)$ Lift & $c_5$ / Disjoint-$C_3$ Obstruction
+
+- **Origin**: Distilled by `D0` from `papers/2026-12-tournament-pfaffian-mod16` (`night/2026-12-27-tournament-pfaffian-mod16`), where Theorem 2 settles $P^*(T) \equiv 1 - 4c_3(T) + 8c_4(T) \pmod{16}$ and proves $c_5$-independence modulo $16$ via the $n=6$ witness pair `mask0=72` vs. `mask1=73` ($P^* = +9$ vs. $-7$, differing by $16$).
+- **Exact Mathematical Statement / Question**: Determine whether the next 2-adic layer
+  $$P^*(T) - 1 + 4c_3(T) - 8c_4(T) \equiv 16\bigl(\alpha\,c_5(T) + \beta\,c_{3,3}(T) + \gamma\binom{c_3(T)}{2} + \delta\,c_4(T)\bigr) \pmod{32}$$
+  (and the induced $\det(S(T)) \bmod 64$ law) closes in bounded directed subgraph counts ($c_5$, vertex-disjoint $C_3$ pairs $c_{3,3}$, and $\binom{c_3}{2}$), or hits a minimal collision pair at $n \le 6$ witnessing a non-local obstruction.
+- **Concrete Rust Probe / Falsification Test**: Zero-unsafe, zero-float exact `i128` Bareiss census over all $32{,}834$ tournaments for $n \le 6$ plus random $n \in \{8, 10\}$, solving the $\mathbb{F}_2$ linear system over subgraph invariants for $(P^*(T) - 1 + 4c_3 - 8c_4)/16 \bmod 2$.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (arc-flip induction lifting `Mod16.lean`).
+
+## [SEED-30] Exact $c_4(D(A))$ Decomposition & Mod-4 Skew-Doubling Law
+
+- **Origin**: Distilled by `D0` from Theorem 3(4) of `papers/2026-12-tournament-pfaffian-mod16` (`night/2026-12-27-tournament-pfaffian-mod16`), which derives the universal parity law $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$ from $P^*(D(A)) = +1$.
+- **Exact Mathematical Statement / Question**: Derive an exact closed-form decomposition of $c_4(D(A))$ in terms of $k$, $c_3(A)$, $c_4(A)$, and the degree-moment $\sum_{v \in V(A)} d_A^-(v)^2$ (or higher score moments), and test whether $c_3(D(A)) \equiv 2 c_4(D(A)) \pmod{4}$ sharpens to an $A$-independent congruence for $c_4(D(A)) \pmod{4}$ across all $k$-vertex tournaments $A$.
+- **Concrete Rust Probe / Falsification Test**: Exhaustive zero-float census of $c_4(D(A))$ across all $1{,}099$ tournaments $A$ of order $k \le 5$ and random $k \in \{6, 7, 8\}$, fitting exact integer coefficients and checking residue classes modulo $4$ and $8$.
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` (algebraic double-counting over the $2 \times 2$ block structure of $S(D(A))$).
