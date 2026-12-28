@@ -1,50 +1,47 @@
 {
-  "campaign_id": "2026-12-ar8-exact-37",
-  "title": "Exact Determination and Extremal Uniqueness of the Anti-Ramsey Partition Number ar*(8) = 37",
-  "seed_id": "SEED-09",
-  "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1 & Proposition 4.7)",
-  "branch": "campaign/2026-12-ar8-exact-37",
+  "campaign_id": "2026-12-dihedral-gram-replica-limit",
+  "title": "Analytic m -> 1 Replica Limit, Continuity, and Monotonicity Dichotomy of Non-Abelian Dihedral-Gram Multi-Entropy (q >= 4)",
+  "seed_id": "SEED-08",
+  "primary_anchor": "aiXiv:2612.09088 (2026-12-nonabelian-gram-multientropy, Theorem 1); arXiv:2612.25622 (Jansma); arXiv:2509.00593 (Berthiere-Gaudin); arXiv:quant-ph/0610146 (Audenaert 2007)",
+  "branch": "campaign/2026-12-dihedral-gram-replica-limit",
+  "worktree": "/home/spark/worktrees/wt-campaign-dihedral-gram-replica-limit",
+  "category": "math-ph",
   "status": "COMPLETED",
-  "max_nights": 5,
   "nights_spent": 1,
+  "max_nights": 7,
   "consecutive_zero_progress_ticks": 0,
+  "extension_used": false,
   "offload_pending": false,
+  "offload_spec_path": null,
+  "lean_tier": "TIER_C_TARGETED_HYBRID",
   "nodes": [
     {
       "id": "N1",
-      "title": "Exact R3-R4 Coupling Bound on [8] (EXACT_MAX_R4[0..=21] & (5,8)-biregular incidence)",
-      "status": "DONE",
-      "evidence": "Global max(|R3|+|R4|)=35 uniquely at |R3|=0, <=31 for all |R3|>=1; 72,523 B&B nodes (6 ms) + brute-force k<=4 cross-check; Lean 4 pure-kernel proofs for r3_r4_forbid_law, (5,8)-regularity, and r3_r4_small_k_bound."
+      "statement": "Live premise check + Rust probe on q=4 states testing S^DG subadditivity, Fannes-Audenaert continuity tightness, and multipartite LOCC / party-merging monotonicity vs explicit counterexamples",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/code/src/main.rs"
     },
     {
       "id": "N2",
-      "title": "S_8 Stabilizer Symmetry-Broken Solver on [6,1,1] and [6,2]",
-      "status": "DONE",
-      "evidence": "CLOSED locally at TARGET=38 ([6,1,1]: 34,688 nodes; [6,2]: 54,722 nodes) and TARGET=37 ([6,1,1]: 56,850 nodes including all 36 r2=0 |R4|>=34 checks; [6,2]: 105,483 nodes)."
+      "statement": "Hybrid Tier A/B/C Lean 4.37.1 scaffolding proving the analytic m -> 1 replica limit, m-monotonicity, dimensional bounds, and tensor additivity of S^DG",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N1"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ReplicaLimit.lean"
     },
     {
       "id": "N3",
-      "title": "S_8 Stabilizer Symmetry-Broken Solver on [7,1] and [8]",
-      "status": "DONE",
-      "evidence": "CLOSED locally at TARGET=38 ([7,1]: 90,101 nodes; [8]: 135,085 nodes) and TARGET=37 ([7,1]: 131,992 nodes; [8] with |R2|>=2: 232,955 nodes). All 22/22 partitions CLOSED locally without requiring Actions offload."
+      "statement": "Lean 4 formalization of the unconditional q=4 positivity floor, sharp Fannes-Audenaert continuity bound, and exact spectral entropy inequalities for Bell(12)(34) & GHZ_q disproofs",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N1", "N2"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean"
     },
     {
       "id": "N4",
-      "title": "Production Zero-Unsafe Zero-Float Rust Verifier & 6/6 Negative Tamper Tests",
-      "status": "DONE",
-      "evidence": "papers/2026-12-ar8-exact-37/code/src/main.rs passes all 5 blocks (403,620 nodes at 38; 668,850 nodes uniqueness at 37; 580,929-node positive control; 6/6 live fault-injection tampers) in 11.31 s."
-    },
-    {
-      "id": "N5",
-      "title": "Pure-Kernel Tier A Lean 4.37.1 Formalization (Init-only, 0 Mathlib, 0 sorry, 0 native_decide)",
-      "status": "DONE",
-      "evidence": "lake build AntiRamsey8 Verify (15 jobs, 0 errors/warnings); audit_lean_imports_and_axioms.py PASS; 24 exported theorems audited in Verify.lean with standard/zero axioms."
-    },
-    {
-      "id": "N6",
-      "title": "Standalone EN/ZH LaTeX PDFs, Wave 3 Blind Audit, Problem Backlog & aixiv --dry-run",
-      "status": "DONE",
-      "evidence": "Wave 3 blind audit (D1/D2/D3/D4/E1 + Cold Arbiter) APPROVE_AFTER_PATCHES; all 5 mandatory patches (P1-P5) applied and verified (0 EN warnings, 0 ZH overfull/hyperref warnings); SEED-14 & SEED-15 appended to PROBLEM_BACKLOG.md; DISCUSSION_DRAFT.md written; aixiv publish --dry-run PASS."
+      "statement": "Formalization-first bilingual EN/ZH LaTeX preprints, Doc Tavern v6 Strict Blind audit, D0 backlog seeding (SEED-35, SEED-36), and aixiv publish --dry-run",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N2", "N3"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/paper/main.pdf"
     }
   ]
 }

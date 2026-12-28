@@ -175,3 +175,15 @@
 - **Statement**: Define $r_2^{\\mathrm{good}}(r) = \min\{t \ge r : M_r(M_r(M_t(C_{2r+1}))) \text{ is good}\}$. Determine $r_2^{\\mathrm{good}}(2)$ exactly and test whether $M_r(M_r(M_{2r-1}(C_{2r+1})))$ is non-good for all $r \ge 2$ (hence $r_2^{\\mathrm{good}}(r) \ge 2r > r_1^{\\mathrm{good}}(r)$).
 - **Why Non-Trivial**: Setting the outer lift $s_1 = r$ introduces coupled triple-level $(2r+1)$-cycles where the single-peak local-source modification can collide across copies.
 - **Feasibility**: Rust scan on $M_2(M_2(M_t(C_5)))$ ($t=3,4,5,6$) and $M_3(M_3(M_5(C_7)))$; witnesses or compact refutation trees directly checkable in Tier A (`Init`-only) Lean 4.
+
+## [SEED-35] Uniform Positivity Floor for Multipartite Dihedral-Gram Partition Functions ($q \ge 5$)
+
+- **Origin**: Distilled by `D0` from the open gap identified in `2026-12-dihedral-gram-replica-limit` (Theorem 2(1), which proved $\operatorname{Tr}\mathcal{K} = Z_{\mathbb{Z}_2^2}(\rho) \ge (d_1^3 d_2^2 d_3^3)^{-1} > 0$ strictly at $q = 4$).
+- **Problem Statement**: For every $q \ge 5$ and every finite-dimensional trace-$1$ Hermitian operator $\rho$ on $\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$, prove an explicit strictly positive lower bound $Z_{\mathbb{Z}_2^{q-2}}(\rho) = \operatorname{Tr}\mathcal{K}(\rho) \ge c(d_1, \dots, d_{q-1}) > 0$ (or exhibit a valid density operator with $Z_{\mathbb{Z}_2^{q-2}}(\rho) = 0$).
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` / `TIER_C_TARGETED_HYBRID` (inductive hypercube Cauchy–Schwarz bound on diagonal slice blocks + Rust witness check at $q=5$).
+
+## [SEED-36] Exact Multipartite LOCC-Monotone Modification of the Dihedral-Gram Slice Operator
+
+- **Origin**: Distilled by `D0` from Theorem 3(2) of `2026-12-dihedral-gram-replica-limit` (exact $2^{q-2}$-fold deterministic LOCC amplification of $S^{\mathrm{DG}}$ on $\mathrm{GHZ}_q$ via local $X$-basis measurements).
+- **Problem Statement**: Determine whether replacing the raw slice normalization $\hat{\mathcal{K}} = \mathcal{K}/\operatorname{Tr}\mathcal{K}$ with the *unnormalized* log-ratio $-\ln \operatorname{Tr}(\mathcal{K}^m)$ or a convex-roof/symmetrized Coxeter average restores weak or strong LOCC monotonicity across $q \ge 4$ qubit pure states, or whether every non-abelian dihedral-Gram functional fails pure-state LOCC monotonicity on $\mathrm{GHZ}_q$.
+- **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HYBRID` (exact Rust optimization over local Kraus channels + Lean 4 certificate of any surviving monotone or minimal counterexample).

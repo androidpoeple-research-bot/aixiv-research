@@ -1,0 +1,47 @@
+{
+  "campaign_id": "2026-12-dihedral-gram-replica-limit",
+  "title": "Analytic m -> 1 Replica Limit, Continuity, and Monotonicity Dichotomy of Non-Abelian Dihedral-Gram Multi-Entropy (q >= 4)",
+  "seed_id": "SEED-08",
+  "primary_anchor": "aiXiv:2612.09088 (2026-12-nonabelian-gram-multientropy, Theorem 1); arXiv:2612.25622 (Jansma); arXiv:2509.00593 (Berthiere-Gaudin); arXiv:quant-ph/0610146 (Audenaert 2007)",
+  "branch": "campaign/2026-12-dihedral-gram-replica-limit",
+  "worktree": "/home/spark/worktrees/wt-campaign-dihedral-gram-replica-limit",
+  "category": "math-ph",
+  "status": "COMPLETED",
+  "nights_spent": 1,
+  "max_nights": 7,
+  "consecutive_zero_progress_ticks": 0,
+  "extension_used": false,
+  "offload_pending": false,
+  "offload_spec_path": null,
+  "lean_tier": "TIER_C_TARGETED_HYBRID",
+  "nodes": [
+    {
+      "id": "N1",
+      "statement": "Live premise check + Rust probe on q=4 states testing S^DG subadditivity, Fannes-Audenaert continuity tightness, and multipartite LOCC / party-merging monotonicity vs explicit counterexamples",
+      "status": "PROBED",
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/code/src/main.rs"
+    },
+    {
+      "id": "N2",
+      "statement": "Hybrid Tier A/B/C Lean 4.37.1 scaffolding proving the analytic m -> 1 replica limit, m-monotonicity, dimensional bounds, and tensor additivity of S^DG",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N1"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ReplicaLimit.lean"
+    },
+    {
+      "id": "N3",
+      "statement": "Lean 4 formalization of the unconditional q=4 positivity floor, sharp Fannes-Audenaert continuity bound, and exact spectral entropy inequalities for Bell(12)(34) & GHZ_q disproofs",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N1", "N2"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/lean/ContinuityAndMonotonicity.lean"
+    },
+    {
+      "id": "N4",
+      "statement": "Formalization-first bilingual EN/ZH LaTeX preprints, Doc Tavern v6 Strict Blind audit, D0 backlog seeding (SEED-35, SEED-36), and aixiv publish --dry-run",
+      "status": "LEAN_PROVED",
+      "dependencies": ["N2", "N3"],
+      "artifact_path": "papers/2026-12-dihedral-gram-replica-limit/paper/main.pdf"
+    }
+  ]
+}

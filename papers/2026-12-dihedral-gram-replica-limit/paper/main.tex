@@ -1,0 +1,198 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\id}{\operatorname{id}}
+
+\title{Analytic $m \to 1$ Replica Limit, Sharp Continuity, and Monotonicity Dichotomy of Non-Abelian Dihedral-Gram Multi-Entropy ($q \ge 4$)}
+\author{MingKai Su}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In prior work~\cite{Su2026Dihedral}, we proved that for every $q \ge 4$ and $m \ge 1$, the non-abelian group-indexed replica partition function on $G_{q,m} = D_{2m} \times \mathbb{Z}_2^{q-3}$ satisfies the exact Gram-matrix trace identity $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m)$ for a positive semidefinite slice Gram matrix $\mathcal{K} = M M^\dagger$ with $\Tr\mathcal{K} = Z_{\mathbb{Z}_2^{q-2}}(\rho)$. Here we analyze its normalized slice operator $\hat{\mathcal{K}} := \mathcal{K}/\Tr\mathcal{K}$ and analytic $m \to 1$ replica limit $S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \Tr(\hat{\mathcal{K}} \ln \hat{\mathcal{K}})$, establishing four main results:
+\begin{enumerate}
+  \item \textbf{Analytic $m \to 1$ Replica Limit, Monotonicity in $m$, Dimensional Ceiling, and Tensor Additivity:} For every finite-dimensional normalized spectrum $\lambda$ of $\hat{\mathcal{K}}$, the R\'enyi dihedral-Gram multi-entropy $S_m^{\mathrm{DG}} = \frac{1}{2^{q-2}(1-m)} \ln \Tr(\hat{\mathcal{K}}^m)$ converges analytically as $m \to 1$ to $S^{\mathrm{DG}}$, obeys $0 \le S_m^{\mathrm{DG}} \le S^{\mathrm{DG}} \le \ln \min(d_1, d_{q-1})$ for all $m > 1$ (and $S^{\mathrm{DG}} \le S_m^{\mathrm{DG}}$ for $0 < m < 1$), and is strictly additive under tensor products.
+  \item \textbf{Unconditional $q = 4$ Positivity Floor and Sharp Fannes--Audenaert Continuity:} For every finite-dimensional Hermitian operator $\rho$ on $\mathcal{H}_{A_1} \otimes \mathcal{H}_{A_2} \otimes \mathcal{H}_{A_3}$ with $\Tr\rho = 1$, a two-step Cauchy--Schwarz bound on diagonal slice blocks proves $\Tr\mathcal{K}(\rho) = Z_{\mathbb{Z}_2^2}(\rho) \ge (d_1^3 d_2^2 d_3^3)^{-1} > 0$, eliminating any boundary singularity of $\hat{\mathcal{K}}(\rho)$ across the entire compact state space. On any $D$-dimensional spectral support ($D \ge 2$), $S^{\mathrm{DG}}$ satisfies the sharp Fannes--Audenaert continuity inequality $|S^{\mathrm{DG}}(p) - S^{\mathrm{DG}}(q)| \le 2^{-(q-2)}\big(T\ln(D-1) + h_2(T)\big)$.
+  \item \textbf{Prefactor-Independent Disproof of Party-Merging Monotonicity ($q \ge 4$):} On the four-qubit Bell-pair product state $|\Phi^+\rangle_{A_1 A_2} \otimes |\Phi^+\rangle_{A_3 A_4}$, $\mathcal{K}_4$ has exact rank~$1$ ($S^{\mathrm{DG}}_4 = 0$), whereas merging $(A_1, A_2)$ into the traced party yields a tripartite Bell state with $\hat{\mathcal{K}}_3 = \frac{1}{4} I_4$ and $S^{\mathrm{DG}}_3 = \ln 2 > 0$, refuting party-merging monotonicity for every positive normalization prefactor $c_q > 0$.
+  \item \textbf{Exponential Deterministic LOCC Amplification ($\forall q \ge 4$):} On $\mathrm{GHZ}_q = \frac{1}{\sqrt{2}}(|0\rangle^{\otimes q} + |1\rangle^{\otimes q})$, $S^{\mathrm{DG}}(\mathrm{GHZ}_q) = 2^{-(q-2)}\ln 2$. A single local $X$-basis projective measurement on $A_2$ deterministically doubles $S^{\mathrm{DG}}$ on both outcomes, and local $X$-basis projective measurements on $A_2, \dots, A_{q-2}, A_q$ deterministically collapse every outcome onto a Bell pair across $(A_1, A_{q-1})$ with $S^{\mathrm{DG}} = \ln 2$---an exact $2^{q-2}$-fold deterministic LOCC amplification for every $q \ge 4$.
+\end{enumerate}
+All 17 exported theorems are formally verified in Lean~4.37.1 using targeted Mathlib leaf submodules (zero umbrella imports, zero \texttt{sorry}, zero \texttt{native\_decide}, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}), paired with an independent \texttt{\#![forbid(unsafe\_code)]} zero-float checked-\texttt{i128} Rust verifier certifying exact flat-spectrum projector identities $\mathcal{K}^2 = c\mathcal{K}$ and passing 6/6 negative tamper tests.
+\end{abstract}
+
+\section{Introduction and Prior Art Boundary}
+
+Group-indexed replica partition functions $Z_G(\rho; g_1, \dots, g_q)$ define local-unitary polynomial multi-invariants probing multipartite quantum entanglement~\cite{GaddeKrishnaSharma2023,GaddeJain2026}. For abelian hypercubic lattices $G = \mathbb{Z}_n^{q-1}$, Abel Jansma~\cite{Jansma2026} recently disproved the party-merging monotonicity conjecture for R\'enyi multi-entropy $S_n^{(q)}$ at all integer orders $n \ge 3$ and party counts $q > 3$. On the non-abelian side, tripartite ($q = 3$) dihedral invariants indexed by $D_{2m}$ are established as R\'enyi reflected entropies $S_{2,m}^R$ via density-matrix realignment~\cite{Harper2025,BerthiereGaudin2026}.
+
+In~\cite{Su2026Dihedral}, we lifted the dihedral construction strictly beyond $q = 3$ to $G_{q,m} = D_{2m} \times \mathbb{Z}_2^{q-3}$ ($|G_{q,m}| = 2^{q-2} m$) with involutive party generators
+\[
+  g_1 = (s,0), \qquad g_k = (1, e_k)\;\;(2 \le k \le q-2), \qquad g_{q-1} = (rs, 0), \qquad g_q = (1, 0),
+\]
+proving the exact slice-Gram trace identity $Z_{D_{2m} \times \mathbb{Z}_2^{q-3}}(\rho) = \Tr(\mathcal{K}^m)$ for the positive semidefinite Gram matrix $\mathcal{K} := M M^\dagger$ of the internal-$\mathbb{Z}_2^{q-3}$-contracted slice matrix $M$, along with unconditional fixed-partition subgroup-index monotonicity $0 \le \Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m = (Z_{\mathbb{Z}_2^{q-2}}(\rho))^m$.
+
+A natural open question posed by~\cite{Su2026Dihedral} is the behavior of the normalized slice Gram operator $\hat{\mathcal{K}} := \mathcal{K} / \Tr\mathcal{K}$ in the analytic $m \to 1$ replica limit:
+\begin{equation}\label{eq:SDG}
+  S_m^{\mathrm{DG}}(A_1 : \dots : A_q) := \frac{1}{2^{q-2}(1-m)} \ln \Tr(\hat{\mathcal{K}}^m),
+  \qquad
+  S^{\mathrm{DG}}(A_1 : \dots : A_q) := -\frac{1}{2^{q-2}} \Tr\!\big(\hat{\mathcal{K}} \ln \hat{\mathcal{K}}\big).
+\end{equation}
+Does $S^{\mathrm{DG}}$ avoid boundary singularities where $\Tr\mathcal{K} \to 0$ (at $q = 4$, and in general for $q \ge 5$), obey sharp Fannes--Audenaert continuity~\cite{Fannes1973,Audenaert2007}, and satisfy subadditivity, party-merging monotonicity, or multipartite LOCC monotonicity for $q \ge 4$? In this paper we resolve the $q = 4$ positivity floor (leaving $q \ge 5$ open) and the remaining three questions for all $q \ge 4$, following our verified Lean~4.37.1 formalization directly.
+
+\section{Theorem 1: Analytic $m \to 1$ Replica Limit, $m$-Monotonicity, Dimensional Bounds, and Tensor Additivity}
+
+Let $\hat{\mathcal{K}}$ be any finite-dimensional positive semidefinite operator of unit trace, with eigenvalue vector $p : \iota \to \mathbb{R}_{\ge 0}$ ($\sum_{i \in \iota} p_i = 1$) on a finite index set $\iota$. Define $H(p) := -\sum_{i \in \iota} p_i \ln p_i$ (with $0 \ln 0 := 0$), $Z(p, m) := \sum_{i \in \iota} p_i^m$, $R_m(p) := \frac{\ln Z(p,m)}{1-m}$, and the $q$-partite scalings $S^{\mathrm{DG}}(q,p) := H(p) / 2^{q-2}$ and $S_m^{\mathrm{DG}}(q,p) := R_m(p) / 2^{q-2}$.
+
+\begin{theorem}[Analytic Replica Limit and Structural Properties]\label{thm:replica}
+For every finite probability distribution $p : \iota \to \mathbb{R}_{\ge 0}$ with $\sum_{i \in \iota} p_i = 1$ and every $q \ge 3$:
+\begin{enumerate}
+  \item \textbf{Analytic $m \to 1$ Limit:} $\lim_{m \to 1,\, m \ne 1} R_m(p) = H(p)$ and $\lim_{m \to 1,\, m \ne 1} S_m^{\mathrm{DG}}(q, p) = S^{\mathrm{DG}}(q, p)$ (\texttt{tendsto\_renyiEntropy\_one}, \texttt{tendsto\_dihedralGramRenyi\_one}).
+  \item \textbf{Non-Negativity and Sharp Dimensional Ceiling:} $0 \le H(p) \le \ln|\iota|$. In particular, since $\rank(\mathcal{K}) = \rank(M) \le \min(d_1, d_{q-1})^{2^{q-2}}$,
+  \[
+    0 \le S^{\mathrm{DG}}(q, p) \le \ln \min(d_1, d_{q-1})
+  \]
+  (\texttt{dihedralGramEntropy\_nonneg}, \texttt{dihedralGramEntropy\_le\_log\_dim}).
+  \item \textbf{Exact Tensor-Product Additivity:} For independent spectra $p$ on $\iota$ and $r$ on $\kappa$, $S^{\mathrm{DG}}(q, p \otimes r) = S^{\mathrm{DG}}(q, p) + S^{\mathrm{DG}}(q, r)$ (\texttt{shannonEntropy\_tensor}, \texttt{dihedralGramEntropy\_tensor}).
+  \item \textbf{Replica-Order Monotonicity:} For every $m > 1$, $S_m^{\mathrm{DG}}(q, p) \le S^{\mathrm{DG}}(q, p)$; for every $0 < m < 1$, $S^{\mathrm{DG}}(q, p) \le S_m^{\mathrm{DG}}(q, p)$ (\texttt{renyiEntropy\_le\_shannonEntropy}, \texttt{dihedralGramRenyi\_le\_dihedralGramEntropy}, \texttt{shannonEntropy\_le\_renyiEntropy}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Outline (Formalized in \texttt{ReplicaLimit.lean})]
+(1) For each $a \ge 0$, $m \mapsto a^m$ has derivative $a \ln a$ at $m = 1$ (for $a = 0$, $0^m = 0$ on $(0, \infty)$ gives derivative $0 = 0 \ln 0$). Summing over $\iota$ yields $Z'(p, 1) = -H(p)$ with $Z(p, 1) = 1$, so $(\ln Z(p, \cdot))'(1) = -H(p)$, and taking the punctured difference quotient at $m = 1$ gives $R_m(p) \to H(p)$.
+(2) Non-negativity follows from $0 \le p_i \le 1 \implies p_i \ln p_i \le 0$. For the upper bound, applying $\ln x \le x - 1$ to $x = (|\iota| p_i)^{-1}$ for each $p_i > 0$ and summing yields $H(p) - \ln|\iota| \le 0$; dividing by $2^{q-2}$ when $|\iota| \le d^{2^{q-2}}$ gives $S^{\mathrm{DG}} \le \ln d$.
+(3) Expanding $\ln(p_i r_j) = \ln p_i + \ln r_j$ on positive support and using $\sum p_i = \sum r_j = 1$ yields additivity.
+(4) Applying $\ln x \le x - 1$ to $x = p_i^{m-1} / Z(p,m)$ for $m > 0$ and summing with weight $p_i$ yields the Gibbs bridge $-(m-1) H(p) \le \ln Z(p,m)$, from which dividing by $1 - m$ proves both regimes immediately.
+\end{proof}
+
+\section{Theorem 2: Unconditional Positivity Floor and Sharp Fannes--Audenaert Continuity}
+
+A priori, the normalization $\hat{\mathcal{K}} = \mathcal{K} / \Tr\mathcal{K}$ could suffer a $0/0$ singularity if $\Tr\mathcal{K} = Z_{\mathbb{Z}_2^{q-2}}(\rho)$ vanished on a valid quantum state. At $q = 4$, we prove an unconditional, uniform positive lower bound over all trace-1 Hermitian operators (definite or indefinite).
+
+\begin{theorem}[Unconditional $q = 4$ Positivity Floor and Sharp Continuity]\label{thm:continuity}
+\begin{enumerate}
+  \item \textbf{Uniform Positivity Floor ($q = 4$):} For every finite-dimensional Hermitian operator $\rho$ on $\mathcal{H}_{A_1} \otimes \mathcal{H}_{A_2} \otimes \mathcal{H}_{A_3}$ with $\Tr\rho = 1$ and dimensions $d_1, d_2, d_3 \ge 1$, the slice Gram matrix $\mathcal{K} = M M^\dagger$ satisfies
+  \begin{equation}\label{eq:floor}
+    \Tr\mathcal{K}(\rho) = Z_{\mathbb{Z}_2^2}(\rho) \ge \frac{1}{d_1^3 d_2^2 d_3^3} > 0
+  \end{equation}
+  (\texttt{trK\_q4\_positivity\_floor}). In particular, $\hat{\mathcal{K}}(\rho)$ and $S^{\mathrm{DG}}(\rho)$ are globally well-defined with no boundary singularity on the entire compact state space.
+  \item \textbf{Sharp Fannes--Audenaert Continuity:} For any finite index set $\iota$ with $D = |\iota| \ge 2$ and any two probability distributions $p, q : \iota \to \mathbb{R}_{\ge 0}$ with total variation distance $T := \frac{1}{2}\sum_{i \in \iota} |p_i - q_i|$ and binary entropy $h_2(T) := -T \ln T - (1-T)\ln(1-T)$,
+  \begin{equation}\label{eq:fa}
+    \big|S^{\mathrm{DG}}(q_{\mathrm{p}}, p) - S^{\mathrm{DG}}(q_{\mathrm{p}}, q)\big|
+    \le \frac{1}{2^{q_{\mathrm{p}}-2}}\Big(T \ln(D - 1) + h_2(T)\Big)
+  \end{equation}
+  (\texttt{fannes\_audenaert\_continuity}, \texttt{dihedralGramEntropy\_continuity}). By the Lidskii--Mirsky inequality on sorted eigenvalues, $T_{\mathrm{spec}} := T(\lambda^\downarrow(\hat{\mathcal{K}}(\rho)), \lambda^\downarrow(\hat{\mathcal{K}}(\sigma))) \le T_{\mathrm{op}} := \frac{1}{2}\|\hat{\mathcal{K}}(\rho) - \hat{\mathcal{K}}(\sigma)\|_1$, which transfers~\eqref{eq:fa} to $T_{\mathrm{op}}$ on the monotone regime $T_{\mathrm{op}} \le 1 - 1/D$ (for arbitrary $T_{\mathrm{op}} \in [0, 1]$, the operator-level bound follows directly from Audenaert's proof~\cite{Audenaert2007}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof Outline (Formalized in \texttt{ContinuityAndMonotonicity.lean})]
+(1) On any diagonal row $\mathbf{x} = (k,k,k,k)$ and diagonal column $\mathbf{y} = (i,i,i,i)$, Hermiticity of $\rho$ gives
+\[
+  M_{(k,k,k,k),(i,i,i,i)} = \sum_{j_0, j_1 \in [d_2]} \langle i, j_0, k | \rho | i, j_1, k \rangle \langle i, j_1, k | \rho | i, j_0, k \rangle = \sum_{j_0, j_1} |\rho_{(i,j_0,k),(i,j_1,k)}|^2 \ge \sum_{j \in [d_2]} \rho_{(i,j,k),(i,j,k)}^2.
+\]
+Setting $x_{i,j,k} := \rho_{(i,j,k),(i,j,k)} \in \mathbb{R}$ ($\sum x_{i,j,k} = 1$) and $s_{i,k} := \sum_j x_{i,j,k}^2$, two applications of finite Cauchy--Schwarz give $1 = (\sum x)^2 \le d_1 d_2 d_3 \sum s_{i,k}$ and $(\sum s_{i,k})^2 \le d_1 d_3 \sum s_{i,k}^2$, yielding $\Tr\mathcal{K} \ge \sum_{i,k} s_{i,k}^2 \ge (d_1^3 d_2^2 d_3^3)^{-1}$.
+(2) The boundary cases $T = 0$ ($p = q$) and $T = 1$ (disjoint supports, $h_2(1)=0$, $H(p) \le \ln(D-1)$ if some $p_{j_0}=0$) are immediate. For $0 < T < 1$, decompose $p = (1-T)u + T r^+$ and $q = (1-T)u + T r^-$ where $u_i = \min(p_i, q_i)/(1-T)$, $r^+_i = \max(p_i - q_i, 0)/T$, and $r^-_i = \max(q_i - p_i, 0)/T$. Elementary $\ln x \le x - 1$ yields concavity $H(q) \ge (1-T)H(u) + T H(r^-)$ and log-monotonicity yields the mixture upper bound $H(p) \le (1-T)H(u) + T H(r^+) + h_2(T)$. Since $\sum r^-_i = 1$, some index $j_0$ has $r^-_{j_0} > 0$, forcing $r^+_{j_0} = 0$, so $r^+$ is supported on $\iota \setminus \{j_0\}$ of cardinality $D - 1$. Applying Theorem~\ref{thm:replica}(2) on $\iota \setminus \{j_0\}$ gives $H(r^+) \le \ln(D - 1)$, while $H(r^-) \ge 0$, proving~\eqref{eq:fa} sharply.
+\end{proof}
+
+\section{Theorem 3: Sharp Disproofs of Party-Merging and Multipartite LOCC Monotonicity ($q \ge 4$)}
+
+While $S^{\mathrm{DG}}$ enjoys exact replica convergence, uniform positivity, and sharp continuity, its non-abelian dihedral-Gram structure causes dramatic, exact failures of both party-merging monotonicity and multipartite LOCC monotonicity for every $q \ge 4$.
+
+\begin{theorem}[Sharp Monotonicity Disproofs for $q \ge 4$]\label{thm:disproofs}
+\begin{enumerate}
+  \item \textbf{Prefactor-Independent Party-Merging Disproof:} Consider the four-qubit Bell-pair product state $|\psi_{\mathrm{Bell}}\rangle = |\Phi^+\rangle_{A_1 A_2} \otimes |\Phi^+\rangle_{A_3 A_4}$ (tensored with $|0\rangle^{\otimes(q-4)}$ for $q > 4$). Its $q = 4$ slice Gram matrix $\mathcal{K}_4$ has exact rank~$1$ ($\Tr\mathcal{K}_4 = 1/16$, $\mathcal{K}_4^2 = \frac{1}{16}\mathcal{K}_4$), giving $H(\hat{\mathcal{K}}_4) = 0$ and $S^{\mathrm{DG}}(A_1 : A_2 : A_3 : A_4) = 0$. Merging $(A_1, A_2)$ into the traced party yields $\rho_{A_3 A_4} = |\Phi^+\rangle\langle\Phi^+|_{34}$, whose tripartite realignment Gram matrix satisfies $\hat{\mathcal{K}}_3 = \frac{1}{4} I_4$, giving $H(\hat{\mathcal{K}}_3) = 2\ln 2$ and $S^{\mathrm{DG}}(A_3 : A_4 : A_1 A_2) = \ln 2 > 0$. Thus $c_q H(\hat{\mathcal{K}}_q) < c_3 H(\hat{\mathcal{K}}_3)$ for \emph{every} pair of positive normalization prefactors $c_q, c_3 > 0$, disproving arbitrary-slot (generator-relabeling) party-merging monotonicity; the Lean theorem \texttt{bell1234\_party\_merging\_disproof} certifies the spectral entropy inequality directly (and holds for any $c_q \in \mathbb{R}$, $c_3 > 0$), while the state-to-slice-Gram bridge is verified exactly in Rust at $q=4$.
+  \item \textbf{Exponential Deterministic LOCC Amplification ($\forall q \ge 4$):} On the $q$-qubit Greenberger--Horne--Zeilinger state $|\mathrm{GHZ}_q\rangle = \frac{1}{\sqrt{2}}(|0\rangle^{\otimes q} + |1\rangle^{\otimes q})$, internal $\mathbb{Z}_2^{q-3}$ contractions force all $2^{q-3}$ slice indices to lock to all-$0$ or all-$1$, so $\hat{\mathcal{K}}$ has flat rank-$2$ spectrum $(\frac{1}{2}, \frac{1}{2})$ and
+  \[
+    S^{\mathrm{DG}}(\mathrm{GHZ}_q) = \frac{1}{2^{q-2}} \ln 2.
+  \]
+  Performing a single local $X$-basis projective measurement on $A_2$ leaves both outcomes with flat rank-$4$ spectrum, deterministically doubling $S^{\mathrm{DG}}$ to $2 S^{\mathrm{DG}}(\mathrm{GHZ}_q)$ (\texttt{ghz\_q\_locc\_exact\_doubling}). Performing local $X$-basis projective measurements on all $q - 2$ parties $A_2, \dots, A_{q-2}, A_q$ projects every one of the $2^{q-2}$ outcomes onto a Bell pair $|\Phi^\pm\rangle_{A_1 A_{q-1}}$ tensored with product states, whose $\hat{\mathcal{K}}$ is maximally mixed on $2^{2^{q-2}}$ levels, yielding
+  \[
+    S^{\mathrm{DG}}(\text{post-LOCC}) = \ln 2 = 2^{q-2}\, S^{\mathrm{DG}}(\mathrm{GHZ}_q) > S^{\mathrm{DG}}(\mathrm{GHZ}_q)
+  \]
+  (\texttt{ghz\_q\_locc\_exponential\_amplification} certifies the exact spectral entropy ratio for all $q \ge 4$, paired with the analytic hypercube-component decomposition above and exact Rust verification at $q = 4$).
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Subadditivity and Mixed-State Convexity Boundary]
+In exploratory numerical scans across 1,000 four-qubit pure, skewed, and mixed states, $S^{\mathrm{DG}}$ reproduces the exact bipartite entanglement entropy $S^{\mathrm{DG}} = S(A_1) = S(A_3)$ on skewed Bell pairs $(\cos t|00\rangle + \sin t|11\rangle)_{A_1 A_3}|00\rangle_{A_2 A_4}$, yet violates both $S^{\mathrm{DG}} \le \min(S(A_1), S(A_3))$ (9/800) and $S^{\mathrm{DG}} \le \frac{1}{2}(S(A_1) + S(A_3))$ (3/400 skewed pure states, max excess $+0.01573$ nats), while violating both convexity (28/100) and concavity (72/100) on random mixtures. By contrast, the dimensional ceiling $S^{\mathrm{DG}} \le \ln \min(d_1, d_{q-1})$ (Theorem~\ref{thm:replica}) holds whenever $\Tr\mathcal{K} > 0$ (proved unconditionally for $q = 4$ in Theorem~\ref{thm:continuity}(1); open for general $q \ge 5$).
+\end{remark}
+
+\section{Formal Verification and Reproducibility Boundary}
+
+Table~\ref{tab:boundary} records the exact verification boundary between our Lean~4.37.1 proofs, our standalone zero-float checked-\texttt{i128} Rust verifier, and exploratory numerical findings.
+
+\begin{table}[ht]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Claim / Component & Lean 4.37.1 (Targeted Mathlib Leaf) & Rust Verifier (\texttt{i128}, zero-float) \\
+\midrule
+Thm.~\ref{thm:replica}: $m \to 1$ limit, bounds, additivity, $m$-monot. & 11 theorems (\texttt{ReplicaLimit.lean}) & N/A (Lean-only) \\
+Thm.~\ref{thm:continuity}(1): $\Tr\mathcal{K} \ge (d_1^3 d_2^2 d_3^3)^{-1}$ & Proved (\texttt{trK\_q4\_positivity\_floor}) & $I_8$ ($\frac{1}{64}$) + 100 Herm.\ ($256\Tr\mathcal{K} \ge T^4$) \\
+Thm.~\ref{thm:continuity}(2): Sharp Fannes--Audenaert bound & Proved (\texttt{fannes\_audenaert\_continuity}) & N/A (Lean-only) \\
+Thm.~\ref{thm:disproofs}(1): \texttt{Bell(12)(34)} party-merging disproof & Proved (\texttt{bell1234\_party\_merging\_disproof}) & Exact $\mathcal{K}_4^2 = c\mathcal{K}_4$ (rk 1) vs $16\mathcal{K}_3 = 4 I_4$ (rk 4) \\
+Thm.~\ref{thm:disproofs}(2): $\mathrm{GHZ}_q$ $2^{q-2}\times$ LOCC amplification & Proved $\forall q \ge 4$ (\texttt{ghz\_q\_locc\_*}) & Exact $\mathcal{K}^2 = c\mathcal{K}$ on $q=4$ (rk $2 \to 4 \to 16$) \\
+Remark 1: Skewed subadditivity / convexity failures & Exploratory numerical boundary & Exploratory float probe (non-formal) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Exact formalization and deterministic verification boundary. All 17 exported Lean~4.37.1 theorems import only \texttt{Mathlib.Analysis.SpecialFunctions.Pow.Deriv} (0 umbrella imports, 0 \texttt{sorry}, 0 \texttt{native\_decide}, axioms strictly \texttt{[propext, Classical.choice, Quot.sound]}). The standalone \texttt{\#![forbid(unsafe\_code)]} zero-float \texttt{i128} Rust verifier certifies all exact flat-spectrum projector identities and catches 6/6 negative tamper tests.}
+\label{tab:boundary}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{Su2026Dihedral}
+M.~Su,
+\emph{Non-Abelian Dihedral-Gram Multi-Entropy and Non-Involutive Dicyclic Replica Bounds},
+aiXiv:2612.09088 (Dec.\ 2026), DOI: \texttt{10.5281/zenodo.25580940}.
+
+\bibitem{Jansma2026}
+A.~Jansma,
+\emph{The monotonicity conjecture for multi-party entanglement is false},
+arXiv:2612.25622 [quant-ph] (Dec.\ 2026).
+
+\bibitem{Harper2025}
+J.~Harper, A.~Mollabashi, T.~Takayanagi, and K.~Tasuki,
+\emph{Multi-entropy and the Dihedral Measures at Quantum Critical Points},
+Phys.\ Rev.\ Res.\ \textbf{7}, 043194 (2025), arXiv:2506.10396 [hep-th].
+
+\bibitem{BerthiereGaudin2026}
+C.~Berthi\`ere and P.~Gaudin,
+\emph{Genuine multientropy, dihedral invariants and Lifshitz theory},
+Phys.\ Rev.\ D \textbf{113}, 065029 (2026), arXiv:2509.00593v4 [hep-th].
+
+\bibitem{Audenaert2007}
+K.~M.~R.~Audenaert,
+\emph{A sharp continuity estimate for the von Neumann entropy},
+J.\ Phys.\ A: Math.\ Theor.\ \textbf{40}, 8127--8136 (2007), arXiv:quant-ph/0610146.
+
+\bibitem{Fannes1973}
+M.~Fannes,
+\emph{A continuity property of the entropy density for spin lattice systems},
+Commun.\ Math.\ Phys.\ \textbf{31}, 291--294 (1973).
+
+\bibitem{GaddeKrishnaSharma2023}
+A.~Gadde, V.~Krishna, and T.~Sharma,
+\emph{Towards classification of holographic multi-partite entanglement measures},
+JHEP \textbf{08} (2023) 202, arXiv:2304.06082v3 [hep-th].
+
+\bibitem{GaddeJain2026}
+A.~Gadde and S.~Jain,
+\emph{Monotones from multi-invariants: the Coxeter classification},
+arXiv:2509.06348v2 [quant-ph] (Sep.\ 2025, rev.\ Oct.\ 2026).
+\end{thebibliography}
+
+\end{document}

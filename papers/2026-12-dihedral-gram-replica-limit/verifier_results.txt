@@ -1,0 +1,13 @@
+=== SEED-08 Zero-Float Exact i128 Verifier (tamper=0) ===
+[PASS] Witness 1 Bell(12)(34): q=4 exact rank=1 (TrK=1/16, S^DG_4=0) vs merged q=3 exact rank=4 (K3=4*I4, S^DG_3=ln 2)
+[PASS] Witness 2(a) GHZ_4 pre-LOCC: exact rank=2 flat spectrum (TrK=1/8, S^DG=(1/4) ln 2)
+[PASS] Witness 2(b) GHZ_4 + X(A2) (both outcomes): exact rank=4 flat spectrum (TrK=1/4, S^DG=(1/2) ln 2 = 2x)
+[PASS] Witness 2(c) GHZ_4 + X(A2,A4) (all 4 outcomes): exact rank=16 K=c*I_16 (TrK=1, S^DG=ln 2 = 4x)
+[PASS] Witness 3 Positivity Floor: 256 * Tr(K) >= Tr(rho)^4 certified on I_8 (TrK=1/64) + 100 random Hermitian matrices (0 overflows)
+--- NEGATIVE TAMPER TESTS ---
+[TAMPER 1 CAUGHT] [FAIL] Bell(12)(34) q=4: K^2[0][0] = C { re: 74, im: 0 } != c*K[0][0] = C { re: 104, im: 0 } (c=26)
+[TAMPER 2 CAUGHT] [FAIL] GHZ_4 pre-LOCC: K^2[0][0] = C { re: 9, im: 0 } != c*K[0][0] = C { re: 5, im: 0 } (c=5)
+[TAMPER 3 CAUGHT] [FAIL] GHZ_4 + X(A2): Tr(K)=74 not divisible by expected rank 4
+[TAMPER 4 CAUGHT] [FAIL] GHZ_4 + X(A2,A4): Tr(K)=4164 not divisible by expected rank 16
+[TAMPER 5 CAUGHT] [FAIL] Positivity floor violated on I_8: 63 * 64 < 4096
+[TAMPER 6 CAUGHT] [FAIL] GHZ_4 pre-LOCC: K^2[0][0] = C { re: 1, im: 0 } != c*K[0][0] = C { re: 2, im: 0 } (c=2)
