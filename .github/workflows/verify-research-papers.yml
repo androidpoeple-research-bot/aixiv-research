@@ -23,8 +23,12 @@ jobs:
           persist-credentials: false
       - name: Run Sans-I/O policy & audit unit tests
         run: python3 -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Hard-ban umbrella root imports & forbidden Lean constructs across papers/
-        run: python3 scripts/audit_lean_imports_and_axioms.py papers
+      - name: Hard-ban umbrella root imports & forbidden Lean constructs across papers/ and docs/license/
+        run: |
+          python3 scripts/audit_lean_imports_and_axioms.py papers
+          python3 scripts/audit_lean_imports_and_axioms.py docs/license
+      - name: Audit Open Ladder license consistency & legal/deontic anchors
+        run: python3 scripts/audit_license_consistency.py
       - name: Deterministic paper preflight audit (multilingual parity, AI disclosure, repo paths)
         run: python3 scripts/audit_paper_preflight.py papers
 
@@ -40,6 +44,16 @@ jobs:
         run: |
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify Open Ladder License pure-kernel Lean 4 deontic proof
+        run: |
+          set -euo pipefail
+          echo "=== Pure-kernel Lean 4 check: docs/license/OpenLadderDeontic.lean ==="
+          OUT=$(lean docs/license/OpenLadderDeontic.lean 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+            echo "::error file=docs/license/OpenLadderDeontic.lean::Forbidden axiom detected!"
+            exit 1
+          fi
       - name: Verify every Tier-A (zero-dependency Init/Std) Lean 4 project/file under papers/*/lean/
         run: |
           set -euo pipefail
@@ -161,14 +175,7 @@ jobs:
           fi
           for f in "${files[@]}"; do
             echo "=== Zero-float Rust check: $f ==="
-            if ! grep -q '#!\[forbid(unsafe_code)\]' "$f"; then
-              echo "::error file=$f::Missing #![forbid(unsafe_code)]!"
-              exit 1
-            fi
-            if grep -vE '^\s*(//|/\*|\*)' "$f" | grep -Eq '\b(f32|f64)\b'; then
-              echo "::error file=$f::Forbidden floating-point type (f32/f64) detected in verifier!"
-              exit 1
-            fi
+            python3 -c 'import pathlib, sys; sys.path.insert(0, "scripts"); import compute_offload_policy as p; errs = p.audit_rust_source_zero_float(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")); [print(f"::error file={sys.argv[1]}::{e}") for e in errs]; sys.exit(1 if errs else 0)' "$f"
             BIN="/tmp/verify_$(basename "$f" .rs)"
             rustc -O --edition 2024 -F unsafe-code -D warnings "$f" -o "$BIN"
             "$BIN"

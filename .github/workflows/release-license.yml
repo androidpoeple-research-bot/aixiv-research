@@ -1,0 +1,108 @@
+name: CD · Release Open Ladder License
+
+on:
+  push:
+    tags:
+      - 'license-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run mode (verify & package without creating GitHub Release or Zenodo version)'
+        required: false
+        default: true
+        type: boolean
+      publish_zenodo:
+        description: 'Also mint a new version under Zenodo Concept DOI 10.5281/zenodo.25470287 (requires ZENODO_TOKEN)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-open-ladder-license
+  cancel-in-progress: false
+
+jobs:
+  release-license:
+    name: Verify, Package & Release Open Ladder License
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run license consistency & Lean axiom policy audits
+        run: |
+          python3 scripts/audit_license_consistency.py
+          python3 scripts/audit_lean_imports_and_axioms.py docs/license
+
+      - name: Install Lean 4.37.1 via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.37.1
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify pure-kernel Lean 4 deontic proof (zero sorry / zero custom axioms)
+        run: |
+          set -euo pipefail
+          OUT=$(lean docs/license/OpenLadderDeontic.lean 2>&1)
+          echo "$OUT"
+          if echo "$OUT" | grep -Eq 'sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler'; then
+            echo "::error file=docs/license/OpenLadderDeontic.lean::Forbidden axiom detected!"
+            exit 1
+          fi
+
+      - name: Package license bundle & compute SHA-256
+        id: pkg
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 scripts/audit_license_consistency.py --print-version)
+          TAG="license-${VERSION}"
+          if [ "${GITHUB_REF_TYPE:-}" = "tag" ] && [ "${GITHUB_REF_NAME:-}" != "${TAG}" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match LICENSE.md version ${TAG}."
+            exit 1
+          fi
+          mkdir -p dist
+          tar -czf "dist/open-ladder-${VERSION}.tar.gz" LICENSE.md docs/license/OpenLadderDeontic.lean
+          (cd dist && sha256sum "open-ladder-${VERSION}.tar.gz" > "open-ladder-${VERSION}.sha256")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "tarball=dist/open-ladder-${VERSION}.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "sha256=dist/open-ladder-${VERSION}.sha256" >> "$GITHUB_OUTPUT"
+
+      - name: Create or update GitHub Release (skipped in dry-run)
+        if: github.event_name == 'push' || inputs.dry_run == false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          TAG: ${{ steps.pkg.outputs.tag }}
+          TARBALL: ${{ steps.pkg.outputs.tarball }}
+          SHAFILE: ${{ steps.pkg.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          NOTES_FILE="dist/release-notes-${VERSION}.md"
+          python3 scripts/publish_license_release.py --render-notes --version "${VERSION}" --output "${NOTES_FILE}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; uploading assets with --clobber."
+            gh release upload "${TAG}" "${TARBALL}" "${SHAFILE}" LICENSE.md docs/license/OpenLadderDeontic.lean --clobber
+          else
+            gh release create "${TAG}" "${TARBALL}" "${SHAFILE}" LICENSE.md docs/license/OpenLadderDeontic.lean \
+              --title "Open Ladder Reciprocal Research License (${VERSION})" \
+              --notes-file "${NOTES_FILE}"
+          fi
+
+      - name: Optionally mint new Zenodo version under Concept DOI 10.5281/zenodo.25470287
+        if: (github.event_name == 'push' || inputs.dry_run == false) && inputs.publish_zenodo == true
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          VERSION: ${{ steps.pkg.outputs.version }}
+          TARBALL: ${{ steps.pkg.outputs.tarball }}
+        run: |
+          python3 scripts/publish_license_release.py \
+            --publish-zenodo \
+            --version "${VERSION}" \
+            --tarball "${TARBALL}"
