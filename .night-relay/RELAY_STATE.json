@@ -12,8 +12,10 @@
   "aixiv_auth_ready": true,
   "offload_pending": false,
   "offload_spec_path": null,
-  "topic_summary": "SEED-08: Analytic m -> 1 replica limit S^DG = -(1/2^(q-2)) Tr(K_hat ln K_hat) of non-abelian dihedral-Gram multi-entropy (q >= 4), Fannes-Audenaert continuity, subadditivity, and LOCC / party-merging monotonicity dichotomy via hybrid Tier A/B/C Lean 4.37.1.",
+  "lean_theorems_count": 11,
+  "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
+  "topic_summary": "SEED-08: Analytic m -> 1 replica limit S^DG = -(1/2^(q-2)) Tr(K_hat ln K_hat) of non-abelian dihedral-Gram multi-entropy (q >= 4), uniform Tr(K) positivity floor, Fannes-Audenaert continuity, and exact disproofs of party-merging & multipartite LOCC monotonicity via hybrid Tier A/B/C Lean 4.37.1.",
   "discussion_draft_path": "papers/2026-12-dihedral-gram-replica-limit/DISCUSSION_DRAFT.md",
   "last_verified_commit": null,
-  "updated_at_utc": "2026-12-28T07:32:00Z"
+  "updated_at_utc": "2026-12-28T07:41:00Z"
 }
