@@ -1,0 +1,14 @@
+import Z4SignedWt5Circulants
+
+#print axioms Z4SignedWt5Circulants.signedOrth_iff_rowDotZ4
+#print axioms Z4SignedWt5Circulants.odd_signed_orth_wt_mod8
+#print axioms Z4SignedWt5Circulants.odd_no_wt3_z4
+#print axioms Z4SignedWt5Circulants.odd_no_wt5_z4
+#print axioms Z4SignedWt5Circulants.odd_no_wt7_z4
+#print axioms Z4SignedWt5Circulants.even_wt5_mod8_autocorr_mid
+#print axioms Z4SignedWt5Circulants.even_wt5_antipodal_pairs
+#print axioms Z4SignedWt5Circulants.signedOrth_lift
+#print axioms Z4SignedWt5Circulants.witness_6m
+#print axioms Z4SignedWt5Circulants.witness_8m
+#print axioms Z4SignedWt5Circulants.z4_signed_wt5_necessity
+#print axioms Z4SignedWt5Circulants.z4_signed_wt5_iff

@@ -1,0 +1,19 @@
+{
+  "title": "Complete Arithmetic Classification of Weight-5 Signed Orthogonal Circulants over Z/4Z",
+  "abstract": "We completely classify all positive integers n >= 1 admitting a weight-5 signed orthogonal circulant matrix over Z/4Z (entries in {0, +1, -1} with CC^T = I_n mod 4). We prove an odd-order mod-8 weight law (odd n implies Hamming weight w = 1 mod 8, forbidding weights 3, 5, 7 at all odd orders), an even-order antipodal forcing theorem (n = 2m and w = 5 mod 8 imply half-period autocorrelation c_m = 4 mod 8, forcing two disjoint equal-sign antipodal pairs for w = 5), and the complete weight-5 classification: existence holds if and only if 6 | n or 8 | n. All theorems are machine-checked end-to-end in pure-Init Lean 4.37.1 (zero sorry, zero native_decide, zero Mathlib) and cross-checked by a zero-unsafe, zero-float Rust verifier with 6/6 tamper tests.",
+  "authors": ["MingKai Su"],
+  "category": "math.CO",
+  "keywords": [
+    "orthogonal circulant matrices",
+    "signed circulants",
+    "Z/4Z",
+    "periodic autocorrelation",
+    "Lean 4 formalization"
+  ],
+  "license": "CC BY 4.0",
+  "date": "2026-12-27",
+  "tex_entry": "paper/main.tex",
+  "pdf_en": "paper/main.pdf",
+  "pdf_zh": "paper/main_zh.pdf",
+  "auto_publish": false
+}
