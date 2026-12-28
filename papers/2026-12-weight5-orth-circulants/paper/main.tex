@@ -1,0 +1,265 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=2em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Complete Arithmetic Classification of Weight-5 Orthogonal Binary Circulants via K5 Edge-Pairing Obstructions},
+  pdfauthor={MingKai Su}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title{\textbf{Complete Arithmetic Classification of Weight-$5$ Orthogonal Binary Circulants via $K_5$ Edge-Pairing Obstructions}}
+\author{MingKai Su\\
+\small Independent Researcher (Qedium)\\
+\small ORCID: \href{https://orcid.org/0009-0006-7494-9943}{0009-0006-7494-9943} \quad \texttt{su@qedium.org}}
+\date{December 27, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An $n \times n$ binary circulant matrix $C$ over $\F_2$ is orthogonal ($C C^\top = I_n$) if and only if its defining polynomial $f(x) = \sum_{s \in S} x^s \in \F_2[x]/(x^n - 1)$ satisfies $f(x) f(x^{-1}) = 1$. While MacWilliams (1971) determined the total order of the binary orthogonal circulant group $\mathrm{OC}(n,2)$, the existence of sparse orthogonal binary circulants of fixed Hamming weight $w = |S|$ has remained uncharacterized. We establish three unconditional arithmetic classification theorems for all $n \ge 1$. First, for every odd $n \ge 1$, every orthogonal binary circulant has weight $\wt(f) \equiv 1 \pmod 4$; in particular, no weight-$3$ orthogonal binary circulant exists for any odd order. Second, for odd $n \ge 1$, a weight-$5$ orthogonal binary circulant exists if and only if $(3 \mid n \land n \ge 9) \lor (11 \mid n)$. Necessity is proved via an exact $K_5$ edge-pairing reduction: the $945$ perfect matchings of $E(K_5)$ partition into $15$ orbits under $S_5$, and eliminating adjacent-edge collision signs leaves $96$ sign-reduced linear congruence systems, every one of which ($M x \equiv 0 \pmod n$, $M \in \Z^{5 \times 5}$) admits a small integer certificate $c \in \{-4,\dots,4\}^5$ satisfying $c^\top M = k(e_i^\top - e_j^\top)$ ($i \neq j$) with $k \in \{1,2,3,11\}$ (exact distribution: $73$ with $k=1$, $20$ with $k=2$, $2$ with $k=3$, and a unique Paley $(11,5,2)$ midpoint-cycle system with $k=11$). Third, for even $n \ge 2$, a weight-$5$ orthogonal binary circulant exists if and only if $n \ge 6$, yielding the unified criterion $(2 \mid n \land n \ge 6) \lor (3 \mid n \land n \ge 9) \lor (11 \mid n)$ for all $n \ge 1$. All theorems are fully machine-verified in pure-Init Lean~4.37.1 (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and cross-checked by a zero-unsafe, zero-float Rust verifier with six negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+Circulant matrices over $\F_2$ are isomorphic as a commutative algebra to the quotient polynomial ring $R_n = \F_2[x]/(x^n - 1)$, with matrix transposition corresponding to the involution $f(x) \mapsto f(x^{-1}) = \sum_{s \in S} x^{-s \bmod n}$. A binary circulant $C$ is \emph{orthogonal} ($C C^\top = I_n$) if and only if $f(x) f(x^{-1}) = 1$ in $R_n$. Orthogonal binary circulants play a central role in self-dual normal bases over finite fields~\cite{macwilliams1971} and in sparse quasi-cyclic coding theory, where low-weight circulant blocks with sparse inverses govern encoding complexity and Tanner-graph girth in QC-LDGM and quantum LDPC codes~\cite{baldi2011,gligoroski2018,uchiyama2026}.
+
+MacWilliams~\cite{macwilliams1971} computed the exact cardinality $|\mathrm{OC}(n,2)|$ of the group of $n \times n$ orthogonal binary circulants, showing that for odd $n$ it grows exponentially in $n$. However, her group-order formula does not stratify $\mathrm{OC}(n,2)$ by Hamming weight $w = \wt(f)$, leaving open the sharp arithmetic question: \emph{for a fixed small weight $w$, which circulant orders $n \ge 1$ admit a weight-$w$ orthogonal binary circulant?}
+
+For $w = 1$, every cyclic shift $x^a$ is orthogonal for all $n \ge 1$. For even $w$, no orthogonal binary circulant exists because $f(1)^2 = w \bmod 2$ must equal $1$. For $w = 3$, even orders $n \ge 4$ admit $\{0, 1, n/2\}$ (and $\{0,1,2\}$ for $n=4$), whereas odd orders admit none at all. The first genuinely rich sparse regime is therefore $w = 5$, where sporadic combinatorial objects---most notably the Paley $(11, 5, 2)$ difference set $\{0,1,2,4,7\} \pmod{11}$---enter alongside modular coset constructions.
+
+\subsection{Main Results}
+
+\begin{definition}[Support-Set Orthogonality]
+For $n \ge 1$ and $S \subseteq \Z/n\Z$, let $f_S(x) = \sum_{s \in S} x^s \in \F_2[x]/(x^n - 1)$. For each $d \in \{0, 1, \dots, n-1\}$, define the cyclic difference multiplicity
+\[
+  \Delta_n(S, d) \;=\; \bigl|\{(a, b) \in S \times S : a - b \equiv d \pmod n\}\bigr|.
+\]
+Then $f_S$ is \emph{orthogonal} ($f_S(x)f_S(x^{-1}) = 1$) if and only if $|S|$ is odd and $\Delta_n(S, d) \equiv 0 \pmod 2$ for every $d \in \{1, \dots, n-1\}$.
+\end{definition}
+
+Equivalently, $\Delta_n(S, d)$ equals the integer inner product between row $0$ and row $d$ of the circulant matrix $C_S$, so $C_S C_S^\top = I_n$ over $\F_2$ holds if and only if $\Delta_n(S, 0) = |S| \equiv 1 \pmod 2$ and $\Delta_n(S, d) \equiv 0 \pmod 2$ for all $1 \le d < n$.
+
+\begin{theorem}[Odd-Order Weight-Mod-$4$ Parity Obstruction]\label{thm:mod4}
+For every odd integer $n \ge 1$ and every orthogonal binary circulant $f \in \F_2[x]/(x^n - 1)$,
+\[
+  \wt(f) \equiv 1 \pmod 4.
+\]
+In particular, no weight-$3$ orthogonal binary circulant exists for any odd $n \ge 1$.
+\end{theorem}
+
+\begin{theorem}[Complete Odd-Order Weight-$5$ Classification]\label{thm:odd5}
+For every odd integer $n \ge 1$, there exists a weight-$5$ orthogonal binary circulant of order $n$ if and only if
+\[
+  (3 \mid n \;\land\; n \ge 9) \;\lor\; (11 \mid n).
+\]
+\end{theorem}
+
+\begin{theorem}[Complete Even-Order and Unified Weight-$5$ Classification]\label{thm:all5}
+For every even integer $n \ge 2$, a weight-$5$ orthogonal binary circulant of order $n$ exists if and only if $n \ge 6$. Combining with Theorem~\ref{thm:odd5}, for every integer $n \ge 1$, a weight-$5$ orthogonal binary circulant of order $n$ exists if and only if
+\[
+  (2 \mid n \;\land\; n \ge 6) \;\lor\; (3 \mid n \;\land\; n \ge 9) \;\lor\; (11 \mid n).
+\]
+\end{theorem}
+
+\begin{remark}
+Theorem~\ref{thm:mod4} fails for even $n$: at $n = 4$, $S = \{0, 1, 2\}$ has weight $3 \equiv 3 \pmod 4$ and satisfies $\Delta_4(S, 1) = \Delta_4(S, 2) = \Delta_4(S, 3) = 2$. The obstruction in Theorem~\ref{thm:mod4} relies critically on the absence of elements of order $2$ in $\Z/n\Z$ when $n$ is odd.
+\end{remark}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:mod4}}{1}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mod4}]
+Let $n = 2m + 1$ be odd and let $S \subseteq \Z/n\Z$ be the support of an orthogonal binary circulant with $w = |S|$. Counting all ordered pairs $(a, b) \in S \times S$ by their cyclic difference $d = (a - b) \bmod n$ yields
+\[
+  w^2 \;=\; \Delta_n(S, 0) + \sum_{d=1}^{n-1} \Delta_n(S, d) \;=\; w + \sum_{d=1}^{m} \bigl(\Delta_n(S, d) + \Delta_n(S, n - d)\bigr),
+\]
+because $n$ is odd, so $d \not\equiv n - d \pmod n$ for all $1 \le d \le m$. The involution $(a, b) \mapsto (b, a)$ establishes a bijection between ordered pairs with difference $d$ and those with difference $n - d$, hence $\Delta_n(S, d) = \Delta_n(S, n - d)$. Thus
+\[
+  w(w - 1) \;=\; 2 \sum_{d=1}^{m} \Delta_n(S, d).
+\]
+By orthogonality, $2 \mid \Delta_n(S, d)$ for every $1 \le d \le m$, so $4 \mid w(w - 1)$. Since $w$ is odd, $\gcd(w, 4) = 1$, which forces $4 \mid (w - 1)$, i.e., $w \equiv 1 \pmod 4$. Setting $w = 3$ immediately gives $3 \not\equiv 1 \pmod 4$, ruling out weight-$3$ orthogonal circulants for all odd $n$.
+\end{proof}
+
+\section{Sufficiency: Explicit Weight-\texorpdfstring{$5$}{5} Families}
+
+We construct four explicit families covering every $n \ge 1$ permitted by Theorems~\ref{thm:odd5} and~\ref{thm:all5}.
+
+\begin{proposition}[Sufficiency]\label{prop:suff}
+The following $5$-element subsets $S \subseteq \Z/n\Z$ are supports of weight-$5$ orthogonal binary circulants:
+\begin{enumerate}
+  \item $n = 6$: $S = \{0, 1, 2, 3, 4\}$ (complement of $\{5\}$, where every $d \in \{1,\dots,5\}$ has $\Delta_6(S, d) = 4$).
+  \item $n = 2m$ ($m \ge 4$): $S = \{0, 1, 2, m, m+2\}$.
+  \item $n = 3m$ ($m \ge 3$): $S = \{0, m, 2m, 1, 1+m\}$.
+  \item $n = 11m$ ($m \ge 1$): $S = \{0, m, 2m, 4m, 7m\}$ (lifted Paley $(11, 5, 2)$ difference set).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In each case the $5$ elements are pairwise distinct in $\{0, \dots, n-1\}$ under the stated lower bound on $m$, so $|S| = 5$ is odd. It remains to check that the $20$ ordered off-diagonal differences partition into $10$ identical pairs modulo $n$:
+\begin{itemize}
+  \item For $n = 2m$ ($m \ge 4$) and $S = \{0,1,2,m,m+2\}$, the $20$ ordered differences pair as:
+  $1$ (twice: $1-0, 2-1$), $2m-1$ (twice: $0-1, 1-2$), $2$ (twice: $2-0, (m+2)-m$), $2m-2$ (twice: $0-2, m-(m+2)$), $m-2$ (twice: $(m)-2, 0-(m+2)$), $m+2$ (twice: $2-m, (m+2)-0$), $m-1$ (twice: $(m)-1, 1-(m+2)$), $m+1$ (twice: $1-m, (m+2)-1$), and $m$ (four times: $m-0, 0-m, (m+2)-2, 2-(m+2)$). (At the boundary $m=4$, $n=8$, the pairs for $m-2 \equiv 2$ and $m+2 \equiv 2m-2 \equiv 6$ merge to multiplicity~$4$, preserving evenness.)
+  \item For $n = 3m$ ($m \ge 3$) and $S = \{0, m, 2m, 1, 1+m\}$, the $20$ ordered differences pair as:
+  $m$ (four times), $2m$ (four times), and each of $1, 3m-1, m-1, 2m+1, m+1, 2m-1$ (twice each).
+  \item For $n = 11m$ ($m \ge 1$) and $S = \{0, m, 2m, 4m, 7m\}$, $\{0,1,2,4,7\}$ is a $(11,5,2)$ cyclic difference set modulo $11$, so each nonzero multiple $km$ ($1 \le k \le 10$) occurs exactly twice. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Necessity via \texorpdfstring{$K_5$}{K5} Edge-Pairing Certificates}
+
+For even $n$, necessity in Theorem~\ref{thm:all5} is immediate: $|S| = 5$ requires $n \ge 5$, so $2 \mid n$ forces $n \ge 6$. We now prove necessity in Theorem~\ref{thm:odd5} for all odd $n \ge 1$.
+
+\subsection{Reduction from Orthogonality to Perfect Matchings of \texorpdfstring{$E(K_5)$}{E(K5)}}
+
+Let $n \ge 1$ be odd and suppose $S = \{x_0, x_1, x_2, x_3, x_4\} \subseteq \{0, \dots, n-1\}$ is a weight-$5$ orthogonal support. Distinctness immediately implies $n \ge 5$; hence if $3 \mid n$ and $n$ is odd, then $n \ge 9$. It therefore suffices to assume $\gcd(n, 66) = 1$ (i.e., $n$ odd, $3 \nmid n$, and $11 \nmid n$) and derive a contradiction.
+
+Index the $10$ undirected edges of the complete graph $K_5$ on $\{0,1,2,3,4\}$ by $e = \{a, b\}$ with $a < b$, and assign each edge its canonical undirected cyclic difference
+\[
+  u(e) \;=\; \min\bigl((x_a - x_b) \bmod n,\; (x_b - x_a) \bmod n\bigr) \;\in\; \{1, \dots, (n-1)/2\}.
+\]
+Because $n$ is odd, every $d \in \{1, \dots, (n-1)/2\}$ satisfies $d \neq n - d$. Thus each edge $e = \{a, b\}$ with $u(e) = d$ contributes exactly $1$ to $\Delta_n(S, d)$ (via whichever orientation has difference $d$) and $0$ to $\Delta_n(S, d')$ for all $d' \in \{1, \dots, (n-1)/2\} \setminus \{d\}$. Consequently, for every $d \in \{1, \dots, (n-1)/2\}$,
+\[
+  \bigl|\{e \in E(K_5) : u(e) = d\}\bigr| \;=\; \Delta_n(S, d) \;\equiv\; 0 \pmod 2.
+\]
+Every color class of $E(K_5)$ under $u$ has even cardinality, so $E(K_5)$ admits a \emph{perfect matching} $\mathcal{M} = \{\{e_{r,1}, e_{r,2}\}\}_{r=1}^5$ into $5$ disjoint pairs of edges such that $u(e_{r,1}) = u(e_{r,2})$ for each $r = 1, \dots, 5$.
+
+\subsection{\texorpdfstring{$S_5$}{S5}-Orbit Reduction and Adjacent-Edge Sign Elimination}
+
+There are $9!! = 945$ perfect matchings of the $10$ edges of $E(K_5)$. Relabeling the $5$ residues $x_0, \dots, x_4$ by a permutation $\pi \in S_5$ preserves distinctness and orthogonality, and partitions the $945$ matchings into exactly $15$ orbits under $S_5$.
+
+For each matched pair $e_1 = (a, b)$ ($a < b$) and $e_2 = (c, d)$ ($c < d$) in an orbit representative, the equality $u(e_1) = u(e_2)$ translates into a linear congruence modulo $n$:
+\[
+  (x_a - x_b) - \sigma (x_c - x_d) \;\equiv\; 0 \pmod n, \qquad \sigma \in \{+1, -1\}.
+\]
+Crucially, whenever $e_1$ and $e_2$ are \emph{adjacent} (share a vertex), one of the two signs forces a direct vertex collision modulo $n$:
+\begin{itemize}
+  \item If $a = c$, then $\sigma = +1$ gives $x_d - x_b \equiv 0 \pmod n$, forcing $x_d = x_b$ (impossible since $e_1 \neq e_2$ and $0 \le x_i < n$); likewise if $b = d$, $\sigma = +1$ forces $x_a = x_c$. Hence $\sigma = -1$ is forced.
+  \item If $a = d$, then $\sigma = -1$ gives $x_c - x_b \equiv 0 \pmod n$, forcing $x_c = x_b$; likewise if $b = c$, $\sigma = -1$ forces $x_a = x_d$. Hence $\sigma = +1$ is forced.
+\end{itemize}
+Only vertex-disjoint edge pairs retain both sign choices $\sigma \in \{+1, -1\}$. Summing the surviving sign combinations across all $15$ $S_5$-orbits yields exactly $96$ sign-reduced homogeneous congruence systems $M x \equiv 0 \pmod n$, where $M \in \Z^{5 \times 5}$ has row sums equal to $0$.
+
+\subsection{The \texorpdfstring{$96$}{96} Minimal Integer Certificates}
+
+\begin{lemma}[Exact $K_5$ Certificate Spectrum]\label{lem:certs}
+For every one of the $96$ sign-reduced matrices $M \in \Z^{5 \times 5}$, there exist an integer vector $c \in \{-4, \dots, 4\}^5$, distinct indices $i \neq j \in \{0,1,2,3,4\}$, and a positive integer $k \in \{1, 2, 3, 11\}$ such that
+\[
+  c^\top M \;=\; k (e_i^\top - e_j^\top) \quad \text{in } \Z^5.
+\]
+Across the $96$ systems, the minimal certificate multipliers $k$ occur with exact multiplicities summarized in Table~\ref{tab:certs}.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\caption{Distribution of minimal certificate multipliers $k$ across the $96$ sign-reduced $K_5$ edge-pairing systems.}
+\label{tab:certs}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+Multiplier $k$ & System Count & Geometric / Arithmetic Source \\
+\midrule
+$k = 1$ & $73$ & Direct forced collision $x_i \equiv x_j \pmod n$ \\
+$k = 2$ & $20$ & Even-order parity collision ($2 \mid n$ only) \\
+$k = 3$ & $2$ & Lifted $\Z/3\Z$-coset structures ($3 \mid n$) \\
+$k = 11$ & $1$ & Unique Paley $(11, 5, 2)$ midpoint-cycle ($11 \mid n$) \\
+\midrule
+Total & $96$ & All $15$ $S_5$-orbits ($945$ matchings) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[The Unique $k = 11$ Paley Midpoint-Cycle System]
+The unique system with $k = 11$ arises from orbit $12$, whose five matched edge pairs are all adjacent with $\sigma = (-1,-1,-1,-1,-1)$:
+\begin{align*}
+  2x_0 - x_1 - x_2 &\equiv 0, &
+  x_0 + x_1 - 2x_3 &\equiv 0, &
+  x_0 + x_3 - 2x_4 &\equiv 0, \\
+  2x_1 - x_2 - x_4 &\equiv 0, &
+  2x_2 - x_3 - x_4 &\equiv 0 \pmod n.
+\end{align*}
+Taking the linear combination with certificate vector $c = (4, 4, -1, 0, 2)$ yields the exact identity
+\[
+  4(2x_0 - x_1 - x_2) + 4(x_0 + x_1 - 2x_3) - (x_0 + x_3 - 2x_4) + 2(2x_2 - x_3 - x_4) \;=\; 11(x_0 - x_3).
+\]
+When $11 \mid n$, this system is uniquely realized (up to affine equivalence over $\Z/n\Z$) by the lifted Paley $(11,5,2)$ difference set $\{0, m, 2m, 4m, 7m\}$ with $m = n/11$.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:odd5} (Necessity)]
+Suppose $n$ is odd, $3 \nmid n$, $11 \nmid n$, and $S$ is a weight-$5$ orthogonal support. By the reduction above, after relabeling $S$ by an $S_5$-permutation $\pi$, the vector $y = (x_{\pi(0)}, \dots, x_{\pi(4)}) \in \{0,\dots,n-1\}^5$ satisfies $M y \equiv 0 \pmod n$ for one of the $96$ sign-reduced systems. By Lemma~\ref{lem:certs}, there exist $c \in \Z^5$, $i \neq j$, and $k \in \{1,2,3,11\}$ with $c^\top M = k(e_i^\top - e_j^\top)$. Multiplying $M y \equiv 0 \pmod n$ on the left by $c^\top$ gives
+\[
+  k(y_i - y_j) \;=\; c^\top M y \;\equiv\; 0 \pmod n.
+\]
+Since $\gcd(n, 66) = 1$ and $k \in \{1, 2, 3, 11\}$, we have $\gcd(n, k) = 1$, so $n \mid (y_i - y_j)$. Because $0 \le y_i, y_j < n$, this forces $y_i = y_j$, contradicting the distinctness of $S$.
+\end{proof}
+
+\section{Formal Verification and Reproducibility}
+
+\subsection{Pure-Init Lean~4.37.1 Formalization}
+
+All three main theorems and their equivalence with the direct binary circulant inner-product condition $C C^\top = I_n$ are formally proved in Lean~4.37.1 (\texttt{lean/Weight5OrthCirculants/}) using only the core \texttt{Init} library (zero Mathlib, zero external Lake dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}):
+\begin{itemize}
+  \item \texttt{Spec.lean}: defines \texttt{OrthSupport}, \texttt{Orth5}, and \texttt{rowDot}, proving the equivalence \texttt{orthSupport\_iff\_rowDot}.
+  \item \texttt{Parity.lean}: establishes Theorem~\ref{thm:mod4} (\texttt{odd\_orth\_wt\_mod4}) and its corollary \texttt{odd\_no\_wt3\_orth}.
+  \item \texttt{Witnesses.lean}: proves Proposition~\ref{prop:suff} for all four explicit families (\texttt{even6\_witness}, \texttt{even\_ge8\_witness}, \texttt{mod3\_ge9\_witness}, \texttt{mod11\_witness}).
+  \item \texttt{K5CertData.lean} and \texttt{K5Cert.lean}: verify by kernel \texttt{decide} all $120$ $S_5$-permutations, all $945$ orbit-reduction witnesses into the $15$ orbits, and all $96$ integer certificates with $k \in \{1,2,3,11\}$, and derive Theorems~\ref{thm:odd5} and~\ref{thm:all5} (\texttt{odd\_wt5\_necessity}, \texttt{odd\_wt5\_iff}, \texttt{even\_wt5\_iff}, \texttt{wt5\_orth\_iff}).
+\end{itemize}
+Running \texttt{lake build \&\& lake env lean Verify.lean} confirms that all $11$ exported theorems depend strictly on the standard foundational axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\subsection{Zero-Unsafe, Zero-Float Rust Cross-Verification}
+
+As an independent computational audit, the Rust program \texttt{scripts/verify\_weight5\_orth\_circulants.rs} (compiled under \texttt{rustc -O --edition 2024} with \texttt{-F unsafe-code -D warnings} and zero floating-point types) verifies:
+\begin{enumerate}
+  \item Exhaustive enumeration of all $2^n$ binary circulants for odd $n \in \{1, 3, 5, \dots, 19\}$ (up to $524{,}288$ polynomials): $0$ mod-$4$ violations and $0$ weight-$3$ orthogonal circulants.
+  \item Exhaustive weight-$5$ search over all $\binom{n}{5}$ supports (reduced via cyclic translation invariance to all $\binom{n-1}{4}$ zero-anchored supports) for $1 \le n \le 60$: $0$ mismatches against Theorem~\ref{thm:all5} (odd nonempty orders: $9, 11, 15, 21, 27, 33, 39, 45, 51, 55, 57$; even empty orders: $2, 4$).
+  \item Independent recomputation of the $945$ matchings, $15$ $S_5$-orbits, $96$ sign-reduced systems, and exact certificate distribution $\{1: 73,\, 2: 20,\, 3: 2,\, 11: 1\}$.
+  \item Direct $\F_2[x]/(x^n-1)$ verification of all explicit witness families for $1 \le n \le 500$ ($248$ even, $164$ mod-$3$, $45$ mod-$11$ instances).
+  \item Six negative tamper tests (omitting $11 \mid n$, omitting $3 \mid n$, claiming $\wt \equiv 1 \pmod 4$ for even $n$, dropping $n \ge 9$, perturbing the Paley witness $\{0,1,2,4,7\} \to \{0,1,2,4,8\}$, and corrupting the first entry of the $k=11$ certificate), all $6/6$ caught.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{macwilliams1971}
+F.~J. MacWilliams,
+\emph{Orthogonal circulant matrices over finite fields, and how to find them},
+Journal of Combinatorial Theory, Series A \textbf{10} (1971), 1--17.
+
+\bibitem{baldi2011}
+M.~Baldi, F.~Bambozzi, and F.~Chiaraluce,
+\emph{On a Family of Circulant Matrices for Quasi-Cyclic Low-Density Generator Matrix Codes},
+IEEE Transactions on Information Theory \textbf{57}(9) (2011), 6052--6067; also \texttt{arXiv:1309.1286 [cs.IT]}.
+
+\bibitem{gligoroski2018}
+D.~Gligoroski, K.~Gj{\o}steen, and K.~Kralevska,
+\emph{On the Construction of Quasi-Binary and Quasi-Orthogonal Matrices over Finite Fields},
+\texttt{arXiv:1801.06736 [cs.IT]} (2018).
+
+\bibitem{uchiyama2026}
+Y.~Uchiyama and K.~Kasai,
+\emph{A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes},
+\texttt{arXiv:2612.13664 [quant-ph]} (2026).
+
+\end{thebibliography}
+
+\end{document}

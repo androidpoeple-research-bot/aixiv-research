@@ -1,0 +1,13 @@
+import Weight5OrthCirculants
+
+#print axioms Weight5OrthCirculants.orthSupport_iff_rowDot
+#print axioms Weight5OrthCirculants.odd_orth_wt_mod4
+#print axioms Weight5OrthCirculants.odd_no_wt3_orth
+#print axioms Weight5OrthCirculants.even6_witness
+#print axioms Weight5OrthCirculants.even_ge8_witness
+#print axioms Weight5OrthCirculants.mod3_ge9_witness
+#print axioms Weight5OrthCirculants.mod11_witness
+#print axioms Weight5OrthCirculants.odd_wt5_necessity
+#print axioms Weight5OrthCirculants.odd_wt5_iff
+#print axioms Weight5OrthCirculants.even_wt5_iff
+#print axioms Weight5OrthCirculants.wt5_orth_iff

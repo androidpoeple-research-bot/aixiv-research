@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}[ItalicFont={Noto Serif CJK SC}, AutoFakeSlant=0.18]{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{Noto Sans Mono CJK SC}
+\emergencystretch=3em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak{}}
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{摘要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\proofname}{证明}%
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={基于 K5 边配对障碍的权 5 正交二元循环矩阵完整算术分类},
+  pdfauthor={苏铭楷 (MingKai Su)}
+}
+
+\newtheorem{theorem}{定理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\wt}{\operatorname{wt}}
+
+\title{\textbf{基于 $K_5$ 边配对障碍的权 $5$ 正交二元循环矩阵完整算术分类}}
+\author{苏铭楷（MingKai Su）\\
+\small 独立研究者（Qedium）\\
+\small ORCID: \href{https://orcid.org/0009-0006-7494-9943}{0009-0006-7494-9943} \quad \texttt{su@qedium.org}}
+\date{2026 年 12 月 27 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+有限域 $\F_2$ 上的 $n \times n$ 二元循环矩阵 $C$ 为正交矩阵（$C C^\top = I_n$），当且仅当其生成多项式 $f(x) = \sum_{s \in S} x^s \in \F_2[x]/(x^n - 1)$ 满足 $f(x) f(x^{-1}) = 1$。尽管 MacWilliams（1971）已精确给出了二元正交循环群 $\mathrm{OC}(n,2)$ 的总阶数，但固定汉明权 $w = |S|$ 的稀疏正交二元循环矩阵的存在性算术刻画长期缺位。本文对所有正整数 $n \ge 1$ 建立三条无条件算术分类定理。其一，对任意奇数 $n \ge 1$，任何正交二元循环矩阵均满足 $\wt(f) \equiv 1 \pmod 4$；特别地，任意奇数阶均不存在权 $3$ 正交二元循环矩阵。其二，对任意奇数 $n \ge 1$，权 $5$ 正交二元循环矩阵存在当且仅当 $(3 \mid n \land n \ge 9) \lor (11 \mid n)$。必要性由精确的 $K_5$ 边配对约化给出：$E(K_5)$ 的全部 $945$ 个完美匹配在 $S_5$ 作用下恰好分为 $15$ 条轨道，消去邻边碰撞符号后仅余 $96$ 个符号约化线性同余系，且全部 $96$ 个系统（$M x \equiv 0 \pmod n$，$M \in \Z^{5 \times 5}$）均存在小整数证书 $c \in \{-4,\dots,4\}^5$ 满足 $c^\top M = k(e_i^\top - e_j^\top)$（$i \neq j$），其中 $k \in \{1,2,3,11\}$（精确分布：$k=1$ 占 $73$ 个、$k=2$ 占 $20$ 个、$k=3$ 占 $2$ 个，以及唯一对应 Paley $(11,5,2)$ 差集中点环的 $k=11$ 系统）。其三，对任意偶数 $n \ge 2$，权 $5$ 正交二元循环矩阵存在当且仅当 $n \ge 6$，从而得到全体 $n \ge 1$ 的统一充要条件 $(2 \mid n \land n \ge 6) \lor (3 \mid n \land n \ge 9) \lor (11 \mid n)$。全部定理均在纯 \texttt{Init} Lean~4.37.1（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成机器形式化证明，并通过无 \texttt{unsafe}、零浮点 Rust 验证器及 $6$ 项负向篡改测试交叉审计。
+\end{abstract}
+
+\section{引言}
+
+二元域 $\F_2$ 上的 $n \times n$ 循环矩阵代数同构于商多项式环 $R_n = \F_2[x]/(x^n - 1)$，矩阵转置对应对合映射 $f(x) \mapsto f(x^{-1}) = \sum_{s \in S} x^{-s \bmod n}$。二元循环矩阵 $C$ 满足正交性 $C C^\top = I_n$ 当且仅当 $f(x) f(x^{-1}) = 1 \in R_n$。正交二元循环矩阵既是有限域自对偶正规基计数的核心工具~\cite{macwilliams1971}，也在稀疏准循环编码中扮演关键角色——在 QC-LDGM 码与量子 LDPC 码的循环提升构造中，具有稀疏逆矩阵的低权循环块直接决定编码复杂度与 Tanner 图围长~\cite{baldi2011,gligoroski2018,uchiyama2026}。
+
+MacWilliams~\cite{macwilliams1971} 确定了正交二元循环群 $\mathrm{OC}(n,2)$ 的精确阶数，表明其规模随奇数 $n$ 呈指数增长。但该群阶公式并未按汉明权 $w = \wt(f)$ 分层，因而留下了一个尖锐的算术分类问题：\emph{对固定小权 $w$，究竟哪些阶数 $n \ge 1$ 允许存在权 $w$ 正交二元循环矩阵？}
+
+当 $w = 1$ 时，任意循环移位 $x^a$ 对所有 $n \ge 1$ 皆正交；当 $w$ 为偶数时，因 $f(1)^2 = w \bmod 2$ 必须为 $1$，故无解；当 $w = 3$ 时，偶数阶 $n \ge 4$ 存在 $\{0,1,n/2\}$（及 $n=4$ 时的 $\{0,1,2\}$），而奇数阶完全无解。因此，$w = 5$ 是首个出现非平凡算术结构与散在组合对象——尤其是 Paley $(11,5,2)$ 循环差集 $\{0,1,2,4,7\} \pmod{11}$——的稀疏正交情形。
+
+\subsection{主要定理}
+
+\begin{definition}[支撑集正交刻画]
+设 $n \ge 1$ 且 $S \subseteq \Z/n\Z$，令 $f_S(x) = \sum_{s \in S} x^s \in \F_2[x]/(x^n - 1)$。对每个 $d \in \{0, 1, \dots, n-1\}$，定义循环差重数
+\[
+  \Delta_n(S, d) \;=\; \bigl|\{(a, b) \in S \times S : a - b \equiv d \pmod n\}\bigr|。
+\]
+则 $f_S$ 为正交多项式（$f_S(x)f_S(x^{-1}) = 1$）当且仅当 $|S|$ 为奇数且对所有 $d \in \{1, \dots, n-1\}$ 均有 $\Delta_n(S, d) \equiv 0 \pmod 2$。
+\end{definition}
+
+等价地，$\Delta_n(S, d)$ 恰为循环矩阵 $C_S$ 第 $0$ 行与第 $d$ 行的整数内积，故 $C_S C_S^\top = I_n$ 在 $\F_2$ 上成立当且仅当 $\Delta_n(S, 0) = |S| \equiv 1 \pmod 2$ 且对所有 $1 \le d < n$ 均有 $\Delta_n(S, d) \equiv 0 \pmod 2$。
+
+\begin{theorem}[奇数阶权模 $4$ 奇偶障碍]\label{thm:mod4}
+对任意奇数 $n \ge 1$ 及任意正交二元循环矩阵 $f \in \F_2[x]/(x^n - 1)$，必有
+\[
+  \wt(f) \equiv 1 \pmod 4。
+\]
+特别地，对任意奇数 $n \ge 1$ 均不存在权 $3$ 正交二元循环矩阵。
+\end{theorem}
+
+\begin{theorem}[奇数阶权 $5$ 完整分类]\label{thm:odd5}
+对任意奇数 $n \ge 1$，存在 $n$ 阶权 $5$ 正交二元循环矩阵当且仅当
+\[
+  (3 \mid n \;\land\; n \ge 9) \;\lor\; (11 \mid n)。
+\]
+\end{theorem}
+
+\begin{theorem}[偶数阶及全体正整数的权 $5$ 统一分类]\label{thm:all5}
+对任意偶数 $n \ge 2$，存在 $n$ 阶权 $5$ 正交二元循环矩阵当且仅当 $n \ge 6$。结合定理~\ref{thm:odd5}，对所有正整数 $n \ge 1$，存在 $n$ 阶权 $5$ 正交二元循环矩阵当且仅当
+\[
+  (2 \mid n \;\land\; n \ge 6) \;\lor\; (3 \mid n \;\land\; n \ge 9) \;\lor\; (11 \mid n)。
+\]
+\end{theorem}
+
+\begin{remark}
+定理~\ref{thm:mod4} 对偶数 $n$ 不成立：当 $n = 4$ 时，$S = \{0,1,2\}$ 的权为 $3 \equiv 3 \pmod 4$，且满足 $\Delta_4(S,1) = \Delta_4(S,2) = \Delta_4(S,3) = 2$。定理~\ref{thm:mod4} 的关键在于奇数阶群 $\Z/n\Z$ 不含 $2$ 阶元。
+\end{remark}
+
+\section{定理~\texorpdfstring{\ref{thm:mod4}}{1} 的证明}
+
+\begin{proof}[定理~\ref{thm:mod4} 的证明]
+设 $n = 2m + 1$ 为奇数，$S \subseteq \Z/n\Z$ 为权 $w = |S|$ 的正交二元循环支撑集。按循环差 $d = (a - b) \bmod n$ 统计全部有序对 $(a, b) \in S \times S$，可得
+\[
+  w^2 \;=\; \Delta_n(S, 0) + \sum_{d=1}^{n-1} \Delta_n(S, d) \;=\; w + \sum_{d=1}^{m} \bigl(\Delta_n(S, d) + \Delta_n(S, n - d)\bigr)，
+\]
+其中因 $n$ 为奇数，对所有 $1 \le d \le m$ 均有 $d \not\equiv n - d \pmod n$。对合映射 $(a, b) \mapsto (b, a)$ 建立差为 $d$ 与差为 $n - d$ 的有序对之间的双射，故 $\Delta_n(S, d) = \Delta_n(S, n - d)$，从而
+\[
+  w(w - 1) \;=\; 2 \sum_{d=1}^{m} \Delta_n(S, d)。
+\]
+由正交性知 $2 \mid \Delta_n(S, d)$ 对每个 $1 \le d \le m$ 成立，因此 $4 \mid w(w - 1)$。又因 $w$ 为奇数，有 $\gcd(w, 4) = 1$，必得 $4 \mid (w - 1)$，即 $w \equiv 1 \pmod 4$。令 $w = 3$ 立即得到 $3 \not\equiv 1 \pmod 4$，从而排除全部奇数阶权 $3$ 正交循环矩阵。
+\end{proof}
+
+\section{充分性：四类显式权 \texorpdfstring{$5$}{5} 构造族}
+
+我们构造四类显式支撑集族，完整覆盖定理~\ref{thm:odd5} 与定理~\ref{thm:all5} 所允许的全部正整数 $n \ge 1$。
+
+\begin{proposition}[充分性]\label{prop:suff}
+以下四类 $5$ 元子集 $S \subseteq \Z/n\Z$ 均为权 $5$ 正交二元循环矩阵的支撑集：
+\begin{enumerate}
+  \item $n = 6$：$S = \{0, 1, 2, 3, 4\}$（$\{5\}$ 的补集，每个非零差 $d \in \{1,\dots,5\}$ 均有 $\Delta_6(S, d) = 4$）。
+  \item $n = 2m$（$m \ge 4$）：$S = \{0, 1, 2, m, m+2\}$。
+  \item $n = 3m$（$m \ge 3$）：$S = \{0, m, 2m, 1, 1+m\}$。
+  \item $n = 11m$（$m \ge 1$）：$S = \{0, m, 2m, 4m, 7m\}$（提升的 Paley $(11, 5, 2)$ 循环差集）。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+在各自的下界条件下，上述每组 $5$ 个剩余类在 $\{0, \dots, n-1\}$ 中均互不相同，故 $|S| = 5$ 为奇数。只需验证全部 $20$ 个非对角有序差在模 $n$ 下两两配对相等：
+\begin{itemize}
+  \item 当 $n = 2m$（$m \ge 4$）且 $S = \{0,1,2,m,m+2\}$ 时，$20$ 个有序差分布为：$1, 2m-1, 2, 2m-2, m-2, m+2, m-1, m+1$ 各出现 $2$ 次，差 $m$ 出现 $4$ 次（在边界 $m=4, n=8$ 时，$m-2 \equiv 2$ 与 $m+2 \equiv 2m-2 \equiv 6$ 合并为重数 $4$，仍为偶数）。
+  \item 当 $n = 3m$（$m \ge 3$）且 $S = \{0, m, 2m, 1, 1+m\}$ 时，$20$ 个有序差分布为：$m, 2m$ 各出现 $4$ 次，$1, 3m-1, m-1, 2m+1, m+1, 2m-1$ 各出现 $2$ 次。
+  \item 当 $n = 11m$（$m \ge 1$）且 $S = \{0, m, 2m, 4m, 7m\}$ 时，$\{0,1,2,4,7\}$ 为模 $11$ 的 $(11,5,2)$ 循环差集，故每个非零倍差 $km$（$1 \le k \le 10$）均恰好出现 $2$ 次。\qedhere
+\end{itemize}
+\end{proof}
+
+\section{基于 \texorpdfstring{$K_5$}{K5} 边配对证书的必要性证明}
+
+对偶数 $n$，定理~\ref{thm:all5} 的必要性显然：$|S| = 5$ 要求 $n \ge 5$，故 $2 \mid n$ 必有 $n \ge 6$。下面证明定理~\ref{thm:odd5} 对全体奇数 $n \ge 1$ 的必要性。
+
+\subsection{从正交性到 \texorpdfstring{$E(K_5)$}{E(K5)} 的完美匹配}
+
+设 $n \ge 1$ 为奇数，且 $S = \{x_0, x_1, x_2, x_3, x_4\} \subseteq \{0, \dots, n-1\}$ 为权 $5$ 正交支撑集。元素互异即知 $n \ge 5$；若 $3 \mid n$ 且 $n$ 为奇数，则自动有 $n \ge 9$。因此只需假设 $\gcd(n, 66) = 1$（即 $n$ 为奇数、$3 \nmid n$ 且 $11 \nmid n$）并导出矛盾。
+
+将完全图 $K_5$ 在顶点集 $\{0,1,2,3,4\}$ 上的 $10$ 条无向边记为 $e = \{a, b\}$（$a < b$），赋予每条边规范无向循环差
+\[
+  u(e) \;=\; \min\bigl((x_a - x_b) \bmod n,\; (x_b - x_a) \bmod n\bigr) \;\in\; \{1, \dots, (n-1)/2\}。
+\]
+由于 $n$ 为奇数，任意 $d \in \{1, \dots, (n-1)/2\}$ 均满足 $d \neq n - d$。故每条满足 $u(e) = d$ 的无向边恰向 $\Delta_n(S, d)$ 贡献 $1$，且对所有其他 $d' \in \{1,\dots,(n-1)/2\} \setminus \{d\}$ 贡献为 $0$。于是
+\[
+  \bigl|\{e \in E(K_5) : u(e) = d\}\bigr| \;=\; \Delta_n(S, d) \;\equiv\; 0 \pmod 2。
+\]
+映射 $u$ 在 $E(K_5)$ 上的每个色类均为偶数大小，故 $E(K_5)$ 存在完美匹配 $\mathcal{M} = \{\{e_{r,1}, e_{r,2}\}\}_{r=1}^5$，使得对每个 $r = 1, \dots, 5$ 均有 $u(e_{r,1}) = u(e_{r,2})$。
+
+\subsection{\texorpdfstring{$S_5$}{S5} 轨道约化与邻边符号消去}
+
+$E(K_5)$ 的 $10$ 条边共有 $9!! = 945$ 个完美匹配。用置换 $\pi \in S_5$ 重排 $x_0, \dots, x_4$ 保持互异性与正交性，并将 $945$ 个匹配恰好划分为 $15$ 条 $S_5$ 轨道。
+
+对轨道代表中的每一对匹配边 $e_1 = (a, b)$（$a < b$）与 $e_2 = (c, d)$（$c < d$），等式 $u(e_1) = u(e_2)$ 等价于线性同余式
+\[
+  (x_a - x_b) - \sigma (x_c - x_d) \;\equiv\; 0 \pmod n, \qquad \sigma \in \{+1, -1\}。
+\]
+关键观察在于：一旦 $e_1$ 与 $e_2$ 相邻（共享端点），其中一种符号将直接导致顶点碰撞：
+\begin{itemize}
+  \item 若 $a = c$，则 $\sigma = +1$ 导出 $x_d \equiv x_b \pmod n$，与 $0 \le x_i < n$ 及 $e_1 \neq e_2$ 矛盾；$b = d$ 同理。故必有 $\sigma = -1$。
+  \item 若 $a = d$，则 $\sigma = -1$ 导出 $x_c \equiv x_b \pmod n$，矛盾；$b = c$ 同理。故必有 $\sigma = +1$。
+\end{itemize}
+仅不交边对保留 $\sigma \in \{+1, -1\}$ 两种选择。对全部 $15$ 条 $S_5$ 轨道求和，共得恰好 $96$ 个符号约化齐次同余系 $M x \equiv 0 \pmod n$（$M \in \Z^{5 \times 5}$ 且每行和为 $0$）。
+
+\subsection{\texorpdfstring{$96$}{96} 组最小整数证书}
+
+\begin{lemma}[$K_5$ 精确证书谱]\label{lem:certs}
+对全部 $96$ 个符号约化矩阵 $M \in \Z^{5 \times 5}$，均存在整数向量 $c \in \{-4, \dots, 4\}^5$、互异指标 $i \neq j \in \{0,1,2,3,4\}$ 及正整数 $k \in \{1, 2, 3, 11\}$，使得
+\[
+  c^\top M \;=\; k (e_i^\top - e_j^\top) \quad \text{（在 $\Z^5$ 中精确成立）。}
+\]
+全部 $96$ 个系统的最小证书乘子 $k$ 的精确分布见表~\ref{tab:certs}。
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\caption{$96$ 个符号约化 $K_5$ 边配对系统的最小证书乘子 $k$ 精确分布。}
+\label{tab:certs}
+\begin{tabular}{@{}rrl@{}}
+\toprule
+证书乘子 $k$ & 系统数量 & 几何与算术来源 \\
+\midrule
+$k = 1$ & $73$ & 直接强制碰撞 $x_i \equiv x_j \pmod n$ \\
+$k = 2$ & $20$ & 偶数阶奇偶碰撞（仅 $2 \mid n$ 可逃逸） \\
+$k = 3$ & $2$ & 提升 $\Z/3\Z$ 陪集结构（$3 \mid n$） \\
+$k = 11$ & $1$ & 唯一 Paley $(11, 5, 2)$ 中点环（$11 \mid n$） \\
+\midrule
+合计 & $96$ & 覆盖全部 $15$ 条 $S_5$ 轨道（$945$ 个匹配） \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[唯一的 $k = 11$ Paley 中点环系统]
+唯一具有 $k = 11$ 的系统来自第 $12$ 号轨道，其 $5$ 对匹配边全部相邻且符号全为 $-1$：
+\begin{align*}
+  2x_0 - x_1 - x_2 &\equiv 0, &
+  x_0 + x_1 - 2x_3 &\equiv 0, &
+  x_0 + x_3 - 2x_4 &\equiv 0, \\
+  2x_1 - x_2 - x_4 &\equiv 0, &
+  2x_2 - x_3 - x_4 &\equiv 0 \pmod n。
+\end{align*}
+取证书向量 $c = (4, 4, -1, 0, 2)$ 做整数线性组合，即得精确恒等式
+\[
+  4(2x_0 - x_1 - x_2) + 4(x_0 + x_1 - 2x_3) - (x_0 + x_3 - 2x_4) + 2(2x_2 - x_3 - x_4) \;=\; 11(x_0 - x_3)。
+\]
+当 $11 \mid n$ 时，该系统在模 $n$ 仿射等价意义下唯一对应提升的 Paley $(11,5,2)$ 差集 $\{0, m, 2m, 4m, 7m\}$（$m = n/11$）。
+\end{remark}
+
+\begin{proof}[定理~\ref{thm:odd5} 必要性的证明]
+假设 $n$ 为奇数、$3 \nmid n$、$11 \nmid n$ 且存在权 $5$ 正交支撑集 $S$。经上述约化与 $S_5$ 置换 $\pi$ 重标号后，互异向量 $y = (x_{\pi(0)}, \dots, x_{\pi(4)}) \in \{0,\dots,n-1\}^5$ 满足 $96$ 个符号约化系统之一 $M y \equiv 0 \pmod n$。由引理~\ref{lem:certs}，存在 $c \in \Z^5$、$i \neq j$ 与 $k \in \{1,2,3,11\}$ 满足 $c^\top M = k(e_i^\top - e_j^\top)$。左乘 $c^\top$ 得
+\[
+  k(y_i - y_j) \;=\; c^\top M y \;\equiv\; 0 \pmod n。
+\]
+由 $\gcd(n, 66) = 1$ 及 $k \in \{1,2,3,11\}$ 知 $\gcd(n, k) = 1$，故 $n \mid (y_i - y_j)$。再由 $0 \le y_i, y_j < n$ 得 $y_i = y_j$，与 $S$ 中元素互异矛盾。
+\end{proof}
+
+\section{形式化验证与可复现审计}
+
+\subsection{纯 \texorpdfstring{\texttt{Init}}{Init} Lean~4.37.1 形式化证明}
+
+本文全部三条主定理及其与二元循环矩阵正交内积定义 $C C^\top = I_n$ 的等价性，均已在 Lean~4.37.1（\texttt{lean/Weight5OrthCirculants/}）中仅依赖核心 \texttt{Init} 库完成无条件形式化证明（零 Mathlib、零外部 Lake 依赖、零 \texttt{sorry}、零 \texttt{native\_decide}）：
+\begin{itemize}
+  \item \texttt{Spec.lean}：定义 \texttt{OrthSupport}、\texttt{Orth5} 与 \texttt{rowDot}，并证明等价性定理 \texttt{orthSupport\_iff\_rowDot}。
+  \item \texttt{Parity.lean}：证明定理~\ref{thm:mod4}（\texttt{odd\_orth\_wt\_mod4}）及权 $3$ 不可行推论（\texttt{odd\_no\_wt3\_orth}）。
+  \item \texttt{Witnesses.lean}：证明命题~\ref{prop:suff} 的四类显式构造族（\texttt{even6\_witness}、\texttt{even\_ge8\_witness}、\texttt{mod3\_ge9\_witness}、\texttt{mod11\_witness}）。
+  \item \texttt{K5CertData.lean} 与 \texttt{K5Cert.lean}：由内核 \texttt{decide} 验证全部 $120$ 个 $S_5$ 置换、$945$ 个轨道约化见证以及 $96$ 组 $k \in \{1,2,3,11\}$ 整数证书，并导出定理~\ref{thm:odd5} 与定理~\ref{thm:all5}（\texttt{odd\_wt5\_necessity}、\texttt{odd\_wt5\_iff}、\texttt{even\_wt5\_iff}、\texttt{wt5\_orth\_iff}）。
+\end{itemize}
+运行 \texttt{lake build \&\& lake env lean Verify.lean} 确认全部 $11$ 条导出定理仅依赖标准基础公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\subsection{无 \texorpdfstring{\texttt{unsafe}}{unsafe}、零浮点 Rust 独立交叉验证}
+
+独立验证脚本 \texttt{scripts/verify\_weight5\_orth\_circulants.rs}（以 \texttt{rustc -O --edition 2024 -F unsafe-code -D warnings} 编译，零浮点运算）完成五项独立核验：
+\begin{enumerate}
+  \item 对奇数 $n \in \{1, 3, 5, \dots, 19\}$ 穷举全部 $2^n$ 个二元循环矩阵（最高 $524{,}288$ 项）：$0$ 例模 $4$ 违例、$0$ 例权 $3$ 正交循环矩阵。
+  \item 对 $1 \le n \le 60$ 穷举全部 $\binom{n}{5}$ 个权 $5$ 支撑集（利用循环平移不变性等价约化为全部 $\binom{n-1}{4}$ 个含 $0$ 支撑集）：与定理~\ref{thm:all5} 零偏差（奇数非空阶：$9,11,15,21,27,33,39,45,51,55,57$；偶数空阶：$2,4$）。
+  \item 独立重算 $945$ 个完美匹配、$15$ 条 $S_5$ 轨道、$96$ 个符号约化系统与证书分布 $\{1: 73,\, 2: 20,\, 3: 2,\, 11: 1\}$。
+  \item 在 $\F_2[x]/(x^n-1)$ 中直接验证 $1 \le n \le 500$ 范围内全部显式构造族（$248$ 个偶数例、$164$ 个 $3$ 倍数例、$45$ 个 $11$ 倍数例）。
+  \item 全部 $6/6$ 项负向篡改测试均成功捕获故障（删去 $11 \mid n$、删去 $3 \mid n$、错误宣称偶数阶满足 $\wt \equiv 1 \pmod 4$、删去 $n \ge 9$ 守卫、微扰 Paley 支撑 $\{0,1,2,4,7\} \to \{0,1,2,4,8\}$、篡改唯一 $k=11$ 证书向量首项）。
+\end{enumerate}
+
+\begin{thebibliography}{9}
+
+\bibitem{macwilliams1971}
+F.~J. MacWilliams,
+\emph{Orthogonal circulant matrices over finite fields, and how to find them},
+Journal of Combinatorial Theory, Series A \textbf{10} (1971), 1--17.
+
+\bibitem{baldi2011}
+M.~Baldi, F.~Bambozzi, and F.~Chiaraluce,
+\emph{On a Family of Circulant Matrices for Quasi-Cyclic Low-Density Generator Matrix Codes},
+IEEE Transactions on Information Theory \textbf{57}(9) (2011), 6052--6067; also \texttt{arXiv:1309.1286 [cs.IT]}.
+
+\bibitem{gligoroski2018}
+D.~Gligoroski, K.~Gj{\o}steen, and K.~Kralevska,
+\emph{On the Construction of Quasi-Binary and Quasi-Orthogonal Matrices over Finite Fields},
+\texttt{arXiv:1801.06736 [cs.IT]} (2018).
+
+\bibitem{uchiyama2026}
+Y.~Uchiyama and K.~Kasai,
+\emph{A Decoder Exploiting Lift Structure in Binary Quantum LDPC Codes},
+\texttt{arXiv:2612.13664 [quant-ph]} (2026).
+
+\end{thebibliography}
+
+\end{document}

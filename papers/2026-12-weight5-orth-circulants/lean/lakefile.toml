@@ -1,0 +1,6 @@
+name = "Weight5OrthCirculants"
+version = "0.1.0"
+defaultTargets = ["Weight5OrthCirculants"]
+
+[[lean_lib]]
+name = "Weight5OrthCirculants"
