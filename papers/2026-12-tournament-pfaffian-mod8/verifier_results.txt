@@ -1,0 +1,28 @@
+=== 1. Theorem 1: Signed Mod-8 Pfaffian & Mod-16 Determinant Audit ===
+n= 2 exhaustive (2 tournaments, 2 near-regular): pf8_mismatches=0, det16_mismatches=0, D(n)={1}, D_nr(n)={1}
+n= 4 exhaustive (64 tournaments, 24 near-regular): pf8_mismatches=0, det16_mismatches=0, D(n)={1, 3}, D_nr(n)={1}
+n= 6 exhaustive (32768 tournaments, 2640 near-regular): pf8_mismatches=0, det16_mismatches=0, D(n)={1, 3, 5, 7, 9}, D_nr(n)={1, 7}
+n= 8 random (5000 tournaments): signed pf8_mismatches=0
+n=10 random (1000 tournaments): det16_mismatches=0
+n=12 random (1000 tournaments): det16_mismatches=0
+n=14 random (1000 tournaments): det16_mismatches=0
+=== 2. Theorem 2: Strict Witness U_(2k) + flip(0,2) Audit ===
+Verified det(U_(2k))=1 and det(U_(2k) flip (0,2))=9 (|Pf|=3) for all 2 <= k <= 10.
+=== 3. Theorem 3: Universal Skew-Doubling Family D(A) Audit ===
+k=1 (2k= 2): verified all 1 labeled D(A) near-regular & unimodular (det=1, S*M=I).
+k=2 (2k= 4): verified all 2 labeled D(A) near-regular & unimodular (det=1, S*M=I).
+k=3 (2k= 6): verified all 8 labeled D(A) near-regular & unimodular (det=1, S*M=I).
+k=4 (2k= 8): verified all 64 labeled D(A) near-regular & unimodular (det=1, S*M=I).
+k=5 (2k=10): verified all 1024 labeled D(A) near-regular & unimodular (det=1, S*M=I).
+Total exhaustive D(A) instances verified (k=1..5): 1099
+k=6 (2k=12): verified 200 random D(A) instances (det=1, S*M=I).
+k=7 (2k=14): verified 200 random D(A) instances (det=1, S*M=I).
+k=8 (2k=16): verified 200 random D(A) instances (det=1, S*M=I).
+=== 4. Negative Tamper Tests (6/6 Fault Injections) ===
+[PASS] Tamper 1 (drop 4*c3 term in Thm 1 on n=6): caught 12288 mismatches
+[PASS] Tamper 2 (drop (-1)^inv sign in Thm 1 on n=6): caught 16384 mismatches
+[PASS] Tamper 3 (claim det == 1 mod 16 for all n=6): caught 12288 mismatches
+[PASS] Tamper 4 (corrupt 1 diagonal entry of D(T_3)^-1): S*M != I detected
+[PASS] Tamper 5 (flip 1 arc of D(T_3)): |Pf|=3 (== 3 mod 8, leaves near-regular class)
+[PASS] Tamper 6 (over-strengthen Thm 1 from mod 8 to mod 16 on n=6): caught 17280 mismatches
+ALL VERIFICATION CHECKS AND 6/6 NEGATIVE TAMPER TESTS PASSED.

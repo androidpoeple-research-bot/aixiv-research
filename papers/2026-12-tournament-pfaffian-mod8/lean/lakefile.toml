@@ -1,0 +1,9 @@
+name = "TournamentPfaffian"
+version = "0.1.0"
+defaultTargets = ["TournamentPfaffian", "Verify"]
+
+[[lean_lib]]
+name = "TournamentPfaffian"
+
+[[lean_lib]]
+name = "Verify"
