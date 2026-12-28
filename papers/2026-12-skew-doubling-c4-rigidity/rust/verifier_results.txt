@@ -1,0 +1,27 @@
+=== Skew-Doubling c4 Rigidity & 2^(4m-1)-Adic Tower: Exact Rust Verifier ===
+[PASS] Exhaustive D(A) k=1 (n=2): 1/1 verified | base c4(D(U_1))=0 | c3(D(A))=0 | maximizers=1
+[PASS] Exhaustive D(A) k=2 (n=4): 2/2 verified | base c4(D(U_2))=1 | c3(D(A))=2 | maximizers=2
+[PASS] Exhaustive D(A) k=3 (n=6): 8/8 verified | base c4(D(U_3))=12 | c3(D(A))=8 | maximizers=8
+[PASS] Exhaustive D(A) k=4 (n=8): 64/64 verified | base c4(D(U_4))=50 | c3(D(A))=20 | maximizers=48
+[PASS] Exhaustive D(A) k=5 (n=10): 1024/1024 verified | base c4(D(U_5))=140 | c3(D(A))=40 | maximizers=384
+[PASS] Exhaustive D(A) k=6 (n=12): 32768/32768 verified | base c4(D(U_6))=315 | c3(D(A))=70 | maximizers=3840
+[PASS] Total exhaustive D(A) tournaments (k=1..6): 33867/33867
+[PASS] Exhaustive D^2(A) k=1 (n=4): 1/1 verified | base c4(D^2(U_1))=1 | c3(D^2(A))=2
+[PASS] Exhaustive D^2(A) k=2 (n=8): 2/2 verified | base c4(D^2(U_2))=50 | c3(D^2(A))=20
+[PASS] Exhaustive D^2(A) k=3 (n=12): 8/8 verified | base c4(D^2(U_3))=315 | c3(D^2(A))=70
+[PASS] Exhaustive D^2(A) k=4 (n=16): 64/64 verified | base c4(D^2(U_4))=1092 | c3(D^2(A))=168
+[PASS] Total exhaustive D^2(A) tournaments (k=1..4): 75/75
+[PASS] Deterministic PRNG D(A) k=7 (n=14): 200/200 verified (seed=0x2026_1228_c4f0_0030)
+[PASS] Deterministic PRNG D(A) k=8 (n=16): 200/200 verified (seed=0x2026_1228_c4f0_0030)
+[PASS] Deterministic PRNG D(A) k=9 (n=18): 200/200 verified (seed=0x2026_1228_c4f0_0030)
+[PASS] Deterministic PRNG D(A) k=10 (n=20): 200/200 verified (seed=0x2026_1228_c4f0_0030)
+[PASS] D^2(A) k=5 (n=20): U_5=2805, singleC3(5)=2549 (diff=256=2^8) + 5/5 random verified
+[PASS] Witnesses: k=4 (U_4=50, C3_4=42, S_4=50); k=5 (U_5=140, C3_5=124, R_5=140); m=2 k=4 (1092 vs 964, diff=128)
+[CAUGHT T1] Wrong s=3 coeff (8 vs 9) at U_3: actual=12 != tampered=11
+[CAUGHT T2] Wrong c3 coeff (-8(k-2) vs -8(k-3)) at C_3: actual=12 != tampered=4
+[CAUGHT T3] Wrong c4 coeff (+8 vs +16) at S_4: actual=50 != tampered=42
+[CAUGHT T4] Single flipped block arc (0,0)<->(1,0) in D(U_3): corrupt=9 != formula=12
+[CAUGHT T5] Unconditional mod-16 at even k=4: U_4=50 (mod 16=2) != singleC3(4)=42 (mod 16=10)
+[CAUGHT T6] Perturbed R_5 (flip 0->1): c4(D(R_5'))=124 < 140, local extremal=false
+[PASS] Negative tamper tests: 6/6 caught.
+=== ALL CHECKS PASSED ===

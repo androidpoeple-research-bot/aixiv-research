@@ -1,0 +1,282 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do_}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+
+\renewcommand{\proofname}{证明}
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\tablename}{表}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{迭代反对称加倍竞赛图的精确有限纤维 $4$-圈分解、尖锐模 $8$/模 $16$ 刚性与 $2^{4m-1}$-进塔}}
+\author{苏铭楷 (MingKai Su)\thanks{ORCID: \url{https://orcid.org/0009-0008-2312-6913}。代码与形式化证明：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-skew-doubling-c4-rigidity}。}}
+\date{2026年12月28日}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+对任意 $k$ 顶点标号竞赛图 $A$（$k \ge 1$），其 $2k$ 顶点反对称加倍竞赛图 $D(A)$ 具有分块 Seidel 矩阵 $S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}$。该构造给出一类标准的幺模近正则竞赛图，其 Pfaffian 满足 $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$，其典范 Pfaffian 奇偶性迫使有向 $4$-圈计数 $c_4(D(A))$ 在模 $2$ 意义下与 $A$ 无关。本文通过向基顶点集 $V(A)$ 的有限纤维投影分解，给出了 $D(A)$ 及其 $m$ 次迭代 $D^{(m)}(A)$ 的精确闭式 $4$-圈计数。第一，证明对任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$，均有
+\[
+c_4(D(A)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} - 8(k-3)\,c_3(A) + 16\,c_4(A)
+\]
+以及 $c_3(D(A)) = 2\binom{k+1}{3}$。$V(A)$ 的每个 $2$-子集和 $3$-子集分别刚性贡献 $1$ 个和 $9$ 个有向 $4$-圈，而每个 $4$-子集 $H = A|_S$ 精确贡献 $8 - 8\,c_3(H) + 16\,c_4(H) \in \{0, 8\}$。第二，由此得到尖锐的普适模 $8$ 刚性 $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{8}$（将 Pfaffian 模 $2$ 同余加强了 $4$ 倍）与精确的模 $16$ 奇偶二分：对所有奇数 $k$，$c_4(D(A)) \bmod 16$ 完全独立于 $A$（在 $k=5$ 处模 $32$ 尖锐）；而对所有偶数 $k$，它仅依赖于 $c_3(A) \bmod 2$（在 $k=4$ 处模 $16$ 尖锐）。第三，由于对所有 $m \ge 1$ 均有 $c_3(D^{(m)}(A)) = 2\binom{2^{m-1}k+1}{3}$ 与 $A$ 无关，迭代步 $m \ge 2$ 中所有 $c_3$ 项恒等相消，导出精确的 $2$-进刚性塔
+\[
+c_4(D^{(m)}(A)) - c_4(D^{(m)}(U_k)) = 2^{4m-1}\bigl(-(k-3)\,c_3(A) + 2\,c_4(A)\bigr),
+\]
+从而对所有 $k$ 模 $2^{4m-1}$ 不变、对所有奇数 $k$ 模 $2^{4m}$ 不变，且两者对每个 $m \ge 1$ 均严格尖锐。第四，证明极值上界 $c_4(D(A)) \le c_4(D(U_k))$，且等号成立当且仅当 $(k-3)\,c_3(A) = 2\,c_4(A)$，等价于 $A$ 的每个导出 $4$-子竞赛图均为传递竞赛图 $T_4$ 或强连通 $4$-竞赛图 $S_4$。全部 $20$ 条定理与见证均在纯 \texttt{Init} Lean~4.37.1 中完成机器核验（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理），并由零 \texttt{unsafe}、零浮点 Rust 验证器在 $k \le 6$ 全部 $33{,}867$ 个标号竞赛图、$k \le 4$ 全部 $75$ 个 $D^{(2)}(A)$ 实例、$k \in \{7,\dots,10\}$ 共 $800$ 个确定性随机实例及 $6/6$ 负向篡改注入测试上交叉认证。
+\end{abstract}
+
+\section{引言}
+
+设 $T$ 为 $n$ 顶点标号竞赛图，其反对称 Seidel 邻接矩阵为 $S(T) \in \{0, \pm 1\}^{n \times n}$，其中 $S_{ii} = 0$，$i \to j$ 时 $S_{ij} = +1$，$j \to i$ 时 $S_{ij} = -1$。竞赛图 Seidel 矩阵的行列式、Pfaffian 与 $2$-进同余性质在谱图论与组合数学中受到持续关注~\cite{FisherRyan1995,Klanderman2025,GreavesPhan2025}，与竞赛图有向圈计数的经典理论~\cite{KendallBabingtonSmith1940,Moon1968} 紧密相连。
+
+一个结构极为简洁的代数算子是\emph{反对称加倍算子} $A \mapsto D(A)$，它将任意 $k$ 顶点竞赛图 $A$ 映为 $2k$ 顶点近正则竞赛图 $D(A)$，其分块 Seidel 矩阵定义为
+\begin{equation}\label{eq:sd-matrix}
+S(D(A)) = \begin{pmatrix} A & I_k - A \\ -I_k - A & A \end{pmatrix}.
+\end{equation}
+由于 $S(D(A))$ 是幺模矩阵，满足 $\det(S(D(A))) = 1$ 且 $\operatorname{Pf}(S(D(A))) = (-1)^{\binom{k}{2}}$，偶数阶近正则竞赛图的典范 Pfaffian 同余律蕴含 $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{2}$，与基图 $A$ 的取法无关。
+
+这一模 $2$ 刚性引出一个自然的结构性问题：\emph{$c_4(D(A))$ 的 $2$-进不变性仅仅是模 $2$ Pfaffian 投影的副产品，还是背后存在精确的有限纤维组合分解律，从而支配更高阶的 $2$-进刚性乃至迭代算子 $D^{(m)}(A)$ 的 $2$-进刚性塔？}
+
+本文完整回答了该问题。我们不经由 Pfaffian 展开，而是直接按有向 $3$-圈与 $4$-圈向基顶点集 $V(A) = \{0, \dots, k-1\}$ 投影的支撑大小 $s = |\pi(C)|$ 进行有限纤维划分。所有 $s \le 3$ 的纤维计数均完全刚性（不依赖 $A$ 的定向），而所有 $s = 4$ 的纤维仅取 $\{0, 8\}$ 两值。这一初等有限纤维机制同时导出四项核心结果：
+\begin{enumerate}
+  \item $c_4(D(A))$ 在 $\Z$ 上的精确闭式分解（定理~\ref{thm:exact-c4}）及 $c_3(D(A)) = 2\binom{k+1}{3}$ 的精确不变性（命题~\ref{prop:c3-exact}）；
+  \item 尖锐的普适模 $8$ 刚性 $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{8}$ 与区分奇偶 $k$ 的精确模 $16$ 二分律（定理~\ref{thm:mod8-mod16}）；
+  \item 迭代步 $m \ge 2$ 中 $c_3$ 项的恒等相消，导出 $D^{(m)}(A)$ 的尖锐 $2^{4m-1}$-进（奇数 $k$ 为 $2^{4m}$-进）刚性塔（定理~\ref{thm:tower}）；
+  \item 极值上界 $c_4(D(A)) \le c_4(D(U_k))$ 以及全局代数与局部导出 $4$-子竞赛图两种等价刻画（定理~\ref{thm:extremal}）。
+\end{enumerate}
+
+\section{定义与记号}
+
+对 $k \ge 1$，顶点集 $V(A) = \{0, \dots, k-1\}$ 上的标号竞赛图 $A$ 由反自反、反对称的二元有向弧关系 $i \to_A j$ 唯一确定。记 $U_k$ 为 $k$ 顶点标准传递竞赛图（$i \to j$ 当且仅当 $i < j$）。记 $c_3(T)$ 与 $c_4(T)$ 分别为竞赛图 $T$ 中有向 $3$-圈与有向 $4$-圈的个数；每个有向 $\ell$-圈存在唯一的典范循环代表 $(u_0, \dots, u_{\ell-1})$，满足 $u_0 = \min_r u_r$。
+
+\begin{definition}[反对称加倍竞赛图 $D(A)$ 与迭代 $D^{(m)}(A)$]
+给定 $k$ 顶点竞赛图 $A$，将 $D(A)$ 的 $2k$ 个顶点编码为 $u = 2i + b$，其中基投影 $\pi(u) = i \in \{0,\dots,k-1\}$，副本位 $b \in \{0, 1\}$。$D(A)$ 的有向弧定义为：
+\begin{itemize}
+  \item 同一纤维 $i$ 内：$(i, 0) \to (i, 1)$；
+  \item 不同纤维 $i \neq j$ 间：$(i, b_1) \to (j, b_2)$ 当且仅当 $b_1 = b_2$ 且 $i \to_A j$，或 $b_1 \neq b_2$ 且 $j \to_A i$。
+\end{itemize}
+经坐标置换 $(b, i) \leftrightarrow (i, b)$，该顶点排序与分块 Seidel 矩阵~\eqref{eq:sd-matrix} 置换同构。归纳定义 $D^{(0)}(A) = A$ 与 $D^{(m+1)}(A) = D(D^{(m)}(A))$（$m \ge 0$），则 $D^{(m)}(A)$ 恰有 $2^m k$ 个顶点。
+\end{definition}
+
+注意在编码 $u = 2i + b$ 下，只要 $i < j$ 必有 $2i + b_1 < 2j + b_2$，因此任意以最小顶点 $u_0$ 起头的典范有向圈 $(u_0, \dots, u_{\ell-1})$ 投影后自动满足 $\pi(u_0) = \min_r \pi(u_r)$。
+
+\section{精确有限纤维分解}
+
+\begin{proposition}[精确有限纤维 $c_3$-不变性]\label{prop:c3-exact}
+对任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$，有
+\[
+c_3(D(A)) = 2\binom{k}{2} + 2\binom{k}{3} = 2\binom{k+1}{3}.
+\]
+\end{proposition}
+
+\begin{proof}
+设 $C = (u_0, u_1, u_2)$ 为 $D(A)$ 中的典范有向 $3$-圈（$u_0 < u_1, u_2$）。由于每条纤维 $\pi^{-1}(i) = \{2i, 2i+1\}$ 仅含 $2$ 个顶点，投影支撑 $S = \{\pi(u_0), \pi(u_1), \pi(u_2)\} \subseteq V(A)$ 的大小必为 $s \in \{2, 3\}$。
+\begin{itemize}
+  \item \textbf{$s = 2$ 纤维：}固定 $S = \{i < j\}$。若 $i \to_A j$，则 $\{2i, 2i+1, 2j, 2j+1\}$ 上的导出 $4$-竞赛图恰含 $2$ 个有向 $3$-圈 $(2i, 2i+1, 2j+1)$ 与 $(2i, 2j, 2j+1)$；若 $j \to_A i$，则恰含 $(2i, 2i+1, 2j)$ 与 $(2i+1, 2j, 2j+1)$。每个 $2$-子集均刚性贡献 $2$ 个有向 $3$-圈。
+  \item \textbf{$s = 3$ 纤维：}固定 $S = \{i < j < l\}$，从每条纤维各取一顶点 $(i, b_0), (j, b_1), (l, b_2)$（共 $2^3 = 8$ 种选法）。两不同纤维间的弧相对 $A|_S$ 反向当且仅当其副本位不同。因 $(b_0 \oplus b_1) \oplus (b_1 \oplus b_2) = (b_0 \oplus b_2)$，被翻转的弧数必为偶数（$0$ 或 $2$）。若 $A|_S$ 为循环 $3$-竞赛图，恰有 $2$ 种零翻转选法（$b_0 = b_1 = b_2$）保持为 $3$-圈；若 $A|_S$ 传递（如 $i \to j \to l$ 且 $i \to l$），恰有 $2$ 种翻转两条路径弧的选法（$b_0 = b_2 \neq b_1$）形成 $3$-圈。故每个 $3$-子集亦刚性贡献 $2$ 个有向 $3$-圈。
+\end{itemize}
+对所有 $2$-子集与 $3$-子集求和并应用 Pascal 恒等式，即得 $c_3(D(A)) = 2\binom{k}{2} + 2\binom{k}{3} = 2\binom{k+1}{3}$。
+\end{proof}
+
+\begin{theorem}[精确有限纤维 $c_4$-分解]\label{thm:exact-c4}
+对任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$，在 $\Z$ 中恒有
+\begin{equation}\label{eq:exact-c4}
+c_4(D(A)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} - 8(k-3)\,c_3(A) + 16\,c_4(A).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+设 $C = (u_0, u_1, u_2, u_3)$ 为 $D(A)$ 中的典范有向 $4$-圈（$u_0 < u_1, u_2, u_3$）。由于每条纤维仅含 $2$ 个顶点，$(\pi(u_0), \pi(u_1),\allowbreak \pi(u_2), \pi(u_3))$ 中无任何下标出现 $3$ 次或 $4$ 次，故投影支撑 $S = \{\pi(u_0), \pi(u_1),\allowbreak \pi(u_2), \pi(u_3)\}$ 满足 $s = |S| \in \{2, 3, 4\}$。将所有满足 $i_0 \le i_1, i_2, i_3$ 且无三重重复的合法模式划分为互不相交的 $21$ 类：$s = 2$ 有 $3$ 类，$s = 3$ 有 $12$ 类，$s = 4$ 有 $6$ 类。表~\ref{tab:fibers} 汇总了各类精确纤维计数。
+
+\begin{table}[htbp]
+\centering
+\caption{按投影支撑大小 $s = |\pi(C)|$ 分类的 $c_3(D(A))$ 与 $c_4(D(A))$ 精确有限纤维贡献。}
+\label{tab:fibers}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+支撑大小 $s$ & 模式数 & 导出子图 $H = A|_S$ & $c_3$ 纤维值 & $c_4$ 纤维值 \\
+\midrule
+$s = 2$ & $3$ & 任意（$2$ 种标号） & $2$ & $1$ \\
+$s = 3$ & $12$ & 传递或循环（$8$ 种标号） & $2$ & $9$ \\
+$s = 4$ & $6$ & $T_4$（$c_3=0, c_4=0$） & $0$ & $8$ \\
+$s = 4$ & $6$ & 源/汇 $+ C_3$（$c_3=1, c_4=0$） & $0$ & $0$ \\
+$s = 4$ & $6$ & $S_4$（$c_3=2, c_4=1$） & $0$ & $8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{$s = 2$ 纤维：}对任意 $2$-子集 $\{i < j\}$，$\{2i, 2i+1, 2j, 2j+1\}$ 上的导出 $4$-竞赛图在 $\{i, j\}$ 两种定向下均为强连通 $4$-竞赛图（$c_3 = 2$），从而恰含 $1$ 个有向 $4$-圈。
+  \item \textbf{$s = 3$ 纤维：}对任意 $3$-子集 $\{i < j < l\}$，全部 $12$ 类模式之和仅依赖于 $3$ 个布尔量 $(A_{ij}, A_{il}, A_{jl})$。逐一核验全部 $2^3 = 8$ 种标号 $3$-竞赛图（已形式化为 \texttt{c4Fiber3\_eq\_nine}），每种情形均恒为 $9$。
+  \item \textbf{$s = 4$ 纤维：}对任意 $4$-子集 $S = \{i < j < l < m\}$ 及其导出子竞赛图 $H = A|_S$，$S$ 的 $6$ 种循环排列各有 $2^4 = 16$ 种副本位组合 $(b_0, b_1, b_2, b_3)$。核验全部 $2^6 = 64$ 种标号 $4$-竞赛图（已形式化为 \texttt{c4Fiber4\_exact}）表明，纤维计数 $f_4(H)$ 精确满足
+  \[
+  f_4(H) = 8 - 8\,c_3(H) + 16\,c_4(H) \in \{0, 8\},
+  \]
+  当 $H \cong T_4$（$c_3=0, c_4=0$）或 $H \cong S_4$（$c_3=2, c_4=1$）时取 $8$，当 $H$ 为源点或汇点加 $3$-圈（$c_3=1, c_4=0$）时取 $0$。
+\end{itemize}
+对全部 $2$-、$3$-、$4$-子集求和即得
+\[
+c_4(D(A)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} - 8\sum_{|S|=4} c_3(A|_S) + 16\sum_{|S|=4} c_4(A|_S).
+\]
+$A$ 中每个有向 $3$-圈恰包含于 $k - 3$ 个 $4$-子集 $S$ 中（当 $k < 3$ 时 $c_3(A)$ 与求和均为 $0$，故在 $\Z$ 中对所有 $k \ge 1$ 均有 $(k-3)\,c_3(A) = 0$），而每个有向 $4$-圈恰位于唯一的 $4$-子集 $S$ 中。代入 $\sum_{|S|=4} c_3(A|_S) = (k-3)\,c_3(A)$ 与 $\sum_{|S|=4} c_4(A|_S) = c_4(A)$ 即证~\eqref{eq:exact-c4}。
+\end{proof}
+
+\section{尖锐模 $8$/模 $16$ 刚性与 $2^{4m-1}$-进塔}
+
+\begin{theorem}[尖锐模 $8$ 普适刚性与模 $16$ 奇偶二分]\label{thm:mod8-mod16}
+对任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$：
+\begin{enumerate}
+  \item \textbf{普适模 $8$ 刚性：}$c_4(D(A)) \equiv \binom{k+1}{3} \pmod{8}$。
+  \item \textbf{模 $16$ 奇偶二分：}记 $B(k) = c_4(D(U_k)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4}$。
+  \begin{itemize}
+    \item 若 $k$ 为奇数，则 $c_4(D(A)) \equiv B(k) \pmod{16}$，与 $A$ 无关。该结论在 $k = 5$ 处模 $32$ 尖锐：$c_4(D(U_5)) = 140$ 而 $c_4(D(A_5^{\star})) = 124$（差为 $16$）。
+    \item 若 $k$ 为偶数，则 $c_4(D(A)) \equiv B(k) + 8\,(c_3(A) \bmod 2) \pmod{16}$。因此无条件不变性在 $k = 4$ 处模 $16$ 失效：$c_4(D(U_4)) = 50$ 而 $c_4(D(A_4^{\star})) = 42$（差为 $8$）。
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+由 Pascal 恒等式，$\binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} = \binom{k+1}{3} + 8\binom{k}{3} + 8\binom{k}{4}$，故将~\eqref{eq:exact-c4} 模 $8$ 约化立得 $c_4(D(A)) \equiv \binom{k+1}{3} \pmod{8}$。将~\eqref{eq:exact-c4} 模 $16$ 约化消去 $16\,c_4(A)$，仅余 $-8(k-3)\,c_3(A) \pmod{16}$。当 $k$ 为奇数时 $k - 3$ 为偶数，故 $16 \mid 8(k-3)$；当 $k$ 为偶数时 $k - 3$ 为奇数，故 $-8(k-3)\,c_3(A) \equiv 8\,(c_3(A) \bmod 2) \pmod{16}$。取 $A_k^{\star}$ 为将 $U_k$ 中单弧 $0 \to 2$ 反转为 $2 \to 0$ 所得竞赛图，则对 $k \in \{4, 5\}$ 有 $c_3(A_k^{\star}) = 1$ 且 $c_4(A_k^{\star}) = 0$，从而 $c_4(D(U_4)) - c_4(D(A_4^{\star})) = 50 - 42 = 8$，$c_4(D(U_5)) - c_4(D(A_5^{\star})) = 140 - 124 = 16$。
+\end{proof}
+
+\begin{theorem}[迭代 $c_3$-不变性与尖锐 $2^{4m-1}$-进刚性塔]\label{thm:tower}
+对任意 $m \ge 1$、任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$：
+\begin{enumerate}
+  \item $c_3(D^{(m)}(A)) = 2\binom{2^{m-1}k + 1}{3}$，与 $A$ 无关。
+  \item 在 $\Z$ 中精确成立
+  \begin{equation}\label{eq:tower}
+  c_4(D^{(m)}(A)) - c_4(D^{(m)}(U_k)) = 2^{4m-1}\bigl(-(k - 3)\,c_3(A) + 2\,c_4(A)\bigr).
+  \end{equation}
+  \item 由此对所有 $k \ge 1$ 有 $c_4(D^{(m)}(A)) \equiv c_4(D^{(m)}(U_k)) \pmod{2^{4m-1}}$，对所有奇数 $k \ge 1$ 有 $c_4(D^{(m)}(A)) \equiv c_4(D^{(m)}(U_k)) \pmod{2^{4m}}$。两者对每个 $m \ge 1$ 均严格尖锐，分别由 $c_4(D^{(m)}(U_4)) - c_4(D^{(m)}(A_4^{\star})) = 2^{4m-1}$ 与 $c_4(D^{(m)}(U_5)) - c_4(D^{(m)}(A_5^{\star})) = 2^{4m}$ 见证。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+第~(1) 条由命题~\ref{prop:c3-exact} 应用于 $2^{m-1}k$ 顶点竞赛图 $D^{(m-1)}(A)$ 立即得出。对 $m \ge 1$ 施数学归纳法证明第~(2) 条。当 $m = 1$ 时，$c_3(U_k) = c_4(U_k) = 0$，由定理~\ref{thm:exact-c4} 得
+\[
+c_4(D(A)) - c_4(D(U_k)) = -8(k-3)\,c_3(A) + 16\,c_4(A) = 2^{3}\bigl(-(k-3)\,c_3(A) + 2\,c_4(A)\bigr).
+\]
+设对 $m \ge 1$ 结论成立。对同为 $2^m k$ 顶点的 $D^{(m)}(A)$ 与 $D^{(m)}(U_k)$ 应用定理~\ref{thm:exact-c4}，由第~(1) 条知 $c_3(D^{(m)}(A)) = c_3(D^{(m)}(U_k))$，于是 $c_3$ 项恒等相消：
+\[
+c_4(D^{(m+1)}(A)) - c_4(D^{(m+1)}(U_k)) = 16\bigl(c_4(D^{(m)}(A)) - c_4(D^{(m)}(U_k))\bigr).
+\]
+将归纳假设乘以 $16 = 2^4$ 即得 $m + 1$ 时的~\eqref{eq:tower}。第~(3) 条由~\eqref{eq:tower}（注意奇数 $k$ 时 $2 \mid (k-3)$）及代入 $A_4^{\star}, A_5^{\star}$ 直接得出。
+\end{proof}
+
+\section{极值上界与等号刻画}
+
+\begin{theorem}[极值上界与等号刻画]\label{thm:extremal}
+对任意 $k \ge 1$ 及任意 $k$ 顶点竞赛图 $A$，有
+\[
+c_4(D(A)) \le c_4(D(U_k)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4}.
+\]
+以下三个条件互相等价：
+\begin{enumerate}
+  \item $c_4(D(A)) = c_4(D(U_k))$；
+  \item $(k - 3)\,c_3(A) = 2\,c_4(A)$；
+  \item $A$ 的每个导出 $4$-子竞赛图 $H = A|_S$ 要么传递（$c_3(H) = 0$），要么强连通（$c_3(H) = 2$）。
+\end{enumerate}
+特别地，等号不仅由 $U_k$（$k \ge 1$）达到，亦由强连通 $4$-竞赛图 $S_4$（$c_3 = 2, c_4 = 1, c_4(D(S_4)) = 50$）与正则 $5$-竞赛图 $R_5$（$c_3 = c_4 = 5, c_4(D(R_5)) = 140$）达到。
+\end{theorem}
+
+\begin{proof}
+在定理~\ref{thm:exact-c4} 的有限纤维分解中，每个 $4$-子集 $H = A|_S$ 满足 $f_4(H) \le 8$，且 $f_4(H) = 8$ 当且仅当 $c_3(H) \in \{0, 2\}$（见表~\ref{tab:fibers}）。对全部 $\binom{k}{4}$ 个 $4$-子集求和立得 $c_4(D(A)) \le \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4} = c_4(D(U_k))$，且等号成立当且仅当每个 $4$-子集均满足 $f_4(A|_S) = 8$，证毕 $(1) \Leftrightarrow (3)$。$(1) \Leftrightarrow (2)$ 由~\eqref{eq:exact-c4} 直接得出。最后，$S_4$（将 $U_4$ 中 $0 \to 3$ 反转）满足 $(4-3)\cdot 2 = 2\cdot 1$，$R_5$（$i \to j$ 当且仅当 $(j-i) \bmod 5 \in \{1,2\}$）满足 $(5-3)\cdot 5 = 2\cdot 5$。
+\end{proof}
+
+\begin{remark}[穷举极值普查与 Seidel 切换]
+我们在 $k = 1, \dots, 6$ 上的 Rust 穷举普查给出 $c_4(D(A))$ 极大值标号竞赛图的精确个数依次为 $1, 2, 8, 48, 384, 3{,}840$，对所有 $1 \le k \le 6$ 恰好等于 $(k-1)!\,2^{k-1}$。由于顶点处的 Seidel 切换保持每个 $4$-子集属于 $\{T_4, S_4\}$，极大值图族在 Seidel 切换下封闭；该极值族是否对所有 $k$ 恰好等于 $U_k$ 的 Seidel 切换类是一个自然的后续问题。
+\end{remark}
+
+\section{形式化验证与计算交叉核验}
+
+\subsection{纯 \texttt{Init} Lean~4.37.1 形式化}
+
+全部 $20$ 条定理与见证均已在 \path{papers/2026-12-skew-doubling-c4-rigidity/lean/} 下以纯 \texttt{Init} Lean~4.37.1 完成形式化，零 Mathlib 依赖、零 \texttt{sorry}、零 \texttt{native\_decide}（见表~\ref{tab:lean}）。运行 \texttt{lake env lean Verify.lean} 确认每条导出定理严格仅依赖标准 Lean 内核公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean~4.37.1 模块架构（共 $2{,}363$ 行，$20$ 条导出定理通过公理审计）。}
+\label{tab:lean}
+\begin{tabularx}{\textwidth}{@{}lrX@{}}
+\toprule
+模块 & 行数 & 通过审计的导出定理（共 $20$ 条） \\
+\midrule
+\texttt{Statement.lean} & $473$ & 核心 \texttt{Tour}, \texttt{skewDouble}, \texttt{iterSkewDouble}, \texttt{c3}, \texttt{c4}, \texttt{sumFin} \\
+\texttt{FiberDecomp.lean} & $1{,}525$ & \texttt{c3\_skewDouble\_exact}, \texttt{c4Fiber2/3/4}, 定理~1 与定理~4（$8$ 条） \\
+\texttt{RigidityTower.lean} & $335$ & 定理~2、定理~3、全 $m$ 尖锐性与 $S_4/R_5$ 见证（$12$ 条） \\
+\texttt{Verify.lean} & $30$ & 对全部 $20$ 条导出定理执行 \texttt{\#print axioms} 审计 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{零 \texttt{unsafe} 零浮点 Rust 验证器}
+
+独立 Rust 验证器（\path{rust/verify_skew_doubling_c4.rs}，共 $416$ 行，以 \texttt{rustc -O --edition 2024 -F unsafe-code -D warnings} 编译，零浮点类型）采用精确 \texttt{i128} 算术与位集合圈计数交叉核验了全部定理：
+\begin{itemize}
+  \item \textbf{$D(A)$ 全穷举（$k = 1, \dots, 6$）：}$1 + 2 + 8 + 64 + 1{,}024 + 32{,}768 = 33{,}867/33{,}867$ 个标号竞赛图全部通过定理~\ref{thm:exact-c4}、\ref{thm:mod8-mod16}、\ref{thm:extremal} 与命题~\ref{prop:c3-exact} 核验（基准值 $c_4(D(U_k)) = 0, 1, 12, 50, 140, 315$；极大值个数 $1, 2, 8, 48, 384, 3{,}840$）。
+  \item \textbf{$D^{(2)}(A)$ 全穷举（$k = 1, \dots, 4$）：}$1 + 2 + 8 + 64 = 75/75$ 个实例（最高 $n = 16$ 顶点）全部通过定理~\ref{thm:tower} 核验（$c_4(D^{(2)}(U_4)) = 1{,}092$，$c_4(D^{(2)}(A_4^{\star})) = 964$，差为 $128 = 2^7$）。
+  \item \textbf{确定性随机验证（$k = 7, \dots, 10$）与 $D^{(2)}$（$k = 5$）：}每个 $k \in \{7,8,9,10\}$ 核验 $200/200$ 实例（共 $800$ 个，xorshift64 种子 \texttt{0x2026\_1228\_c4f0\_0030}），并核验 $D^{(2)}(U_5) = 2{,}805$ 对 $D^{(2)}(A_5^{\star}) = 2{,}549$（差为 $256 = 2^8$）及 $5/5$ 个随机 $k=5$ 实例（$n = 20$）。
+  \item \textbf{负向篡改注入测试（$6/6$ 全部捕获）：}(T1) 在 $U_3$ 处将 $s=3$ 系数由 $9$ 改为 $8$（$12 \neq 11$）；(T2) 在 $C_3$ 处将 $c_3$ 系数改为 $-8(k-2)$（$12 \neq 4$）；(T3) 在 $S_4$ 处将 $c_4$ 系数由 $+16$ 改为 $+8$（$50 \neq 42$）；(T4) 翻转 $D(U_3)$ 中单条分块弧 $(0,0) \leftrightarrow (1,0)$（$9 \neq 12$）；(T5) 在偶数 $k=4$ 处强行宣称无条件模 $16$ 不变（$50 \not\equiv 42 \pmod{16}$）；(T6) 翻转 $R_5$ 中单弧 $0 \to 1$（$124 < 140$，破坏局部极值刻画）。
+\end{itemize}
+
+\paragraph{AI 辅助声明。}
+AI 工具协助完成了证明探索、纯 \texttt{Init} Lean~4.37.1 形式化、Rust 验证器工程实现及双语手稿撰写；全部 $20$ 条导出 Lean 定理、全部精确 Rust 核验及 $6/6$ 负向篡改测试均经过确定性验证。
+
+\begin{thebibliography}{9}
+
+\bibitem{Klanderman2025}
+S.~Klanderman, M.~Montee, A.~Piotrowski, A.~Rice, and B.~Shader,
+\emph{Determinants of Seidel tournament matrices},
+Linear Algebra and its Applications \textbf{707} (2025), 126--151.
+\url{https://arxiv.org/abs/2406.09697}
+
+\bibitem{GreavesPhan2025}
+G.~Greaves and H.~A.~Phan,
+\emph{Characteristic polynomials of $\{\pm 1\}$-matrices modulo a power of $2$},
+Preprint (2025).
+\url{https://arxiv.org/abs/2511.08333}
+
+\bibitem{FisherRyan1995}
+D.~C.~Fisher and J.~Ryan,
+\emph{Tournament games and positive tournaments},
+Journal of Graph Theory \textbf{19} (1995), no.~2, 217--236.
+\url{https://dblp.org/rec/journals/jgt/FisherR95}
+
+\bibitem{Moon1968}
+J.~W.~Moon,
+\emph{Topics on Tournaments},
+Holt, Rinehart and Winston, New York, 1968.
+\url{https://www.gutenberg.org/files/42833/42833-pdf.pdf}
+
+\bibitem{KendallBabingtonSmith1940}
+M.~G.~Kendall and B.~Babington Smith,
+\emph{On the method of paired comparisons},
+Biometrika \textbf{31} (1940), no.~3/4, 324--345.
+\url{https://doi.org/10.1093/biomet/31.3-4.324}
+
+\end{thebibliography}
+
+\end{document}
