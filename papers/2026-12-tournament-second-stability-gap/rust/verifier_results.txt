@@ -1,0 +1,43 @@
+=== 1. Exhaustive Tournament Second-Gap & Rigidity Verification (k = 4..=7) ===
+k=4: src=8, lab=64, #(Delta=0)=6 (48), #(Delta=k-3)=2 (16), #(Delta=2(k-4))=0 (0), rigidity_ok=0, skew_ok=0, low=[(0, 6), (1, 2)]
+k=5: src=64, lab=1024, #(Delta=0)=24 (384), #(Delta=k-3)=40 (640), #(Delta=2(k-4))=0 (0), rigidity_ok=0, skew_ok=0, low=[(0, 24), (2, 40)]
+k=6: src=1024, lab=32768, #(Delta=0)=120 (3840), #(Delta=k-3)=240 (7680), #(Delta=2(k-4))=360 (11520), rigidity_ok=360, skew_ok=1024, low=[(0, 120), (3, 240), (4, 360), (5, 144), (6, 160)]
+k=7: src=32768, lab=2097152, #(Delta=0)=720 (46080), #(Delta=k-3)=1680 (107520), #(Delta=2(k-4))=5040 (322560), rigidity_ok=5040, skew_ok=0, low=[(0, 720), (4, 1680), (6, 5040), (8, 7280), (10, 12768), (12, 5040)]
+Total exhaustive: src=33864, lab=2131008
+
+=== 2. Theorem 3(a): Transitive Switching-Class Second Gap (m = 5..=14) ===
+m= 5: gap1= 3, gap2= 4, eq_masks(mod compl)= 5 (expected  5) OK
+m= 6: gap1= 4, gap2= 6, eq_masks(mod compl)=12 (expected 12) OK
+m= 7: gap1= 5, gap2= 8, eq_masks(mod compl)=14 (expected 14) OK
+m= 8: gap1= 6, gap2=10, eq_masks(mod compl)=16 (expected 16) OK
+m= 9: gap1= 7, gap2=12, eq_masks(mod compl)=18 (expected 18) OK
+m=10: gap1= 8, gap2=14, eq_masks(mod compl)=20 (expected 20) OK
+m=11: gap1= 9, gap2=16, eq_masks(mod compl)=22 (expected 22) OK
+m=12: gap1=10, gap2=18, eq_masks(mod compl)=24 (expected 24) OK
+m=13: gap1=11, gap2=20, eq_masks(mod compl)=26 (expected 26) OK
+m=14: gap1=12, gap2=22, eq_masks(mod compl)=28 (expected 28) OK
+
+=== 3. Theorem 3(b): Unique-C3 Switching-Class Gap (m = 5..=14) ===
+m= 5: c3=1 count= 3, gap=m-3= 2, eq_masks(mod compl)=6 OK
+m= 6: c3=1 count= 4, gap=m-3= 3, eq_masks(mod compl)=6 OK
+m= 7: c3=1 count= 5, gap=m-3= 4, eq_masks(mod compl)=6 OK
+m= 8: c3=1 count= 6, gap=m-3= 5, eq_masks(mod compl)=6 OK
+m= 9: c3=1 count= 7, gap=m-3= 6, eq_masks(mod compl)=6 OK
+m=10: c3=1 count= 8, gap=m-3= 7, eq_masks(mod compl)=6 OK
+m=11: c3=1 count= 9, gap=m-3= 8, eq_masks(mod compl)=6 OK
+m=12: c3=1 count=10, gap=m-3= 9, eq_masks(mod compl)=6 OK
+m=13: c3=1 count=11, gap=m-3=10, eq_masks(mod compl)=6 OK
+m=14: c3=1 count=12, gap=m-3=11, eq_masks(mod compl)=6 OK
+
+=== 4. Theorem 4: Exact (c3=2, c4=1) Fiber Collapse in [U_k^(0,3)]_sw (k = 6..=14) ===
+k= 6: fiber(c3=2,c4=1)= 6 (expected  6) OK
+k= 7: fiber(c3=2,c4=1)= 4 (expected  4) OK
+k= 8: fiber(c3=2,c4=1)= 5 (expected  5) OK
+k= 9: fiber(c3=2,c4=1)= 6 (expected  6) OK
+k=10: fiber(c3=2,c4=1)= 7 (expected  7) OK
+k=11: fiber(c3=2,c4=1)= 8 (expected  8) OK
+k=12: fiber(c3=2,c4=1)= 9 (expected  9) OK
+k=13: fiber(c3=2,c4=1)=10 (expected 10) OK
+k=14: fiber(c3=2,c4=1)=11 (expected 11) OK
+
+ALL CHECKS PASSED

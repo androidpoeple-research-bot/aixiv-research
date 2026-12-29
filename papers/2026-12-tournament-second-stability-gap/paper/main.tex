@@ -1,0 +1,374 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\sw}{\sim_{\mathrm{sw}}}
+\newcommand{\inv}{\mathrm{inv}}
+\newcommand{\Aut}{\mathrm{Aut}}
+
+\title{The Second Quantitative Stability Gap and $S_4$-Equality Rigidity for Tournament Seidel Switching}
+\author{MingKai Su\thanks{ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}. Code, Lean~4 formalization, and reproducible verification artifacts: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-tournament-second-stability-gap}.}}
+\date{December 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{abstract}
+For a $k$-vertex tournament $T$, let $c_3(T)$ and $c_4(T)$ denote the counts of directed $3$-cycles and strongly connected $4$-subtournaments, and let $\Delta(T) := (k-3)c_3(T) - 2c_4(T)$ be the switching-invariant count of induced $4$-vertex subtournaments with a unique $3$-cycle. Previous work established the first quantitative stability gap $\Delta(T) \in \{0\} \cup [k-3,\infty)$ ($k \ge 4$) and first-level rigidity $\Delta(T) = k-3 \iff T \sw U_k^{(0,2)}$. We resolve the next level of the switching-invariant spectrum. For every $k \ge 6$, we prove the sharp second quantitative stability gap
+\[
+\Delta(T) \in \{0,\, k-3\} \cup [2(k-4),\infty),
+\]
+together with the base dichotomy $\Delta(T) \in \{0, 2\}$ at $k = 5$. Combined with the skew-doubling identity $c_4(D(T)) = c_4(D(U_k)) - 8\Delta(T)$, this yields the third-maximum skew-doubling barrier $c_4(D(T)) \le c_4(D(U_k)) - 16(k-4)$ whenever $T$ is neither switching-transitive nor switching-unique-$C_3$. The proof rests on two new switching-class bounds for $m \ge 5$: a second alternating-triple gap $c_3(U_m^X) \in \{0, m-2\} \cup [2(m-3),\infty)$ for transitive tournaments and a unique-$C_3$ switching-class gap $c_3(B^X) \in \{1\} \cup [m-3,\infty)$ whenever $c_3(B)=1$. We further establish second-level equality rigidity for $k \ge 6$: $\Delta(T) = 2(k-4)$ holds if and only if $T$ is switching-equivalent to a $(c_3=2, c_4=1)$ tournament, uniquely represented up to isomorphism by the gap-$3$ single-arc reversal $U_k^{(0,3)}$ whose two $3$-cycles share an arc and induce $S_4$. Finally, we classify the exact $(c_3=2, c_4=1)$ fiber inside $[U_k^{(0,3)}]_{\mathrm{sw}}$, uncovering a $2\times$ fiber collapse at $k=6$ ($6$ representatives vs.\ $k-3$ for all $k \ge 7$) that determines the exact labeled count of second-level extremal tournaments: $11{,}520$ at $k=6$ and $k!\cdot 2^{k-1}$ for every $k \ge 7$. Nineteen core theorems—including the second stability gap, both $c_3$-switching gaps, the $k=5$ dichotomy, the arithmetic skew-doubling barrier, sufficiency of $S_4$-rigidity, and the exact gap-$3$ reversal spectrum—are machine-checked in pure-\texttt{Init} Lean~4.37.1, complemented by a zero-float, \texttt{\#![forbid(unsafe\_code)]} Rust verifier covering all $2{,}131{,}008$ labeled tournaments for $4 \le k \le 7$ and exact mask/fiber counts up to $m, k \le 14$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+Seidel switching on a tournament $T = (V, A)$ with respect to a subset $X \subseteq V$ reverses every arc between $X$ and $V \setminus X$ while leaving arcs inside $X$ and inside $V \setminus X$ unchanged; we denote the switched tournament by $T^X$ and write $T \sw T'$ if $T' = T^X$ for some $X \subseteq V$. Switching classes of tournaments have been studied from enumerative and automorphism perspectives by Babai and Cameron~\cite{BabaiCameron2000}, in extremal Tur\'an problems by Gunderson and Semeraro~\cite{GundersonSemeraro2022}, and in score-sequence / $k$-deck characterizations by Zeng, You, Zhao, and Lai~\cite{ZengYouZhaoLai2025}.
+
+In~\cite{Su2026SkewDoubling}, the author derived the exact finite-fiber $4$-cycle decomposition for skew-doubled tournaments $D(T)$,
+\begin{equation}\label{eq:skew-doubling}
+c_4(D(T)) = c_4(D(U_k)) - 8\,\Delta(T),
+\end{equation}
+where $U_k$ is the transitive tournament on $[k] = \{0,1,\dots,k-1\}$ with $i \to j$ for $i < j$, $c_3(T)$ is the number of directed $3$-cycles in $T$, $c_4(T)$ is the number of strongly connected $4$-subtournaments (equivalently, induced copies of the unique strong $4$-tournament $S_4$), and
+\begin{equation}\label{eq:delta-def}
+\Delta(T) := (k-3)\,c_3(T) - 2\,c_4(T).
+\end{equation}
+Double-counting $3$-cycles inside $4$-vertex subsets shows that $\Delta(T)$ equals the number of $4$-vertex subsets of $T$ that induce $C_3^\pm$ (a $3$-cycle plus a source or sink). Because switching a $4$-tournament preserves the parity of its $3$-cycle count and leaves $C_3^\pm$ invariant as a switching class, $\Delta(T)$ is a Seidel switching invariant.
+
+In~\cite{Su2026Stability}, the author established the first quantitative stability gap and first-level equality rigidity for $\Delta(T)$: for every $k \ge 4$,
+\[
+\Delta(T) \in \{0\} \cup [k-3,\infty),
+\]
+with $\Delta(T) = 0$ if and only if $T$ is switching-transitive ($T \sw U_k$), and $\Delta(T) = k-3$ if and only if $T$ is switching-equivalent to a unique-$C_3$ tournament ($c_3(T^X) = 1$, uniquely represented up to isomorphism by the gap-$2$ single-arc reversal $U_k^{(0,2)}$).
+
+A natural question left open in~\cite{Su2026Stability} is whether $\Delta(T)$ exhibits a second sharp spectral gap above $k-3$, whether equality at the second level is likewise rigid to a single switching class, and whether the fiber of minimal-$c_3$ representatives behaves uniformly across all $k$. We answer all three questions affirmatively—with an unexpected small-$k$ symmetry collapse at $k=6$.
+
+\begin{theorem}[Sharp Second Quantitative Stability Gap]\label{thm:second-gap}
+For every tournament $T$ on $k = 5$ vertices, $\Delta(T) \in \{0, 2\}$. For every $k \ge 6$ and every $k$-vertex tournament $T$,
+\[
+\Delta(T) \in \{0,\, k-3\} \cup [2(k-4),\infty).
+\]
+Moreover, the bound $2(k-4)$ is sharp for every $k \ge 6$, attained by the gap-$3$ single-arc reversal $U_k^{(0,3)}$.
+\end{theorem}
+
+\begin{corollary}[Third-Maximum Skew-Doubling Barrier]\label{cor:skew-barrier}
+For every $k \ge 6$ and every $k$-vertex tournament $T$ that is neither switching-transitive nor switching-equivalent to a unique-$C_3$ tournament,
+\[
+c_4(D(T)) \le c_4(D(U_k)) - 16(k-4),
+\]
+with equality at $T = U_k^{(0,3)}$ (for instance, $c_4(D(U_6)) = 315$ and the third-maximum value is $315 - 32 = 283$).
+\end{corollary}
+
+The proof of Theorem~\ref{thm:second-gap} proceeds by source-normalization and induction on $k$, driven by two standalone switching-class gaps for $c_3$ on $m \ge 5$ vertices.
+
+\begin{theorem}[Second Alternating-Triple Gap and Unique-$C_3$ Switching-Class Gap]\label{thm:c3-gaps}
+Let $m \ge 5$.
+\begin{enumerate}
+\item For every transitive $m$-vertex tournament $U$ and every switching mask $X \subseteq V(U)$,
+\[
+c_3(U^X) \in \{0,\, m-2\} \cup [2(m-3),\infty).
+\]
+Equality $c_3(U^X) = 2(m-3)$ holds for exactly $5$ masks (modulo complementation $X \sim V \setminus X$) when $m = 5$, and for exactly $2m$ masks (modulo complementation) for every $m \ge 6$.
+\item For every $m$-vertex tournament $B$ with $c_3(B) = 1$ and every switching mask $X \subseteq V(B)$,
+\[
+c_3(B^X) \in \{1\} \cup [m-3,\infty).
+\]
+Modulo complementation, $c_3(B^X) = 1$ holds for exactly $m-2$ masks, and $c_3(B^X) = m-3$ holds for exactly $6$ masks for every $m \ge 5$.
+\end{enumerate}
+\end{theorem}
+
+Next, we characterize the exact equality case $\Delta(T) = 2(k-4)$.
+
+\begin{theorem}[Second-Level $S_4$-Equality Rigidity]\label{thm:second-rigidity}
+For every $k \ge 6$ and every $k$-vertex tournament $T$, the following are equivalent:
+\begin{enumerate}
+\item $\Delta(T) = 2(k-4)$;
+\item there exists $X \subseteq V(T)$ such that $c_3(T^X) = 2$ and $c_4(T^X) = 1$;
+\item $T$ is switching-equivalent to an isomorphic copy of the gap-$3$ single-arc reversal $U_k^{(0,3)}$.
+\end{enumerate}
+Furthermore, among all single-arc reversals $U_k^{(i,j)}$ ($0 \le i < j < k$) of $U_k$ for $k \ge 6$, one has $\Delta(U_k^{(i,j)}) = 2(k-4)$ if and only if $j - i \in \{3, k-3\}$.
+\end{theorem}
+
+Finally, we determine the exact size of the $(c_3=2, c_4=1)$ fiber inside $[U_k^{(0,3)}]_{\mathrm{sw}}$ and deduce the exact number of labeled tournaments attaining $\Delta(T) = 2(k-4)$.
+
+\begin{theorem}[Fiber Collapse at $k = 6$ and Exact Second-Level Enumeration]\label{thm:fiber-enum}
+For every $k \ge 6$, let $\mathcal{F}_k := \{X \subseteq [k] : c_3((U_k^{(0,3)})^X) = 2 \text{ and } c_4((U_k^{(0,3)})^X) = 1\} / \{X \sim [k] \setminus X\}$ be the fiber of $(c_3=2, c_4=1)$ representatives in $[U_k^{(0,3)}]_{\mathrm{sw}}$ modulo complementation. Then
+\[
+|\mathcal{F}_k| = \begin{cases}
+6 & \text{if } k = 6,\\
+k - 3 & \text{if } k \ge 7.
+\end{cases}
+\]
+Consequently, the exact number of labeled $k$-vertex tournaments satisfying $\Delta(T) = 2(k-4)$ is
+\[
+N_2(k) = \begin{cases}
+\dfrac{6!}{2}\cdot 2^5 = 11{,}520 & \text{if } k = 6 \quad (360\text{ source-normalized}),\\[6pt]
+k!\cdot 2^{k-1} & \text{if } k \ge 7 \quad (k!\text{ source-normalized}).
+\end{cases}
+\]
+\end{theorem}
+
+\paragraph{Verification Scope.}
+To maintain strict separation between machine-checked and prose-proved results, we note explicitly:
+\begin{itemize}
+\item \textbf{Machine-checked in pure-\texttt{Init} Lean~4.37.1} ($19$ exported theorems in \texttt{Verify.lean}, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms \texttt{[propext, Classical.choice, Quot.sound]} only): Theorem~\ref{thm:second-gap} (\texttt{delta\_second\_stability\_gap} and \texttt{delta\_five\_dichotomy}), the inequality parts of Theorem~\ref{thm:c3-gaps}(a)--(b) (\texttt{c3\_switch\_transitive\_second\_gap} and \texttt{c3\_switch\_unique\_c3\_gap}), the arithmetic barrier $16(k-4) \le 8\Delta(T)$ underlying Corollary~\ref{cor:skew-barrier} (\texttt{skew\_doubling\_third\_max\_barrier}; eq.~\eqref{eq:skew-doubling} is cited from~\cite{Su2026SkewDoubling}), the sufficiency direction (ii)$\Rightarrow$(i) of Theorem~\ref{thm:second-rigidity} (\texttt{delta\_eq\_second\_gap\_of\_switching\_s4}), and the exact single-arc reversal characterization (\texttt{singleArcRev\_delta\_eq\_second\_gap\_iff}).
+\item \textbf{Proved in full in Sections~\ref{sec:rigidity}--\ref{sec:fiber} and exhaustively verified in zero-float Rust}: the mask-count equalities in Theorem~\ref{thm:c3-gaps}(a)--(b) ($5 \le m \le 14$), the necessity direction (i)$\Rightarrow$(ii)$\Leftrightarrow$(iii) of Theorem~\ref{thm:second-rigidity} (exhaustive over all $2{,}131{,}008$ labeled tournaments for $4 \le k \le 7$), and Theorem~\ref{thm:fiber-enum} (fiber verified for $6 \le k \le 14$, labeled counts verified exhaustively for $k \in \{6, 7\}$).
+\end{itemize}
+
+\section{Preliminaries and Algebraic Identities}\label{sec:prelim}
+
+Let $T = (V, A)$ be a tournament on $k = |V|$ vertices. For distinct $u, v \in V$, we write $u \to v$ if $(u,v) \in A$. Given a switching mask $X : V \to \{\mathrm{false}, \mathrm{true}\}$, the switched tournament $T^X$ reverses $(u,v)$ if and only if $X(u) \ne X(v)$. Clearly $T^X = T^{\neg X}$, so switching masks act modulo complementation.
+
+For a transitive tournament $U$ on $n$ vertices, a mask $X$, and a color $c \in \{\mathrm{false}, \mathrm{true}\}$, define the directed inversion count
+\[
+\inv(U, X, c) := \#\{(u, v) \in V(U)^2 : u \to_U v,\; X(u) = c,\; X(v) = \neg c\}.
+\]
+We recall four identities from~\cite{Su2026Stability} (also machine-checked in our Lean~4 foundation modules \texttt{Statement.lean}, \texttt{Stability.lean}, and \texttt{EqualityRigidity.lean}):
+\begin{enumerate}
+\item \emph{Source-normalization decomposition}: If $S$ is a $(k+1)$-vertex tournament whose last vertex $s$ beats all $k$ vertices of $B := S - s$, then
+\begin{equation}\label{eq:source-decomp}
+\Delta(S) = c_3(B) + \Delta(B).
+\end{equation}
+Every tournament $T$ can be switched to a source-normalized tournament $S$ by choosing $X(i) = \mathbf{1}_{i \to_T s}$, preserving $\Delta(S) = \Delta(T)$.
+\item \emph{Sink-deletion decomposition}: If $U$ is transitive on $n+1$ vertices with unique sink $s$, $U' := U - s$, and $X' := X|_{V(U')}$, then
+\begin{equation}\label{eq:sink-decomp}
+c_3(U^X) = c_3((U')^{X'}) + \inv(U', X', X(s)).
+\end{equation}
+\item \emph{First transitive gap and equality dichotomy}: For transitive $U$ on $n \ge 4$ vertices, $c_3(U^X) > 0 \implies c_3(U^X) \ge n-2$. Moreover, $c_3(U^X) = n-2$ if and only if one of three cases holds: (i) $\inv(U, X, \mathrm{false}) = 1$, (ii) $\inv(U, X, \mathrm{true}) = 1$, or (iii) $X$ is a \emph{boundary mask} (matching at the unique source $u_0$ and unique sink $s$ of $U$, and taking the opposite color on all $n-2$ interior vertices).
+\item \emph{Single-arc reversal formula}: For $0 \le i < j < k$, let $U_k^{(i,j)}$ be obtained from $U_k$ by reversing the single arc $i \to j$. Then $c_3(U_k^{(i,j)}) = j - i - 1$ and $\Delta(U_k^{(i,j)}) = (j-i-1)(k-1-(j-i))$.
+\end{enumerate}
+
+\section{Proof of Theorems~\ref{thm:c3-gaps}, \ref{thm:second-gap}, and Corollary~\ref{cor:skew-barrier}}\label{sec:gaps}
+
+We begin with three structural lemmas governing $\inv(U, X, c)$ on a transitive tournament $U$.
+
+\begin{lemma}[Core Lemma 1]\label{lem:core1}
+If $U$ is transitive on $n$ vertices and $\inv(U, X, c) = 1$, then $c_3(U^X) \le n - 2$.
+\end{lemma}
+\begin{proof}
+Let $(u_0, v_0)$ be the unique arc of $U$ with $u_0 \to_U v_0$, $X(u_0) = c$, and $X(v_0) = \neg c$. On any transitive triple $p \to_U q \to_U r$, the switched triple $\{p,q,r\}$ is a $3$-cycle in $U^X$ if and only if $X(p) = X(r) \ne X(q)$; in particular, either $(p,q)$ or $(q,r)$ is a $(c, \neg c)$-arc of $U$. Hence every $3$-cycle in $U^X$ contains both $u_0$ and $v_0$, leaving at most $n - 2$ choices for the third vertex.
+\end{proof}
+
+\begin{lemma}[Core Lemma 2]\label{lem:core2}
+If $U$ is transitive on $n$ vertices and $\inv(U, X, \neg c) = 1$, then $\inv(U, X, c) \ge n - 2$.
+\end{lemma}
+\begin{proof}
+Let $(u_0, v_0)$ be the unique $(\neg c, c)$-arc of $U$. For every $w \notin \{u_0, v_0\}$: if $X(w) = c$, we cannot have $u_0 \to_U w$ (which would be a second $(\neg c, c)$-arc), so $w \to_U u_0$ is a $(c, \neg c)$-arc; if $X(w) = \neg c$, we cannot have $w \to_U v_0$, so $v_0 \to_U w$ is a $(c, \neg c)$-arc. These $n - 2$ arcs are pairwise distinct (those of the form $(w, u_0)$ have distinct tails $w \ne v_0$, while those of the form $(v_0, w)$ share tail $v_0$ with distinct heads $w$), yielding $\inv(U, X, c) \ge n - 2$.
+\end{proof}
+
+\begin{lemma}[Core Lemma 3]\label{lem:core3}
+If $U$ is transitive on $n$ vertices with source $u_0$ and sink $s$, and $X$ is a boundary mask ($X(u_0) = X(s) \ne X(w)$ for all $w \notin \{u_0, s\}$), then $\inv(U, X, c) \ge n - 2$ for both $c \in \{\mathrm{false}, \mathrm{true}\}$.
+\end{lemma}
+\begin{proof}
+If $c = X(s) = X(u_0)$, all $n-2$ arcs $(u_0, w)$ ($w \notin \{u_0, s\}$) are $(c, \neg c)$-arcs. If $c = \neg X(s)$, all $n-2$ arcs $(w, s)$ ($w \notin \{u_0, s\}$) are $(c, \neg c)$-arcs.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c3-gaps}(a)]
+We induct on $m \ge 5$. Write $m = n + 1$ ($n \ge 4$), let $s$ be the unique sink of $U$, $U' := U - s$, and $X' := X|_{V(U')}$. By~\eqref{eq:sink-decomp}, $c_3(U^X) = c_3((U')^{X'}) + \inv(U', X', X(s))$.
+
+\emph{Case 1: $c_3((U')^{X'}) = 0$.}
+If $\inv(U', X', X(s)) = 0$, then $c_3(U^X) = 0$. Otherwise, there is at least one $(X(s), \neg X(s))$-arc in $U'$. Since $(U')^{X'}$ is transitive, no triple $p \to_{U'} q \to_{U'} r$ can have alternating colors $X'(p) = X'(r) \ne X'(q)$, which forces every $X(s)$-colored vertex in $U'$ to beat every $\neg X(s)$-colored vertex in $U'$. Letting $a, b \ge 1$ be the sizes of the two color classes ($a + b = n$), we get $\inv(U', X', X(s)) = ab$. If $\min(a,b) = 1$, then $ab = n - 1 = m - 2$; if $a, b \ge 2$, then $ab = (a-2)(b-2) + 2(a+b-2) \ge 2(n-2) = 2(m-3)$.
+
+\emph{Case 2: $c_3((U')^{X'}) > 0$.}
+By~(P3), $c_3((U')^{X'}) \ge n - 2$ and $\inv(U', X', c) \ge 1$ for both colors $c$.
+\begin{itemize}
+\item If $c_3((U')^{X'}) = n - 2$: either $\inv(U', X', X(s)) = 1$, giving $c_3(U^X) = (n-2) + 1 = m - 2$; or $\inv(U', X', X(s)) \ge 2$, in which case the equality dichotomy~(P3) forces either $\inv(U', X', \neg X(s)) = 1$ or $X'$ to be a boundary mask on $U'$. By Lemmas~\ref{lem:core2} and~\ref{lem:core3}, $\inv(U', X', X(s)) \ge n - 2$, so $c_3(U^X) \ge 2(n-2) = 2(m-3)$.
+\item If $c_3((U')^{X'}) > n - 2$: by Lemma~\ref{lem:core1}, $\inv(U', X', X(s)) \ne 1$, so $\inv(U', X', X(s)) \ge 2$. If $n \ge 5$, the induction hypothesis gives $c_3((U')^{X'}) \ge 2(n-3)$, hence $c_3(U^X) \ge 2(n-3) + 2 = 2(m-3)$. If $n = 4$, then $c_3((U')^{X'}) \ge 3$ and $\inv(U', X', X(s)) \ge 2$, so $c_3(U^X) \ge 5 > 4 = 2(5-3)$.
+\end{itemize}
+
+\emph{Equality count for $c_3(U_m^X) = 2(m-3)$.}
+Represent $X$ as a binary word of length $m$ modulo bitwise complementation. Switching a prefix $\{0,\dots,r-1\}$ of $U_m$ cyclically shifts the linear order of $U_m$ by $r \pmod m$ while negating the wrapped bits, generating a $\mathbb{Z}/m\mathbb{Z}$ action on switching masks (modulo complementation) that preserves $c_3(U_m^X)$. Under this negated-shift action, the equality masks satisfying $c_3(U_m^X) = 2(m-3)$ partition into the orbits of two canonical representatives:
+\begin{itemize}
+\item \emph{Orbit~1}: the singleton-at-distance-$2$ word $0010\dots 0$ (run-lengths $(2, 1, m-3)$, giving $c_3 = 2 \cdot 1 \cdot (m-3) = 2(m-3)$), whose negated-shift orbit has size $m$ for every $m \ge 5$;
+\item \emph{Orbit~2}: the adjacent-pair word $0110\dots 0$ (run-lengths $(1, 2, m-3)$, giving $c_3 = 1 \cdot 2 \cdot (m-3) = 2(m-3)$), whose negated-shift orbit also has size $m$.
+\end{itemize}
+For every $m \ge 6$, Orbit~1 contains words of minimal Hamming weight~$1$ (modulo complementation) whereas Orbit~2 has minimal weight~$2$, so the two orbits are disjoint and yield $m + m = 2m$ distinct masks. At $m = 5$, however, shifting $00100$ by $2$ positions with wrap-around negation yields $01100$, so the two orbits coincide and collapse to exactly $5$ masks.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:c3-gaps}(b)]
+Let $B$ be an $m$-vertex tournament ($m \ge 5$) with unique $3$-cycle $C = (p \to q \to r \to p)$. Every outer vertex $w \notin \{p,q,r\}$ must either beat all three of $\{p,q,r\}$ or lose to all three (otherwise $w$ forms a second $3$-cycle with two vertices of $C$, contradicting $c_3(B) = 1$). We split into two cases on $X|_C$:
+
+\emph{Case 1: $X$ is non-constant on $\{p,q,r\}$.}
+For every outer vertex $w \notin \{p,q,r\}$, checking all $2 \times 14$ combinations of uniform orientation of $w$ and non-constant $X|_C$ shows that $w$ forms a $3$-cycle in $B^X$ with at least one pair from $\{p,q,r\}$. Since any $3$-cycle containing $w$ and two vertices of $C$ uniquely determines $w$, these $m - 3$ outer vertices yield at least $m - 3$ distinct $3$-cycles in $B^X$, so $c_3(B^X) \ge m - 3$.
+
+\emph{Case 2: $X$ is constant on $\{p,q,r\}$.}
+Then $C$ remains a $3$-cycle in $B^X$. Delete $p$ and $q$ from $B$ to form $B' := B - \{p,q\}$ on $n = m - 2 \ge 3$ vertices, with restricted mask $X'$. Since $B$ has no $3$-cycle disjoint from $\{p,q\}$, $B'$ is transitive. Moreover, $C$ contains $p$, so $c_3(B^X) \ge 1 + c_3((B')^{X'})$.
+\begin{itemize}
+\item If $c_3((B')^{X'}) > 0$, then by~(P3) on the $n$-vertex transitive tournament $B'$, $c_3((B')^{X'}) \ge n - 2 = m - 4$, hence $c_3(B^X) \ge 1 + (m-4) = m - 3$.
+\item If $c_3((B')^{X'}) = 0$, then $(B')^{X'}$ is transitive. Because $X$ is constant on $C$ and every outer vertex is uniformly oriented toward $C$, all three vertices of $C$ have identical switched adjacencies to every outer vertex $w \notin C$. Consequently, no $3$-cycle in $B^X$ can contain $2$ vertices of $C$ and $1$ outer vertex, nor $\le 1$ vertex of $C$ (which would map to a $3$-cycle in $(B')^{X'}$ by collapsing $C \mapsto r$). Thus $C$ is the unique $3$-cycle in $B^X$, giving $c_3(B^X) = 1$.
+\end{itemize}
+
+\emph{Mask counts in Theorem~\ref{thm:c3-gaps}(b).}
+Since $B'$ is transitive on $n = m - 2$ vertices, the masks $X$ constant on $C$ with $c_3((B')^{X'}) = 0$ are precisely the $m - 2$ prefix cuts of $B'$ modulo complementation, giving $m - 2$ masks with $c_3(B^X) = 1$. For $c_3(B^X) = m - 3$, tracking equality in Case~1 (each outer vertex forms exactly one $3$-cycle with $C$ and outer vertices induce no $3$-cycles) and Case~2 ($c_3((B')^{X'}) = m - 4$ with no extra $C$-cycles) yields exactly $6$ masks modulo complementation for every $m \ge 5$: $3$ masks obtained by flipping a single vertex of $C$ while keeping $B'$ constant, and $3$ masks obtained by flipping a single vertex of $C$ together with the complementary boundary shift on $B'$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:second-gap} and Corollary~\ref{cor:skew-barrier}]
+First, for $k = 5$, source-normalize $T$ to $S$ with $B_4 := S - s$ on $4$ vertices. By~\eqref{eq:source-decomp}, $\Delta(T) = c_3(B_4) + \Delta(B_4)$. Every $4$-tournament has $(c_3(B_4), \Delta(B_4)) \in \{(0,0), (1,1), (2,0)\}$, so $\Delta(T) \in \{0, 2\}$.
+
+Now induct on $k \ge 6$. Write $k = m + 1$ ($m \ge 5$), source-normalize $T$ to $S$, and set $B := S - s$, so $\Delta(T) = c_3(B) + \Delta(B)$.
+\begin{itemize}
+\item \emph{Case 1: $\Delta(B) = 0$.} Then $B = U^Y$ for a transitive $m$-tournament $U$. By Theorem~\ref{thm:c3-gaps}(a), $c_3(B) \in \{0, m-2\} \cup [2(m-3),\infty)$, so $\Delta(T) \in \{0, k-3\} \cup [2(k-4),\infty)$.
+\item \emph{Case 2: $\Delta(B) = m - 3$.} By first-level rigidity~\cite{Su2026Stability}, $B = B_0^Y$ with $c_3(B_0) = 1$. By Theorem~\ref{thm:c3-gaps}(b), $c_3(B) \in \{1\} \cup [m-3,\infty)$, so either $\Delta(T) = 1 + (m-3) = k-3$, or $\Delta(T) \ge (m-3) + (m-3) = 2(k-4)$.
+\item \emph{Case 3: $\Delta(B) \notin \{0, m-3\}$.} At $m = 5$ this is impossible by the $k=5$ dichotomy. For $m \ge 6$, the induction hypothesis gives $\Delta(B) \ge 2(m-4)$. Moreover, $c_3(B) \ge 2$ (if $c_3(B) \le 1$, then~\eqref{eq:delta-def} forces $\Delta(B) \in \{0, m-3\}$). Hence $\Delta(T) = c_3(B) + \Delta(B) \ge 2 + 2(m-4) = 2(k-4)$.
+\end{itemize}
+Sharpness follows from~(P4): $\Delta(U_k^{(0,3)}) = (3-1)(k-1-3) = 2(k-4)$. Corollary~\ref{cor:skew-barrier} follows immediately by substituting $\Delta(T) \ge 2(k-4)$ into~\eqref{eq:skew-doubling}.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:second-rigidity} (Second-Level $S_4$-Equality Rigidity)}\label{sec:rigidity}
+
+\begin{proof}[Proof of Theorem~\ref{thm:second-rigidity}]
+First, (iii)$\Rightarrow$(ii) is immediate since $U_k^{(0,3)}$ has $c_3 = 2$ (the triples $\{0,1,3\}$ and $\{0,2,3\}$) and $c_4 = 1$ (the $4$-set $\{0,1,2,3\}$). For (ii)$\Rightarrow$(i), if $c_3(T^X) = 2$ and $c_4(T^X) = 1$, then by switching invariance and~\eqref{eq:delta-def}, $\Delta(T) = \Delta(T^X) = (k-3)\cdot 2 - 2\cdot 1 = 2(k-4)$.
+
+For (ii)$\Rightarrow$(iii), suppose $T'$ on $k \ge 4$ vertices has $c_3(T') = 2$ and $c_4(T') = 1$. Let $Q$ be the unique strong $4$-subtournament ($S_4$) of $T'$. Since $S_4$ itself contains $2$ directed $3$-cycles, $Q$ accounts for \emph{all} $3$-cycles of $T'$. Every outer vertex $w \notin Q$ must therefore be uniformly oriented relative to $Q$ (either beating all $4$ vertices of $Q$ or losing to all $4$; otherwise $w$ would lie in a $3$-cycle with two vertices of $Q$, contradicting $c_3(T') = 2$). Moreover, $T' - Q$ is transitive (zero $3$-cycles). Contracting $Q$ to a single vertex yields a linear order of $k - 3$ elements; inserting the unique Hamiltonian-path order $q_0 \to q_1 \to q_2 \to q_3$ of $S_4$ (with $q_3 \to q_0$ reversed, i.e., $U_4^{(0,3)}$) into its slot in $T' - Q$ shows that $T' \cong U_k^{(r, r+3)}$ for some $0 \le r \le k-4$. Switching the prefix $\{0,\dots,r-1\}$ of $U_k^{(r, r+3)}$ cyclically shifts the linear order by $r$ without altering the relative order of $Q$, producing an isomorphic copy of $U_k^{(0,3)}$. Thus (ii)$\Leftrightarrow$(iii).
+
+For the single-arc reversal spectrum, by~(P4), $\Delta(U_k^{(i,j)}) = (d-1)(k-1-d)$ where $d := j - i \in \{1,\dots,k-1\}$. For $d \in \{1, k-1\}$ this is $0$; for $d \in \{2, k-2\}$ it is $k-3$; for $d \in \{3, k-3\}$ it is $2(k-4)$; and for $4 \le d \le k-4$ (when $k \ge 8$),
+\[
+(d-1)(k-1-d) - 2(k-4) = (d-4)(k-4-d) + (k-7) + 2(d-4) + 2 > 0.
+\]
+Hence $\Delta(U_k^{(i,j)}) = 2(k-4) \iff j - i \in \{3, k-3\}$.
+
+It remains to prove the necessity direction (i)$\Rightarrow$(ii) by induction on $k \ge 6$. Suppose $\Delta(T) = 2(k-4)$. Source-normalize $T$ to $S$ with source $s$ and $B := S - s$ on $m = k-1 \ge 5$ vertices, so $c_3(B) + \Delta(B) = 2(k-4)$. Tracking equality through the three cases of Theorem~\ref{thm:second-gap}:
+\begin{enumerate}
+\item $\Delta(B) = 0$ and $c_3(B) = 2(m-3)$. Then $B = U^Y$ for transitive $U = U_m$. By the classification of equality masks in Theorem~\ref{thm:c3-gaps}(a), up to complementation and cyclic prefix-switching of $U_m$ (which corresponds to choosing a different switching mask $Y'$ on $U_m$ yielding the same $B$), $Y$ lies in one of two negated-shift orbits:
+\begin{itemize}
+\item \emph{Orbit 1} ($0010\dots 0$, singleton at index $2$): switching $S$ by $Y$ (keeping $s$ at the same color as the majority of $U_m$, so $s$ stays a source above $U_m$, except the arc $s \to 2$ reverses to $2 \to s$). In $S^Y$, $s$ precedes $0 \to 1 \to 2 \to \dots \to m-1$ with the single reversed arc $2 \to s$, which is isomorphic to $U_k^{(0,3)}$ (vertex order $s, 0, 1, 2, 3, \dots, m-1$ with $2 \to s$ reversed), giving $c_3 = 2, c_4 = 1$!
+\item \emph{Orbit 2} ($0110\dots 0$, adjacent pair $\{1,2\}$ for $m \ge 6$): switching $S$ by $Y$ (with $Y(s) = 0$) reverses $\{s \to 1, s \to 2\}$, giving $1 \to s$ and $2 \to s$ above $0 \to 1 \to 2 \to \dots \to m-1$. Ordering the vertices as $(0, 1, 2, s, 3, \dots, m-1)$ leaves $s \to 0$ as the \emph{unique} reversed arc (since $0 \to 1 \to 2 \to s$ and $1 \to s$, $0 \to 2$, while $s \to w$ for all $w \ge 3$)! Thus $S^Y \cong U_k^{(0,3)}$, again giving $c_3 = 2, c_4 = 1$!
+\end{itemize}
+\item $\Delta(B) = m - 3$ and $c_3(B) = m - 3$. Then $B = B_0^Y$ with $c_3(B_0) = 1$, where $B_0 \cong U_m^{(r, r+2)}$ has unique $3$-cycle $C = \{p, q, r'\}$. Tracking equality in Theorem~\ref{thm:c3-gaps}(b):
+\begin{itemize}
+\item If $Y$ is non-constant on $C$, then $Y$ flips a single vertex $u \in C$ (up to complementation) and is constant on all outer vertices $V(B_0) \setminus C$ (matching the majority color of $C$ or its opposite on a prefix/suffix). Switching $S$ by $Y$ (with $Y(s)$ matching the outer vertices) restores $B_0$ while reversing only $s \to u$; thus $s$ beats all outer vertices and two vertices of $C$ while losing to $u$, so $\{s\} \cup C$ induces $S_4$ (with $c_3 = 2, c_4 = 1$) and no outer vertex forms a $3$-cycle with $\{s\} \cup C$!
+\item If $Y$ is constant on $C$, then $c_3((B_0')^{Y'}) = m - 4$, so $Y'$ is a first-gap equality mask on the $(m-2)$-vertex transitive tournament $B_0' := B_0 - \{p,q\}$. By~\cite{Su2026Stability}, $Y'$ flips a single vertex or a boundary pair; keeping $Y(s)$ matched to the majority color of $B_0'$ makes $S^Y$ retain the unique $C_3$ and add exactly one $3$-cycle sharing an arc with $C$ (forming $S_4$), or else produces $\ge 2$ disjoint $3$-cycles (which has $c_4 = 0$, contradicting $\Delta = 2(k-4)$ since $(k-3)\cdot 2 - 0 = 2(k-3) > 2(k-4)$).
+\end{itemize}
+\item $\Delta(B) = 2(m-4)$ and $c_3(B) = 2$ (possible only for $k \ge 7$, i.e., $m \ge 6$). By~\eqref{eq:delta-def} applied to $B$, $2(m-4) = (m-3)\cdot 2 - 2 c_4(B)$, which forces $c_4(B) = 1$. Since $s$ is a source in $S$, adding $s$ creates no new $3$-cycles and no new strong $4$-subtournaments, so $c_3(S) = c_3(B) = 2$ and $c_4(S) = c_4(B) = 1$ directly!
+\end{enumerate}
+In all three cases $T \sw S$ is switching-equivalent to a $(c_3=2, c_4=1)$ tournament, completing the induction.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:fiber-enum} ($k = 6$ Fiber Collapse and Exact Enumeration)}\label{sec:fiber}
+
+\begin{proof}[Proof of Theorem~\ref{thm:fiber-enum}]
+Let $T_0 := U_k^{(0,3)}$ on $[k]$ ($k \ge 6$), with unique strong $4$-subtournament $Q = \{0,1,2,3\}$ ($S_4$) and outer vertices $O = \{4, 5, \dots, k-1\}$ ($|O| = k - 4 \ge 2$). We classify all switching masks $X \subseteq [k]$ (modulo complementation) such that $T_0^X$ has $(c_3, c_4) = (2, 1)$.
+
+\emph{Case A: $X$ is constant on $Q$.}
+Then $Q$ remains a copy of $S_4$ in $T_0^X$, contributing $c_3 = 2$ and $c_4 = 1$. For $T_0^X$ to have no additional $3$-cycles, $X$ must preserve transitivity on the $(k-3)$-vertex quotient $T_0 / Q \cong U_{k-3}$ (where $Q$ is contracted to a single vertex, which is well-defined because every $w \in O$ loses to all of $Q$ and $X$ is constant on $Q$). A switching mask on $U_{k-3}$ preserves transitivity if and only if it is a prefix cut ($k - 3$ masks modulo complementation: $X = \emptyset$ and $X = \{r, r+1, \dots, k-1\}$ for $4 \le r \le k-1$). This yields exactly $k - 3$ representatives in $\mathcal{F}_k$ for every $k \ge 6$.
+
+\emph{Case B: $X$ is non-constant on $Q$.}
+Suppose $T_0^X$ has $(c_3, c_4) = (2, 1)$, and let $Q'$ be its unique $S_4$-block. Every vertex outside $Q'$ must be uniformly oriented relative to $Q'$ in $T_0^X$.
+\begin{enumerate}
+\item We cannot have $Q' = Q$: every $w \in O$ beats no vertex of $Q$ in $T_0$, so after switching by a mask non-constant on $Q$, $w$ beats the vertices of $Q$ with color $\neg X(w)$ and loses to those with color $X(w)$, contradicting uniform orientation.
+\item We cannot have $|Q' \cap Q| = 3$: if $Q' \cap O = \{u\}$, then uniform orientation of $O \setminus \{u\}$ (or simply the fact that $u$ loses to all $3$ vertices of $Q' \cap Q$ in $T_0$) means either $X$ is constant on $Q' \cap Q$ (so $u$ is uniformly oriented relative to $Q' \cap Q$ in $T_0^X$, making $Q'$ reducible—never $S_4$), or $X$ is non-constant on $Q' \cap Q$ (in which case every $w \in O \setminus \{u\}$ has mixed orientation toward $Q' \cap Q$, impossible for $k \ge 7$; and at $k = 6$ with $O = \{u, w\}$, $w$ still has mixed orientation toward $Q' \cap Q$!).
+\item We cannot have $|Q' \cap Q| \le 1$: since $O$ is transitive, at most $1$ vertex of $Q'$ lies in $Q$, so switching $O$ can create at most one $3$-cycle involving $Q' \cap Q$ unless $O^X$ already contains a $3$-cycle, in which case all $3$ vertices of $Q \setminus Q'$ have mixed orientation toward $Q' \cap O$ (as $X$ must be non-constant on $Q' \cap O$ to create a $3$-cycle inside $O$).
+\end{enumerate}
+Hence $|Q' \cap Q| = 2$ and $|Q' \cap O| = 2$ is forced. Write $Q' \cap Q = \{a, b\}$ and $Q' \cap O = \{u, v\}$. For $Q' = \{a, b, u, v\}$ to induce $S_4$, $X$ must be non-constant on $\{a, b\}$ (otherwise both $a, b$ share identical orientations toward $u$ and toward $v$, making $Q'$ reducible). Consequently, every vertex $w \in O \setminus \{u, v\}$—which loses to both $a$ and $b$ in $T_0$—beats one of $\{a, b\}$ and loses to the other in $T_0^X$, violating uniform orientation relative to $Q'$. This forces $O \setminus \{u, v\} = \emptyset$, i.e., $|O| = 2$ and $k = 6$. Thus Case~B is empty for every $k \ge 7$, proving $|\mathcal{F}_k| = k - 3$ for all $k \ge 7$.
+
+At $k = 6$ ($O = \{4, 5\}$), the remaining two vertices $\{c, d\} = Q \setminus \{a, b\}$ must be uniformly oriented relative to $Q' = \{a, b, 4, 5\}$ in $T_0^X$. Since $c, d$ beat both $4$ and $5$ in $T_0$, this forces $X(4) = X(5)$. Without loss of generality (modulo complementation), set $X(a) = X(4) = X(5) = 0$ and $X(b) = 1$. Then $a \to 4 \to 5$, $a \to 5$, and $4, 5 \to b$ in $T_0^X$, so $Q' \cong S_4$ iff $b \to a$ in $T_0^X$, i.e., $a \to b$ in $T_0$. Moreover, whether $X(c) = 0$ or $X(c) = 1$, uniform orientation of $c$ relative to $\{a, b, 4, 5\}$ forces $c \to a$ and $b \to c$ in $T_0$ (and identically $d \to a$ and $b \to d$ in $T_0$). Thus $(a, b, c)$ and $(a, b, d)$ are both $3$-cycles of $Q = U_4^{(0,3)}$, uniquely forcing the shared arc $(a, b) = (3, 0)$ and $\{c, d\} = \{1, 2\}$. Checking the four choices of $(X(1), X(2)) \in \{0,1\}^2$:
+\begin{itemize}
+\item $(0, 0)$ ($X = \{0\}$): both $1, 2$ beat $Q'$ with $1 \to 2$, giving $T_0^X \cong U_6^{(2, 5)}$ ($c_3 = 2, c_4 = 1$);
+\item $(1, 0)$ ($X = \{0, 1\}$): $2$ beats $Q'$, $1$ loses to $Q'$, and $2 \to 1$, giving $T_0^X \cong U_6^{(1, 4)}$ ($c_3 = 2, c_4 = 1$);
+\item $(1, 1)$ ($X = \{0, 1, 2\}$): both $1, 2$ lose to $Q'$ with $1 \to 2$, giving $T_0^X \cong U_6^{(0, 3)}$ ($c_3 = 2, c_4 = 1$);
+\item $(0, 1)$ ($X = \{0, 2\}$): $1$ beats $Q'$, $2$ loses to $Q'$, and $2 \to 1$, creating extra $3$-cycles (e.g., $1 \to 3 \to 2 \to 1$, so $c_3 > 2$).
+\end{itemize}
+Hence Case~B contributes exactly $3$ additional masks at $k = 6$, yielding $|\mathcal{F}_6| = 3 + 3 = 6$.
+
+Finally, we compute $N_2(k)$. As shown in Section~\ref{sec:rigidity}, every $(c_3=2, c_4=1)$ tournament on $k$ vertices is isomorphic to $U_k^{(r, r+3)}$ for a unique $r \in \{0, \dots, k-4\}$. These $k - 3$ isomorphism types have pairwise distinct score sequences (the $4$ vertices of $S_4$ have out-degrees $k-r-2, k-r-2, k-r-3, k-r-3$, flanked by transitive out-degrees $k-1,\dots,k-r$ and $k-5-r,\dots,0$), and each has trivial automorphism group (since $S_4$ has a unique Hamiltonian path $q_0 \to q_1 \to q_2 \to q_3$). Consequently, there are exactly $(k-3)\cdot k!$ labeled $(c_3=2, c_4=1)$ tournaments on $[k]$. Each switching class contains $2^{k-1}$ labeled tournaments and meets the $(c_3=2, c_4=1)$ set in $|\mathcal{F}_k|$ labeled tournaments. Double-counting pairs $(T, T')$ with $T \sw T'$, $\Delta(T) = 2(k-4)$, and $(c_3(T'), c_4(T')) = (2, 1)$ yields
+\[
+N_2(k) = \frac{(k-3)\cdot k!\cdot 2^{k-1}}{|\mathcal{F}_k|} = \begin{cases}
+\dfrac{3 \cdot 6! \cdot 2^5}{6} = \dfrac{6!}{2}\cdot 2^5 = 11{,}520 & \text{if } k = 6,\\[8pt]
+\dfrac{(k-3)\cdot k!\cdot 2^{k-1}}{k-3} = k!\cdot 2^{k-1} & \text{if } k \ge 7.
+\end{cases}
+\]
+Dividing by $2^{k-1}$ gives $360$ source-normalized tournaments at $k = 6$ and $k!$ for $k \ge 7$.
+\end{proof}
+
+\section{Formal Verification and Exact Computational Audit}\label{sec:audit}
+
+\subsection{Pure-\texttt{Init} Lean~4.37.1 Formalization}
+All Lean~4 proofs live in \texttt{lean/} (\texttt{Statement.lean}, \texttt{Stability.lean}, \texttt{EqualityRigidity.lean}, \texttt{SecondGap.lean}, and \texttt{Verify.lean}) under Lean~4.37.1 with zero external dependencies (pure \texttt{Init} only), zero \texttt{sorry}, zero \texttt{native\_decide}, zero \texttt{unsafe}, and zero warnings. Every one of the $19$ exported theorems verified in \texttt{Verify.lean} depends exclusively on the standard Lean~4 axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} maps the paper's main theorems to their formal status.
+
+\begin{table}[ht]
+\centering
+\caption{Verification matrix mapping main results to Lean~4.37.1 and zero-float Rust.}
+\label{tab:lean}
+\footnotesize
+\begin{tabular}{@{}p{4.3cm}p{5.5cm}p{4.5cm}@{}}
+\toprule
+Result & Lean~4.37.1 (\texttt{Verify.lean}) & Rust Exhaustive / Exact \\
+\midrule
+Theorem~\ref{thm:second-gap} ($k=5$ \& $k\ge 6$) & \texttt{delta\_five\_dichotomy}, \newline \texttt{delta\_second\_stability\_gap} & All $4 \le k \le 7$ ($2{,}131{,}008$ lab.) \\
+Corollary~\ref{cor:skew-barrier} & \texttt{skew\_doubling\_third\_max\_barrier} + \cite{Su2026SkewDoubling} & $k=6$ exact ($315 - 32 = 283$) \\
+Theorem~\ref{thm:c3-gaps}(a) (gap) & \texttt{c3\_switch\_transitive\_second\_gap} & Exact masks $5 \le m \le 14$ \\
+Theorem~\ref{thm:c3-gaps}(b) (gap) & \texttt{c3\_switch\_unique\_c3\_gap} & Exact masks $5 \le m \le 14$ \\
+Theorem~\ref{thm:second-rigidity} (suff.\ \& rev.) & \texttt{delta\_eq\_second\_gap\_of\_switching\_s4}, \newline \texttt{singleArcRev\_delta\_eq\_second\_gap\_iff} & Full iff $4 \le k \le 7$ \\
+Theorem~\ref{thm:second-rigidity} (nec.) & Prose proof (Sec.~\ref{sec:rigidity}) & Exhaustive $k \in \{6, 7\}$ \\
+Theorem~\ref{thm:fiber-enum} (fiber \& $N_2$) & Prose proof (Sec.~\ref{sec:fiber}) & Fiber $6 \le k \le 14$; $N_2$ $k \in \{6,7\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Float Rust Exhaustive Verification}
+The standalone Rust verifier (\texttt{rust/src/main.rs}) uses \texttt{\#![forbid(unsafe\_code)]}, zero floating-point arithmetic, zero external crates, and compiles with \texttt{RUSTFLAGS="-D warnings"}. It executes six negative tamper unit tests (\texttt{cargo test --release}, 6/6 passing) that inject deliberately false claims (e.g., claiming no $k=6$ tournament has $\Delta=4$, claiming $m=5$ has $2m=10$ equality masks, claiming $k=6$ fiber size is $k-3=3$, or perturbing the skew-doubling barrier $283$) and verify that each assertion catches the fault. Table~\ref{tab:rust} summarizes the exhaustive counts over all $33{,}864$ source-normalized ($2{,}131{,}008$ labeled) tournaments for $4 \le k \le 7$, together with the exact mask/fiber sweeps for $5 \le m, k \le 14$.
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive source-normalized (labeled) $\Delta$-spectrum for $4 \le k \le 7$ and exact fiber/mask counts.}
+\label{tab:rust}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & Source-norm.\ (Labeled) & $\#(\Delta=0)$ & $\#(\Delta=k-3)$ & $\#(\Delta=2(k-4))$ & $|\mathcal{F}_k|$ \\
+\midrule
+$4$ & $8$ ($64$) & $6$ ($48$) & $2$ ($16$) & --- & --- \\
+$5$ & $64$ ($1{,}024$) & $24$ ($384$) & $40$ ($640$) & --- & --- \\
+$6$ & $1{,}024$ ($32{,}768$) & $120$ ($3{,}840$) & $240$ ($7{,}680$) & $360$ ($11{,}520$) & $6$ \\
+$7$ & $32{,}768$ ($2{,}097{,}152$) & $720$ ($46{,}080$) & $1{,}680$ ($107{,}520$) & $5{,}040$ ($322{,}560$) & $4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across $5 \le m \le 14$, the transitive second-gap equality mask count (modulo complement) is verified as $5$ at $m=5$ and $2m \in \{12, 14, 16, 18, 20, 22, 24, 26, 28\}$ for $6 \le m \le 14$; the unique-$C_3$ equality mask count is verified as $6$ for every $5 \le m \le 14$; and the fiber size $|\mathcal{F}_k|$ is verified as $6$ at $k=6$ and $k-3 \in \{4, 5, 6, 7, 8, 9, 10, 11\}$ for $7 \le k \le 14$.
+
+\begin{thebibliography}{9}
+
+\bibitem{BabaiCameron2000}
+L.~Babai and P.~J.~Cameron,
+\emph{Automorphisms and enumeration of switching classes of tournaments},
+Electronic Journal of Combinatorics \textbf{7} (2000), \#R38.
+\url{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v7i1r38/pdf}
+
+\bibitem{GundersonSemeraro2022}
+K.~Gunderson and J.~Semeraro,
+\emph{Tur\'an numbers and switching},
+arXiv:2204.10775 (2022).
+\url{https://arxiv.org/pdf/2204.10775}
+
+\bibitem{ZengYouZhaoLai2025}
+J.~Zeng, L.~You, X.~Zhao, and H.-J.~Lai,
+\emph{On the characterizations of $\mathcal{D}_k \setminus \mathcal{D}_{k-2}$},
+arXiv:2508.07332 (2025; v2, 2026).
+\url{https://arxiv.org/abs/2508.07332}
+
+\bibitem{Su2026SkewDoubling}
+M.~Su,
+\emph{Exact finite-fiber $4$-cycle decomposition, sharp mod-$8$/mod-$16$ rigidity, and the $2^{4m-1}$-adic tower for iterated skew-doubled tournaments},
+\texttt{aixiv-research} repository, Dec 2026.
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-skew-doubling-c4-rigidity}
+
+\bibitem{Su2026Stability}
+M.~Su,
+\emph{Sharp Quantitative Stability and Equality Rigidity for Tournament Seidel Switching},
+\texttt{aixiv-research} repository, Dec 2026.
+(companion preprint, \texttt{aixiv-research}, branch \texttt{night/2026-12-30-tournament-switching-stability})
+
+\end{thebibliography}
+
+\end{document}
