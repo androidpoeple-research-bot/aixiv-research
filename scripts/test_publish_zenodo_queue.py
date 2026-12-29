@@ -527,5 +527,46 @@ class TestPublishZenodoQueue(unittest.TestCase):
             )
 
 
+
+    def test_api_request_retries_transient_504(self) -> None:
+        import io
+        import urllib.error
+        from unittest import mock
+
+        class FakeResp:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self):
+                return b'{"ok": true}'
+
+        attempts = {"n": 0}
+        sleeps: list[float] = []
+
+        def fake_urlopen(req, timeout=120):
+            attempts["n"] += 1
+            if attempts["n"] < 3:
+                raise urllib.error.HTTPError(
+                    req.full_url, 504, "Gateway Time-out", {}, io.BytesIO(b"timeout")
+                )
+            return FakeResp()
+
+        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen):
+            status, body = pzq.api_request(
+                "PUT",
+                "https://zenodo.org/api/files/b1/demo.tar.gz",
+                "tok",
+                raw_body=b"abc",
+                max_attempts=4,
+                sleeper=sleeps.append,
+            )
+        self.assertEqual(status, 200)
+        self.assertEqual(body, {"ok": True})
+        self.assertEqual(attempts["n"], 3)
+        self.assertEqual(sleeps, [2.0, 4.0])
+
+
 if __name__ == "__main__":
     unittest.main()

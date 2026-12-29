@@ -31,6 +31,7 @@ import pathlib
 import re
 import sys
 import tarfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -58,6 +59,9 @@ def api_base(sandbox: bool = False) -> str:
     return "https://sandbox.zenodo.org/api" if sandbox else "https://zenodo.org/api"
 
 
+TRANSIENT_HTTP_CODES = {429, 500, 502, 503, 504}
+
+
 def api_request(
     method: str,
     url: str,
@@ -67,6 +71,8 @@ def api_request(
     raw_body: bytes | None = None,
     content_type: str | None = None,
     timeout: int = 120,
+    max_attempts: int = 4,
+    sleeper: Callable[[float], None] = time.sleep,
 ) -> tuple[int, Any]:
     headers = {
         "Authorization": f"Bearer {token}",
@@ -80,19 +86,39 @@ def api_request(
         data = raw_body
         headers["Content-Type"] = content_type or "application/octet-stream"
 
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = resp.read()
-            if not body:
-                return resp.status, {}
-            try:
-                return resp.status, json.loads(body.decode("utf-8"))
-            except json.JSONDecodeError:
-                return resp.status, body.decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as exc:
-        err_body = exc.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {exc.code} {method} {url}: {err_body}") from exc
+    for attempt in range(1, max_attempts + 1):
+        req = urllib.request.Request(url, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                body = resp.read()
+                if not body:
+                    return resp.status, {}
+                try:
+                    return resp.status, json.loads(body.decode("utf-8"))
+                except json.JSONDecodeError:
+                    return resp.status, body.decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            if exc.code in TRANSIENT_HTTP_CODES and attempt < max_attempts:
+                delay = float(2**attempt)
+                print(
+                    f"Transient HTTP {exc.code} on {method} {url} "
+                    f"(attempt {attempt}/{max_attempts}); retrying in {delay:.0f}s..."
+                )
+                sleeper(delay)
+                continue
+            raise RuntimeError(f"HTTP {exc.code} {method} {url}: {err_body}") from exc
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt < max_attempts:
+                delay = float(2**attempt)
+                print(
+                    f"Transient network error on {method} {url} "
+                    f"(attempt {attempt}/{max_attempts}): {exc}; retrying in {delay:.0f}s..."
+                )
+                sleeper(delay)
+                continue
+            raise RuntimeError(f"Network error {method} {url}: {exc}") from exc
+    raise RuntimeError(f"Exhausted {max_attempts} attempts for {method} {url}")
 
 
 def find_pending_zenodo_manifests(papers_dir: pathlib.Path) -> list[pathlib.Path]:
