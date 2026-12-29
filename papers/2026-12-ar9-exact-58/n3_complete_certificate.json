@@ -1,0 +1,476 @@
+{
+  "theorem": "ar*(9) = 58",
+  "target_refuted": 59,
+  "total_partitions_of_9": 30,
+  "closed_partitions": 30,
+  "witness_colors": 58,
+  "lean_theorems": 33,
+  "rust_tamper_tests": "5/5 PASS",
+  "node_totals": {
+    "local_17_partitions": 334806,
+    "actions_run_52471468362_11_partitions": 186697780,
+    "actions_run_52471468362_p9_intersecting": 163018952,
+    "actions_run_52497993632_12_final_subcases": 22017451,
+    "grand_total_closed_nodes": 372068989
+  },
+  "runs": {
+    "heavy_13_shard_run": "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52471468362",
+    "final_12_subcase_run": "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52497993632"
+  },
+  "local_closed_17": [
+    {
+      "idx": 10,
+      "partition": "[5, 2, 1, 1]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 200481,
+      "best": 7,
+      "status": "CLOSED",
+      "ms": 1434,
+      "source": "local_n3"
+    },
+    {
+      "idx": 11,
+      "partition": "[5, 1, 1, 1, 1]",
+      "c1": 5,
+      "tgt": 54,
+      "nodes": 4354,
+      "best": 5,
+      "status": "CLOSED",
+      "ms": 25,
+      "source": "local_n3"
+    },
+    {
+      "idx": 14,
+      "partition": "[4, 3, 1, 1]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 49968,
+      "best": 7,
+      "status": "CLOSED",
+      "ms": 631,
+      "source": "local_n3"
+    },
+    {
+      "idx": 15,
+      "partition": "[4, 2, 2, 1]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 66280,
+      "best": 8,
+      "status": "CLOSED",
+      "ms": 503,
+      "source": "local_n3"
+    },
+    {
+      "idx": 16,
+      "partition": "[4, 2, 1, 1, 1]",
+      "c1": 5,
+      "tgt": 54,
+      "nodes": 2203,
+      "best": 5,
+      "status": "CLOSED",
+      "ms": 7,
+      "source": "local_n3"
+    },
+    {
+      "idx": 17,
+      "partition": "[4, 1, 1, 1, 1, 1]",
+      "c1": 6,
+      "tgt": 53,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 19,
+      "partition": "[3, 3, 2, 1]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 9223,
+      "best": 7,
+      "status": "CLOSED",
+      "ms": 66,
+      "source": "local_n3"
+    },
+    {
+      "idx": 20,
+      "partition": "[3, 3, 1, 1, 1]",
+      "c1": 5,
+      "tgt": 54,
+      "nodes": 200,
+      "best": 4,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 21,
+      "partition": "[3, 2, 2, 2]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 2088,
+      "best": 6,
+      "status": "CLOSED",
+      "ms": 14,
+      "source": "local_n3"
+    },
+    {
+      "idx": 22,
+      "partition": "[3, 2, 2, 1, 1]",
+      "c1": 5,
+      "tgt": 54,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 23,
+      "partition": "[3, 2, 1, 1, 1, 1]",
+      "c1": 6,
+      "tgt": 53,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 24,
+      "partition": "[3, 1, 1, 1, 1, 1, 1]",
+      "c1": 7,
+      "tgt": 52,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 25,
+      "partition": "[2, 2, 2, 2, 1]",
+      "c1": 5,
+      "tgt": 54,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 26,
+      "partition": "[2, 2, 2, 1, 1, 1]",
+      "c1": 6,
+      "tgt": 53,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 27,
+      "partition": "[2, 2, 1, 1, 1, 1, 1]",
+      "c1": 7,
+      "tgt": 52,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 28,
+      "partition": "[2, 1, 1, 1, 1, 1, 1, 1]",
+      "c1": 8,
+      "tgt": 51,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    },
+    {
+      "idx": 29,
+      "partition": "[1, 1, 1, 1, 1, 1, 1, 1, 1]",
+      "c1": 9,
+      "tgt": 50,
+      "nodes": 1,
+      "best": 0,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "local_n3"
+    }
+  ],
+  "heavy_closed_11": [
+    {
+      "idx": 2,
+      "partition": "[7, 2]",
+      "c1": 2,
+      "tgt": 57,
+      "nodes": 91622465,
+      "best": 23,
+      "status": "CLOSED",
+      "ms": 1278796,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 3,
+      "partition": "[7, 1, 1]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 21224388,
+      "best": 22,
+      "status": "CLOSED",
+      "ms": 163239,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 4,
+      "partition": "[6, 3]",
+      "c1": 2,
+      "tgt": 57,
+      "nodes": 31006479,
+      "best": 14,
+      "status": "CLOSED",
+      "ms": 442352,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 5,
+      "partition": "[6, 2, 1]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 12382441,
+      "best": 12,
+      "status": "CLOSED",
+      "ms": 90721,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 6,
+      "partition": "[6, 1, 1, 1]",
+      "c1": 4,
+      "tgt": 55,
+      "nodes": 1809111,
+      "best": 8,
+      "status": "CLOSED",
+      "ms": 10682,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 7,
+      "partition": "[5, 4]",
+      "c1": 2,
+      "tgt": 57,
+      "nodes": 19549788,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 225275,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 8,
+      "partition": "[5, 3, 1]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 1375164,
+      "best": 12,
+      "status": "CLOSED",
+      "ms": 11334,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 9,
+      "partition": "[5, 2, 2]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 1765277,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 15638,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 12,
+      "partition": "[4, 4, 1]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 4351262,
+      "best": 11,
+      "status": "CLOSED",
+      "ms": 39723,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 13,
+      "partition": "[4, 3, 2]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 1384872,
+      "best": 10,
+      "status": "CLOSED",
+      "ms": 15588,
+      "source": "gh_actions_52471468362"
+    },
+    {
+      "idx": 18,
+      "partition": "[3, 3, 3]",
+      "c1": 3,
+      "tgt": 56,
+      "nodes": 226533,
+      "best": 9,
+      "status": "CLOSED",
+      "ms": 1844,
+      "source": "gh_actions_52471468362"
+    }
+  ],
+  "partition_9_intersecting": {
+    "idx": 0,
+    "partition": "[9]",
+    "label": "[9]-intersecting {0,1},{0,2}",
+    "nodes": 163018952,
+    "best": 14,
+    "status": "CLOSED",
+    "ms": 1987699,
+    "source": "gh_actions_52471468362_shard0"
+  },
+  "final_12_subcases": [
+    {
+      "case": 0,
+      "label": "[9]-M2",
+      "partition": "[9]",
+      "tgt": 58,
+      "nodes": 129332,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 3839,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 1,
+      "label": "[9]-M3",
+      "partition": "[9]",
+      "tgt": 58,
+      "nodes": 9792,
+      "best": 11,
+      "status": "CLOSED",
+      "ms": 230,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 2,
+      "label": "[9]-M4",
+      "partition": "[9]",
+      "tgt": 58,
+      "nodes": 1,
+      "best": 4,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 3,
+      "label": "[8,1]-P1",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 1698508,
+      "best": 17,
+      "status": "CLOSED",
+      "ms": 49080,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 4,
+      "label": "[8,1]-M2",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 72522,
+      "best": 14,
+      "status": "CLOSED",
+      "ms": 1511,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 5,
+      "label": "[8,1]-M3",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 11574,
+      "best": 11,
+      "status": "CLOSED",
+      "ms": 280,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 6,
+      "label": "[8,1]-M4",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 1,
+      "best": 4,
+      "status": "CLOSED",
+      "ms": 0,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 7,
+      "label": "[8,1]-P3-exact",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 151354,
+      "best": 14,
+      "status": "CLOSED",
+      "ms": 3566,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 8,
+      "label": "[8,1]-K3",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 10858549,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 157373,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 9,
+      "label": "[8,1]-K13",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 6850903,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 116369,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 10,
+      "label": "[8,1]-P4",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 1696686,
+      "best": 13,
+      "status": "CLOSED",
+      "ms": 24457,
+      "source": "gh_actions_52497993632"
+    },
+    {
+      "case": 11,
+      "label": "[8,1]-P3+e",
+      "partition": "[8, 1]",
+      "tgt": 57,
+      "nodes": 538229,
+      "best": 12,
+      "status": "CLOSED",
+      "ms": 8111,
+      "source": "gh_actions_52497993632"
+    }
+  ]
+}

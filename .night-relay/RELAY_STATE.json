@@ -7,17 +7,18 @@
   "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
   "paper_dir": "papers/2026-12-ar9-exact-58",
   "category": "math.CO",
-  "status": "CAMPAIGN_AWAITING_OFFLOAD",
+  "status": "READY_FOR_REVIEW",
   "aixiv_auth_ready": true,
-  "offload_pending": true,
-  "offload_spec_path": ".night-relay/OFFLOAD_SPEC.md",
+  "offload_pending": false,
+  "offload_runs": [
+    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52471468362",
+    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52497993632"
+  ],
   "lean_tier": "TIER_A_INIT_STD",
   "lean_theorems_count": 33,
   "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
   "rust_tamper_tests": "5/5 PASS",
-  "n3_partitions_closed_local": "17/30",
-  "n3_heavy_partitions_for_offload": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 18],
-  "subagents_used_this_wakeup": 4,
-  "subagent_cap": 10,
-  "updated_at_utc": "2026-12-25T21:25:00Z"
+  "n3_partitions_closed": "30/30",
+  "grand_total_closed_nodes": 372068989,
+  "updated_at_utc": "2026-12-29T10:42:00Z"
 }
