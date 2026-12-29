@@ -1,24 +1,14 @@
 {
   "schema_version": 2,
-  "mode": "CAMPAIGN",
-  "night_date_cst": "2026-12-26",
-  "slug": "2026-12-ar9-exact-58",
-  "branch": "campaign/2026-12-ar9-exact-58",
-  "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
-  "paper_dir": "papers/2026-12-ar9-exact-58",
-  "category": "math.CO",
-  "status": "READY_FOR_REVIEW",
-  "aixiv_auth_ready": true,
-  "offload_pending": false,
-  "offload_runs": [
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52471468362",
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52497993632"
-  ],
+  "mode": "SINGLE_NIGHT",
+  "branch": "night/2026-12-30-tournament-second-stability-gap",
+  "slug": "2026-12-tournament-second-stability-gap",
+  "paper_dir": "papers/2026-12-tournament-second-stability-gap",
+  "status": "WAVE1_DONE",
   "lean_tier": "TIER_A_INIT_STD",
-  "lean_theorems_count": 33,
-  "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "rust_tamper_tests": "5/5 PASS",
-  "n3_partitions_closed": "30/30",
-  "grand_total_closed_nodes": 372068989,
-  "updated_at_utc": "2026-12-29T10:42:00Z"
+  "offload_pending": false,
+  "aixiv_auth_ready": true,
+  "subagents_used_this_wakeup": 1,
+  "updated_utc": "2026-12-29T20:59:00Z",
+  "wave1_summary": "Approved by Blind Referee & D3 Router (TIER_A_INIT_STD, SINGLE_NIGHT). Novel Theorems 1-4 on second stability gap Delta >= 2(k-4) (k>=6), second-level equality rigidity Delta=2(k-4) <=> exists X, c3=2 & c4=1, two structural switching-class gaps (m>=5), and k=6 fiber collapse."
 }
