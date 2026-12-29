@@ -1,14 +1,14 @@
 {
   "schema_version": 2,
   "mode": "SINGLE_NIGHT",
-  "slug": "2026-12-tournament-switching-stability",
   "branch": "night/2026-12-30-tournament-switching-stability",
+  "slug": "2026-12-tournament-switching-stability",
   "paper_dir": "papers/2026-12-tournament-switching-stability",
-  "status": "WAVE1_DONE",
+  "status": "WAVE2_DONE",
   "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "created_utc": "2026-12-29T19:57:30Z",
-  "updated_utc": "2026-12-29T19:57:30Z",
-  "wave1_referee_verdict": "APPROVE",
-  "notes": "Wave 1 complete: D0 quantitative stability lift of SEED-33 (Theorems 1-4), Blind Referee APPROVE, exhaustive k=4..7 Rust probe 100% match, pure-Init Lean 4.37.1 TIER_A_INIT_STD confirmed."
+  "subagents_used_this_wakeup": 3,
+  "updated_utc": "2026-12-29T20:25:00Z",
+  "wave1_summary": "Approved by Blind Referee & D3 Router (TIER_A_INIT_STD). Novel Theorems 1-4 on tournament Seidel-switching stability gap Delta >= k - 3 and equality rigidity.",
+  "wave2_summary": "15/15 pure-Init Lean 4.37.1 theorems built (0 errors, 0 warnings, 0 sorry, standard axioms only); zero-unsafe zero-float Rust verifier verified 33,864 source-normalized (2,131,008 labeled) tournaments (4<=k<=7), 1,326 gap-d pairs (4<=k<=20), fiber sizes (4<=k<=12), 6/6 negative tamper tests; EN/ZH PDFs compiled and passed preflight."
 }

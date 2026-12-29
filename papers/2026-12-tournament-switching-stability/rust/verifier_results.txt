@@ -1,0 +1,12 @@
+=== Tournament Switching Stability Verifier (Zero-Unsafe, Zero-Float) ===
+k=4: src_norm=8, labeled=64, Delta=0: 6 (labeled 48), Delta=1: 2 (labeled 16), min_nonzero=1, next_after_gap=None, skew_double_checked=true
+  k=4 Delta spectrum (src_norm): {0: 6, 1: 2}
+k=5: src_norm=64, labeled=1024, Delta=0: 24 (labeled 384), Delta=2: 40 (labeled 640), min_nonzero=2, next_after_gap=None, skew_double_checked=true
+  k=5 Delta spectrum (src_norm): {0: 24, 2: 40}
+k=6: src_norm=1024, labeled=32768, Delta=0: 120 (labeled 3840), Delta=3: 240 (labeled 7680), min_nonzero=3, next_after_gap=Some(4), skew_double_checked=true
+  k=6 Delta spectrum (src_norm): {0: 120, 3: 240, 4: 360, 5: 144, 6: 160}
+k=7: src_norm=32768, labeled=2097152, Delta=0: 720 (labeled 46080), Delta=4: 1680 (labeled 107520), min_nonzero=4, next_after_gap=Some(6), skew_double_checked=false
+  k=7 Delta spectrum prefix (src_norm): [(0, 720), (4, 1680), (6, 5040), (8, 7280), (10, 12768)]
+Theorem 4 gap-d pairs verified (4 <= k <= 20): 1326
+Unique-3-cycle fiber sizes in [U_k^(0,2)]_sw (k=4..12): [(4, 8), (5, 3), (6, 4), (7, 5), (8, 6), (9, 7), (10, 8), (11, 9), (12, 10)]
+ALL CHECKS PASSED: 33864 source-normalized tournaments (2131008 labeled tournaments) exhaustively verified.

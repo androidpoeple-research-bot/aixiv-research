@@ -1,0 +1,301 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[english,bidi=basic]{babel}
+\babelprovide[import,main]{chinese-simplified}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\geometry{margin=1in}
+
+\AtBeginDocument{%
+  \renewcommand{\abstractname}{摘要}%
+  \renewcommand{\refname}{参考文献}%
+  \renewcommand{\tablename}{表}%
+  \renewcommand{\proofname}{证明}%
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\DeltaInv}{\Delta}
+\newcommand{\Sw}{\sim_{\mathrm{sw}}}
+
+\title{竞赛图 Seidel 切换的尖锐定量稳定性与等号刚性}
+\author{MingKai Su\thanks{ORCID: \href{https://orcid.org/0009-0008-2312-6913}{0009-0008-2312-6913}。代码、Lean 4 形式化与 Rust 验证器：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-tournament-switching-stability}。}}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+对任意 $k$ 顶点标号竞赛图 $T$（$k \ge 4$），记 $c_3(T)$ 为其有向 $3$-圈个数，$c_4(T)$ 为其诱导强连通 $4$-子竞赛图个数，并定义 Seidel 切换不变量
+\[
+\DeltaInv(T) := (k-3)c_3(T) - 2c_4(T)。
+\]
+等价地，$\DeltaInv(T)$ 计数 $T$ 中恰含一个有向 $3$-圈的诱导 $4$-子竞赛图（即非强连通且非传递的两类 $C_3^+$ 与 $C_3^-$），并在斜倍增竞赛图 $D(T)$ 中精确控制 $4$-圈亏损 $c_4(D(U_k)) - c_4(D(T)) = 8\DeltaInv(T)$。
+
+本文对一切 $k \ge 4$ 证明四个主要结果。第一（定理~\ref{thm:zero}），给出 $\DeltaInv(T)=0$ 充要条件的自包含组合证明：$\DeltaInv(T)=0$ 当且仅当 $T$ 与传递竞赛图 $U_k$ Seidel 切换等价，从而以纯组合方式复现局部传递竞赛图与有向二图刻画。第二（定理~\ref{thm:gap}），证明尖锐定量稳定性间隙：任何与 $U_k$ 不切换等价的竞赛图必满足 $\DeltaInv(T) \ge k - 3$，开区间 $(0, k-3)$ 内无任何取值，由此导出斜倍增竞赛图的精确次极大壁垒 $c_4(D(T)) \le c_4(D(U_k)) - 8(k-3)$。第三（定理~\ref{thm:rigidity}），完整刻画等号刚性：$\DeltaInv(T) = k - 3$ 当且仅当 $T$ 切换等价于某个恰含唯一有向 $3$-圈的竞赛图（$c_3 = 1$）。第四（定理~\ref{thm:gapd}），对在 $U_k$ 中翻转单条弧 $i \to j$（$0 \le i < j < k$，记 $d = j - i$）所得竞赛图 $U_k^{(i,j)}$，证明精确闭式 $\DeltaInv(U_k^{(i,j)}) = (d-1)(k-1-d)$，从而 $\DeltaInv = 0$ 当且仅当 $d \in \{1, k-1\}$，且 $\DeltaInv = k - 3$ 当且仅当 $d \in \{2, k-2\}$。
+
+全部 15 条导出定理已在纯 \texttt{Init} Lean~4.37.1 中完成机器验证（零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理），并由无 \texttt{unsafe} 零浮点 Rust 验证器在 $4 \le k \le 7$ 全部 $33{,}864$ 个源点归一化竞赛图（$2{,}131{,}008$ 个标号竞赛图）、$4 \le k \le 20$ 全部 $1{,}326$ 个单弧翻转实例、$4 \le k \le 12$ 切换类纤维精确计数以及 6/6 负向篡改测试上交叉核验。
+\end{abstract}
+
+\section{引言}
+
+设 $T = (V, A)$ 为 $k \ge 4$ 顶点有限竞赛图。在同构意义下，$4$ 顶点竞赛图恰有四种：传递竞赛图 $U_4$（得分序列 $(0,1,2,3)$，$c_3=0$）、强连通竞赛图 $S_4$（得分序列 $(1,1,2,2)$，$c_3=2$），以及两类非强连通且非传递竞赛图 $C_3^+$（源点支配 $3$-圈，得分序列 $(1,1,1,3)$，$c_3=1$）和 $C_3^-$（$3$-圈支配汇点，得分序列 $(0,2,2,2)$，$c_3=1$）。
+
+对二元组 $(H, C)$（其中 $H \in \binom{V}{4}$，$C$ 为 $H$ 中的有向 $3$-圈）作双重计数，立即得到经典恒等式
+\begin{equation}\label{eq:double-count}
+(k-3)\,c_3(T) = 2\,c_4(T) + \DeltaInv(T),
+\end{equation}
+其中 $c_4(T)$ 为 $T$ 中诱导 $S_4$ 的个数，$\DeltaInv(T)$ 为诱导 $C_3^+$ 或 $C_3^-$ 的个数。等价地，
+\[
+\DeltaInv(T) := (k-3)\,c_3(T) - 2\,c_4(T) \ge 0。
+\]
+对顶点子集 $X \subseteq V$，\emph{Seidel 切换} $T^X$ 翻转 $X$ 与 $V \setminus X$ 之间的全部弧而保持 $X$ 与 $V \setminus X$ 内部弧不变；若存在 $X$ 使 $T' = T^X$，记 $T \Sw T'$。在 $4$ 顶点上，Seidel 切换将 $64$ 个标号竞赛图划分为两类：与 $U_4$ 切换等价的 $48$ 个图（含 $U_4$ 与 $S_4$，$c_3 \in \{0,2\}$），以及与 $C_3^+$ 切换等价的 $16$ 个图（含 $C_3^+$ 与 $C_3^-$，$c_3=1$）~\cite{GundersonSemeraro2022}。因此 $\DeltaInv(T)$ 是 Seidel 切换不变量。
+
+在有向二图与局部传递竞赛图理论~\cite{BabaiCameron2000,GundersonSemeraro2022,OrientedTwoGraphs2025} 中，$\DeltaInv(T) = 0$ 刻画了禁用诱导 $C_3^+, C_3^-$ 的竞赛图，亦即与传递竞赛图 $U_k$ 切换等价的类。此外，$\DeltaInv(T)$ 亦精确控制迭代斜倍增竞赛图 $D(T)$ 中的 $4$-圈极大值~\cite{Su2026SkewDoubling}：
+\begin{equation}\label{eq:skew-doubling}
+c_4(D(T)) = c_4(D(U_k)) - 8\,\DeltaInv(T),
+\qquad
+c_4(D(U_k)) = \binom{k}{2} + 9\binom{k}{3} + 8\binom{k}{4}。
+\end{equation}
+因此，确定 $\DeltaInv(T)$ 的最小正值及其等号刻画，直接给出 $c_4(D(T))$ 的精确次极大壁垒与极值刚性。
+
+\subsection{主要结果}
+
+\begin{theorem}[零亏损刻画]\label{thm:zero}
+对一切 $k \ge 1$ 与任意 $k$ 顶点竞赛图 $T$，
+\[
+\DeltaInv(T) = 0 \iff T \Sw U_k。
+\]
+\end{theorem}
+
+\begin{theorem}[尖锐定量稳定性间隙]\label{thm:gap}
+对一切 $k \ge 4$ 与任意 $k$ 顶点竞赛图 $T$，
+\[
+\DeltaInv(T) = 0 \quad\text{或}\quad \DeltaInv(T) \ge k - 3。
+\]
+特别地，若 $T \not\Sw U_k$，则在斜倍增竞赛图 $D(T)$ 中有
+\[
+c_4(D(T)) \le c_4(D(U_k)) - 8(k - 3)。
+\]
+\end{theorem}
+
+\begin{theorem}[等号刚性]\label{thm:rigidity}
+对一切 $k \ge 4$ 与任意 $k$ 顶点竞赛图 $T$，
+\[
+\DeltaInv(T) = k - 3 \iff \exists\, X \subseteq V(T) \text{ 使得 } c_3(T^X) = 1。
+\]
+\end{theorem}
+
+\begin{theorem}[单弧翻转族精确谱]\label{thm:gapd}
+对 $k \ge 4$ 与 $0 \le i < j < k$，记 $U_k^{(i,j)}$ 为在标准传递竞赛图 $U_k$（$a \to b \iff a < b$）中翻转单条弧 $i \to j$ 所得竞赛图，令 $d := j - i$。则
+\[
+c_3(U_k^{(i,j)}) = d - 1, \qquad
+c_4(U_k^{(i,j)}) = \binom{d - 1}{2}, \qquad
+\DeltaInv(U_k^{(i,j)}) = (d - 1)(k - 1 - d)。
+\]
+特别地，$\DeltaInv(U_k^{(i,j)}) = 0$ 当且仅当 $d \in \{1, k-1\}$，$\DeltaInv(U_k^{(i,j)}) = k - 3$ 当且仅当 $d \in \{2, k-2\}$。
+\end{theorem}
+
+\begin{remark}[精确枚举与切换类纤维]\label{rem:enum}
+任意满足 $c_3(T) = 1$ 的竞赛图均同构于 $U_k^{(0,2)}$（在缩点序中恰有三个连续顶点构成唯一 $3$-圈），$k$ 顶点上共有 $(k-2)\cdot\frac{k!}{3}$ 个标号 $c_3 = 1$ 竞赛图。当 $k = 4$ 时，切换类 $[U_4^{(0,2)}]_{\mathrm{sw}}$ 中的全部 $2^3 = 8$ 个图均满足 $c_3 = 1$（$4$ 个 $C_3^+$ 与 $4$ 个 $C_3^-$），故 $\DeltaInv = 1$ 的标号图恰有 $16$ 个。对 $k \ge 5$，我们的精确 Rust 计算在 $k = 4, \dots, 12$ 上确认切换类 $[U_k^{(0,2)}]_{\mathrm{sw}}$ 中\emph{恰含} $k - 2$ 个满足 $c_3 = 1$ 的竞赛图（对应将传递前缀绕唯一 $3$-圈循环移位的 $k - 2$ 次初段切换）。将 $(k-2)\cdot\frac{k!}{3}$ 除以纤维大小 $k - 2$，得 $k \ge 5$ 时满足 $\DeltaInv(T) = k - 3$ 的切换类恰有 $\frac{k!}{3}$ 个、标号竞赛图恰有 $\frac{k!}{3}\cdot 2^{k-1}$ 个，而 $k = 4$ 处因纤维坍缩至 $8$（相较 $k-2=2$ 扩大 $4$ 倍）仅得 $16$ 个（而非 $64$ 个）。
+\end{remark}
+
+\section{源点归一化分解与定理~\ref{thm:zero} 证明}
+
+\begin{definition}[源点归一化]
+对顶点集 $\{0, \dots, k\}$（$k \ge 1$）上的竞赛图 $T$，令 $X_k := \{u < k : T \text{ 中 } u \to k\}$，则 $S := T^{X_k}$ 满足 $S \Sw T$ 且顶点 $k$ 为\emph{源点}（对一切 $u < k$ 有 $k \to u$）。记 $B := S - k$ 为 $\{0, \dots, k-1\}$ 上的诱导 $k$-子竞赛图。
+\end{definition}
+
+\begin{lemma}[末点源点分解]\label{lem:decomp}
+若 $k + 1$ 顶点竞赛图 $S$ 以顶点 $k$ 为源点，记 $B := S - k$，则
+\[
+\DeltaInv(S) = c_3(B) + \DeltaInv(B), \qquad c_3(S) = c_3(B)。
+\]
+\end{lemma}
+
+\begin{proof}
+将 $\{0, \dots, k\}$ 的 $4$-子集分为不含 $k$ 者（贡献 $\DeltaInv(B)$）与形如 $\{a,b,c,k\}$（$a<b<c<k$）者。因 $k$ 为源点，不参与任何 $3$-圈：若 $\{a,b,c\}$ 在 $B$ 中传递，则 $\{a,b,c,k\}$ 诱导 $U_4$；若 $\{a,b,c\}$ 为 $B$ 的 $3$-圈，则 $\{a,b,c,k\}$ 诱导 $C_3^+$。故 $\{a,b,c,k\}$ 对 $\DeltaInv(S)$ 贡献 $1$ 当且仅当 $\{a,b,c\}$ 是 $B$ 的 $3$-圈。求和即得 $\DeltaInv(S) = c_3(B) + \DeltaInv(B)$，且 $c_3(S) = c_3(B)$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:zero} 证明]
+若 $T^X$ 传递，则 $c_3(T^X) = 0$，由~\eqref{eq:double-count} 与切换不变性得 $\DeltaInv(T) = \DeltaInv(T^X) = 0$。反之对 $k$ 归纳：$k \le 2$ 平凡；$k = 3$ 时翻转 $3$-圈任一顶点即得传递图。对 $k + 1$（$k \ge 3$），将 $T$ 源点归一化为 $S \Sw T$ 并记 $B := S - k$。由引理~\ref{lem:decomp}，$0 = \DeltaInv(T) = c_3(B) + \DeltaInv(B)$，故 $c_3(B) = 0$，$B$ 传递；添回源点 $k$ 后 $S$ 传递且 $S \Sw T$。
+\end{proof}
+
+\section{交替三元组下界与定理~\ref{thm:gap} 证明}
+
+设 $U$ 为 $m$ 顶点传递竞赛图，$X : V(U) \to \{\mathsf{false}, \mathsf{true}\}$ 为切换掩码。
+
+\begin{lemma}[交替三元组判据]\label{lem:alt-crit}
+对传递竞赛图 $U$ 中任意三顶点 $p \to q \to r$（且 $p \to r$），三元组 $\{p,q,r\}$ 在 $U^X$ 中构成有向 $3$-圈当且仅当 $X(p) = X(r) \ne X(q)$。
+\end{lemma}
+
+\begin{proof}
+对 $(X(p), X(q), X(r))$ 的 $8$ 种布尔取值直接检验即可。
+\end{proof}
+
+\begin{lemma}[交替三元组下界]\label{lem:alt-lb}
+若 $U$ 为 $m$ 顶点传递竞赛图且 $c_3(U^X) > 0$，则 $c_3(U^X) \ge m - 2$。
+\end{lemma}
+
+\begin{proof}
+取 $U^X$ 中一个有向 $3$-圈 $\{p,q,r\}$，按 $U$-序排成 $p \to q \to r$。由引理~\ref{lem:alt-crit}，$X(p) = X(r) \ne X(q)$。对每个外顶点 $w \in V(U) \setminus \{p,q,r\}$，按 $w$ 在 $U$-序中的位置构造一个含 $w$ 的 $3$-圈：
+\begin{itemize}
+\item 若 $w \to p$：$X(w) = X(q)$ 时取 $\{w,p,q\}$，$X(w) = X(p)$ 时取 $\{w,q,r\}$；
+\item 若 $p \to w \to q$：$X(w) = X(p)$ 时取 $\{w,q,r\}$，$X(w) = X(q)$ 时取 $\{p,w,r\}$；
+\item 若 $q \to w \to r$：$X(w) = X(p)$ 时取 $\{p,q,w\}$，$X(w) = X(q)$ 时取 $\{p,w,r\}$；
+\item 若 $r \to w$：$X(w) = X(q)$ 时取 $\{q,r,w\}$，$X(w) = X(p)$ 时取 $\{p,q,w\}$。
+\end{itemize}
+每种情形下所选三元组均满足引理~\ref{lem:alt-crit} 且互不相同（各自含唯一外顶点 $w$），又不同于 $\{p,q,r\}$，故 $c_3(U^X) \ge 1 + (m - 3) = m - 2$。
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:gap} 证明]
+对 $k \ge 4$ 归纳。$k = 4$ 时 $k - 3 = 1$，结论平凡。设 $k = m + 1$（$m \ge 4$），将 $T$ 源点归一化为 $S \Sw T$，记 $B := S - m$。由引理~\ref{lem:decomp}，$\DeltaInv(T) = c_3(B) + \DeltaInv(B)$。
+\begin{itemize}
+\item \emph{情形 1（$\DeltaInv(B) = 0$）：}若 $c_3(B) = 0$ 则 $\DeltaInv(T) = 0$；否则由定理~\ref{thm:zero}，存在传递图 $U$ 与掩码 $X$ 使 $B = U^X$，由引理~\ref{lem:alt-lb} 得 $\DeltaInv(T) = c_3(B) \ge m - 2 = k - 3$。
+\item \emph{情形 2（$\DeltaInv(B) > 0$）：}由归纳假设 $\DeltaInv(B) \ge m - 3$，又由~\eqref{eq:double-count} 知 $(m - 3)c_3(B) = 2c_4(B) + \DeltaInv(B) > 0$，故 $c_3(B) \ge 1$，从而 $\DeltaInv(T) \ge 1 + (m - 3) = k - 3$。
+\end{itemize}
+结合~\eqref{eq:skew-doubling} 即得 $c_4(D(T)) \le c_4(D(U_k)) - 8(k - 3)$。
+\end{proof}
+
+\section{等号刚性：定理~\ref{thm:rigidity} 证明}
+
+\begin{definition}[定向逆序数]
+对竞赛图 $U$、掩码 $X : V(U) \to \{\mathsf{false}, \mathsf{true}\}$ 及颜色 $c \in \{\mathsf{false}, \mathsf{true}\}$，定义
+\[
+\mathrm{inv}(U, X, c) := \bigl|\{(u, v) \in V(U)^2 : u \to_U v,\; X(u) = c,\; X(v) = \neg c\}\bigr|。
+\]
+\end{definition}
+
+\begin{lemma}[汇点删去与逆序二分]\label{lem:dichotomy}
+设 $U$ 为 $m \ge 4$ 顶点传递竞赛图，$X : V(U) \to \{\mathsf{false}, \mathsf{true}\}$ 满足 $c_3(U^X) = m - 2$，则下列三者必居其一：
+\begin{enumerate}
+\item $\mathrm{inv}(U, X, \mathsf{false}) = 1$；
+\item $\mathrm{inv}(U, X, \mathsf{true}) = 1$；
+\item $X$ 为边界掩码：记 $u_0, s$ 分别为 $U$ 的唯一源点与唯一汇点，则 $X(u_0) = X(s)$ 且对一切 $w \notin \{u_0, s\}$ 有 $X(w) = \neg X(s)$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+取 $U$ 的唯一汇点 $s$，记 $U' := U - s$（$n := m - 1 \ge 3$ 顶点传递图），$X' := X|_{V(U')}$，$c := X(s)$。含 $s$ 的 $3$-圈对应 $u \to_{U'} v$ 且 $X(u) = c, X(v) = \neg c$，故
+\[
+m - 2 = c_3(U^X) = c_3((U')^{X'}) + \mathrm{inv}(U', X', c),
+\]
+且末端汇点 $s$（颜色 $c$）不产生新的 $(c, \neg c)$-弧，即 $\mathrm{inv}(U, X, c) = \mathrm{inv}(U', X', c)$。
+
+\emph{情形 B（$c_3((U')^{X'}) > 0$）：}由引理~\ref{lem:alt-lb}，$c_3((U')^{X'}) \ge m - 3$；又 $(U')^{X'}$ 含交替三元组，故 $\mathrm{inv}(U', X', c) \ge 1$。由此迫使 $\mathrm{inv}(U, X, c) = 1$，得 (1) 或 (2)。
+
+\emph{情形 A（$c_3((U')^{X'}) = 0$）：}此时 $\mathrm{inv}(U', X', c) = n - 1 \ge 2$，存在 $u_0 \to_{U'} v_0$ 使 $X'(u_0) = c, X'(v_0) = \neg c$。断言 $A := \{x : X'(x) = c\}$ 中每点均支配 $B := \{y : X'(y) = \neg c\}$ 中每点：否则若 $v \to_{U'} u$，则 $v_0 \to u$ 产生交替三元组 $u_0 \to v_0 \to u$，故 $u \to v_0$；$u_0 \to v$ 产生 $u_0 \to v \to u$，故 $v \to u_0$；于是 $v \to u_0 \to v_0$ 仍是交替三元组，矛盾。记 $a := |A| \ge 1, b := |B| \ge 1$，则 $a + b = n$ 且 $ab = n - 1$，从而必有 $a = 1$ 或 $b = 1$：
+\begin{itemize}
+\item 若 $a = 1$，则 $u_0$ 为 $U$ 的唯一源点，且 $X(u_0) = X(s) = c$、其余点颜色为 $\neg c$，得 (3)；
+\item 若 $b = 1$，则 $v_0$ 为 $U$ 中唯一颜色为 $\neg c$ 的顶点且仅支配 $s$，故 $\mathrm{inv}(U, X, \neg c) = 1$，得 (1) 或 (2)。 \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[定理~\ref{thm:rigidity} 证明]
+\emph{（充分性）}若 $c_3(T^X) = 1$，由于每个诱导 $S_4$ 恰含两个 $3$-圈，必有 $c_4(T^X) = 0$，由~\eqref{eq:double-count} 与切换不变性得 $\DeltaInv(T) = \DeltaInv(T^X) = k - 3$。
+
+\emph{（必要性）}设 $\DeltaInv(T) = k - 3$（$k \ge 4$），源点归一化得 $S \Sw T$（源点 $k-1$）与 $B := S - (k-1)$。
+\begin{itemize}
+\item $k = 4$ 时，$S$ 含源点故 $c_4(S) = 0$，由~\eqref{eq:double-count} 得 $c_3(S) = \DeltaInv(S) = 1$。
+\item $k = m + 1$（$m \ge 4$）时，由引理~\ref{lem:decomp} 得 $m - 2 = c_3(B) + \DeltaInv(B)$：
+  \begin{itemize}
+  \item 若 $\DeltaInv(B) > 0$，由定理~\ref{thm:gap} 知 $\DeltaInv(B) \ge m - 3$ 且 $c_3(B) \ge 1$，故 $c_3(S) = c_3(B) = 1$；
+  \item 若 $\DeltaInv(B) = 0$，则 $c_3(B) = m - 2$ 且 $B = U^X$（$U$ 传递）。应用引理~\ref{lem:dichotomy}：
+    \begin{itemize}
+    \item 若 $\mathrm{inv}(U, X, c) = 1$，取 $Z|_{V(B)} = X, Z(m) = c$，则 $(S^Z) - m = U$ 传递，且 $c_3(S^Z) = \mathrm{inv}(U, X, c) = 1$；
+    \item 若 $X$ 为边界掩码（源点 $u_0$、汇点 $s$），取单点切换 $Z(u) := [u = u_0]$，则 $(S^Z) - m = U^{\{s\}}$ 传递（$s$ 变为源点，仅 $s \to u_0$ 入 $u_0$），而顶点 $m$ 仅有一条入弧 $u_0 \to m$，故 $\{m, s, u_0\}$ 为 $S^Z$ 的唯一 $3$-圈，$c_3(S^Z) = 1$。
+    \end{itemize}
+  \end{itemize}
+\end{itemize}
+综上，恒存在 $S^Z \Sw T$ 满足 $c_3(S^Z) = 1$。
+\end{proof}
+
+\section{单弧翻转族谱：定理~\ref{thm:gapd} 证明}
+
+\begin{proof}[定理~\ref{thm:gapd} 证明]
+在 $U_k^{(i,j)}$（$d = j - i$）中，仅有弧 $j \to i$ 与自然序 $<$ 相反。任何 $3$-圈必含 $j \to i$ 及一个满足 $i < x < j$ 的顶点 $x$，共 $d - 1$ 个，故 $c_3(U_k^{(i,j)}) = d - 1$。任何诱导 $S_4$ 必含 $\{i, j\}$ 及两个严格介于 $i, j$ 之间的顶点，共 $\binom{d-1}{2}$ 个，故 $c_4(U_k^{(i,j)}) = \binom{d-1}{2}$。代入~\eqref{eq:double-count} 得 $\DeltaInv(U_k^{(i,j)}) = (d - 1)(k - 1 - d)$。对 $1 \le d \le k - 1$ 且 $k \ge 4$，该式为零当且仅当 $d \in \{1, k-1\}$，等于 $k - 3$ 当且仅当 $(d - 2)(k - 2 - d) = 0$，即 $d \in \{2, k-2\}$。
+\end{proof}
+
+\section{形式化验证与穷举计算}
+
+\subsection{纯 \texttt{Init} Lean~4.37.1 形式化}
+
+本文全部定义与定理均已在纯 \texttt{Init} Lean~4.37.1（零 Mathlib、零外部依赖）中分四个模块完成形式化：
+\begin{itemize}
+\item \texttt{Statement.lean}：基础定义、切换代数、恒等式~\eqref{eq:double-count}、切换不变性、奇偶性与定理~\ref{thm:gapd}；
+\item \texttt{Stability.lean}：引理~\ref{lem:decomp}、定理~\ref{thm:zero}、引理~\ref{lem:alt-lb} 与定理~\ref{thm:gap}；
+\item \texttt{EqualityRigidity.lean}：汇点删去、引理~\ref{lem:dichotomy} 与定理~\ref{thm:rigidity}；
+\item \texttt{Verify.lean}：15 条导出定理总审计入口。
+\end{itemize}
+全部 15 条导出定理零报错零警告编译通过，零 \texttt{sorry}、零 \texttt{admit}、零 \texttt{native\_decide}、零 \texttt{unsafe}，仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+\subsection{无 \texttt{unsafe} 零浮点 Rust 验证器}
+
+独立 Rust 验证器（\texttt{rust/src/main.rs}，启用 \texttt{\#![forbid(unsafe\_code)]}、零外部依赖、纯整数算术、\texttt{RUSTFLAGS="-D warnings"} 编译）交叉核验全部结论：
+\begin{itemize}
+\item 对 $4 \le k \le 7$ 全部 $33{,}864$ 个源点归一化竞赛图（$2{,}131{,}008$ 个标号竞赛图）穷举验证定理~\ref{thm:zero}--\ref{thm:rigidity}，并在 $k \le 6$ 上验证斜倍增公式~\eqref{eq:skew-doubling}（见表~\ref{tab:spectrum}）；
+\item 对 $4 \le k \le 20$ 全部 $1{,}326$ 个单弧翻转对验证定理~\ref{thm:gapd}；
+\item 对 $4 \le k \le 12$ 精确计算 $[U_k^{(0,2)}]_{\mathrm{sw}}$ 的 $c_3 = 1$ 纤维大小（$k = 4$ 时为 $8$，$5 \le k \le 12$ 时恒为 $k - 2$）；
+\item 6/6 负向篡改测试全部通过（拒绝伪间隙 $k-2$、拒绝 $k=4$ 套用 $k\ge 5$ 公式、破坏 $\DeltaInv$ 系数后检测出切换不变性失效、拒绝伪次极大 $c_4(D(A))$ 壁垒、拒绝篡改后的 $(d-1)(k-d)$ 公式、拒绝单点 $c_3=1$ 纤维假定）。
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{$4 \le k \le 7$ 源点归一化（$2^{\binom{k-1}{2}}$）与标号（$2^{\binom{k}{2}}$）竞赛图 $\DeltaInv$-谱穷举结果。}
+\label{tab:spectrum}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$k$ & 源点归一化数 & 标号总数 & $\#(\DeltaInv = 0)$（标号） & 间隙 $k-3$ & $\#(\DeltaInv = k-3)$（标号） \\
+\midrule
+4 & 8 & 64 & 6 (48) & 1 & 2 (16) \\
+5 & 64 & 1,024 & 24 (384) & 2 & 40 (640) \\
+6 & 1,024 & 32,768 & 120 (3,840) & 3 & 240 (7,680) \\
+7 & 32,768 & 2,097,152 & 720 (46,080) & 4 & 1,680 (107,520) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{BabaiCameron2000}
+L.~Babai and P.~J.~Cameron,
+\emph{Automorphisms and enumeration of switching classes of tournaments},
+Electronic Journal of Combinatorics \textbf{7} (2000), \#R38.
+\url{https://www.combinatorics.org/ojs/index.php/eljc/article/download/v7i1r38/pdf}
+
+\bibitem{GundersonSemeraro2022}
+K.~Gunderson and J.~Semeraro,
+\emph{Tournaments, $4$-uniform hypergraphs, and an exact extremal result},
+arXiv:2204.10775 (2022).
+\url{https://arxiv.org/pdf/2204.10775}
+
+\bibitem{OrientedTwoGraphs2025}
+J.~Zeng, L.~You, X.~Zhao, and H.-J.~Lai,
+\emph{On the characterizations of $\mathcal{D}_k \setminus \mathcal{D}_{k-2}$},
+arXiv:2508.07332 (2025).
+\url{https://arxiv.org/abs/2508.07332}
+
+\bibitem{Su2026SkewDoubling}
+M.~Su,
+\emph{Exact finite-fiber $4$-cycle decomposition, sharp mod-$8$/mod-$16$ rigidity, and the $2^{4m-1}$-adic tower for iterated skew-doubled tournaments},
+\texttt{aixiv-research} repository, December 2026.
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-skew-doubling-c4-rigidity}
+
+\end{thebibliography}
+
+\end{document}
