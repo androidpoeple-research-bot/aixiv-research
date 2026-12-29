@@ -1,2 +1,3 @@
 import UniversalKDeck.MagnusAlgebra
 import UniversalKDeck.CommutatorLift
+import UniversalKDeck.LyndonLieRank

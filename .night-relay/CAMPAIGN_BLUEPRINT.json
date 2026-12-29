@@ -9,7 +9,7 @@
   "consecutive_zero_progress_ticks": 0,
   "extension_used": false,
   "created_at_utc": "2026-12-29T18:35:00Z",
-  "updated_at_utc": "2026-12-29T18:41:00Z",
+  "updated_at_utc": "2026-12-29T18:47:00Z",
   "nodes": [
     {
       "id": "N1_MAGNUS_DECK_REDUCTION",
@@ -30,7 +30,7 @@
     {
       "id": "N3_LYNDON_LIE_RANK",
       "statement": "Pure-Init Lean 4 formalization of q-ary Lyndon words, standard Lyndon bracketing triangularity (Z-linear independence of cardinality L_q(j)), left-normed Jacobi spanning of L_j(Sigma_q), and Q-Steinitz exchange yielding L_q(j) Z-linearly independent left-normed brackets.",
-      "status": "PROBED",
+      "status": "LEAN_PROVED",
       "dependencies": [
         "N1_MAGNUS_DECK_REDUCTION"
       ],
