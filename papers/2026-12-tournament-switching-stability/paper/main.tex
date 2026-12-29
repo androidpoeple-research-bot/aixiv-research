@@ -54,9 +54,10 @@ where $c_4(T)$ is the number of induced copies of $S_4$ in $T$ and $\DeltaInv(T)
 \[
 \DeltaInv(T) := (k-3)\,c_3(T) - 2\,c_4(T) \ge 0.
 \]
+(For $1 \le k \le 3$, no $4$-subtournament exists and $c_4(T) = 0$, so $\DeltaInv(T) = 0$ holds vacuously under both $\mathbb{Z}$- and truncated $\mathbb{N}$-subtraction, and every tournament on $k \le 3$ vertices is switching-equivalent to $U_k$.)
 For a subset $X \subseteq V$, the \emph{Seidel switch} $T^X$ reverses all arcs between $X$ and $V \setminus X$ while preserving all arcs inside $X$ and inside $V \setminus X$. We write $T \Sw T'$ if $T' = T^X$ for some $X \subseteq V$. On four vertices, Seidel switching partitions the $64$ labeled tournaments into two classes: the $48$ tournaments switching-equivalent to $U_4$ (consisting of $U_4$ and $S_4$, both with $c_3 \in \{0,2\}$) and the $16$ tournaments switching-equivalent to $C_3^+$ (consisting of $C_3^+$ and $C_3^-$, both with $c_3 = 1$)~\cite{GundersonSemeraro2022}. Consequently, $\DeltaInv(T)$ is a Seidel-switching invariant.
 
-In the theory of oriented two-graphs and locally transitive tournaments~\cite{BabaiCameron2000,GundersonSemeraro2022,OrientedTwoGraphs2025}, tournaments with $\DeltaInv(T) = 0$ are precisely those whose induced $4$-subtournaments avoid $C_3^+$ and $C_3^-$---equivalently, tournaments switching-equivalent to the transitive tournament $U_k$. More recently, $\DeltaInv(T)$ also emerged as the exact obstruction controlling $4$-cycle maximization under iterated skew-doubling~\cite{Su2026SkewDoubling}: for the $2k$-vertex skew-doubled tournament $D(T)$,
+In the theory of oriented two-graphs and tournament switching classes~\cite{BabaiCameron2000,GundersonSemeraro2022} (see also recent switching characterizations of tournament skew-adjacency determinant classes~\cite{ZengEtAl2025}), tournaments with $\DeltaInv(T) = 0$ are precisely those whose induced $4$-subtournaments avoid $C_3^+$ and $C_3^-$---equivalently, tournaments switching-equivalent to the transitive tournament $U_k$. More recently, $\DeltaInv(T)$ also emerged as the exact obstruction controlling $4$-cycle maximization under iterated skew-doubling~\cite{Su2026SkewDoubling}: for the $2k$-vertex skew-doubled tournament $D(T)$,
 \begin{equation}\label{eq:skew-doubling}
 c_4(D(T)) = c_4(D(U_k)) - 8\,\DeltaInv(T),
 \qquad
@@ -104,7 +105,7 @@ In particular, $\DeltaInv(U_k^{(i,j)}) = 0$ iff $d \in \{1, k-1\}$, and $\DeltaI
 \end{theorem}
 
 \begin{remark}[Enumeration and Switching-Class Fibers]\label{rem:enum}
-Every tournament $T$ with $c_3(T) = 1$ is isomorphic to $U_k^{(0,2)}$ (a unique $3$-cycle on three consecutive vertices in the condensation order), and there are $(k-2)\cdot\frac{k!}{3}$ labeled tournaments on $k$ vertices with $c_3 = 1$. For $k = 4$, all $2^3 = 8$ tournaments in the switching class of $U_4^{(0,2)}$ satisfy $c_3 = 1$ (four copies of $C_3^+$ and four of $C_3^-$), yielding $16$ labeled tournaments with $\DeltaInv = 1$. For every $k \ge 5$, our exact Rust computation across $k = 4, \dots, 12$ confirms that the switching class $[U_k^{(0,2)}]_{\mathrm{sw}}$ contains \emph{exactly} $k - 2$ tournaments with $c_3 = 1$ (corresponding to the $k - 2$ initial-segment switchings that cyclically shift the transitive prefix around the unique $3$-cycle). Dividing $(k-2)\cdot\frac{k!}{3}$ by the fiber size $k-2$ gives $\frac{k!}{3}$ switching classes and $\frac{k!}{3}\cdot 2^{k-1}$ labeled tournaments with $\DeltaInv(T) = k - 3$ for $k \ge 5$, versus $16$ (a $4\times$ collapse from $64$) at $k = 4$.
+Every tournament $T$ with $c_3(T) = 1$ has a unique condensation decomposition $P \succ C \succ Q$ ($P, Q$ transitive, $C$ the unique $3$-cycle) and is therefore isomorphic to $U_k^{(p, p+2)}$ for a unique $p := |P| \in \{0, \dots, k-3\}$. These $k - 2$ tournaments are pairwise non-isomorphic (having distinct score sequences), and each is switching-equivalent (up to relabeling) to $U_k^{(0,2)}$ by switching the prefix $P$; in total there are $(k-2)\cdot\frac{k!}{3}$ labeled tournaments on $k$ vertices with $c_3 = 1$. Fix $0 \notin X$ on $U_k^{(0,2)}$ (with $C = \{0,1,2\}$ and transitive suffix $Q = \{3,\dots,k-1\}$): if $X|_C \equiv 0$, Lemma~\ref{lem:alt-crit} forces $X$ to be one of the $k - 2$ suffix masks $\{r,\dots,k-1\}$ ($r = 3,\dots,k$), each giving $c_3 = 1$; if $X|_C \not\equiv 0$, every $q \in Q$ forms a distinct $3$-cycle with two vertices of $C$, giving $c_3 \ge |Q| = k - 3 \ge 2$ for all $k \ge 5$ (and $c_3 = 1$ for all $6$ non-trivial $X|_C$ masks at $k = 4$, totaling $2 + 6 = 8$). Thus the $c_3 = 1$ fiber of $[U_k^{(0,2)}]_{\mathrm{sw}}$ has size $8$ at $k = 4$ and $k - 2$ for all $k \ge 5$ (independently checked in Rust for $4 \le k \le 12$). Dividing $(k-2)\cdot\frac{k!}{3}$ by the fiber size yields $\frac{k!}{3}$ switching classes and $\frac{k!}{3}\cdot 2^{k-1}$ labeled tournaments with $\DeltaInv(T) = k - 3$ for every $k \ge 5$, versus $16$ (a $4\times$ collapse from $64$) at $k = 4$.
 \end{remark}
 
 \section{Source-Normalization Decomposition and Theorem~\ref{thm:zero}}
@@ -125,7 +126,7 @@ Partition the $4$-subsets of $\{0,\dots,k\}$ into those avoiding $k$ (which cont
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:zero}]
-If $T^X$ is transitive, then $c_3(T^X) = 0$, so by~\eqref{eq:double-count} and switching invariance $\DeltaInv(T) = \DeltaInv(T^X) = 0$. Conversely, we induct on $k$. For $k \le 3$, every tournament on $k \le 2$ vertices is transitive, and on $3$ vertices a directed $3$-cycle switches to a transitive tournament by flipping any single vertex. For $k + 1$ ($k \ge 3$), source-normalize $T$ to $S \Sw T$ with $B := S - k$. By Lemma~\ref{lem:decomp}, $0 = \DeltaInv(T) = \DeltaInv(S) = c_3(B) + \DeltaInv(B)$, so $c_3(B) = 0$. Thus $B$ is transitive; adding the source $k$ back yields a transitive tournament $S \Sw T$.
+If $T^X$ is transitive, then $c_3(T^X) = c_4(T^X) = 0$, so by~\eqref{eq:double-count} and switching invariance $\DeltaInv(T) = \DeltaInv(T^X) = 0$. Conversely, for $k \le 2$ every tournament is transitive, and for $k = 3$ a directed $3$-cycle switches to a transitive tournament by flipping any single vertex. For $k + 1 \ge 4$, source-normalize $T$ to $S \Sw T$ with $B := S - k$. By Lemma~\ref{lem:decomp}, $0 = \DeltaInv(T) = \DeltaInv(S) = c_3(B) + \DeltaInv(B)$, which directly forces $c_3(B) = 0$. Thus $B$ is transitive; adding the source $k$ back yields a transitive tournament $S \Sw T$.
 \end{proof}
 
 \section{Alternating-Triple Lower Bound and Theorem~\ref{thm:gap}}
@@ -193,7 +194,7 @@ and appending the sink $s$ of color $c$ adds no $(c, \neg c)$-inversions, so $\m
 
 \emph{Case B: $c_3((U')^{X'}) > 0$.} By Lemma~\ref{lem:alt-lb}, $c_3((U')^{X'}) \ge n - 2 = m - 3$. Since $(U')^{X'}$ contains an alternating triple $p \to q \to r$, it contains both a $(\mathsf{false}, \mathsf{true})$-arc and a $(\mathsf{true}, \mathsf{false})$-arc, so $\mathrm{inv}(U', X', c) \ge 1$. Together with $c_3((U')^{X'}) + \mathrm{inv}(U', X', c) = m - 2$, this forces $\mathrm{inv}(U, X, c) = \mathrm{inv}(U', X', c) = 1$, giving (1) or (2).
 
-\emph{Case A: $c_3((U')^{X'}) = 0$.} Then $\mathrm{inv}(U', X', c) = n - 1 \ge 2$, so there exists at least one arc $u_0 \to_{U'} v_0$ with $X'(u_0) = c$ and $X'(v_0) = \neg c$. We claim every $u \in A := \{x \in V(U') : X'(x) = c\}$ beats every $v \in B := \{y \in V(U') : X'(y) = \neg c\}$ in $U'$. Indeed, if $v \to_{U'} u$, then:
+\emph{Case A: $c_3((U')^{X'}) = 0$.} Then $\mathrm{inv}(U', X', c) = n - 1 \ge 2$, so there exists at least one arc $u_0 \to_{U'} v_0$ with $X'(u_0) = c$ and $X'(v_0) = \neg c$. We claim every $u \in A := \{x \in V(U') : X'(x) = c\}$ beats every $v \in B := \{y \in V(U') : X'(y) = \neg c\}$ in $U'$. Indeed, suppose $v \to_{U'} u$. If $u = u_0$, then $v \to u_0 \to v_0$ is an alternating triple; if $v = v_0$, then $u_0 \to v_0 \to u$ is an alternating triple. Otherwise $u \ne u_0$ and $v \ne v_0$, so:
 \begin{itemize}
 \item $v_0 \to_{U'} u$ would give the alternating triple $u_0 \to v_0 \to u$; thus $u \to_{U'} v_0$;
 \item $u_0 \to_{U'} v$ would give the alternating triple $u_0 \to v \to u$; thus $v \to_{U'} u_0$;
@@ -241,7 +242,7 @@ For $1 \le d \le k - 1$ and $k \ge 4$, the product $(d-1)(k-1-d)$ vanishes iff $
 
 \subsection{Pure-\texttt{Init} Lean~4.37.1 Formalization}
 
-All definitions and theorems are formalized from scratch in pure-\texttt{Init} Lean~4.37.1 (zero Mathlib, zero external packages) across four files in \texttt{lean/}: \texttt{Statement.lean} (definitions, Seidel switching algebra, identity~\eqref{eq:double-count}, switching invariance, parity, and Theorem~\ref{thm:gapd}), \texttt{Stability.lean} (source-normalization Lemma~\ref{lem:decomp}, Theorem~\ref{thm:zero}, alternating-triple lower bound Lemma~\ref{lem:alt-lb}, and Theorem~\ref{thm:gap}), \texttt{EqualityRigidity.lean} (sink deletion, Lemma~\ref{lem:dichotomy}, and Theorem~\ref{thm:rigidity}), and \texttt{Verify.lean} (master audit entry point). All 15 exported theorems build with zero errors and zero warnings and pass the automated import/axiom audit: zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero \texttt{unsafe}, depending exclusively on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+All definitions and theorems are formalized from scratch in pure-\texttt{Init} Lean~4.37.1 (zero Mathlib, zero external packages) across four files in \texttt{lean/}: \texttt{Statement.lean} (definitions, Seidel switching algebra, identity~\eqref{eq:double-count}, switching invariance, parity, and Theorem~\ref{thm:gapd}), \texttt{Stability.lean} (source-normalization Lemma~\ref{lem:decomp}, Theorem~\ref{thm:zero}, alternating-triple lower bound Lemma~\ref{lem:alt-lb}, and Theorem~\ref{thm:gap}), \texttt{EqualityRigidity.lean} (sink deletion, Lemma~\ref{lem:dichotomy}, and Theorem~\ref{thm:rigidity}), and \texttt{Verify.lean} (master audit entry point). All 15 exported theorems build with zero errors and zero warnings and pass the automated import/axiom audit: zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero \texttt{unsafe}, depending exclusively on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}. Note that \texttt{skew\_doubling\_second\_max\_barrier} formalizes the arithmetic consequence $8(k-3) \le 8\,\DeltaInv(T)$ from Theorem~\ref{thm:gap}, while the skew-doubling bridge identity~\eqref{eq:skew-doubling} for $D(T)$ is imported from~\cite{Su2026SkewDoubling} (and independently verified in Rust for $k \le 6$).
 
 \subsection{Zero-\texttt{unsafe}, Zero-Float Rust Verifier}
 
@@ -279,14 +280,14 @@ Electronic Journal of Combinatorics \textbf{7} (2000), \#R38.
 
 \bibitem{GundersonSemeraro2022}
 K.~Gunderson and J.~Semeraro,
-\emph{Tournaments, $4$-uniform hypergraphs, and an exact extremal result},
+\emph{Tur\'an numbers and switching},
 arXiv:2204.10775 (2022).
 \url{https://arxiv.org/pdf/2204.10775}
 
-\bibitem{OrientedTwoGraphs2025}
+\bibitem{ZengEtAl2025}
 J.~Zeng, L.~You, X.~Zhao, and H.-J.~Lai,
 \emph{On the characterizations of $\mathcal{D}_k \setminus \mathcal{D}_{k-2}$},
-arXiv:2508.07332 (2025).
+arXiv:2508.07332 (2025; v2, 2026).
 \url{https://arxiv.org/abs/2508.07332}
 
 \bibitem{Su2026SkewDoubling}

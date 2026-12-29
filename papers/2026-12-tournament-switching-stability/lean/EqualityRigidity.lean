@@ -2,7 +2,7 @@
   EqualityRigidity.lean — Theorem 3: Complete characterization of the sharp
   equality case `Delta(T) = k - 3` (for all `k >= 4`) as Seidel-switching
   equivalence to a tournament with a unique directed 3-cycle (`c_3 = 1`),
-  plus exact enumeration witnesses at `k = 4` in pure-Init Lean 4.37.1.
+  in pure-Init Lean 4.37.1.
 -/
 import Stability
 

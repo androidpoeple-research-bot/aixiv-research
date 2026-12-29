@@ -635,7 +635,7 @@ theorem delta_switch (T : Tournament k) (X : Fin k → Bool) :
   rw [delta_eq_deltaDirect, delta_eq_deltaDirect]
   exact deltaDirect_switch T X
 
-/-- Universal parity law (Theorem 4, Part 2): `Delta(T) ≡ (k - 3) * c3(T) (mod 2)`. -/
+/-- Universal parity law: `Delta(T) ≡ (k - 3) * c3(T) (mod 2)`. -/
 theorem delta_parity (T : Tournament k) :
     T.delta % 2 = ((k - 3) * T.c3) % 2 := by
   have h := delta_identity_add T

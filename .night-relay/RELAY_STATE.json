@@ -4,11 +4,12 @@
   "branch": "night/2026-12-30-tournament-switching-stability",
   "slug": "2026-12-tournament-switching-stability",
   "paper_dir": "papers/2026-12-tournament-switching-stability",
-  "status": "WAVE2_DONE",
+  "status": "READY_FOR_REVIEW",
   "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "subagents_used_this_wakeup": 3,
-  "updated_utc": "2026-12-29T20:25:00Z",
+  "subagents_used_this_wakeup": 7,
+  "updated_utc": "2026-12-29T20:29:00Z",
   "wave1_summary": "Approved by Blind Referee & D3 Router (TIER_A_INIT_STD). Novel Theorems 1-4 on tournament Seidel-switching stability gap Delta >= k - 3 and equality rigidity.",
-  "wave2_summary": "15/15 pure-Init Lean 4.37.1 theorems built (0 errors, 0 warnings, 0 sorry, standard axioms only); zero-unsafe zero-float Rust verifier verified 33,864 source-normalized (2,131,008 labeled) tournaments (4<=k<=7), 1,326 gap-d pairs (4<=k<=20), fiber sizes (4<=k<=12), 6/6 negative tamper tests; EN/ZH PDFs compiled and passed preflight."
+  "wave2_summary": "15/15 pure-Init Lean 4.37.1 theorems built (0 errors, 0 warnings, 0 sorry, standard axioms only); zero-unsafe zero-float Rust verifier verified 33,864 source-normalized (2,131,008 labeled) tournaments (4<=k<=7), 1,326 gap-d pairs (4<=k<=20), fiber sizes (4<=k<=12), 6/6 negative tamper tests; EN/ZH PDFs compiled and passed preflight.",
+  "wave3_summary": "Doc Tavern v6 strict blind audit (D1/D2/D3/E1) completed. Fixed all P0/P1/P2 findings: Remark 1.5 non-isomorphic U_k^(p,p+2) classification + all-k>=5 fiber-size proof, Gunderson-Semeraro (arXiv:2204.10775) title and Zeng et al. (arXiv:2508.07332) context, k<=3 vacuity note, Lemma 4.1 Case A u=u0/v=v0 guards, skew_doubling_second_max_barrier scope note, and 2 stale Lean docstrings. Re-verified Lean (15/15, standard axioms), EN/ZH PDFs, preflight PASS, aixiv --dry-run PASS, backlog seeded (SEED-37, SEED-38), DISCUSSION_DRAFT.md written."
 }
