@@ -54,7 +54,7 @@ we construct an explicit dyadic multi-layer encoder $\Phi_{q,k,L,n} : \{0,1\}^{E
 \]
 establishing $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$ unconditionally for every $q \ge 2$ and $k \ge 1$. Moreover, we exhibit an explicit polynomial-time layer-by-layer algebraic peeling decoder that recovers all $E_q(k) L$ payload bits directly from the length-$k$ deck.
 
-Every component of the proof---Manvel's length-$k$ reduction in the Magnus algebra $\Z\langle\!\langle \Aq \rangle\!\rangle$, the 5-block Universal Commutator Lifting Lemma, Lyndon triangularity, Jacobi left-normed spanning, Steinitz basis extraction, and the final cardinality lower bound---is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only), and independently corroborated by a standalone \texttt{\#![forbid(unsafe\_code)]} zero-float Rust encoder and peeling decoder passing 5/5 test suites including 3 negative tamper tests.
+Every component of the universal lower-bound theorem (Theorem~\ref{thm:main}(1))---Manvel's length-$k$ reduction in the Magnus algebra $\Z\langle\!\langle \Aq \rangle\!\rangle$, the 5-block Universal Commutator Lifting Lemma, Lyndon triangularity, Jacobi left-normed spanning, Steinitz basis extraction, and the final cardinality lower bound---is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only). Combining this with the upper bound of \texttt{arXiv:2609.23106v2} establishes $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$, while a standalone \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier constructively computes the left-normed bases, checks the closed form of $K_j$ for $2 \le j \le 14$, and verifies the peeling decoder across 11 $(q,k,L)$ configurations plus 3 negative tamper tests.
 \end{abstract}
 
 \section{Introduction}
@@ -97,12 +97,12 @@ Let $q \ge 2$ and $k \ge 1$.
   \[
     D_{q,k}(n) \ge 2^{E_q(k) L}.
   \]
-  \item \textbf{Effective Polynomial Lower Bound:} For every $n \ge C_{q,k}$ (note $C_{q,k} \ge k$ for all $q \ge 2, k \ge 1$ except $(q,k)=(2,1)$ where $C_{2,1}=1=k$), setting $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ gives $2^L > \frac{n}{2 C_{q,k}}$ and hence
+  \item \textbf{Effective Polynomial Lower Bound:} For every $n \ge C_{q,k}$ (note $C_{q,k} \ge k$ for all $q \ge 2, k \ge 1$, with equality only at $(q,k)=(2,1)$ where $C_{2,1}=1=k$), setting $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ gives $2^L > \frac{n}{2 C_{q,k}}$ and hence
   \[
     D_{q,k}(n) \ge \left(\frac{n}{2\,C_{q,k}}\right)^{E_q(k)}.
   \]
   For $n < k$, every length-$k$ subsequence count vanishes identically, so $D_{q,k}(n) = 1$.
-  \item \textbf{Resolution of Conjecture 8.1:} Combining (ii) with the upper bound \eqref{eq:upper} of \cite{Nilforoushan2026},
+  \item \textbf{Resolution of Conjecture 8.1:} Combining (2) with the upper bound \eqref{eq:upper} of \cite{Nilforoushan2026},
   \[
     D_{q,k}(n) = \Theta_{q,k}\!\left(n^{E_q(k)}\right) \qquad \text{for all } q \ge 2, \; k \ge 1.
   \]
@@ -235,7 +235,7 @@ Then the product of weights is exact:
 \[
   \prod_{i=0}^{j-1} e_i(j, s) = (2^p)^{j-t} (2^{p+1})^t = 2^{jp + t} = 2^s.
 \]
-By Proposition~\ref{prop:switch}(i), the word length of $(U(\mathbf{a}, \mathbf{e}(j, s)), V(\mathbf{a}, \mathbf{e}(j, s)))$ scales linearly in $2^p$:
+By Proposition~\ref{prop:switch}(1), the word length of $(U(\mathbf{a}, \mathbf{e}(j, s)), V(\mathbf{a}, \mathbf{e}(j, s)))$ scales linearly in $2^p$:
 \[
   \ell(j, jp + t) = 2^p \, \ell_0(j, t), \qquad
   \ell_0(j, t) := 4^{j-2}\bigl(e_0(j,t) + e_1(j,t)\bigr) + \sum_{i=2}^{j-1} 4^{j-1-i} e_i(j,t).
@@ -244,7 +244,13 @@ Summing over all $s \in \{0, \dots, jL-1\}$ factors cleanly:
 \[
   \sum_{s=0}^{jL-1} \ell(j, s) = \left(\sum_{p=0}^{L-1} 2^p\right) \left(\sum_{t=0}^{j-1} \ell_0(j, t)\right) = K_j (2^L - 1),
 \]
-where $K_j := \sum_{t=0}^{j-1} \ell_0(j, t)$. Evaluating the geometric sums directly yields the exact closed form \eqref{eq:K_closed}:
+where $K_j := \sum_{t=0}^{j-1} \ell_0(j, t)$. For each coordinate $0 \le i < j$, we have $e_i(j,t)=2$ iff $t \ge j - i$ ($i$ values of $t$) and $1$ otherwise ($j-i$ values), so $\sum_{t=0}^{j-1} e_i(j,t) = j + i$. Substituting $m = j - 1 - i$ ($0 \le m \le j - 3$) into the tail sum and applying $\sum_{m=0}^{N} 4^m = \frac{4^{N+1}-1}{3}$ and $\sum_{m=0}^{N} m\,4^m = \frac{(3N-1)4^{N+1}+4}{9}$ with $N = j - 3$ yields
+\[
+  \sum_{i=2}^{j-1} 4^{j-1-i}(j+i)
+  = (2j-1)\frac{4^{j-2}-1}{3} - \frac{(3j-10)4^{j-2}+4}{9}
+  = \frac{(3j+7)4^{j-2} - 6j - 1}{9},
+\]
+which also holds at the boundary $j = 2$ (where the empty tail sum equals $0$). Adding the leading term $4^{j-2}\bigl((j+0)+(j+1)\bigr) = \frac{(18j+9)4^{j-2}}{9}$ proves the exact closed form \eqref{eq:K_closed}:
 \[
   K_j = \frac{(21j + 16)\,4^{j-2} - 6j - 1}{9}.
 \]
@@ -279,22 +285,22 @@ Because every switch difference $\Magnus(U) - \Magnus(V)$ lies in $I^j$ and is t
 \[
   0 \equiv \Magnus(W_j(x)) - \Magnus(W_j(y)) \equiv \sum_{r=1}^{L_q(j)} \left(\sum_{s=0}^{jL-1} (x_{j,r,s} - y_{j,r,s})\, 2^s\right) [\mathbf{a}^{(j,r)}]_{\mathrm{LN}} \pmod{I^{j+1}}.
 \]
-Because the brackets $[\mathbf{a}^{(j,r)}]_{\mathrm{LN}}$ are homogeneous of degree $j$ and $\Z$-linearly independent (Theorem~\ref{thm:ln-basis}), each integer coefficient $\sum_{s=0}^{jL-1} (x_{j,r,s} - y_{j,r,s}) 2^s$ must vanish. By uniqueness of binary expansion, $x_{j,r,s} = y_{j,r,s}$ for all $r, s$. Induction on $j = 2, \dots, k$ concludes $x = y$, proving (i).
+Because the brackets $[\mathbf{a}^{(j,r)}]_{\mathrm{LN}}$ are homogeneous of degree $j$ and $\Z$-linearly independent (Theorem~\ref{thm:ln-basis}), each integer coefficient $\sum_{s=0}^{jL-1} (x_{j,r,s} - y_{j,r,s}) 2^s$ must vanish. By uniqueness of binary expansion, $x_{j,r,s} = y_{j,r,s}$ for all $r, s$. Induction on $j = 2, \dots, k$ concludes $x = y$, proving (1).
 
-Parts (ii) and (iii) follow immediately by choosing $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ so that $C_{q,k}(2^L - 1) \le n$ and $2^L > \frac{1}{2}(n/C_{q,k} + 1) > \frac{n}{2 C_{q,k}}$.
+Parts (2) and (3) follow immediately by choosing $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ so that $C_{q,k}(2^L - 1) \le n$ and $2^L > \frac{1}{2}(n/C_{q,k} + 1) > \frac{n}{2 C_{q,k}}$.
 
-For (iv), given $\mathrm{deck}_k(\Phi(x))$, we first reconstruct $\Magnus(\Phi(x)) \bmod I^{k+1}$ via \eqref{eq:manvel}. Subtracting the fixed higher-layer letter counts recovers $m_1(x), \dots, m_{q-1}(x)$ and hence $W_1(x)$. Inductively, having decoded $W_1(x), \dots, W_{j-1}(x)$, form the reference word $R_j$ using the decoded prefix $W_1(x)\cdots W_{j-1}(x)$ followed by all-zero switches ($V$) in layers $j, \dots, k$ and the exact padding $0^{p(x)}$. Then
+For (4), given $\mathrm{deck}_k(\Phi(x))$, we first reconstruct $\Magnus(\Phi(x)) \bmod I^{k+1}$ via \eqref{eq:manvel}. Subtracting the fixed higher-layer letter counts recovers $m_1(x), \dots, m_{q-1}(x)$ and hence $W_1(x)$. Inductively, having decoded $W_1(x), \dots, W_{j-1}(x)$, form the reference word $R_j$ using the decoded prefix $W_1(x)\cdots W_{j-1}(x)$ followed by all-zero switches ($V$) in layers $j, \dots, k$ and the exact padding $0^{p(x)}$. Then
 \[
   \Magnus(\Phi(x))\,\Magnus(R_j)^{-1} - 1 \equiv \sum_{r=1}^{L_q(j)} \left(\sum_{s=0}^{jL-1} x_{j,r,s} 2^s\right) [\mathbf{a}^{(j,r)}]_{\mathrm{LN}} \pmod{I^{j+1}}.
 \]
-Solving the fixed $L_q(j) \times L_q(j)$ full-rank linear system extracts each integer $\sum_{s=0}^{jL-1} x_{j,r,s} 2^s \in [0, 2^{jL}-1]$ and its $jL$ binary bits.
+Solving the fixed $L_q(j) \times L_q(j)$ full-rank linear system extracts each integer $\sum_{s=0}^{jL-1} x_{j,r,s} 2^s \in [0, 2^{jL}-1]$ and its $jL$ binary bits. Under the unit-cost RAM model, Manvel's inversion and the $L_q(j) \times L_q(j)$ linear solves take $O_{q,k}(1)$ operations while computing $\Magnus(R_j) \bmod I^{j+1}$ by dynamic programming over the length-$n$ word takes $O_{q,k}(n)$ arithmetic operations (each integer has $O(k \log n)$ bits, giving $\tilde{O}_{q,k}(n)$ bit complexity).
 \end{proof}
 
 \section{Formal Verification and Zero-Float Computational Audit}\label{sec:verification}
 
 \subsection{Pure-Kernel Lean 4.37.1 Formalization}
 
-The complete proof of Theorem~\ref{thm:main}(i) is formalized in \texttt{papers/2026-12-universal-kdeck-sharp-degree/lean/} using pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero \texttt{unsafe}, zero compiler warnings). Table~\ref{tab:lean} summarizes the six modules. Running \texttt{\#print axioms} confirms that both exported main theorems---\texttt{universal\_kdeck\_lower\_bound} and \texttt{universal\_kdeck\_cardinality\_lower\_bound}---depend strictly on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+The complete proof of Theorem~\ref{thm:main}(1) is formalized in \texttt{papers/2026-12-universal-kdeck-sharp-degree/lean/} using pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero \texttt{unsafe}, zero compiler warnings). In Lean, $L_q(j)$ is defined directly as $|\mathrm{Lyn}_q(j)|$ (classically equal to the Witt M\"obius sum \cite{Witt1937}), $K_j$ is formalized via its exact recurrence sum \texttt{K\_exact j} (with \texttt{rfl} checks for $j=2,\dots,5$ and the closed form \eqref{eq:K_closed} proved algebraically in Section~5.1), and a left-normed basis is selected via \texttt{Classical.choose} from \texttt{exists\_leftNormed\_basis} (while the Rust verifier constructs it explicitly via exact \texttt{i128} Gaussian elimination). Table~\ref{tab:lean} summarizes all six Lean files. Running \texttt{\#print axioms} confirms that both exported main theorems---\texttt{universal\_kdeck\_lower\_bound} and \texttt{universal\_kdeck\_cardinality\_lower\_bound}---depend strictly on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \begin{table}[ht]
 \centering
@@ -308,8 +314,9 @@ Module & Core Formalized Results & Key Exported Theorems \\
 \texttt{MagnusAlgebra.lean} & Cauchy ring, $I^d$ filtration, Manvel & \texttt{magnus\_append}, \texttt{deckEq\_implies\_eqMod} \\
 \texttt{CommutatorLift.lean} & Base degree-2 \& 5-block lift & \texttt{magnus\_lift\_eqMod}, \texttt{switchPair\_magnus\_eqMod} \\
 \texttt{LyndonLieRank.lean} & Lyndon factor., Jacobi, Steinitz & \texttt{zLinIndep\_lyndonSeriesList}, \texttt{exists\_leftNormed\_basis} \\
-\texttt{DyadicLowerBound.lean} & $K_j$, $C_{q,k}$, multi-layer injectivity & \texttt{universal\_kdeck\_lower\_bound}, \texttt{...\_cardinality\_...} \\
+\texttt{DyadicLowerBound.lean} & \texttt{K\_exact} recurrence, $C_{q,k}$, injectivity & \texttt{universal\_kdeck\_lower\_bound}, \texttt{...\_cardinality\_...} \\
 \texttt{Verify.lean} & Kernel \texttt{rfl} checks \& axiom audit & $K_2=5, K_3=33, K_4=175, K_5=857$; \texttt{\#print axioms} \\
+\texttt{UniversalKDeck.lean} & Root module aggregator & Re-exports all 5 core modules \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -318,7 +325,7 @@ Module & Core Formalized Results & Key Exported Theorems \\
 
 Our standalone Rust crate (\texttt{rust/src/main.rs}, \texttt{\#![forbid(unsafe\_code)]}, zero floating-point types, compiled with \texttt{RUSTFLAGS="-D warnings"}) independently verifies:
 \begin{enumerate}
-  \item Exact equality between the switch-length recurrence and the closed form \eqref{eq:K_closed} for all $2 \le j \le 14$.
+  \item Exact equality between the switch-length recurrence and the closed form \eqref{eq:K_closed} for all $2 \le j \le 14$ in the unit test suite (and $2 \le j \le 12$ in the standalone CLI report).
   \item Exact left-normed basis extraction of Witt rank $L_q(j)$ via exact \texttt{i128} rational Gaussian elimination.
   \item End-to-end encoding and algebraic peeling decoding from the length-$k$ deck alone across 11 $(q, k, L)$ configurations (Table~\ref{tab:rust}), achieving 100\% bit-exact recovery up to 104 bits/word ($q=3, k=4, L=1, n=3431$).
   \item Three negative tamper tests: (a) flipping any single payload bit strictly alters the $k$-deck; (b) perturbing a single $k$-deck entry by $+1$ is rejected by the peeling decoder; (c) truncating a single bracket from the degree-3 basis causes span failure.
@@ -332,7 +339,9 @@ Our standalone Rust crate (\texttt{rust/src/main.rs}, \texttt{\#![forbid(unsafe\
 \toprule
 $(q, k)$ & $E_q(k)$ & $C_{q,k}$ & $L$ & Bits / Word ($E_q(k) L$) & Exact $k$-Deck Recoveries \\
 \midrule
+$(2, 2)$ & 3   & 6     & 1 & 3   & 5/5 ($n=6$) \\
 $(2, 2)$ & 3   & 6     & 2 & 6   & 5/5 ($n=18$) \\
+$(2, 3)$ & 9   & 72    & 1 & 9   & 5/5 ($n=72$) \\
 $(2, 3)$ & 9   & 72    & 2 & 18  & 4/4 ($n=216$) \\
 $(2, 4)$ & 21  & 597   & 1 & 21  & 4/4 ($n=597$) \\
 $(2, 5)$ & 51  & 5739  & 1 & 51  & 3/3 ($n=5739$) \\

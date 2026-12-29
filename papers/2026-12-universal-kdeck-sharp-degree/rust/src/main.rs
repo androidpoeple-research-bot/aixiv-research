@@ -899,11 +899,7 @@ mod tests {
         *deck.entry(key).or_insert(0) += 1;
 
         let res = std::panic::catch_unwind(|| decode_from_k_deck(q, k, l, n, &bases_full, &deck));
-        let rejected = match res {
-            Err(_) => true,       // Caught by Manvel divisibility assertion
-            Ok(Err(_)) => true,   // Caught by Lie-span / parity / range check
-            Ok(Ok(dec)) => dec != bits,
-        };
+        let rejected = matches!(res, Err(_) | Ok(Err(_)));
         assert!(rejected, "Corrupted k-deck was NOT rejected by the peeling decoder!");
     }
 
