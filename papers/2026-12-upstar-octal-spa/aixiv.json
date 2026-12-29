@@ -4,7 +4,7 @@
     {
       "name": "MingKai Su",
       "affiliation": "Independent Researcher (Qedium)",
-      "orcid": "0009-0006-7494-9943",
+      "orcid": "0009-0008-2312-6913",
       "email": "su@qedium.org"
     }
   ],
@@ -18,5 +18,6 @@
   "lean_tier": "TIER_A_INIT_STD",
   "lean_exported_theorems": 9,
   "rust_verifier": "scripts/verify_upstar_octal_spa.rs",
-  "aixiv_url": "https://aixiv.online/abs/2612.10639"
+  "aixiv_url": "https://aixiv.online/abs/2612.10639",
+  "abstract": "We establish an unconditional three-state up-star one-counter semilinear Parikh automaton (SPA) classification for the two previously open partizan octal games 0.53:0.31 and 0.55:0.31 from Liang (arXiv:2612.33204v1, Problem 8.1), completing the entire {0.53, 0.55, 0.57} x {0.31} column. All 9 exported theorems are formally proved in pure-kernel Init-only Lean 4.37.1 (0 Mathlib, 0 sorry) and cross-checked by a standalone zero-unsafe, zero-float Rust verifier."
 }
