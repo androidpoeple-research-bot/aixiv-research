@@ -35,6 +35,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -96,36 +98,43 @@ jobs:
         continue-on-error: true
         run: python3 scripts/sync_aixiv_badges.py --papers-dir papers --readme README.md
 
-      - name: Step 4 - Atomic commit & bounded rebase-push back to main
+      - name: Step 4 - Sync updates via auto-merge PR
         if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if git diff --quiet README.md papers/; then
             echo "No changes to commit."
             exit 0
           fi
-          git config user.name "androidpoeple-research-bot"
-          git config user.email "sumingkai1@outlook.com"
-          git add README.md papers/*/aixiv.json
-          git commit -m "chore(release): publish queues and sync badges [skip ci]"
-          for attempt in 1 2 3; do
-            if git push origin main; then
-              echo "Pushed release-train updates on attempt ${attempt}."
+
+          SYNC_BRANCH="chore/release-train-sync"
+          OPEN_PR=$(gh pr list --head "${SYNC_BRANCH}" --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "${OPEN_PR}" ] && git fetch origin "${SYNC_BRANCH}" 2>/dev/null; then
+            if git diff --quiet "origin/${SYNC_BRANCH}" -- README.md papers/; then
+              echo "Open PR #${OPEN_PR} on ${SYNC_BRANCH} already carries identical updates; keeping existing checks running."
               exit 0
             fi
-            echo "Push attempt ${attempt} rejected; rebasing onto origin/main..."
-            git fetch origin main
-            if ! git rebase origin/main; then
-              git rebase --abort || true
-              git checkout origin/main -- README.md
-              python3 scripts/sync_aixiv_badges.py --papers-dir papers --readme README.md
-              git add README.md papers/*/aixiv.json
-              git commit --amend --no-edit || true
-              git rebase origin/main
-            fi
-          done
-          echo "::error::Failed to push release-train commit after 3 attempts."
-          exit 1
+          fi
+
+          git config user.name "androidpoeple-research-bot"
+          git config user.email "sumingkai1@outlook.com"
+          git checkout -B "${SYNC_BRANCH}"
+          git add README.md papers/*/aixiv.json
+          git commit -m "chore(release): publish queues and sync badges"
+          git push --force origin "${SYNC_BRANCH}"
+
+          if [ -z "${OPEN_PR}" ]; then
+            PR_URL=$(gh pr create               --base main               --head "${SYNC_BRANCH}"               --title "chore(release): publish queues and sync badges"               --body "Automated release-train sync of aiXiv/Zenodo metadata and README badges.")
+            OPEN_PR=$(gh pr list --head "${SYNC_BRANCH}" --base main --state open --json number --jq '.[0].number')
+            echo "Created release-train PR #${OPEN_PR}: ${PR_URL}"
+          else
+            echo "Updated existing release-train PR #${OPEN_PR}."
+          fi
+
+          gh workflow run verify-research-papers.yml --ref "${SYNC_BRANCH}"
+          gh pr merge "${OPEN_PR}" --auto --squash --delete-branch || true
 
       - name: Step 5 - Fail job if any publisher or badge sync step errored
         if: steps.aixiv_pub.outcome == 'failure' || steps.zenodo_pub.outcome == 'failure' || steps.badge_sync.outcome == 'failure'
