@@ -1,55 +1,50 @@
 {
-  "campaign_id": "2026-12-ar9-exact-58",
-  "title": "Exact Determination and Extremal Structure of the Anti-Ramsey Partition Number ar*(9) = 58",
-  "seed_id": "SEED-15",
-  "primary_anchor": "arXiv:2612.30376v1 (Janjić–Kamčev–Tukara, Question 6.1, Definition 4.2, Proposition 4.7)",
-  "branch": "campaign/2026-12-ar9-exact-58",
-  "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
-  "category": "math.CO",
-  "status": "AWAITING_OFFLOAD",
+  "campaign_id": "2026-12-universal-kdeck-sharp-degree",
+  "title": "Unconditional All-(q,k) Resolution of Nilforoushan-Parvaresh Conjecture 8.1: D_{q,k}(n) = Theta_{q,k}(n^{E_q(k)})",
+  "branch": "campaign/2026-12-universal-kdeck-sharp-degree",
+  "status": "ACTIVE",
+  "formalization_tier": "TIER_A_INIT_STD",
   "nights_spent": 1,
-  "max_nights": 5,
+  "max_nights": 7,
   "consecutive_zero_progress_ticks": 0,
   "extension_used": false,
-  "offload_pending": true,
-  "offload_spec_path": ".night-relay/OFFLOAD_SPEC.md",
-  "lean_tier": "TIER_A_INIT_STD",
-  "wave1_corrections": [
-    "Corrected SEED-15 typo c(5)=3 -> 59 to exact JKT Def 4.2 value c(5)=2 -> 58 (verified exhaustively on Z_5^* and on all 20,891 >=3-part partitions of [9]).",
-    "Corrected star-killing counts to exact (6, 11) (6 supersets when x in A; 10 disjoint + 1 superset = 11 when x not in A).",
-    "Identified the Unique Complementary Pair Law for R_3 on [9] (no two distinct disjoint 3-set pairs in R_3 can share the same 6-element union, closing the non-intersecting R_3 pitfall)."
-  ],
+  "created_at_utc": "2026-12-29T18:35:00Z",
+  "updated_at_utc": "2026-12-29T18:35:00Z",
   "nodes": [
     {
-      "id": "N1",
-      "statement": "Exact R3-R4 coupling bound & Unique Complementary Pair Law on [9]",
-      "status": "PROBED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/n1_coupling.rs",
-      "evidence": "EKR=56 & non-star HM=53 proved exhaustively (458,219,201 nodes, 55.1s); (21,14)-biregular & (6,11) star-killing verified; k=1 exact cap |R4|<=50 for ALL star & non-star R4 (62.2M nodes, 8.7s, exact drop 56->51); star coupling k=0..4 exact over all 84 triples [56,50,45,41,38]; Law C caps full-star+R3 at 29 (0 valid at 30) and hill-climb maxes at 29 (|R4|=0) / 27 (|R4|>=1)."
-    },
-    {
-      "id": "N2",
-      "statement": "Pure-kernel Tier A Lean 4 (Init-only) formalization of f_58, c(5)=2, r4_intersecting, r3_r4_forbid_law, unique_complementary_pair_law, (21,14)-biregularity, (6,11) star-killing, and allowed-set propagation soundness",
-      "status": "LEAN_PROVED",
-      "dependencies": [],
-      "artifact_path": "papers/2026-12-ar9-exact-58/lean/Verify.lean",
-      "evidence": "Lean 4.37.1 pure Init-only (15 jobs, 0 errors/warnings, 33 exported theorems, axioms strictly within [propext, Classical.choice, Quot.sound]); audit_lean_imports_and_axioms.py PASS (5 files, 0 umbrella imports, 0 forbidden constructs)."
-    },
-    {
-      "id": "N3",
-      "statement": "S_9 stabilizer symmetry-broken zero-float Rust solver over all p(9)=30 singleton partitions of [9] at target 59",
-      "status": "PROBED",
-      "dependencies": ["N1"],
-      "artifact_path": "papers/2026-12-ar9-exact-58/code/src/main.rs",
-      "evidence": "17/30 partitions CLOSED locally at TARGET=59 (3,554,262 nodes, 29.2s, FOUND=0); f_58 positive control (20,891 partitions) + 5/5 tamper tests PASS; remaining 13 heavy partitions [0,1,2,3,4,5,6,7,8,9,12,13,18] wired to --shard-index/--shard-count, smoke-tested via compute_offload_policy.py, and staged in .night-relay/OFFLOAD_SPEC.md."
-    },
-    {
-      "id": "N4",
-      "statement": "Extremal 58-color classification & odd-r uniqueness test on [9] (separating special-set star vs R3-heavy profiles)",
+      "id": "N1_MAGNUS_DECK_REDUCTION",
+      "statement": "Pure-Init Lean 4 formalization of scattered subsequence counts X_u(w), Magnus convolution multiplicativity mu(uv)=mu(u)mu(v), concatenation congruence mod I^{j+1}, and Manvel length-k deck reduction sum_{|u|=k} X_v(u) X_u(w) = binom(n-|v|, k-|v|) X_v(w) for n >= k.",
       "status": "OPEN",
-      "dependencies": ["N3"],
-      "artifact_path": "papers/2026-12-ar9-exact-58/verifier_results.txt"
+      "dependencies": [],
+      "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/MagnusAlgebra.lean"
+    },
+    {
+      "id": "N2_UNIVERSAL_COMMUTATOR_LIFT",
+      "statement": "Pure-Init Lean 4 formalization of the Universal Commutator Lifting Lemma (C_+ = P_+ b^e P_-^2 P_+, C_- = P_- b^e P_+^2 P_-, mu(C_+)-mu(C_-) == e[Delta_j, b] mod I^{j+2} for j >= 2) and inductive left-normed switch family (W_+, W_-) with exact length and degree-j Lie bracket delta.",
+      "status": "PROBED",
+      "dependencies": ["N1_MAGNUS_DECK_REDUCTION"],
+      "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/CommutatorLift.lean"
+    },
+    {
+      "id": "N3_LYNDON_LIE_RANK",
+      "statement": "Pure-Init Lean 4 formalization of q-ary Lyndon words, standard Lyndon bracketing triangularity (Z-linear independence of cardinality L_q(j)), left-normed Jacobi spanning of L_j(Sigma_q), and Q-Steinitz exchange yielding L_q(j) Z-linearly independent left-normed brackets.",
+      "status": "PROBED",
+      "dependencies": ["N1_MAGNUS_DECK_REDUCTION"],
+      "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/LyndonLieRank.lean"
+    },
+    {
+      "id": "N4_DYADIC_ENCODING_MAIN_THEOREM",
+      "statement": "Pure-Init Lean 4 formalization of the dyadic multi-layer encoder Phi_{q,k,L,n}, exact length C_{q,k}(2^L - 1), layer-by-layer k-deck injectivity for all q >= 2, k >= 1, L >= 1, n >= C_{q,k}(2^L - 1), and 2^{E_q(k)*L} <= D_{q,k}(n) with clean #print axioms.",
+      "status": "OPEN",
+      "dependencies": ["N1_MAGNUS_DECK_REDUCTION", "N2_UNIVERSAL_COMMUTATOR_LIFT", "N3_LYNDON_LIE_RANK"],
+      "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/DyadicLowerBound.lean"
+    },
+    {
+      "id": "N5_RUST_VERIFIER_BILINGUAL_PAPER",
+      "statement": "Zero-float #![forbid(unsafe_code)] Rust encoder + algebraic peeling decoder + tamper tests + constant analysis + standalone EN (pdflatex) and ZH (lualatex) PDFs + Doc Tavern v6 blind audit + aixiv --dry-run.",
+      "status": "OPEN",
+      "dependencies": ["N4_DYADIC_ENCODING_MAIN_THEOREM"],
+      "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/paper/main.tex"
     }
   ]
 }
