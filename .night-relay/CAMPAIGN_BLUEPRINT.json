@@ -50,7 +50,7 @@
     {
       "id": "N5_RUST_VERIFIER_BILINGUAL_PAPER",
       "statement": "Zero-float #![forbid(unsafe_code)] Rust encoder + algebraic peeling decoder + tamper tests + constant analysis + standalone EN (pdflatex) and ZH (lualatex) PDFs + Doc Tavern v6 blind audit + aixiv --dry-run.",
-      "status": "OPEN",
+      "status": "DONE",
       "dependencies": [
         "N4_DYADIC_ENCODING_MAIN_THEOREM"
       ],

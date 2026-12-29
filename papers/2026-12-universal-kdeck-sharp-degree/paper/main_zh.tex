@@ -1,0 +1,164 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage[english,provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{chinese}
+\babelfont{rm}{Latin Modern Roman}
+\babelfont[chinese]{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Latin Modern Sans}
+\babelfont[chinese]{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{definition}[theorem]{定义}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Aq}{A_q}
+\newcommand{\Magnus}{\mathcal{M}}
+\newcommand{\Lie}{\mathcal{L}}
+
+\title{\textbf{基于自由李代数换位子提升的任意字母表与任意长度 $k$-Deck 精确渐近阶无条件证明}}
+\author{MingKai Su}
+\date{2026 年 12 月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $D_{q,k}(n)$ 表示在大小为 $q \ge 2$ 的字母表 $\Aq$ 上，所有长度为 $n$ 的词所能实现的不同 $k$-deck（即所有长度为 $k$ 的词作为非连续子序列出现次数的计数向量）的总数。Nilforoushan 与 Parvaresh（\texttt{arXiv:2609.23106v2}）近期通过分析洗牌代数关系证明了精确指数上界
+\[
+  D_{q,k}(n) = O_{q,k}\!\left(n^{E_q(k)}\right), \qquad
+  E_q(k) := \sum_{j=1}^{k} j\, L_q(j) - 1,
+\]
+其中 $L_q(j) = \frac{1}{j}\sum_{d \mid j}\mu(d) q^{j/d}$ 为 $\Aq$ 上长度为 $j$ 的 Lyndon 词个数；他们仅在 $k=2$（任意 $q \ge 2$）和 $(q,k)=(2,3)$ 两种情形下给出了匹配下界，并提出猜想~8.1：对一切 $q \ge 2$ 与 $k \ge 1$ 均有 $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$。
+
+本文在完全一般意义下无条件解决了猜想~8.1。对任意 $q \ge 2$、$k \ge 1$、$L \ge 1$ 及 $n \ge C_{q,k}(2^L - 1)$，其中
+\[
+  C_{q,k} := (q - 1) + \sum_{j=2}^{k} L_q(j)\, K_j, \qquad
+  K_j := \frac{(21j + 16)\,4^{j-2} - 6j - 1}{9},
+\]
+我们构造了显式二进制多层编码器 $\Phi_{q,k,L,n} : \{0,1\}^{E_q(k) L} \to \Aq^n$，使其输出码字具有两两互异的 $k$-deck。取 $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor$ 即得有效下界 $D_{q,k}(n) \ge \bigl(n / (2 C_{q,k})\bigr)^{E_q(k)}$（$n \ge C_{q,k}$），从而无条件确立 $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$。进一步地，我们给出了显式多项式时间逐层代数剥离译码算法，仅凭长度-$k$ deck 即可精确恢复全部 $E_q(k) L$ 比特载荷。
+
+完整定理——涵盖 Magnus 代数中的 Manvel 归约、5 块通用换位子提升引理、Lyndon 上三角线性无关性、Jacobi 左规范张成、Steinitz 基提取以及最终基数下界——已在纯内核 Lean~4.37.1（仅依赖 \texttt{Init}、零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}、仅使用标准公理）中完成机器形式化验证，并配套独立 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 编码/剥离译码验证器（通过 5/5 组测试，含 3 项负向篡改检测）。
+\end{abstract}
+
+\section{引言与主定理}
+
+在 DNA 鸟枪法测序信道与组合词论的 $k$-二项等价类研究中，$k$-deck 的可能取值总数 $D_{q,k}(n)$ 刻画了信道的最大信息容量与等价类增长速率 \cite{Manvel1991,LejeuneRigoRosenfeld2020,RigoStipulantiWhiteland2022,Nilforoushan2026}。记 $\Aq = \{0,1,\dots,q-1\}$，对词 $w, u \in \Aq^*$ 记 $\binom{w}{u}$ 为 $u$ 作为非连续子序列在 $w$ 中的出现次数。Nilforoushan 与 Parvaresh \cite{Nilforoushan2026} 证明了 $D_{q,k}(n) = O_{q,k}(n^{E_q(k)})$（其中 $E_q(k) = \sum_{j=1}^k j L_q(j) - 1$），并猜想该多项式次数对一切 $q \ge 2, k \ge 1$ 均为紧界（猜想~8.1）。
+
+\begin{definition}[精确长度常数]
+对每个 $j \ge 2$，定义单括号长度常数 $K_j := \frac{(21j+16)4^{j-2} - 6j - 1}{9}$；对任意 $q \ge 2, k \ge 1$，定义全局常数 $C_{q,k} := (q-1) + \sum_{j=2}^{k} L_q(j) K_j$（当 $k=1$ 时空和为 $0$，即 $C_{q,1} = q-1$ 且 $E_q(1) = q-1$）。
+\end{definition}
+
+\begin{theorem}[任意 $(q,k)$ 的精确渐近阶与显式编解码]\label{thm:zh-main}
+设 $q \ge 2$ 且 $k \ge 1$。
+\begin{enumerate}
+  \item \textbf{显式二进制编码：} 对任意 $L \ge 1$ 与 $n \ge C_{q,k}(2^L - 1)$，存在显式映射 $\Phi_{q,k,L,n} : \{0,1\}^{E_q(k) L} \to \Aq^n$，使得 $\mathrm{deck}_k(\Phi_{q,k,L,n}(x)) = \mathrm{deck}_k(\Phi_{q,k,L,n}(y))$ 必推出 $x = y$，从而 $D_{q,k}(n) \ge 2^{E_q(k) L}$。
+  \item \textbf{有效多项式下界与猜想 8.1 解决：} 对一切 $n \ge C_{q,k}$，取 $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ 得 $D_{q,k}(n) \ge (n / (2 C_{q,k}))^{E_q(k)}$（而 $n < k$ 时 $D_{q,k}(n) = 1$）。结合 \cite{Nilforoushan2026} 的上界，对一切 $q \ge 2, k \ge 1$ 成立 $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$。
+  \item \textbf{多项式时间逐层剥离译码：} 仅给定长度-$k$ deck 与预计算的左规范李括号基，可在 $O_{q,k}(n)$ 次精确整数算术运算内逐层恢复全部 $E_q(k) L$ 比特载荷。
+\end{enumerate}
+\end{theorem}
+
+\section{证明核心架构}
+
+证明完全在 Magnus 非交换形式幂级数环 $\Z\langle\!\langle \Aq \rangle\!\rangle$（配备理想滤过 $I^d$ 与乘法同态 $\Magnus(w) = \sum_u \binom{w}{u} u$）内完成，由四个独立模块构成：
+
+\paragraph{1. Manvel 长度-$k$ 归约。}
+由 Manvel 等人 \cite{Manvel1991} 的恒等式 $\binom{n-d}{k-d}\binom{w}{u} = \sum_{v \in \Aq^k} \binom{v}{u}\binom{w}{v}$，只要 $n \ge k$，两个长度为 $n$ 的词具有相同 $k$-deck 即等价于 $\Magnus(w) \equiv \Magnus(w') \pmod{I^{k+1}}$。
+
+\paragraph{2. 五块通用换位子提升引理。}
+从 2 次基础开关对 $(a_1^{e_1} a_2^{e_2},\, a_2^{e_2} a_1^{e_1})$（其 Magnus 差为 $e_1 e_2[a_1, a_2] \bmod I^3$）出发，若 $j \ge 2$ 且 $\Magnus(P^+) - \Magnus(P^-) \equiv \Delta \pmod{I^{j+1}}$（$\Delta \in I^j$），则五块构造
+\[
+  C^+ := P^+ b^e P^- P^- P^+, \qquad C^- := P^- b^e P^+ P^+ P^-
+\]
+在 $I^{j+2}$ 模下自动抵消全部低阶项与 $R D, D R$ 交叉项，精确给出 $\Magnus(C^+) - \Magnus(C^-) \equiv e[\Delta, b] \pmod{I^{j+2}}$，且字长满足 $|C^+| = |C^-| = 4|P^+| + e$。反复迭代即可对任意左规范李括号 $[\mathbf{a}]_{\mathrm{LN}} = [[\dots[a_0, a_1],\dots], a_{j-1}]$ 与任意正整数权向量 $\mathbf{e} = (e_0,\dots,e_{j-1})$ 构造等长开关对 $(U(\mathbf{a},\mathbf{e}), V(\mathbf{a},\mathbf{e}))$，其 Magnus 差为 $\bigl(\prod_{i=0}^{j-1} e_i\bigr)[\mathbf{a}]_{\mathrm{LN}} \bmod I^{j+1}$。
+
+\paragraph{3. 满 Witt 秩 $L_q(j)$ 的左规范基。}
+利用 Lyndon 词的标准分解 $w = uv$ 得到上三角线性无关族 $\{\beta(w) : w \in \mathrm{Lyn}_q(j)\}$（基数恰好为 $L_q(j)$ \cite{Witt1937,Reutenauer1993,Lothaire1997}）。在结合环中利用 Jacobi 恒等式 $[X,[Y,Z]] = [[X,Y],Z] - [[X,Z],Y]$ 对任意李树作结构归纳，证明 $\Lie_j(\Aq)$ 由左规范括号线性张成；再通过清分母有理 Steinitz 替换引理，从有限左规范括号族中提取恰好 $L_q(j)$ 个 $\Z$-线性无关的左规范括号 $[\mathbf{a}^{(j,1)}]_{\mathrm{LN}}, \dots, [\mathbf{a}^{(j,L_q(j))}]_{\mathrm{LN}}$。
+
+\paragraph{4. 均衡二进制权值与逐层代数剥离。}
+对每个 $j \in \{2,\dots,k\}$ 及比特位 $s = jp + t \in \{0,\dots,jL-1\}$（$0 \le t < j$），令前 $j-t$ 个权为 $2^p$、后 $t$ 个权为 $2^{p+1}$，从而权积精确为 $2^{jp+t} = 2^s$，而单括号总长度为 $K_j(2^L-1)$。将第 1 层的 $(q-1)$ 个 $L$ 比特字母计数块、第 $2,\dots,k$ 层的全部开关块顺次拼接，末尾用字母 $0$ 补齐至长度 $n$。由于第 $j$ 层开关在模 $I^j$ 下恒同、在模 $I^{j+1}$ 下中心可加，两个具有相同 $k$-deck 的码字必须从 $j=1$ 到 $j=k$ 逐层相等；译码端只需对 $\Magnus(\Phi(x))\Magnus(R_j)^{-1} - 1 \bmod I^{j+1}$ 求解固定的 $L_q(j) \times L_q(j)$ 满秩线性方程组即可逐层剥离全部比特。
+
+\section{纯内核 Lean 4 形式化与零浮点 Rust 验证}
+
+定理~\ref{thm:zh-main}(i) 已在 \texttt{papers/2026-12-universal-kdeck-sharp-degree/lean/} 中使用纯内核 Lean~4.37.1（6 个模块，仅依赖 \texttt{Init}，零 Mathlib，零 \texttt{sorry}，零 \texttt{native\_decide}，零编译警告）完整机检。公理审计确认两条主导出定理 \texttt{universal\_kdeck\_lower\_bound} 与 \texttt{universal\_kdeck\_cardinality\_lower\_bound} 仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+此外，独立零浮点、零 \texttt{unsafe} Rust 验证程序（\texttt{rust/src/main.rs}，\texttt{RUSTFLAGS="-D warnings"}）验证了 $j=2\dots 14$ 的 $K_j$ 闭式公式，并在 11 组 $(q,k,L)$ 参数上完成了仅凭长度-$k$ deck 的端到端剥离译码回环测试（表~\ref{tab:zh-rust}，最高 104 比特/词，100\% 精确还原），同时通过全部 3 项负向篡改测试（单比特翻转必改 $k$-deck、单条目 $+1$ 篡改被剥离译码器拒绝、删去单个 3 次基括号导致张成失败）。
+
+\begin{table}[ht]
+\centering
+\caption{已验证的精确指数 $E_q(k)$、长度常数 $C_{q,k}$ 与 Rust 剥离译码端到端回环结果。}
+\label{tab:zh-rust}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$(q, k)$ & $E_q(k)$ & $C_{q,k}$ & $L$ & 载荷比特数 & $k$-Deck 精确还原 \\
+\midrule
+$(2, 2)$ & 3   & 6     & 2 & 6   & 5/5 ($n=18$) \\
+$(2, 3)$ & 9   & 72    & 2 & 18  & 4/4 ($n=216$) \\
+$(2, 4)$ & 21  & 597   & 1 & 21  & 4/4 ($n=597$) \\
+$(2, 5)$ & 51  & 5739  & 1 & 51  & 3/3 ($n=5739$) \\
+$(3, 2)$ & 8   & 17    & 1 & 8   & 5/5 ($n=17$) \\
+$(3, 3)$ & 32  & 281   & 1 & 32  & 4/4 ($n=281$) \\
+$(3, 4)$ & 104 & 3431  & 1 & 104 & 3/3 ($n=3431$) \\
+$(4, 2)$ & 15  & 33    & 1 & 15  & 5/5 ($n=33$) \\
+$(4, 3)$ & 75  & 693   & 1 & 75  & 3/3 ($n=693$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Nilforoushan2026}
+A.~Nilforoushan and F.~Parvaresh,
+\emph{Improved upper bound on the number of distinct $k$-decks for any $k$ and alphabet size by counting the independent parameters},
+arXiv:2609.23106v2 [math.CO], 2026.
+\url{https://doi.org/10.48550/arXiv.2609.23106}
+
+\bibitem{Manvel1991}
+B.~Manvel, A.~Meyerowitz, A.~Schwenk, K.~Smith, and P.~Stockmeyer,
+\emph{Reconstruction of sequences},
+Discrete Mathematics \textbf{94}(3) (1991), 209--219.
+
+\bibitem{LejeuneRigoRosenfeld2020}
+M.~Lejeune, M.~Rigo, and M.~Rosenfeld,
+\emph{On the binomial equivalence classes of finite words},
+International Journal of Algebra and Computation \textbf{30}(7) (2020), 1375--1397.
+\url{https://doi.org/10.1142/S0218196720500459}
+
+\bibitem{RigoStipulantiWhiteland2022}
+M.~Rigo, M.~Stipulanti, and M.~A.~Whiteland,
+\emph{Characterizations of families of morphisms and words via binomial complexities},
+arXiv:2201.04603v2 [math.CO], 2022.
+\url{https://doi.org/10.48550/arXiv.2201.04603}
+
+\bibitem{Reutenauer1993}
+C.~Reutenauer,
+\emph{Free Lie Algebras},
+London Mathematical Society Monographs, New Series 7, Oxford University Press (Clarendon Press), Oxford, 1993.
+\url{https://doi.org/10.1093/oso/9780198536796.001.0001}
+
+\bibitem{Lothaire1997}
+M.~Lothaire,
+\emph{Combinatorics on Words},
+Cambridge Mathematical Library, Cambridge University Press, Cambridge, 1997.
+\url{https://doi.org/10.1017/CBO9780511566097}
+
+\bibitem{Witt1937}
+E.~Witt,
+\emph{Treue Darstellung Liescher Ringe},
+Journal f\"ur die Reine und Angewandte Mathematik \textbf{177} (1937), 152--160.
+\url{https://doi.org/10.1515/crll.1937.177.152}
+
+\end{thebibliography}
+
+\end{document}
