@@ -828,6 +828,129 @@ fn symmetry_subcases(part: &[usize], target_extra: usize) -> Option<Vec<(String,
     None
 }
 
+
+struct FinalSubcase {
+    part_idx: usize,
+    label: &'static str,
+    seeds: Vec<usize>,
+    forbid_all_other_pairs: bool,
+    extra_forbidden_pairs: Vec<usize>,
+}
+
+fn pair_mask(a: usize, b: usize) -> usize {
+    canon((1usize << a) | (1usize << b))
+}
+
+fn build_final_subcases() -> Vec<FinalSubcase> {
+    // Exhaustive decomposition of the remaining 2 partitions at TARGET=59:
+    //   - idx=0 ([9]): intersecting {0,1},{0,2} already CLOSED in Run 52471468362;
+    //     remaining R2 with |R2|>=2 must be a matching of size 2, 3, or 4.
+    //   - idx=1 ([8,1]): |R2|>=1 inside {0..7}; exhaustive by graph structure of R2:
+    //     |R2|=1, matchings M2/M3/M4, exact P3, contains K3, triangle-free K_{1,3},
+    //     triangle-free max-deg-2 containing P4, or P3 component + disjoint edge.
+    let mut p4_forbid = vec![pair_mask(1, 2)];
+    for k in 3..8 {
+        p4_forbid.push(pair_mask(0, k));
+    }
+    for k in 4..8 {
+        p4_forbid.push(pair_mask(1, k));
+    }
+
+    let mut p3e_forbid = vec![pair_mask(1, 2)];
+    for u in 0..3 {
+        for v in 3..8 {
+            p3e_forbid.push(pair_mask(u, v));
+        }
+    }
+
+    vec![
+        FinalSubcase {
+            part_idx: 0,
+            label: "[9]-M2",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 0,
+            label: "[9]-M3",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3), pair_mask(4, 5)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 0,
+            label: "[9]-M4",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3), pair_mask(4, 5), pair_mask(6, 7)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-P1",
+            seeds: vec![pair_mask(0, 1)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-M2",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-M3",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3), pair_mask(4, 5)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-M4",
+            seeds: vec![pair_mask(0, 1), pair_mask(2, 3), pair_mask(4, 5), pair_mask(6, 7)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-P3-exact",
+            seeds: vec![pair_mask(0, 1), pair_mask(0, 2)],
+            forbid_all_other_pairs: true,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-K3",
+            seeds: vec![pair_mask(0, 1), pair_mask(0, 2), pair_mask(1, 2)],
+            forbid_all_other_pairs: false,
+            extra_forbidden_pairs: vec![],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-K13",
+            seeds: vec![pair_mask(0, 1), pair_mask(0, 2), pair_mask(0, 3)],
+            forbid_all_other_pairs: false,
+            extra_forbidden_pairs: vec![pair_mask(1, 2), pair_mask(1, 3), pair_mask(2, 3)],
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-P4",
+            seeds: vec![pair_mask(0, 1), pair_mask(0, 2), pair_mask(1, 3)],
+            forbid_all_other_pairs: false,
+            extra_forbidden_pairs: p4_forbid,
+        },
+        FinalSubcase {
+            part_idx: 1,
+            label: "[8,1]-P3+e",
+            seeds: vec![pair_mask(0, 1), pair_mask(0, 2), pair_mask(3, 4)],
+            forbid_all_other_pairs: false,
+            extra_forbidden_pairs: p3e_forbid,
+        },
+    ]
+}
+
 fn solve_partition(
     idx: usize,
     part: &[usize],
@@ -922,6 +1045,7 @@ fn main() {
     let mut list_partitions = false;
     let mut run_all = false;
     let mut verify_controls = false;
+    let mut final_subcases = false;
     let mut target: usize = 59;
     let mut partition_idx: Option<usize> = None;
     let mut shard_index: Option<usize> = None;
@@ -934,6 +1058,7 @@ fn main() {
             "--list-partitions" => list_partitions = true,
             "--all" => run_all = true,
             "--verify-controls" => verify_controls = true,
+            "--final-subcases" => final_subcases = true,
             "--target" => {
                 i += 1;
                 target = args[i].parse().expect("invalid --target");
@@ -993,6 +1118,77 @@ fn main() {
 
     let compat = build_compat();
     let budget = Duration::from_secs(budget_secs);
+
+    if final_subcases {
+        let cases = build_final_subcases();
+        let (si, sc) = match (shard_index, shard_count) {
+            (Some(i), Some(c)) => (i, c),
+            _ => (0, 1),
+        };
+        if sc == 0 || si >= sc {
+            eprintln!("Invalid shard {}/{}", si, sc);
+            process::exit(2);
+        }
+        let mut results_json = String::from("{\n  \"mode\": \"final_subcases\",\n  \"shard_index\": ");
+        results_json.push_str(&format!("{},\n  \"shard_count\": {},\n  \"target\": {},\n  \"subcases\": [\n", si, sc, target));
+        let mut first_row = true;
+        for (pos, scase) in cases.iter().enumerate() {
+            if pos % sc != si {
+                continue;
+            }
+            let part = &parts[scase.part_idx];
+            let sing_col = partition_to_sing_col(part);
+            let c1 = part.len();
+            let target_extra = target.saturating_sub(c1);
+            let mut init_cand = build_init_cand(&sing_col, c1);
+            if scase.forbid_all_other_pairs {
+                for v in 1..=N {
+                    if s2.contains(v) && !scase.seeds.contains(&v) {
+                        init_cand.clear(v);
+                    }
+                }
+            }
+            for &fpair in &scase.extra_forbidden_pairs {
+                init_cand.clear(fpair);
+            }
+            let res = run_subcase(
+                &sing_col,
+                c1,
+                init_cand,
+                &compat,
+                s2,
+                s3,
+                s4,
+                target_extra,
+                &scase.seeds,
+                budget,
+            );
+            let status = if res.found {
+                "FOUND"
+            } else if res.timed_out {
+                "TIMED_OUT"
+            } else {
+                "CLOSED"
+            };
+            println!(
+                "FINAL_SHARD {}/{} | case={:>2} label={:<15} part={:?} tgt={} nodes={} best={} status={} ms={}",
+                si, sc, pos, scase.label, part, target_extra, res.nodes, res.best_depth, status, res.elapsed_ms
+            );
+            if !first_row {
+                results_json.push_str(",\n");
+            }
+            first_row = false;
+            results_json.push_str(&format!(
+                "    {{\"case\": {}, \"label\": \"{}\", \"partition\": \"{:?}\", \"tgt\": {}, \"nodes\": {}, \"best\": {}, \"status\": \"{}\", \"ms\": {}}}",
+                pos, scase.label, part, target_extra, res.nodes, res.best_depth, status, res.elapsed_ms
+            ));
+        }
+        results_json.push_str("\n  ]\n}\n");
+        if let Ok(path) = env::var("OFFLOAD_RESULT_PATH") {
+            std::fs::write(&path, &results_json).expect("failed to write OFFLOAD_RESULT_PATH");
+        }
+        return;
+    }
 
     if let (Some(si), Some(sc)) = (shard_index, shard_count) {
         const HEAVY_PARTS: [usize; 13] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 18];
