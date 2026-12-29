@@ -1,24 +1,14 @@
 {
   "schema_version": 2,
-  "mode": "CAMPAIGN",
-  "night_date_cst": "2026-12-26",
-  "slug": "2026-12-ar9-exact-58",
-  "branch": "campaign/2026-12-ar9-exact-58",
-  "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
-  "paper_dir": "papers/2026-12-ar9-exact-58",
-  "category": "math.CO",
-  "status": "READY_FOR_REVIEW",
-  "aixiv_auth_ready": true,
-  "offload_pending": false,
-  "offload_runs": [
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52471468362",
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52497993632"
-  ],
+  "mode": "SINGLE_NIGHT",
+  "slug": "2026-12-tournament-switching-stability",
+  "branch": "night/2026-12-30-tournament-switching-stability",
+  "paper_dir": "papers/2026-12-tournament-switching-stability",
+  "status": "WAVE1_DONE",
   "lean_tier": "TIER_A_INIT_STD",
-  "lean_theorems_count": 33,
-  "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "rust_tamper_tests": "5/5 PASS",
-  "n3_partitions_closed": "30/30",
-  "grand_total_closed_nodes": 372068989,
-  "updated_at_utc": "2026-12-29T10:42:00Z"
+  "offload_pending": false,
+  "created_utc": "2026-12-29T19:57:30Z",
+  "updated_utc": "2026-12-29T19:57:30Z",
+  "wave1_referee_verdict": "APPROVE",
+  "notes": "Wave 1 complete: D0 quantitative stability lift of SEED-33 (Theorems 1-4), Blind Referee APPROVE, exhaustive k=4..7 Rust probe 100% match, pure-Init Lean 4.37.1 TIER_A_INIT_STD confirmed."
 }
