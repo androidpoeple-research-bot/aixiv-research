@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -95,9 +96,10 @@ jobs:
           import audit_lean_imports_and_axioms as audit
 
           event = os.environ.get("GITHUB_EVENT_NAME", "")
-          base_ref = os.environ.get("GITHUB_BASE_REF", "main")
+          base_ref = os.environ.get("GITHUB_BASE_REF") or "main"
+          is_diff_scoped = event in ("pull_request", "workflow_dispatch")
           changed = set()
-          if event == "pull_request":
+          if is_diff_scoped:
               out = subprocess.check_output(["git", "diff", "--name-only", f"origin/{base_ref}...HEAD"], text=True)
               changed = set(out.splitlines())
 
@@ -109,7 +111,7 @@ jobs:
                   continue
               if audit.lakefile_has_external_deps(lf):
                   seen.add(d)
-                  if event != "pull_request" or any(c.startswith(d + "/") or c == d for c in changed):
+                  if not is_diff_scoped or any(c.startswith(d + "/") or c == d for c in changed):
                       ext_dirs.append(d)
 
           print("dirs=" + " ".join(ext_dirs))
