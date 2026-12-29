@@ -300,5 +300,105 @@ class TestPublishZenodoQueue(unittest.TestCase):
                     requester=bad_req,
                 )
 
+
+    def test_invalid_orcid_falls_back_to_canonical_orcid(self) -> None:
+        self.assertTrue(pzq.is_valid_orcid("0009-0008-2312-6913"))
+        self.assertFalse(pzq.is_valid_orcid("0009-0006-7494-9943"))
+        manifest = {
+            "title": "Bad ORCID Paper",
+            "abstract": "Abs.",
+            "authors": [{"name": "MingKai Su", "orcid": "0009-0006-7494-9943"}],
+            "aixiv_id": "2612.10639",
+        }
+        meta = pzq.build_zenodo_metadata(manifest, pathlib.Path("papers/sample"))
+        self.assertEqual(meta["creators"][0]["orcid"], "0009-0008-2312-6913")
+
+    def test_publish_failure_deletes_orphan_draft(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            papers = root / "papers"
+            readme = root / "README.md"
+            readme.write_text("# Demo\n", encoding="utf-8")
+            pdir = papers / "2026-12-fail-pub"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "paper" / "main.pdf").write_bytes(b"%PDF-1.4 fail")
+            (pdir / "aixiv.json").write_text(
+                json.dumps({"title": "Fail Pub", "abstract": "Abs", "aixiv_id": "2612.55555", "zenodo_doi": None}),
+                encoding="utf-8",
+            )
+            deleted: list[str] = []
+
+            def fail_pub_req(method, url, token, **kwargs):
+                if method == "GET" and "/deposit/depositions?size=100" in url:
+                    return 200, []
+                if method == "POST" and url.endswith("/deposit/depositions"):
+                    return 201, {"id": 901, "links": {"bucket": "https://zenodo.org/api/files/b901"}}
+                if method == "PUT" and "b901/main.pdf" in url:
+                    md5 = hashlib.md5(kwargs["raw_body"]).hexdigest()
+                    return 200, {"checksum": f"md5:{md5}"}
+                if method == "POST" and url.endswith("/deposit/depositions/901/actions/publish"):
+                    raise RuntimeError("Zenodo HTTP 400")
+                if method == "DELETE" and url.endswith("/deposit/depositions/901"):
+                    deleted.append(url)
+                    return 204, None
+                raise AssertionError(f"Unexpected call: {method} {url}")
+
+            with self.assertRaises(RuntimeError):
+                pzq.publish_next_paper(
+                    papers,
+                    readme,
+                    "tok",
+                    status_fetcher=lambda aid: {"aixiv_id": aid, "listed": True},
+                    requester=fail_pub_req,
+                )
+            self.assertEqual(len(deleted), 1)
+
+    def test_stale_unpublished_draft_is_deleted_and_republished(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            papers = root / "papers"
+            readme = root / "README.md"
+            readme.write_text("# Demo\n", encoding="utf-8")
+            pdir = papers / "2026-12-stale"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "paper" / "main.pdf").write_bytes(b"%PDF-1.4 stale")
+            (pdir / "aixiv.json").write_text(
+                json.dumps({"title": "Stale Draft Paper", "abstract": "Abs", "aixiv_id": "2612.10639", "zenodo_doi": None}),
+                encoding="utf-8",
+            )
+            calls: list[tuple[str, str]] = []
+
+            def stale_req(method, url, token, **kwargs):
+                calls.append((method, url))
+                if method == "GET" and "/deposit/depositions?size=100" in url:
+                    return 200, [{
+                        "id": 25719897,
+                        "submitted": False,
+                        "title": "Stale Draft Paper",
+                        "metadata": {"related_identifiers": [{"identifier": "https://aixiv.online/abs/2612.10639"}]},
+                    }]
+                if method == "DELETE" and url.endswith("/deposit/depositions/25719897"):
+                    return 204, None
+                if method == "POST" and url.endswith("/deposit/depositions"):
+                    return 201, {"id": 25720001, "links": {"bucket": "https://zenodo.org/api/files/b25720001"}}
+                if method == "PUT" and "b25720001/main.pdf" in url:
+                    md5 = hashlib.md5(kwargs["raw_body"]).hexdigest()
+                    return 200, {"checksum": f"md5:{md5}"}
+                if method == "POST" and url.endswith("/deposit/depositions/25720001/actions/publish"):
+                    return 202, {"id": 25720001, "conceptdoi": "10.5281/zenodo.25720000"}
+                raise AssertionError(f"Unexpected call: {method} {url}")
+
+            res = pzq.publish_next_paper(
+                papers,
+                readme,
+                "tok",
+                status_fetcher=lambda aid: {"aixiv_id": aid, "listed": True},
+                requester=stale_req,
+            )
+            self.assertEqual(len(res), 1)
+            self.assertEqual(res[0]["action"], "published")
+            self.assertEqual(res[0]["zenodo_doi"], "10.5281/zenodo.25720000")
+            self.assertTrue(any(m == "DELETE" and u.endswith("/25719897") for m, u in calls))
+
 if __name__ == "__main__":
     unittest.main()

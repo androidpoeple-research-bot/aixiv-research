@@ -125,6 +125,21 @@ def resolve_pdf_paths(paper_dir: pathlib.Path) -> list[pathlib.Path]:
     return pdfs
 
 
+def is_valid_orcid(orcid: str) -> bool:
+    """Validate ORCID format and ISO 7064 Mod 11-2 checksum."""
+    cleaned = orcid.strip().upper()
+    if not re.fullmatch(r"\d{4}-\d{4}-\d{4}-\d{3}[0-9X]", cleaned):
+        return False
+    digits = cleaned.replace("-", "")
+    total = 0
+    for ch in digits[:-1]:
+        total = (total + int(ch)) * 2
+    rem = total % 11
+    res = (12 - rem) % 11
+    expected = "X" if res == 10 else str(res)
+    return digits[-1] == expected
+
+
 def build_zenodo_metadata(
     manifest: dict[str, Any], paper_dir: pathlib.Path
 ) -> dict[str, Any]:
@@ -147,9 +162,11 @@ def build_zenodo_metadata(
             name = str(author).strip()
             entry = {"name": name}
             orcid = ""
+        if orcid and not is_valid_orcid(orcid):
+            orcid = ""
         if not orcid:
             orcid = DEFAULT_AUTHOR_ORCID.get(name.lower(), "")
-        if orcid:
+        if orcid and is_valid_orcid(orcid):
             entry["orcid"] = orcid
         creators.append(entry)
 
@@ -367,6 +384,7 @@ def publish_next_paper(
         existing = find_existing_deposition(
             existing_depositions, aixiv_id, metadata["title"]
         )
+        backfilled = False
         if existing is not None:
             if existing.get("submitted"):
                 concept_doi = extract_concept_doi(existing)
@@ -380,13 +398,20 @@ def publish_next_paper(
                     f"Backfilling existing Zenodo Concept DOI {concept_doi} for {slug}."
                 )
                 action = "backfilled"
+                backfilled = True
             else:
+                stale_id = existing.get("id")
                 print(
-                    f"Skipping {slug}: unpublished Zenodo draft {existing.get('id')} "
-                    "already exists (manual review required to avoid duplicates)."
+                    f"Deleting stale unpublished Zenodo draft {stale_id} for {slug} "
+                    "before republishing."
                 )
-                continue
-        else:
+                requester(
+                    "DELETE",
+                    f"{base}/deposit/depositions/{stale_id}",
+                    token,
+                )
+
+        if not backfilled:
             _, draft = requester(
                 "POST",
                 f"{base}/deposit/depositions",
@@ -399,17 +424,17 @@ def publish_next_paper(
                 if not bucket_url:
                     raise RuntimeError(f"Zenodo draft {dep_id} missing bucket URL.")
                 upload_and_verify_md5(bucket_url, pdfs, token, requester=requester)
+                _, published = requester(
+                    "POST",
+                    f"{base}/deposit/depositions/{dep_id}/actions/publish",
+                    token,
+                )
             except Exception:
                 try:
                     requester("DELETE", f"{base}/deposit/depositions/{dep_id}", token)
                 except Exception:
                     pass
                 raise
-            _, published = requester(
-                "POST",
-                f"{base}/deposit/depositions/{dep_id}/actions/publish",
-                token,
-            )
             concept_doi = extract_concept_doi(published)
             if not concept_doi:
                 raise RuntimeError(
