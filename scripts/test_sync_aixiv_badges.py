@@ -31,7 +31,7 @@ class TestSyncAixivBadges(unittest.TestCase):
     def test_zenodo_badge_formatting(self):
         self.assertIsNone(format_zenodo_badge(""))
         z_badge = format_zenodo_badge("10.5281/zenodo.25470295")
-        self.assertIn("https://zenodo.org/badge/DOI/10.5281/zenodo.25470295.svg", z_badge)
+        self.assertIn("https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25470295-007ec6?style=flat-square", z_badge)
         self.assertIn("https://doi.org/10.5281/zenodo.25470295", z_badge)
 
     def test_badges_block_is_collapsed_by_default_and_counts_dois(self):

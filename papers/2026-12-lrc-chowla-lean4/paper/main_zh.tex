@@ -7,8 +7,16 @@
 \babelfont{tt}{Noto Sans Mono CJK SC}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{array}
 \usepackage{hyperref}
+
+\def\UrlBreaks{\do\/\do-\do.\do_}
+\newfontfamily\latinfont{Latin Modern Roman}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\emergencystretch=2em
+\sloppy
 
 \hypersetup{
   colorlinks=true,
@@ -32,7 +40,7 @@
 
 \author{苏铭楷（MingKai Su）\\[4pt]
 \small \texttt{aiXiv:2612.03227} \quad $\cdot$ \quad 分类：\texttt{math.NT}\\[2pt]
-\small 代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-lrc-chowla-lean4}}
+\parbox{0.92\linewidth}{\centering\small 代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-lrc-chowla-lean4}}}
 
 \date{2026 年 12 月}
 
@@ -66,24 +74,25 @@
 \centering
 \caption{\texttt{LrcMathlib} 全部 18 个 Lean~4 模块按依赖层级的汇总。}
 \label{tab:modules_zh}
-\begin{tabular}{@{}llp{7.8cm}@{}}
+\small
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
 层级 / 模块 & 依赖 & 关键形式化定理与定义 \\
 \midrule
 \textbf{Tier A}（\texttt{standalone\_init/}） & 仅 \texttt{Init} & \\
-\quad \texttt{GeneralLowerBound.lean} & \texttt{Init} & \texttt{general\_n\_union\_bound}、\texttt{general\_n\_prime\_gate\_coprime} \\
-\quad \texttt{ExpSpillover.lean} & \texttt{Init} & \texttt{SimpleCommRing}、\texttt{exp\_spillover\_identity}、\texttt{exp\_spillover\_monotonicity} \\
-\quad \texttt{NarrowSpan.lean} & \texttt{Init} & \texttt{narrow\_span\_lonely\_nat}、\texttt{narrow\_span\_lonely\_all} \\
+\quad \texttt{GeneralLowerBound.lean} & \texttt{Init} & \texttt{general\_n\_union\_bound}、\allowbreak\texttt{general\_n\_prime\_gate\_coprime} \\
+\quad \texttt{ExpSpillover.lean} & \texttt{Init} & \texttt{SimpleCommRing}、\allowbreak\texttt{exp\_spillover\_identity}、\allowbreak\texttt{exp\_spillover\_monotonicity} \\
+\quad \texttt{NarrowSpan.lean} & \texttt{Init} & \texttt{narrow\_span\_lonely\_nat}、\allowbreak\texttt{narrow\_span\_lonely\_all} \\
 \midrule
 \textbf{Tier C}（\texttt{LrcMathlib}） & Mathlib4 \texttt{v4.36.0} & \\
-\quad \texttt{LrcMathlib.lean} & Mathlib4 & \texttt{distToInt}、\texttt{narrow\_span\_lonely\_real}、\texttt{exp\_spillover\_identity}、\texttt{exp\_spillover\_monotonicity\_real} \\
-\quad \texttt{SparsePairTheorem.lean} & Mathlib4 & \texttt{sparse\_pair\_spillover\_master}、\texttt{sparse\_pair\_baseline\_beats\_hujing}、\texttt{sparse\_pair\_loneliness\_114} \\
-\quad \texttt{ChowlaCosine.lean} & Mathlib4 & \texttt{cosinePoly\_coeff\_zero}、\texttt{cosinePoly\_sq\_coeff\_zero}、\texttt{chowla\_schur\_L2\_L3\_master}、\texttt{chowla\_sum\_free\_sqrt\_bound}、\texttt{chowla\_sidon\_sqrt\_bound}、\texttt{chowla\_general\_schur\_dichotomy} \\
-\quad \texttt{FourierFKG.lean} & Mathlib4 & \texttt{IsFourierNonneg}、\texttt{prod\_coeff\_zero\_ge}、\texttt{pow\_sum\_dilate\_coeff\_zero\_ge}、\texttt{dilate\_pair\_energy\_ge\_gcd\_resonance} \\
-\quad \texttt{EndpointRieszBridge.lean} & Mathlib4 & \texttt{endpoint\_self\_safe}、\texttt{endpoint\_weighted\_witness}、\texttt{damped\_riesz\_nonneg}、\texttt{holder\_L1\_from\_L2\_L3} \\
-\quad 其余 10 个配套模块 & Mathlib4 & \texttt{OriginExcisor}、\texttt{InductiveReduction}、\texttt{DilationSpillover}、\texttt{ContinuousSpillover}、\texttt{RationalCenters}、\texttt{LevelExcess}、\texttt{RationalBox}、\texttt{ToricMeasureBridge}、\texttt{ValuationConcentration}、\texttt{HuJingBridge} \\
+\quad \texttt{LrcMathlib.lean} & Mathlib4 & \texttt{distToInt}、\allowbreak\texttt{narrow\_span\_lonely\_real}、\allowbreak\texttt{exp\_spillover\_identity}、\allowbreak\texttt{exp\_spillover\_monotonicity\_real} \\
+\quad \texttt{SparsePairTheorem.lean} & Mathlib4 & \texttt{sparse\_pair\_spillover\_master}、\allowbreak\texttt{sparse\_pair\_baseline\_beats\_hujing}、\allowbreak\texttt{sparse\_pair\_loneliness\_114} \\
+\quad \texttt{ChowlaCosine.lean} & Mathlib4 & \texttt{cosinePoly\_coeff\_zero}、\allowbreak\texttt{cosinePoly\_sq\_coeff\_zero}、\allowbreak\texttt{chowla\_schur\_L2\_L3\_master}、\allowbreak\texttt{chowla\_sum\_free\_sqrt\_bound}、\allowbreak\texttt{chowla\_sidon\_sqrt\_bound}、\allowbreak\texttt{chowla\_general\_schur\_dichotomy} \\
+\quad \texttt{FourierFKG.lean} & Mathlib4 & \texttt{IsFourierNonneg}、\allowbreak\texttt{prod\_coeff\_zero\_ge}、\allowbreak\texttt{pow\_sum\_dilate\_coeff\_zero\_ge}、\allowbreak\texttt{dilate\_pair\_energy\_ge\_gcd\_resonance} \\
+\quad \texttt{EndpointRieszBridge.lean} & Mathlib4 & \texttt{endpoint\_self\_safe}、\allowbreak\texttt{endpoint\_weighted\_witness}、\allowbreak\texttt{damped\_riesz\_nonneg}、\allowbreak\texttt{holder\_L1\_from\_L2\_L3} \\
+\quad 其余 10 个配套模块 & Mathlib4 & \texttt{OriginExcisor}、\allowbreak\texttt{InductiveReduction}、\allowbreak\texttt{DilationSpillover}、\allowbreak\texttt{ContinuousSpillover}、\allowbreak\texttt{RationalCenters}、\allowbreak\texttt{LevelExcess}、\allowbreak\texttt{RationalBox}、\allowbreak\texttt{ToricMeasureBridge}、\allowbreak\texttt{ValuationConcentration}、\allowbreak\texttt{HuJingBridge} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{remark}[显式假设与验证边界说明]
@@ -284,7 +293,7 @@ T.~W. Cusick,
 Aequationes Mathematicae \textbf{9} (1973), 165--170.
 
 \bibitem{bienia1998}
-W.~Bienia, L.~Goddyn, P.~Gvozdjak, A.~Seb\H{o}, and M.~Tarsi,
+W.~Bienia, L.~Goddyn, P.~Gvozdjak, A.~Seb{\latinfont\H{o}}, and M.~Tarsi,
 \emph{Flows, view obstructions, and the lonely runner},
 Journal of Combinatorial Theory, Series~B \textbf{72}(1) (1998), 1--9.
 

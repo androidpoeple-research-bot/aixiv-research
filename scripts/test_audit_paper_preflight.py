@@ -75,5 +75,51 @@ class TestAuditPaperPreflight(unittest.TestCase):
             self.assertTrue(any("HTTP 404" in e for e in errs))
 
 
+
+    def test_auto_publish_requires_abstract_and_pdf(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            pdir = root / "papers" / "2026-12-demo"
+            (pdir / "paper").mkdir(parents=True)
+            (pdir / "aixiv.json").write_text(
+                json.dumps({
+                    "title": "Demo",
+                    "ai_contribution": "ai-assisted",
+                    "ai_statement": "Verified.",
+                    "auto_publish": True,
+                }),
+                encoding="utf-8",
+            )
+            errs = preflight.audit_paper_dir(pdir, repo_root=root)
+            self.assertTrue(any("abstract" in e for e in errs), errs)
+            self.assertTrue(any("main.pdf" in e for e in errs), errs)
+
+
+    def test_xurl_package_forbidden(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            p = self._make_paper(root, "2026-12-demo")
+            (p / "main.tex").write_text(r"\usepackage{xurl}", encoding="utf-8")
+            errs = preflight.audit_paper_dir(p, repo_root=root)
+            self.assertTrue(any("xurl" in e for e in errs), errs)
+
+    def test_audit_latex_log_catches_overfull_and_missing_char(self) -> None:
+        log = (
+            "Overfull \\hbox (1.5pt too wide) in paragraph at lines 10--11\n"
+            "Overfull \\hbox (12.4pt too wide) in paragraph at lines 20--21\n"
+            "Missing character: There is no ß in font cmr10!\n"
+            "LaTeX Warning: Reference `sec:missing' on page 2 undefined on input line 30.\n"
+        )
+        errs = preflight.audit_latex_log_text(log, "demo.tex", max_overfull_pt=2.0)
+        self.assertEqual(len(errs), 3, errs)
+        self.assertTrue(any("1 Overfull" in e and "12.4pt" in e for e in errs), errs)
+        self.assertTrue(any("Missing character" in e for e in errs), errs)
+        self.assertTrue(any("undefined reference" in e for e in errs), errs)
+
+    def test_audit_latex_log_clean_below_threshold(self) -> None:
+        log = "Overfull \\hbox (1.83pt too wide) in paragraph at lines 10--11\n"
+        errs = preflight.audit_latex_log_text(log, "demo.tex", max_overfull_pt=2.0)
+        self.assertEqual(errs, [])
+
 if __name__ == "__main__":
     unittest.main()

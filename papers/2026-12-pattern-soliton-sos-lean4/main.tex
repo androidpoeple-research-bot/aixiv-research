@@ -42,7 +42,7 @@ Sum-of-squares (SOS) optimization via semidefinite programming (SDP)~\cite{Parri
 In this work, we close this gap completely for two canonical lattice models in pattern formation and soliton theory by implementing a three-stage, zero-shortcut verification triad:
 \begin{enumerate}
   \item \textbf{Untrusted candidate generation and exact rationalization:} A floating-point conic solver (Clarabel) proposes candidate dual multipliers and Gram matrices, which are then subjected to exact facial reduction (on zero-gap and kink faces) and exact rational orthogonal affine projection in $\mathbb{Q}$ to obtain 18 compact exact rational certificates whose Gram matrix entries have 1--10 digits, with strictly positive definite matrices $Q \succ 0$ on the stated reduced bases in 17 cases and a rank-2 positive semidefinite matrix $Q_{3\times 3} \succeq 0$ for the exact zero-gap uniform bound at $r=-1/4$ in 2D.
-  \item \textbf{Zero-float deterministic Rust verification:} A standalone Rust verifier (\texttt{\#![forbid(unsafe\_code)]}, zero floating-point types or operations, self-contained arbitrary-precision integer and rational arithmetic) verifies exact polynomial identity matching, exact rational $LDL^T$ positivity, exact upper-bound sub-continuum inequalities, and Peierls--Nabarro barrier positivity for all 18 certificates, and rejects all 10 adversarial tamper perturbations.
+  \item \textbf{Zero-float deterministic Rust verification:} A standalone Rust verifier (\texttt{\#![forbid(\allowbreak unsafe\_code)]}, zero floating-point types or operations, self-contained arbitrary-precision integer and rational arithmetic) verifies exact polynomial identity matching, exact rational $LDL^T$ positivity, exact upper-bound sub-continuum inequalities, and Peierls--Nabarro barrier positivity for all 18 certificates, and rejects all 10 adversarial tamper perturbations.
   \item \textbf{Pure-kernel Lean~4 formalization and targeted $\mathbb{R}$ bridge:} Using only the Lean~4.37.1 core library (\texttt{Init}, with zero Mathlib dependency, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms)~\cite{deMouraUllrich2021}, we prove 27 machine-checked theorems: all 18 universal lattice energy lower-bound theorems directly over any \texttt{OrderedCommRing}~$R$ for arbitrary lattice sizes $N \ge 1$ (1D), $N_x, N_y \ge 1$ (2D), and $L \ge 1$ (both unconstrained and site-centered odd kink chains), plus 9 zero-axiom exact integer theorems certifying all five sub-continuum bond-centered kink bounds, the super-continuum site-centered bound at $\kappa = 1/4$, and strict Peierls--Nabarro barrier positivity at $\kappa \in \{1/4, 1/2, 1\}$. The pure-kernel layer is audited by \texttt{leanchecker}, and a separate targeted bridge (\texttt{RealBridge.lean}) importing solely \texttt{Mathlib.Data.Real.Basic} instantiates \texttt{OrderedCommRing} $\mathbb{R}$ to deliver concrete real-valued corollaries for all 18 lower bounds.
 \end{enumerate}
 
@@ -104,7 +104,7 @@ For every ordered commutative ring $R$, every chain length $L \ge 1$, every conf
   e_{\mathrm{den}} \left( \sum_{j=0}^{L} 6 \kappa_{\mathrm{num}} (u_{j+1} - u_j)^2 + \sum_{j=0}^{L+1} 3 \kappa_{\mathrm{den}} (u_j^2 - 1)^2 \right)
   \;\ge\; 12 \kappa_{\mathrm{den}} e_{\mathrm{num}},
 \end{equation}
-where $\kappa = \kappa_{\mathrm{num}}/\kappa_{\mathrm{den}}$ and $E_{\mathrm{LB}} = e_{\mathrm{num}}/e_{\mathrm{den}}$. Furthermore, at all five couplings $\kappa \in \{1/4, 1/2, 1, 2, 4\}$, the explicit rational bond-centered profiles in Table~\ref{tab:bond_profiles} formally certify the strict sub-continuum inequality $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ in pure-kernel Lean~4 via exact integer arithmetic.
+where $\kappa = \kappa_{\mathrm{num}}/\kappa_{\mathrm{den}}$ and $E_{\mathrm{LB}} = e_{\mathrm{num}}/e_{\mathrm{den}}$. Furthermore, at all five couplings $\kappa \in \{1/4,\allowbreak 1/2,\allowbreak 1,\allowbreak 2,\allowbreak 4\}$, the explicit rational bond-centered profiles in Table~\ref{tab:bond_profiles} formally certify the strict sub-continuum inequality $E_{\mathrm{bond}}^2 < \frac{8}{9}\kappa = E_{\mathrm{cont}}^2$ in pure-kernel Lean~4 via exact integer arithmetic.
 \end{theorem}
 
 \subsection{Model 2B: Site-Centered Odd Discrete \texorpdfstring{$\phi^4$}{phi4} Kink and Peierls--Nabarro Barrier}
@@ -205,6 +205,8 @@ Table~\ref{tab:sh1d} reports our certified bounds for Model~1A. Because of the c
   \centering
   \caption{Model~1A (1D discrete Swift--Hohenberg, $c=3, \gamma=1$): exact rational SOS lower bounds $E_{\mathrm{LB}}$ versus exact periodic upper bounds $E_{\mathrm{UB}}$, Gram matrix size/rank, and gap $E_{\mathrm{UB}} - E_{\mathrm{LB}}$.}
   \label{tab:sh1d}
+  \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
     $r$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{UB}}$ (dec.) & Gap & Phase / Minimizer & Gram $Q$ \\
@@ -226,6 +228,8 @@ Table~\ref{tab:sh2d} summarizes Model~1B. Using the exact decoupled identity~\eq
   \centering
   \caption{Model~1B (2D square-lattice Swift--Hohenberg, $c=4, \gamma=1$): exact rational Legendre multiplier $\lambda$, certified lower bound $E_{\mathrm{LB}}$, exact periodic upper bound $E_{\mathrm{UB}}$, and best trial pattern among the periodic families tested.}
   \label{tab:sh2d}
+  \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
     $r$ & $\lambda$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{UB}}$ (dec.) & Best trial pattern & $Q_{3\times 3}$ rank \\
@@ -247,6 +251,8 @@ Table~\ref{tab:kink} presents our certified 3-site discrete Bogomol'nyi SOS boun
   \centering
   \caption{Model~2A (unconstrained discrete $\phi^4$ kink lattice): certified 3-site Bogomol'nyi SOS lower bound $E_{\mathrm{LB}}$, tightness ratio $E_{\mathrm{LB}}/E_{\mathrm{bond}}$, exact rational bond- and site-centered kink upper bounds, and continuum Bogomol'nyi energy $E_{\mathrm{cont}} = \frac{4}{3}\sqrt{\kappa/2}$.}
   \label{tab:kink}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
     $\kappa$ & $E_{\mathrm{LB}}$ (exact) & $E_{\mathrm{LB}}$ (dec.) & $E_{\mathrm{LB}}/E_{\mathrm{bond}}$ & $E_{\mathrm{bond,UB}}$ & $E_{\mathrm{site,UB}}$ & $E_{\mathrm{cont}}$ \\
@@ -272,6 +278,8 @@ Table~\ref{tab:site_kink} reports our three certified site-centered odd kink low
   \centering
   \caption{Model~2B (site-centered odd discrete $\phi^4$ kink): certified lower bound $E_{\mathrm{site,LB}}$, exact bond-centered upper bound $E_{\mathrm{bond,UB}}$, certified Peierls--Nabarro barrier lower bound $\Delta E_{\mathrm{PN,LB}} = E_{\mathrm{site,LB}} - E_{\mathrm{bond,UB}} > 0$, capture fraction relative to $\Delta E_{\mathrm{PN,num}}$, and continuum comparison.}
   \label{tab:site_kink}
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{@{}lcccccc@{}}
     \toprule
     $\kappa$ & $E_{\mathrm{site,LB}}$ (exact) & $E_{\mathrm{site,LB}}$ (dec.) & $E_{\mathrm{bond,UB}}$ (dec.) & $\Delta E_{\mathrm{PN,LB}}$ (dec.) & $\% \Delta E_{\mathrm{PN,num}}$ & $E_{\mathrm{site,LB}}$ vs.\ $E_{\mathrm{cont}}$ \\
@@ -299,8 +307,8 @@ Our standalone Rust verifier (\texttt{rust\_verifier/src/main.rs}, zero external
 
 Our formalization follows a two-layer minimum-dependency architecture on Lean~4.37.1:
 \begin{enumerate}
-  \item \textbf{Tier~A Pure-Kernel Core (\texttt{lean/Statements.lean}, \texttt{Certificates.lean}, \texttt{Proofs.lean}):} Built with zero external dependencies (\texttt{Init} only, zero Mathlib), this layer proves 27 machine-checked theorems: all 18 universal energy lower-bound theorems (Theorems~\ref{thm:sh1d}, \ref{thm:sh2d}, \ref{thm:kink}, and~\ref{thm:site_kink}) over an abstract typeclass \texttt{OrderedCommRing R}, plus 9 exact integer theorems certifying the 5 sub-continuum bond-centered kink bounds (\texttt{kink\_bond\_subcont\_kappa\_*}), the super-continuum site-centered bound at $\kappa=1/4$ (\texttt{site\_exceeds\_cont\_kappa\_1\_4}), and the 3 Peierls--Nabarro barrier positivity theorems (\texttt{pn\_barrier\_pos\_kappa\_*}). A unified 3-variable degree-4 sparse polynomial reflection engine (\texttt{evalSparse3} and tail-recursive \texttt{coeffOfMul3Acc}) bridges kernel-reduced integer coefficient checks (\texttt{by decide}) to universal algebraic identities in $R$. Running \texttt{lake build} compiles all 27 theorems in $32\,\mathrm{s}$ with zero errors and zero warnings. Auditing via \texttt{\#print axioms} confirms that all 18 lower-bound theorems depend \emph{exclusively} on \texttt{[propext, Classical.choice, Quot.sound]} and all 9 integer upper/PN theorems depend on \emph{zero axioms}---with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}, and zero custom axioms---and \texttt{leanchecker Proofs} exits with status~0.
-  \item \textbf{Tier~C Targeted $\mathbb{R}$ Bridge (\texttt{RealBridge.lean}):} To directly close the instantiation gap from abstract \texttt{OrderedCommRing R} to the standard Mathlib real numbers $\mathbb{R}$ without polluting the pure-kernel core, a lightweight root-level bridge package (\texttt{lakefile.toml}, \texttt{RealBridge.lean}) imports \emph{solely} \texttt{Mathlib.Data.Real.Basic} (forbidding umbrella \texttt{import Mathlib}), constructs the concrete instance \texttt{OrderedCommRing} $\mathbb{R}$ from standard real-number ring and order axioms, and exports concrete real-valued corollaries (\texttt{*\_real}) for all 18 lower-bound theorems, verified automatically by diff-scoped CI.
+  \item {\sloppy \textbf{Tier~A Pure-Kernel Core (\texttt{lean/\allowbreak Statements.lean}, \texttt{Certificates.lean}, \texttt{Proofs.lean}):} Built with zero external dependencies (\texttt{Init} only, zero Mathlib), this layer proves 27 machine-checked theorems: all 18 universal energy lower-bound theorems (Theorems~\ref{thm:sh1d}, \ref{thm:sh2d}, \ref{thm:kink}, and~\ref{thm:site_kink}) over an abstract typeclass \texttt{OrderedCommRing R}, plus 9 exact integer theorems certifying the 5 sub-continuum bond-centered kink bounds (\texttt{kink\_bond\_\allowbreak subcont\_kappa\_*}), the super-continuum site-centered bound at $\kappa=1/4$ (\texttt{site\_exceeds\_\allowbreak cont\_kappa\_1\_4}), and the 3 Peierls--Nabarro barrier positivity theorems (\texttt{pn\_barrier\_\allowbreak pos\_kappa\_*}). A unified 3-variable degree-4 sparse polynomial reflection engine (\texttt{evalSparse3} and tail-recursive \texttt{coeffOfMul3Acc}) bridges kernel-reduced integer coefficient checks (\texttt{by decide}) to universal algebraic identities in $R$. Running \texttt{lake build} compiles all 27 theorems in $32\,\mathrm{s}$ with zero errors and zero warnings. Auditing via \texttt{\#print axioms} confirms that all 18 lower-bound theorems depend \emph{exclusively} on \texttt{[propext, Classical.choice, Quot.sound]} and all 9 integer upper/PN theorems depend on \emph{zero axioms}---with zero \texttt{sorryAx}, zero \texttt{Lean.ofReduceBool}, zero \texttt{Lean.trustCompiler}, and zero custom axioms---and \texttt{leanchecker Proofs} exits with status~0.\par}
+  \item {\sloppy \textbf{Tier~C Targeted $\mathbb{R}$ Bridge (\texttt{RealBridge.lean}):} To directly close the instantiation gap from abstract \texttt{OrderedCommRing R} to the standard Mathlib real numbers $\mathbb{R}$ without polluting the pure-kernel core, a lightweight root-level bridge package (\texttt{lakefile.toml}, \texttt{RealBridge.lean}) imports \emph{solely} \texttt{Mathlib.Data.\allowbreak Real.Basic} (forbidding umbrella \texttt{import Mathlib}), constructs the concrete instance \texttt{OrderedCommRing} $\mathbb{R}$ from standard real-number ring and order axioms, and exports concrete real-valued corollaries (\texttt{*\_real}) for all 18 lower-bound theorems, verified automatically by diff-scoped CI.\par}
 \end{enumerate}
 
 \section{Conclusion}\label{sec:conclusion}
@@ -308,7 +316,7 @@ Our formalization follows a two-layer minimum-dependency architecture on Lean~4.
 We have demonstrated that exact rational sum-of-squares certificates, paired with facial reduction on active pattern/soliton faces, broken-odd degree-4 half-line superpotentials, and pure-kernel Lean~4 formalization, deliver airtight, machine-checked variational bounds for canonical models of pattern formation and nonlinear lattice solitons---including rigorous lower bounds on site-centered Peierls--Nabarro saddles and strictly positive Peierls--Nabarro barriers. The methodology scales naturally to higher-order discrete stencils, multi-component Swift--Hohenberg systems, and discrete nonlinear Schr\"odinger breathers, providing a reproducible bridge between numerical nonlinear physics and formal theorem proving.
 
 \paragraph{Code and Certificate Availability.}
-All Lean~4.37.1 proof files (both the pure-kernel \texttt{Init}-only core and the targeted \texttt{RealBridge.lean} instantiation), exact rational certificates, and the zero-float Rust verifier are publicly archived in the \texttt{papers/2026-12-pattern-soliton-sos-lean4} directory of \url{https://github.com/androidpoeple-research-bot/aixiv-research}.
+{\sloppy All Lean~4.37.1 proof files (both the pure-kernel \texttt{Init}-only core and the targeted \texttt{RealBridge.lean} instantiation), exact rational certificates, and the zero-float Rust verifier are publicly archived in the \texttt{papers/\allowbreak 2026-12-pattern-\allowbreak soliton-sos-lean4} directory of \url{https://github.com/androidpoeple-research-bot/aixiv-research}.\par}
 
 \begin{thebibliography}{99}
 

@@ -19,6 +19,8 @@
   citecolor=blue!60!black,
   urlcolor=blue!60!black
 }
+\def\UrlBreaks{\do\/\do-\do_\do.\do=\do?\do&}
+\setlength{\emergencystretch}{1.5em}
 
 \newtheorem{proposition}{命题}
 \newtheorem{theorem}{定理}
@@ -48,7 +50,7 @@ Lorenz-63 与 Lorenz-84 的全局吸引椭球、时间平均观测值与最大�
 \begin{enumerate}
   \item \textbf{不可信候选解生成：}Python 脚本（\texttt{scripts/generate\_certificates.py}）调用 Clarabel 锥规划求解器~\cite{goulart2024}求解候选辅助多项式 $V(x,y,z)$（或对称多项式矩阵 $M(x,y,z)$）及 Gram 矩阵 $Q$，将其有理化并计算精确 Bareiss $LDL^\top$ 分解~\cite{bareiss1968}。
   \item \textbf{独立零浮点 Rust 验证：}\texttt{verifiers/rust\_bareiss\_verifier.rs}（882 行，零 \texttt{f32}/\texttt{f64}，零 \texttt{unsafe}，零外部 crate）解析 \texttt{certificates/all\_certs.json}，在任意精度有理数域上重算多项式恒等式，并通过无分式 Bareiss $LDL^\top$ 主元（对所有 $k$ 满足 $D_k > 0$）验证每个 Gram 矩阵的严格正定性。
-  \item \textbf{纯内核 Lean~4.36.0 验证：}\texttt{lean4/Statements.lean}（244 行）定义精确有理数、$\mathbb{Q}$ 上的稀疏多元多项式、李导数、雅可比矩阵及 13 个全称定理陈述（\texttt{stmt\_*}）；\texttt{lean4/Certificates.lean}（292 行）提供去分母后的精确整数见证；\texttt{lean4/Proofs.lean}（1{,}251 行）证明二叉树多项式归约（\texttt{PTree}）的可靠性，并仅通过内核归约（\texttt{by decide}）完成全部 13 条定理的证明~\cite{demoura2021}。
+  \item \textbf{纯内核 Lean~4.36.0 验证：}\texttt{lean4/\allowbreak Statements.lean}（244 行）定义精确有理数、$\mathbb{Q}$ 上的稀疏多元多项式、李导数、雅可比矩阵及 13 个全称定理陈述（\texttt{stmt\_*}）；\texttt{lean4/\allowbreak Certificates.lean}（292 行）提供去分母后的精确整数见证；\texttt{lean4/\allowbreak Proofs.lean}（1{,}251 行）证明二叉树多项式归约（\texttt{PTree}）的可靠性，并仅通过内核归约（\texttt{by decide}）完成全部 13 条定理的证明~\cite{demoura2021}。
 \end{enumerate}
 
 完整仓库材料见：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-chaotic-flows-sos-lean4}。
@@ -114,7 +116,7 @@ $\mathcal{L}_f p = \frac{\partial p}{\partial x} f_x + \frac{\partial p}{\partia
 \end{proposition}
 
 \begin{remark}[形式化边界说明]
-\texttt{lean4/Statements.lean} 与 \texttt{lean4/Proofs.lean} 在零外部导入条件下，严格在 Lean~4 内核中证明了 13 个精确有理数代数谓词（\texttt{IsAbsorbingEllipsoid}、\texttt{IsTimeAvgUpperBound}、\texttt{IsTimeAvgLowerBound}、\texttt{IsLyapunovUpperBound}）。命题~1--3 中涉及连续时间微积分的推导（ODE 解的存在唯一性、沿轨道积分与 Gr\"onwall 不等式）属于本文文字层面的经典分析桥梁，尚未基于 Mathlib 进行形式化。
+\texttt{lean4/\allowbreak Statements.lean} 与 \texttt{lean4/\allowbreak Proofs.lean} 在零外部导入条件下，严格在 Lean~4 内核中证明了 13 个精确有理数代数谓词（\texttt{IsAbsorbing\allowbreak Ellipsoid}、\allowbreak\texttt{IsTimeAvg\allowbreak UpperBound}、\allowbreak\texttt{IsTimeAvg\allowbreak LowerBound}、\allowbreak\texttt{IsLyapunov\allowbreak UpperBound}）。命题~1--3 中涉及连续时间微积分的推导（ODE 解的存在唯一性、沿轨道积分与 Gr\"onwall 不等式）属于本文文字层面的经典分析桥梁，尚未基于 Mathlib 进行形式化。
 \end{remark}
 
 \section{全部 13 项认证结果汇总}

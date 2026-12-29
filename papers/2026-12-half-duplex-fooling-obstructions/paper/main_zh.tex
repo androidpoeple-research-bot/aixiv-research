@@ -3,12 +3,15 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage[chinese,provide=*]{babel}
 \babelfont{rm}{Noto Serif CJK SC}
 \babelfont{sf}{Noto Sans CJK SC}
 \babelfont{tt}{DejaVu Sans Mono}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
 
 \newtheorem{theorem}{定理}
 \newtheorem{lemma}[theorem]{引理}
@@ -34,7 +37,7 @@ Dektiarev（\texttt{arXiv:2612.14026v1}，2026 年 12 月）近期首次建立�
 （2）\textbf{深度 3 非自适应无静默对角精确上限}：在全部 $512 = 8^3$ 个非静默 3 轮结果三元组上，两两 Horn 合法图 $H_3^{\mathrm{pair}}$ 有 $88{,}480$ 条边且精确团数 $\omega(H_3^{\mathrm{pair}}) = 12$，但在完整单调 Horn 闭包下，不存在规模 $k \ge 11$ 的非自适应无静默对角 3 轮 Phase-1 AND 小器件；精确上限为 $k_{\max}^{\mathrm{na}}(3) = 10$（由乘积小器件 $f_0 \wedge \mathrm{EQ}_1$ 达到），严格低于 $\lfloor (29/12)^3 \rfloor = 14$、Dektiarev 无静默命题~1 界 $\lfloor (7/3)^3 \rfloor = 12$ 以及 $\lfloor \sqrt{5}^3 \rfloor = 11$。
 （3）\textbf{形式化张量幂整数对偶壁垒}：我们在纯核 Lean~4 中形式化了 Dektiarev 命题~2 的精确整数对偶证书（$S = 1392$，$H = 58$，$29 \cdot 1392 = 12 \cdot 58^2$），并证明其任意 $d \ge 1$ 阶 Kronecker 张量幂对偶在强乘积图 $G_1^{\boxtimes d}$ 所有可混淆对上精确抵消且比值恒为 $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$（$d=2$ 时显式验证 $S^{(2)} = 1{,}937{,}664$，$H^{(2)} = 3364$，$1392^2/58^4 = 144/841$），从内核层面认证强乘积张量提升 $G_1^{\boxtimes d}$ 无法突破底数 $29/12$。
 
-全部 17 条导出核心定理均在纯核 Lean~4.37.1（仅依赖 \texttt{Init}，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}）中完成机器验证；深度 3 穷举团搜索与 Horn 分支定界（$85{,}267{,}610$ 与 $97{,}189{,}943$ 个 Tomita 节点）以及命题~3 子集穷举由独立 \texttt{\#![forbid(unsafe\_code)]} 零浮点 Rust 验证器复核，并通过 $6/6$ 项负向篡改测试。
+全部 17 条导出核心定理均在纯核 Lean~4.37.1（仅依赖 \texttt{Init}，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_\allowbreak decide}）中完成机器验证；深度 3 穷举团搜索与 Horn 分支定界（$85{,}267{,}610$ 与 $97{,}189{,}943$ 个 Tomita 节点）以及命题~3 子集穷举由独立 \texttt{\#![forbid(\allowbreak unsafe\_\allowbreak code)]} 零浮点 Rust 验证器复核，并通过 $6/6$ 项负向篡改测试。
 \end{abstract}
 
 \section{引言}
@@ -65,7 +68,7 @@ Dektiarev~\cite{Dektiarev2026b} 近期首次证明 $D^{\mathrm{hd}}_a(f)$ 可以
 \end{definition}
 
 \begin{definition}[对抗不变性单调 Horn 闭包]
-由 $(a_i, b_i, u_i^*, v_i^*)_{i=1}^k$ 诱导的最小不动点 $(\mathsf{ForcedA}_i, \mathsf{ForcedB}_j, \mathsf{ForcedPair})$ 按下述规则生成：（初值）$u_i^* \in \mathsf{ForcedA}_i$，$v_j^* \in \mathsf{ForcedB}_j$；（触发）若存在 $(u,v) \in \mathrm{Runs}(a_i, b_j)$ 使 $u \in \mathsf{ForcedA}_i$ 且 $v \in \mathsf{ForcedB}_j$，则 $(i,j) \in \mathsf{ForcedPair}$；（扩散）若 $(i,j) \in \mathsf{ForcedPair}$，则对\emph{所有} $(u',v') \in \mathrm{Runs}(a_i, b_j)$ 均有 $u' \in \mathsf{ForcedA}_i$ 且 $v' \in \mathsf{ForcedB}_j$。若不存在不同对 $i \neq j$ 同时满足 $(i,j), (j,i) \in \mathsf{ForcedPair}$，则称该族\emph{Horn 合法}。
+由 $(a_i, b_i, u_i^*, v_i^*)_{i=1}^k$ 诱导的最小不动点\allowbreak $(\mathsf{ForcedA}_i, \allowbreak \mathsf{ForcedB}_j, \allowbreak \mathsf{ForcedPair})$ 按下述规则生成：（初值）$u_i^* \in \mathsf{ForcedA}_i$，$v_j^* \in \mathsf{ForcedB}_j$；（触发）若存在 $(u,v) \in \mathrm{Runs}(a_i, b_j)$ 使 $u \in \mathsf{ForcedA}_i$ 且 $v \in \mathsf{ForcedB}_j$，则 $(i,j) \in \mathsf{ForcedPair}$；（扩散）若 $(i,j) \in \mathsf{ForcedPair}$，则对\emph{所有} $(u',v') \in \mathrm{Runs}(a_i, b_j)$ 均有 $u' \in \mathsf{ForcedA}_i$ 且 $v' \in \mathsf{ForcedB}_j$。若不存在不同对 $i \neq j$ 同时满足 $(i,j), (j,i) \in \mathsf{ForcedPair}$，则称该族\emph{Horn 合法}。
 \end{definition}
 
 \begin{theorem}[Horn 闭包障碍与命题~3 完全坍塌]
@@ -73,12 +76,16 @@ Dektiarev~\cite{Dektiarev2026b} 近期首次证明 $D^{\mathrm{hd}}_a(f)$ 可以
 \leavevmode
 \begin{enumerate}
 \item \textbf{一般深度健全性（$\forall d \ge 1$）：}在任意全布尔 $d$ 轮非自适应 Phase-1 AND 小器件中，$u \in \mathsf{ForcedA}_i \implies \alpha_i(u)=1$，$v \in \mathsf{ForcedB}_j \implies \beta_j(v)=1$，且 $(i,j) \in \mathsf{ForcedPair} \implies f(i,j)=1$。因此合法小器件不可能出现不同对 $i \neq j$ 双向强制。
-\item \textbf{Dektiarev 命题~3 的完全坍塌：}对~\cite{Dektiarev2026b} 命题~3 的 12 个三元组 $(\mathrm{RS}_a, \mathrm{SR}_b, s_{ab})$、$(\mathrm{SR}_b, s_{ab}, \mathrm{RS}_{1-a})$、$(s_{ab}, \mathrm{RS}_{1-a}, \mathrm{SR}_{1-b})$（$a,b \in \{0,1\}$），全部 $66/66$ 个无序对两两可分离，全部 $48/132$ 个有向交叉一致对均含静默轮；但单调 Horn 闭包导致全部 $66/66$ 个无序对双向强制（完全坍塌）。穷举全部 $2^{12}-1 = 4095$ 个非空子集证明最大 Horn 合法子集规模为 $4$，恰有 $51$ 个（规模 $\ge 5$ 者为 $0$）。
+\item \textbf{Dektiarev 命题~3 的完全坍塌：}对~\cite{Dektiarev2026b} 命题~3 的 12 个三元组
+\[
+(\mathrm{RS}_a, \mathrm{SR}_b, s_{ab}), \quad (\mathrm{SR}_b, s_{ab}, \mathrm{RS}_{1-a}), \quad (s_{ab}, \mathrm{RS}_{1-a}, \mathrm{SR}_{1-b}) \qquad (a,b \in \{0,1\}),
+\]
+全部 $66/66$ 个无序对两两可分离，全部 $48/132$ 个有向交叉一致对均含静默轮；但单调 Horn 闭包导致全部 $66/66$ 个无序对双向强制（完全坍塌）。穷举全部 $2^{12}-1 = 4095$ 个非空子集证明最大 Horn 合法子集规模为 $4$，恰有 $51$ 个（规模 $\ge 5$ 者为 $0$）。
 \end{enumerate}
 \end{theorem}
 
 \begin{proof}
-（1）对互递归定义作结构归纳即可，已在 Lean~4 中完整形式化为 \texttt{horn\_closure\_sound} 与 \texttt{horn\_no\_mutual\_forced}。（2）$66/66$ 两两分离与可执行闭包 \texttt{hornClosure3} 的 $66/66$ Horn 坍塌已由 Lean~4 内核直接归约证明（\texttt{prop3\_all\_66\_separated}、\texttt{prop3\_horn\_collapse\_66}）；$48/132$ 静默交叉统计与全部 $4095$ 子集穷举由独立零浮点 Rust 验证器认证。
+（1）对互递归定义作结构归纳即可，已在 Lean~4 中完整形式化为 \texttt{horn\_\allowbreak closure\_\allowbreak sound} 与 \texttt{horn\_\allowbreak no\_\allowbreak mutual\_\allowbreak forced}。（2）$66/66$ 两两分离与可执行闭包 \texttt{hornClosure3} 的 $66/66$ Horn 坍塌已由 Lean~4 内核直接归约证明（\texttt{prop3\_\allowbreak all\_\allowbreak 66\_\allowbreak separated}、\allowbreak \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66}）；$48/132$ 静默交叉统计与全部 $4095$ 子集穷举由独立零浮点 Rust 验证器认证。
 \end{proof}
 
 \section{深度 3 非自适应无静默对角精确上限}
@@ -93,9 +100,9 @@ Dektiarev~\cite{Dektiarev2026b} 近期首次证明 $D^{\mathrm{hd}}_a(f)$ 可以
 \end{theorem}
 
 \begin{proof}
-下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ 取 Dektiarev 的 $f_0$ 五条两轮对角结果——$(\mathrm{SR}_0, s_{01})$、$(s_{01}, \mathrm{SR}_1)$、$(\mathrm{SR}_1, s_{11})$、$(s_{11}, \mathrm{SR}_0)$ 与 $(\mathrm{RS}_0, \mathrm{RS}_0)$——并与第 3 轮的 $\{\mathrm{SR}_0, \mathrm{SR}_1\}$ 作笛卡尔乘积，其 Horn 合法性与完整全布尔 \texttt{Phase1Gadget 3 10} 规范已在 Lean~4 中直接证明（\texttt{witness10\_horn\_valid}、\texttt{witness10\_exists}；无静默对角性质由所用 5 个非静默基符号直接可见）。
+下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ 取 Dektiarev 的 $f_0$ 五条两轮对角结果——$(\mathrm{SR}_0, s_{01})$、\allowbreak $(s_{01}, \mathrm{SR}_1)$、\allowbreak $(\mathrm{SR}_1, s_{11})$、\allowbreak $(s_{11}, \mathrm{SR}_0)$ 与 $(\mathrm{RS}_0, \mathrm{RS}_0)$——并与第 3 轮的 $\{\mathrm{SR}_0, \mathrm{SR}_1\}$ 作笛卡尔乘积，其 Horn 合法性与完整全布尔 \texttt{Phase1Gadget 3 10} 规范已在 Lean~4 中直接证明（\texttt{witness10\_\allowbreak horn\_\allowbreak valid}、\allowbreak \texttt{witness10\_\allowbreak exists}；无静默对角性质由所用 5 个非静默基符号直接可见）。
 
-上界方面，由于单调 Horn 闭包具有遗传性（向集合添加三元组只会单调扩大 $\mathsf{ForcedA}$、$\mathsf{ForcedB}$ 与 $\mathsf{ForcedPair}$），任意 Horn 合法集合 $S$ 的所有子集 $T \subseteq S$ 均必为 Horn 合法；因此任意规模 $k$ 的 Horn 合法集必为 $H_3^{\mathrm{pair}}$ 中的 $k$-团，且搜索路径上的每个前缀必为 Horn 合法。此外，若候选集 $C$ 在 $H_3^{\mathrm{pair}}$ 中有 $c$-正常着色，则其中任何团的规模不超过 $c$，故 $|\mathrm{cur}| + c \le |\mathrm{best}|$ 剪枝严格保真。利用预计算的 $27 \times 27$ 笛卡尔积 64 位视角掩码，在零 unsafe、零浮点 Rust 中执行 Tomita 贪心着色分支定界：无全局 Horn 剪枝时遍历 $85{,}267{,}610$ 个节点证明 $\omega(H_3^{\mathrm{pair}}) = 12$；启用全局 Horn 剪枝（以 $k=10$ 构造初始化）遍历 $97{,}189{,}943$ 个节点，证明规模 $\ge 11$ 的合法集合数为 $0$。
+上界方面，由于单调 Horn 闭包具有遗传性（向集合添加三元组只会单调扩大\allowbreak $\mathsf{ForcedA}$、\allowbreak $\mathsf{ForcedB}$ 与\allowbreak $\mathsf{ForcedPair}$），任意 Horn 合法集合 $S$ 的所有子集 $T \subseteq S$ 均必为 Horn 合法；因此任意规模 $k$ 的 Horn 合法集必为 $H_3^{\mathrm{pair}}$ 中的 $k$-团，且搜索路径上的每个前缀必为 Horn 合法。此外，若候选集 $C$ 在 $H_3^{\mathrm{pair}}$ 中有 $c$-正常着色，则其中任何团的规模不超过 $c$，故 $|\mathrm{cur}| + c \le |\mathrm{best}|$ 剪枝严格保真。利用预计算的 $27 \times 27$ 笛卡尔积 64 位视角掩码，在零 unsafe、零浮点 Rust 中执行 Tomita 贪心着色分支定界：无全局 Horn 剪枝时遍历 $85{,}267{,}610$ 个节点证明 $\omega(H_3^{\mathrm{pair}}) = 12$；启用全局 Horn 剪枝（以 $k=10$ 构造初始化）遍历 $97{,}189{,}943$ 个节点，证明规模 $\ge 11$ 的合法集合数为 $0$。
 \end{proof}
 
 \begin{remark}
@@ -107,9 +114,9 @@ Dektiarev~\cite{Dektiarev2026b} 近期首次证明 $D^{\mathrm{hd}}_a(f)$ 可以
 Dektiarev 命题~2~\cite{Dektiarev2026b} 在 $\Sigma = \{s_{ab}, \mathrm{SR}_a, \mathrm{RS}_b, \mathrm{sil}_{uv}\}$ 上构造了五组整数系数向量：
 \begin{align*}
 v_0 &: (6, 8, 8, 1), &
-v_A &: (6(-1)^a, -8(-1)^a, 0, (-1)^v), &
-v_B &: (6(-1)^b, 0, -8(-1)^b, (-1)^u), \\
-v_{AB} &: (2(-1)^{a+b}, 0, 0, -(-1)^{u+v}), &
+v_A &: (6(-1)^a, -8(-1)^a, 0, (-1)^v), \\
+v_B &: (6(-1)^b, 0, -8(-1)^b, (-1)^u), &
+v_{AB} &: (2(-1)^{a+b}, 0, 0, -(-1)^{u+v}), \\
 v_{\mathrm{diff}} &: (0, 1, -1, 0),
 \end{align*}
 构成半正定对称整数对偶矩阵
@@ -132,7 +139,7 @@ M(\sigma, \tau) = v_0(\sigma) v_0(\tau) + v_A(\sigma) v_A(\tau) + v_B(\sigma) v_
 \end{theorem}
 
 \begin{proof}
-（1）由 Lean~4 内核直接验证（\texttt{prop2\_confusable\_zero}、\texttt{prop2\_diag\_sum}、\texttt{prop2\_handle\_sum}、\texttt{prop2\_exact\_ratio}），结合 Cauchy--Schwarz 不等式即得。（2）若 $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ 在 $G_1^{\boxtimes d}$ 中可混淆，则在首个相异坐标 $r$ 处有 $M(\sigma_r, \tau_r) = 0$，故乘积恒为零（\texttt{dualMList\_confusable\_zero}）；比值恒等式对 $d$ 作数学归纳即得（\texttt{dualMd\_exact\_ratio}），$d=2$ 亦单独显式验证（\texttt{dualM2\_confusable\_zero}、\texttt{dualM2\_diag\_sum}、\texttt{dualM2\_exact\_ratio}）。
+（1）由 Lean~4 内核直接验证（\texttt{prop2\_\allowbreak confusable\_\allowbreak zero}、\allowbreak \texttt{prop2\_\allowbreak diag\_\allowbreak sum}、\allowbreak \texttt{prop2\_\allowbreak handle\_\allowbreak sum}、\allowbreak \texttt{prop2\_\allowbreak exact\_\allowbreak ratio}），结合 Cauchy--Schwarz 不等式即得。（2）若 $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ 在 $G_1^{\boxtimes d}$ 中可混淆，则在首个相异坐标 $r$ 处有 $M(\sigma_r, \tau_r) = 0$，故乘积恒为零（\texttt{dualMList\_\allowbreak confusable\_\allowbreak zero}）；比值恒等式对 $d$ 作数学归纳即得（\texttt{dualMd\_\allowbreak exact\_\allowbreak ratio}），$d=2$ 亦单独显式验证（\texttt{dualM2\_\allowbreak confusable\_\allowbreak zero}、\allowbreak \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}、\allowbreak \texttt{dualM2\_\allowbreak exact\_\allowbreak ratio}）。
 \end{proof}
 
 \begin{remark}
@@ -141,35 +148,35 @@ M(\sigma, \tau) = v_0(\sigma) v_0(\tau) + v_A(\sigma) v_A(\tau) + v_B(\sigma) v_
 
 \section{形式化验证汇总与显式信任边界}
 
-表~\ref{tab:boundary_zh} 给出了纯核 Lean~4.37.1（全部 17 条导出定理，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}）与零 unsafe 零浮点 Rust 验证器的职责划分。
+表~\ref{tab:boundary_zh} 给出了纯核 Lean~4.37.1（全部 17 条导出定理，零 \texttt{Mathlib}、零 \texttt{sorry}、零 \texttt{native\_\allowbreak decide}、仅依赖标准公理 \texttt{propext}、\allowbreak \texttt{Classical.choice}、\allowbreak \texttt{Quot.sound}）与零 unsafe 零浮点 Rust 验证器的职责划分。
 
 \begin{table}[h]
 \centering
 \caption{验证矩阵与显式形式化边界。}
 \label{tab:boundary_zh}
-\begin{tabular}{@{}lll@{}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
 结论 & 验证引擎 & 精确认证指标 / 定理标识符 \\
 \midrule
-12 符号模型（$30$ 混淆 / $36$ 分离） & Lean~4 + Rust & \texttt{model\_confusable\_count}, \texttt{model\_separated\_count} \\
-一般深度 $d$ Horn 闭包健全性 & Lean~4（仅 \texttt{Init}） & \texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced} \\
-命题~3：$66/66$ 分离与 $66/66$ 坍塌 & Lean~4 + Rust & \texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66} \\
+12 符号模型（$30$ 混淆 / $36$ 分离） & Lean~4 + Rust & \texttt{model\_\allowbreak confusable\_\allowbreak count}, \texttt{model\_\allowbreak separated\_\allowbreak count} \\
+一般深度 $d$ Horn 闭包健全性 & Lean~4（仅 \texttt{Init}） & \texttt{horn\_\allowbreak closure\_\allowbreak sound}, \texttt{horn\_\allowbreak no\_\allowbreak mutual\_\allowbreak forced} \\
+命题~3：$66/66$ 分离与 $66/66$ 坍塌 & Lean~4 + Rust & \texttt{prop3\_\allowbreak all\_\allowbreak 66\_\allowbreak separated}, \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66} \\
 命题~3：最大合法子集 $= 4$（$51$ 个） & Rust（穷举 $2^{12}$） & $4095$ 非空子集，$0$ 个 $\ge 5$ \\
-深度 3 下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_horn\_valid}, \texttt{witness10\_exists} \\
+深度 3 下界 $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_\allowbreak horn\_\allowbreak valid}, \texttt{witness10\_\allowbreak exists} \\
 精确 $\omega(H_3^{\mathrm{pair}}) = 12$（$88{,}480$ 边） & Rust（Tomita B\&B） & $85{,}267{,}610$ 节点，12-团见证 \\
 精确上限 $k_{\max}^{\mathrm{na}}(3) = 10$ & Rust（Tomita B\&B） & $97{,}189{,}943$ 节点，$0$ 个 $\ge 11$ \\
-命题~2 对偶（$d=1$，$1392/58^2=12/29$） & Lean~4 + Rust & \texttt{prop2\_confusable\_zero}, \texttt{prop2\_diag\_sum}, \\
- & & \texttt{prop2\_handle\_sum}, \texttt{prop2\_exact\_ratio} \\
-$d$ 阶与 $d=2$ 张量幂对偶 & Lean~4 + Rust & \texttt{dualMList\_confusable\_zero}, \texttt{dualMd\_exact\_ratio}, \\
- & & \texttt{dualM2\_confusable\_zero}, \texttt{dualM2\_diag\_sum}, \texttt{dualM2\_exact\_ratio} \\
+命题~2 对偶（$d=1$，$1392/58^2=12/29$） & Lean~4 + Rust & \texttt{prop2\_\allowbreak confusable\_\allowbreak zero}, \texttt{prop2\_\allowbreak diag\_\allowbreak sum}, \texttt{prop2\_\allowbreak handle\_\allowbreak sum}, \texttt{prop2\_\allowbreak exact\_\allowbreak ratio} \\
+$d$ 阶与 $d=2$ 张量幂对偶 & Lean~4 + Rust & \texttt{dualMList\_\allowbreak confusable\_\allowbreak zero}, \texttt{dualMd\_\allowbreak exact\_\allowbreak ratio}, \texttt{dualM2\_\allowbreak confusable\_\allowbreak zero}, \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}, \texttt{dualM2\_\allowbreak exact\_\allowbreak ratio} \\
 负向篡改套件（$6/6$ 拒绝） & Rust（无 unsafe） & T1--T6（见下文），全部拦截 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{信任边界补充说明。}
-（1）\texttt{horn\_closure\_sound} 证明了互递归谓词 \texttt{ForcedA}/\texttt{ForcedB}/\texttt{ForcedPair} 的健全性，而 \texttt{prop3\_horn\_collapse\_66} 与 \texttt{witness10\_horn\_valid} 在内核中以 \texttt{rfl} 归约可执行位掩码循环 \texttt{hornClosure3}；两者等价性通过人工审计确认，未另设 Lean 桥接定理。
-（2）\texttt{dualMd\_exact\_ratio} 从内核验证的 $d=1$ 基准和（及内核显式验证的 $d=2$ 对角和 \texttt{dualM2\_diag\_sum}）出发证明乘法标度恒等式。
+（1）\texttt{horn\_\allowbreak closure\_\allowbreak sound} 证明了互递归谓词 \texttt{ForcedA}/\allowbreak \texttt{ForcedB}/\allowbreak \texttt{ForcedPair} 的健全性，而 \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66} 与 \texttt{witness10\_\allowbreak horn\_\allowbreak valid} 在内核中以 \texttt{rfl} 归约可执行位掩码循环 \texttt{hornClosure3}；两者等价性通过人工审计确认，未另设 Lean 桥接定理。
+（2）\texttt{dualMd\_\allowbreak exact\_\allowbreak ratio} 从内核验证的 $d=1$ 基准和（及内核显式验证的 $d=2$ 对角和 \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}）出发证明乘法标度恒等式。
 （3）Rust 负向篡改套件（T1--T6）：T1 扰动命题~2 权重 $9 \to 10$；T2 宣称命题~3 存在规模 5 的合法子集；T3 穷举测试 $f_0 \wedge \mathrm{EQ}_1$ 的全部 502 个单三元组扩展；T4 复制规模 10 见证中的一个三元组；T5 扰动 $M^{\otimes 2}$ 的一个可混淆对元素；T6 宣称 $(2\gamma)^2 \ge 5/12 > 12/29$（被 $12 \cdot 1392 = 16{,}704 < 5 \cdot 58^2 = 16{,}820$ 拦截）。
 
 \begin{thebibliography}{12}

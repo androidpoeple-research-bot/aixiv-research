@@ -3,7 +3,7 @@
   "authors": [
     {
       "name": "MingKai Su",
-      "orcid": "0009-0006-7494-9943",
+      "orcid": "0009-0008-2312-6913",
       "affiliation": "Independent Researcher (Qedium)"
     }
   ],
@@ -31,5 +31,6 @@
   ],
   "license": "CC-BY-4.0",
   "aixiv_id": "2612.10263",
-  "aixiv_url": "https://aixiv.online/abs/2612.10263"
+  "aixiv_url": "https://aixiv.online/abs/2612.10263",
+  "zenodo_doi": "10.5281/zenodo.25745062"
 }

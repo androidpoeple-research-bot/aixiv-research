@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{microtype}
@@ -112,7 +113,7 @@
 \end{enumerate}
 \end{theorem}
 
-在 Lean 4 中，定理~\ref{thm:toda} 被机械化为六条全称量化的多项式定理（\texttt{toda\_lax\_equation}、\texttt{toda\_involution\_I1\_I2}、\texttt{toda\_involution\_I1\_I3}、\texttt{toda\_involution\_I2\_I3}、\texttt{toda\_casimir\_invariance} 与 \texttt{toda\_spectral\_curve}），对任意有理数 $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$ 在纯内核中完成证明，全程不含任何浮点计算。
+在 Lean 4 中，定理~\ref{thm:toda} 被机械化为六条全称量化的多项式定理（\texttt{toda\_\allowbreak lax\_\allowbreak equation}、\allowbreak\texttt{toda\_\allowbreak involution\_\allowbreak I1\_\allowbreak I2}、\allowbreak\texttt{toda\_\allowbreak involution\_\allowbreak I1\_\allowbreak I3}、\allowbreak\texttt{toda\_\allowbreak involution\_\allowbreak I2\_\allowbreak I3}、\allowbreak\texttt{toda\_\allowbreak casimir\_\allowbreak invariance} 与 \texttt{toda\_\allowbreak spectral\_\allowbreak curve}），对任意有理数 $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$ 在纯内核中完成证明，全程不含任何浮点计算。
 
 \section{非可积形变与尖锐的 Toda--FPUT SOS 稳定性阈值}
 
@@ -221,7 +222,7 @@
 \end{enumerate}
 \end{theorem}
 
-定理~\ref{thm:quantum-int} 的 (1)--(3) 部分直接在纯 Lean 4 内核中通过稀疏双变量多项式化简（采用不含 \texttt{native\_decide} 的 \texttt{by decide}）完成证明（对应 \texttt{ybe\_lai\_sutherland\_poly\_exact}、\texttt{ybe\_takhtajan\_babujian\_poly\_exact} 与 \texttt{temperley\_lieb\_relations\_exact}）；全部四部分——包括完整的 $L=3$ 转移矩阵对易性 $[T(u), T(v)] = 0$——亦在零浮点 Rust 验证器中完成了确定性校验。
+定理~\ref{thm:quantum-int} 的 (1)--(3) 部分直接在纯 Lean 4 内核中通过稀疏双变量多项式化简（采用不含 \texttt{native\_\allowbreak decide} 的 \texttt{by decide}）完成证明（对应 \texttt{ybe\_\allowbreak lai\_\allowbreak sutherland\_\allowbreak poly\_\allowbreak exact}、\allowbreak\texttt{ybe\_\allowbreak takhtajan\_\allowbreak babujian\_\allowbreak poly\_\allowbreak exact} 与 \texttt{temperley\_\allowbreak lieb\_\allowbreak relations\_\allowbreak exact}）；全部四部分——包括完整的 $L=3$ 转移矩阵对易性 $[T(u), T(v)] = 0$——亦在零浮点 Rust 验证器中完成了确定性校验。
 
 \section{精确有理数 \texorpdfstring{$LDL^\top$}{LDL\^{}T} SOS 热力学下界}
 
@@ -280,6 +281,7 @@
 \caption{自旋-1 BLBQ 链可积点与非可积点上经认证的精确有理数 $LDL^\top$ SOS 热力学基态能量密度下界 $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$。全部 3 格点证书均同时在纯内核 Lean 4 与零浮点 Rust 中通过验证；4 格点证书在零浮点 Rust 中通过验证。}
 \label{tab:blbq-bounds}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 参数点 & $(J_1, J_2)$ & 状态 & 团簇 & 经认证 $e_{\mathrm{LB}}$ & 秩 & $|L_{\mathrm{nz}}|$ \\
@@ -292,7 +294,8 @@ Lai--Sutherland $SU(3)$ & $(1, 1)$ & 可积 & 4 格点 ($81\times 81$) & $1/6 \a
 Lai--Sutherland $SU(3)$ & $(1, 1)$ & 可积 & 4 格点 ($81\times 81$) & $39/200 = 0.195$ & $81/81$ & $129$ \\
 Temperley--Lieb & $(0, -1)$ & 可积 & 3 格点 ($27\times 27$) & $-3$ & $24/27$ & $19$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \section{形式化验证架构与独立审计}
@@ -303,7 +306,7 @@ Temperley--Lieb & $(0, -1)$ & 可积 & 3 格点 ($27\times 27$) & $-3$ & $24/27$
 在 \texttt{rustc 1.100.1} 下以 \texttt{\#![forbid(unsafe\_code)]} 及 \texttt{RUSTFLAGS="-D warnings"} 编译，源码中零外部依赖 crate、零 \texttt{f32}/\texttt{f64} 类型。任意精度精确整数（\texttt{BigInt}）与约简有理数（\texttt{Rat}）可在 $0.13\;\text{s}$ 内完成定理~\ref{thm:toda}--\ref{thm:blbq-bounds} 的全部校验（\texttt{cargo test --release}）。除正向验证套件外，还包含六项反向篡改测试，用于确认：(i) 将 AKLT 下界抬高至 $-2/3$ 以上会失败；(ii) 将 Haldane 下界抬高至 $-3/2$ 以上会失败；(iii) 将 Takhtajan--Babujian 下界抬高至 $-\frac{11+\sqrt{41}}{4}$ 以上会失败；(iv) 扰动 $L$ 的单个元素会导致精确 $LDL^\top$ 校验失败；(v) 翻转 $R_{\mathrm{TB}}(u)$ 中的一个符号会导致多项式 YBE 校验失败；(vi) 任意非零 Toda 四次形变 $\varepsilon$ 均会产生非零 Poisson 括号 $\{H_\varepsilon, I_3\}$。
 
 \paragraph{2. 纯内核 Lean 4 形式化（\texttt{lean/}）。}
-在 Lean 4.36.0 下仅依赖核心库 \texttt{Init} 构建（零 Mathlib，构建产物总计 $4.9\;\text{MB}$），分为四个职责清晰的模块：\texttt{Statements.lean}（精确有理数算术、Toda Lax/Poisson 结构、自旋-1 算符及 $LDL^\top$ 半正定性定义）、\texttt{Certificates.lean}（全部五份精确 $27\times 27$ 有理数 $LDL^\top$ 证书）、\texttt{Proofs.lean}（19 条主定理）与 \texttt{CheckAxioms.lean}（自动化 \texttt{\#print axioms} 审计）。每条矩阵恒等式、YBE 多项式校验、Temperley--Lieb 关系与 $LDL^\top$ SOS 证书均纯在 Lean 4 内核中验证（使用 \texttt{by decide} 与 \texttt{grind}/\texttt{omega}，零 \texttt{sorry}、零 \texttt{native\_decide}、零自定义公理）。全部 19 条定理仅依赖标准基础公理（\texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}；其中 \texttt{ls3\_singlet\_in\_kernel} 仅使用 \texttt{propext} 与 \texttt{Quot.sound}）。最后，针对全部四个已编译模块（\texttt{Statements}、\texttt{Certificates}、\texttt{Proofs}、\texttt{CheckAxioms}）执行了独立 Lean 4 内核检查器 \texttt{lake env leanchecker}，每个模块均返回退出码 $0$。
+在 Lean 4.36.0 下仅依赖核心库 \texttt{Init} 构建（零 Mathlib，构建产物总计 $4.9\;\text{MB}$），分为四个职责清晰的模块：\texttt{Statements.lean}（精确有理数算术、Toda Lax/Poisson 结构、自旋-1 算符及 $LDL^\top$ 半正定性定义）、\allowbreak\texttt{Certificates.lean}（全部五份精确 $27\times 27$ 有理数 $LDL^\top$ 证书）、\allowbreak\texttt{Proofs.lean}（19 条主定理）与 \texttt{CheckAxioms.lean}（自动化 \texttt{\#print axioms} 审计）。每条矩阵恒等式、YBE 多项式校验、Temperley--Lieb 关系与 $LDL^\top$ SOS 证书均纯在 Lean 4 内核中验证（使用 \texttt{by decide} 与 \texttt{grind}/\texttt{omega}，零 \texttt{sorry}、\allowbreak 零 \texttt{native\_\allowbreak decide}、\allowbreak 零自定义公理）。全部 19 条定理仅依赖标准基础公理（\texttt{propext}、\allowbreak\texttt{Classical.choice}、\allowbreak\texttt{Quot.sound}；其中 \texttt{ls3\_\allowbreak singlet\_\allowbreak in\_\allowbreak kernel} 仅使用 \texttt{propext} 与 \texttt{Quot.sound}）。最后，针对全部四个已编译模块（\texttt{Statements}、\allowbreak\texttt{Certificates}、\allowbreak\texttt{Proofs}、\allowbreak\texttt{CheckAxioms}）执行了独立 Lean 4 内核检查器 \texttt{lake env leanchecker}，每个模块均返回退出码 $0$。
 
 \section{结论}
 

@@ -9,6 +9,7 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{microtype}
+\emergencystretch=2em
 
 \hypersetup{
   colorlinks=true,
@@ -102,7 +103,7 @@ Fix any strict total order $\prec$ on $V(\MrC)$ (in Lean and Rust, the canonical
 Along both diagonal boundaries $v = i$ and $v = 2k - i$ of $W_k$, we have $v \equiv i \pmod 2$. Hence the closed wedge $i \le v \le 2k-i$ and the open wedge $i < v < 2k-i$ define the exact same 2-coloring $\chi_{r,k}$. Furthermore, for every level $i \ge k+1$, the wedge condition $i \le v \le 2k-i$ is empty, so all vertices on level $i \ge k+1$ have constant color $i \bmod 2$.
 \end{remark}
 
-\begin{lemma}[Unique Monochromatic Edge Implies Alternating; Lean: \texttt{alternating\_of\_unique\_mono}]
+\begin{lemma}[Unique Monochromatic Edge Implies Alternating; Lean: \texttt{alternating\_\allowbreak{}of\_\allowbreak{}unique\_\allowbreak{}mono}]
 \label{lem:unique-mono}
 Let $G=(V,E)$ be a simple graph, $\chi : V \to \{0,1\}$ a 2-coloring, and $D$ an orientation of $G$ directing every bichromatic edge from color $0$ to color $1$ (and monochromatic edges arbitrarily). If an odd cycle $C$ of length $L$ contains exactly one monochromatic edge under $\chi$, then $C$ is alternating in $D$.
 \end{lemma}
@@ -149,7 +150,7 @@ Finally, if $(u,i) \in W_k$ and $(v,i+1) \notin W_k$, then $(u,i)$ lies at dista
 (3) For $\{(v, r-1), \omega\}$, $\chi_{r,k}(\omega) = r \bmod 2$. If $(v, r-1) \notin W_k$, its color is $(r-1) \bmod 2 \neq r \bmod 2$. If $(v, r-1) \in W_k$, then $r-1 \le v \le 2k-(r-1)$ and equality of colors holds iff $v \equiv r \pmod 2$. When $r > k+1$, we have $r-1 > k > 2k-(r-1)$ (so the wedge is empty at level $r-1$), and for $r = k+1$ the unique wedge vertex $(k,k)$ has $k \not\equiv k+1 \pmod 2$; hence no apex edge is monochromatic.
 \end{proof}
 
-\begin{proposition}[Odd Girth of $\MrC$; Lean: \texttt{oddGirth\_ge\_min}, \texttt{level0OddCycle}, \texttt{apexOddCycle}]
+\begin{proposition}[Odd Girth of $\MrC$; Lean: \texttt{oddGirth\_\allowbreak{}ge\_\allowbreak{}min}, \texttt{level0OddCycle}, \texttt{apexOddCycle}]
 \label{prop:odd-girth}
 For all $r \ge 1$ and $k \ge 1$, the odd girth of $\MrC$ is $g_{\mathrm{odd}}(\MrC) = \min(2k+1, 2r+1)$. Moreover:
 \begin{enumerate}
@@ -211,7 +212,7 @@ Finally, consider the closing edge $e_{\mathrm{close}} = \{(2k, i_{2k}), (0, i_0
 
 \subsection{Apex Shortest Odd Cycles (\texorpdfstring{$L = 2r+1$}{L = 2r+1})}
 
-\begin{lemma}[Upward-Closed Exterior Wedge; Lean: \texttt{outside\_wedge\_closed\_upward}, \texttt{ascLeg\_total\_le\_one}]
+\begin{lemma}[Upward-Closed Exterior Wedge; Lean: \texttt{outside\_\allowbreak{}wedge\_\allowbreak{}closed\_\allowbreak{}upward}, \texttt{ascLeg\_\allowbreak{}total\_\allowbreak{}le\_\allowbreak{}one}]
 \label{lem:leg}
 Let $(w_0, 0), (w_1, 1), \dots, (w_{r-1}, r-1), \omega$ be an ascending leg in $\MrC$ with $w_{i+1} - w_i \equiv \pm 1 \pmod{2k+1}$.
 \begin{enumerate}
@@ -242,10 +243,10 @@ Every closed walk $C$ of length $2r+1$ in $\MrC$ visiting $\omega$ satisfies $\m
 
 \begin{proof}
 Rotate $C$ so that $x_0 = \omega$. By the distance-to-apex tightness argument in Proposition~\ref{prop:odd-girth}, the unique level-$0$ edge must occur at step $r$, between $x_r = (u_0, 0)$ and $x_{r+1} = (v_0, 0)$, and the two halves of $C$ are strictly monotone ascending legs from level $0$ to $\omega$:
-\[
-L_u : (u_0,0) \to (u_1,1) \to \dots \to (u_{r-1}, r-1) \to \omega, \qquad
-L_v : (v_0,0) \to (v_1,1) \to \dots \to (v_{r-1}, r-1) \to \omega,
-\]
+\begin{align*}
+L_u &: (u_0,0) \to (u_1,1) \to \dots \to (u_{r-1}, r-1) \to \omega, \\
+L_v &: (v_0,0) \to (v_1,1) \to \dots \to (v_{r-1}, r-1) \to \omega,
+\end{align*}
 joined by the level-$0$ edge $e_0 = \{(u_0, 0), (v_0, 0)\}$. Thus
 \[
 \mu(\chi_{r,k}, C) = \mu(L_u) + \mathbf{1}[e_0 \in E_M] + \mu(L_v).
@@ -262,7 +263,7 @@ In both cases $\mu(\chi_{r,k}, C) \le 2$, so Lemma~\ref{lem:parity} forces $\mu(
 Combine Proposition~\ref{prop:odd-girth}, Theorem~\ref{thm:nonapex}, Theorem~\ref{thm:apex}, and Lemma~\ref{lem:unique-mono}.
 \end{proof}
 
-\begin{corollary}[Boundary Cases; Lean: \texttt{boundary\_k1\_r1\_K4}, \texttt{boundary\_wedge\_tip\_r\_eq\_k\_plus\_1}]
+\begin{corollary}[Boundary Cases; Lean: \texttt{boundary\_\allowbreak{}k1\_\allowbreak{}r1\_\allowbreak{}K4}, \texttt{boundary\_\allowbreak{}wedge\_\allowbreak{}tip\_\allowbreak{}r\_\allowbreak{}eq\_\allowbreak{}k\_\allowbreak{}plus\_\allowbreak{}1}]
 \label{cor:boundary}
 \leavevmode
 \begin{enumerate}
@@ -275,7 +276,7 @@ Combine Proposition~\ref{prop:odd-girth}, Theorem~\ref{thm:nonapex}, Theorem~\re
 \label{sec:verification}
 
 \subsection{Pure-Kernel Lean 4.37.1 Formalization}
-The complete proof of Theorem~\ref{thm:main} and all supporting results is formalized in \texttt{lean/Statement.lean}, \texttt{lean/MycielskianAlternating.lean}, and \texttt{lean/Verify.lean} using Lean~4.37.1 with \texttt{Init} only (zero Mathlib or external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, zero compiler warnings). Running \texttt{lake build} checks all 20 exported theorems and cycle witnesses in \texttt{Verify.lean} and confirms via \texttt{\#print axioms} that every theorem depends solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+The complete proof of Theorem~\ref{thm:main} and all supporting results is formalized in \texttt{lean/\allowbreak{}Statement.lean}, \texttt{lean/\allowbreak{}MycielskianAlternating.lean}, and \texttt{lean/\allowbreak{}Verify.lean} using Lean~4.37.1 with \texttt{Init} only (zero Mathlib or external dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, zero compiler warnings). Running \texttt{lake build} checks all 20 exported theorems and cycle witnesses in \texttt{Verify.lean} and confirms via \texttt{\#print axioms} that every theorem depends solely on the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
 
 \subsection{Zero-Float, Zero-Unsafe Rust Verifier}
 An independent standalone Rust verifier (\texttt{rust/verify\_mycielskian.rs}, compiled with \texttt{rustc -O --edition 2024 -D warnings} under \texttt{\#![forbid(unsafe\_code)]} and pure integer arithmetic) certifies:

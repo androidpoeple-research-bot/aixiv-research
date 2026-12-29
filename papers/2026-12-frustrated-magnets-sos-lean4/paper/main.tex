@@ -8,9 +8,11 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
+\usepackage{tabularx}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{microtype}
+\emergencystretch=1.5em
 
 \hypersetup{
   colorlinks=true,
@@ -27,7 +29,8 @@
 
 \title{\textbf{Pure-Kernel Lean 4 and Zero-Float Rational SOS Certificates for Two-Dimensional Classical Frustrated Magnets}}
 \author{MingKai Su\\
-\small Repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}\\
+\footnotesize Repository: \href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}{\texttt{https://github.com/androidpoeple-research-bot/aixiv-research/}}\\
+\footnotesize \href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}{\texttt{tree/main/papers/2026-12-frustrated-magnets-sos-lean4}}\\
 \small aiXiv:2612.03473 \quad (\texttt{cond-mat.str-el})}
 \date{December 2026}
 
@@ -54,9 +57,11 @@ However, standard numerical SDP solvers operate in IEEE-754 floating-point arith
 \subsection{Hamiltonian and Formal Specification}
 The 2D centered-square lattice has $n_s = 2$ sites per unit cell on a periodic $L_x \times L_y$ torus ($L_x, L_y \ge 1$): corner spins $A_{x,y} \in S^2$ (coordination 8) and center spins $B_{x,y} \in S^2$ (coordination 4), where $\|S\|^2 = S_x^2 + S_y^2 + S_z^2 = 1$. Following Paul and Refael~\cite{paul2026} (Sec.~III.1), the denominator-cleared per-unit-cell energy encoded in \texttt{CenteredSquare/Statements.lean} (\texttt{cellEnergyScaled}) is
 \begin{equation}
+\begin{split}
   h^{\mathrm{scaled}}_{x,y}
-  = (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr)
-  + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+  ={}& (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr) \\
+     & + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+\end{split}
 \end{equation}
 with indices wrapped modulo $L_x, L_y$. Dividing the total sum over all $L_x L_y$ unit cells by $2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}$ gives the per-site energy density $\mathcal{E}$. The formal predicate \texttt{EnergyDensityLowerBound} states that for every linearly ordered commutative ring $R$, every $L_x, L_y \ge 1$, and every valid configuration (\texttt{IsValidConfig}),
 \begin{equation}
@@ -83,8 +88,9 @@ Table~\ref{tab:csq-certs} summarizes all 9 Rust-verified JSON certificates in \t
 \centering
 \caption{Model I (2D centered-square lattice, $J_1 = 1$, $r=1$ SOS): all 9 exact rational JSON certificates and 9 pure-kernel Lean~4 theorems. Every certificate satisfies exact $Q_{\mathrm{int}} = L_{\mathrm{int}}\operatorname{diag}(D_{\mathrm{int}})L_{\mathrm{int}}^\mathsf{T}$, $D_k \ge 0$, and $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda$.}
 \label{tab:csq-certs}
-\small
-\begin{tabular}{@{}lcccccc@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
 \toprule
 Certificate JSON & $J_2$ & Exact $\lambda$ & Decimal & \texttt{scale\_den} & Rank & Lean~4 Theorem(s) \\
 \midrule
@@ -98,7 +104,7 @@ Certificate JSON & $J_2$ & Exact $\lambda$ & Decimal & \texttt{scale\_den} & Ran
 \texttt{csq\_J2\_2p00.json} & $2$   & $-3$      & $-3.000000$ & $128$    & $3$ & (Rust-verified only) \\
 \texttt{csq\_J2\_2p50.json} & $5/2$ & $-4$      & $-4.000000$ & $175616$ & $4$ & \texttt{thm\_J2\_5\_2\_lower}, \texttt{thm\_J2\_5\_2\_upper} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{Model II: 2D Triangular Bilinear-Biquadratic Heisenberg Model}
@@ -129,7 +135,7 @@ Using $O(3)$ rotational symmetry, the dual $r=2$ (quartic) SOS certificate decom
   + v_{\mathrm{sca}}^\mathsf{T} Q_2 v_{\mathrm{sca}}
   \qquad \bigl(\text{mod } \|S_a\|^2 - 1\bigr),
 \end{equation}
-where $v_{\mathrm{vec}} = (S_0, S_1, S_2) \in (R^3)^3$ with $Q_1 \in \mathbb{S}^3_+$ and $v_{\mathrm{sca}} = (1, g_{01}, g_{12}, g_{20}) \in R^4$ with $Q_2 \in \mathbb{S}^4_+$. Both matrices are stored in integer-scaled $LDL^\mathsf{T}$ form ($Q_{1,\mathrm{int}} = L_1\operatorname{diag}(D_1)L_1^\mathsf{T}$, $Q_{2,\mathrm{int}} = L_2\operatorname{diag}(D_2)L_2^\mathsf{T}$), satisfying exact coefficient matching across all 10 monomials in $\{1, g_{01}, g_{12}, g_{20}, g_{01}^2, g_{12}^2, g_{20}^2, g_{01}g_{12}, g_{12}g_{20}, g_{20}g_{01}\}$ and the trace condition $(\operatorname{Tr}(Q_{1,\mathrm{int}}) + Q_{2,\mathrm{int}}[0,0])/\text{scale\_den} = -\lambda$.
+where $v_{\mathrm{vec}} = (S_0, S_1, S_2) \in (R^3)^3$ with $Q_1 \in \mathbb{S}^3_+$ and $v_{\mathrm{sca}} = (1, g_{01}, g_{12}, g_{20}) \in R^4$ with $Q_2 \in \mathbb{S}^4_+$. Both matrices are stored in integer-scaled $LDL^\mathsf{T}$ form ($Q_{1,\mathrm{int}} = L_1\operatorname{diag}(D_1)L_1^\mathsf{T}$, $Q_{2,\mathrm{int}} = L_2\operatorname{diag}(D_2)L_2^\mathsf{T}$), satisfying exact coefficient matching across all 10 monomials in $\{1,\allowbreak g_{01},\allowbreak g_{12},\allowbreak g_{20},\allowbreak g_{01}^2,\allowbreak g_{12}^2,\allowbreak g_{20}^2,\allowbreak g_{01}g_{12},\allowbreak g_{12}g_{20},\allowbreak g_{20}g_{01}\}$ and the trace condition $(\operatorname{Tr}(Q_{1,\mathrm{int}}) + Q_{2,\mathrm{int}}[0,0])/\text{scale\_den} = -\lambda$.
 
 Table~\ref{tab:bbq-certs} lists all 10 Rust-verified JSON certificates in \texttt{triangular\_bbq/certs/} and all 11 Lean~4 theorems in \texttt{TriangularBBQ/Proofs.lean}. Notice that for \texttt{tri\_bbq\_th\_0p2866pi\_umb.json} with $(J,K)=(96,121)$, the exact angle is $\operatorname{atan2}(121,96)/\pi \approx 0.2865$ (rounded to $0.2866\pi$ in the filename and source comment).
 
@@ -137,8 +143,9 @@ Table~\ref{tab:bbq-certs} lists all 10 Rust-verified JSON certificates in \textt
 \centering
 \caption{Model II (2D triangular BBQ lattice, $r=2$ quartic SOS): all 10 exact rational JSON certificates and 11 pure-kernel Lean~4 theorems. Ranks are reported as $(\operatorname{rank} Q_1, \operatorname{rank} Q_2)$.}
 \label{tab:bbq-certs}
-\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
 \toprule
 Certificate JSON & $(J, K)$ & $\theta/\pi$ & Exact $\lambda$ & \texttt{scale\_den} & Rank & Lean~4 Theorem(s) \\
 \midrule
@@ -153,10 +160,10 @@ Certificate JSON & $(J, K)$ & $\theta/\pi$ & Exact $\lambda$ & \texttt{scale\_de
 \texttt{tri\_bbq\_th\_0p8743pi.json}     & $(-12/13, 5/13)$ & $0.8743$ & $-21/13$     & $78$  & $(2,3)$ & \texttt{thm\_bbq\_ferro\_lower}, \texttt{upper} \\
 \texttt{tri\_bbq\_th\_1p0000pi.json}     & $(-1, 0)$        & $1.0000$ & $-3$         & $4$   & $(2,0)$ & (Rust-verified only) \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\noindent\emph{Note on theorem names:} In Table~\ref{tab:bbq-certs}, ``\texttt{upper}'' abbreviates \texttt{thm\_bbq\_afm\_umb\_upper}, \texttt{thm\_bbq\_orth\_upper}, \texttt{thm\_bbq\_fm\_umb\_upper}, and \texttt{thm\_bbq\_ferro\_upper}, respectively.
+\noindent\emph{Note on theorem names:} In Table~\ref{tab:bbq-certs}, ``\texttt{upper}'' abbreviates \texttt{thm\_bbq\_\allowbreak afm\_umb\_upper}, \texttt{thm\_bbq\_\allowbreak orth\_upper}, \texttt{thm\_bbq\_\allowbreak fm\_umb\_upper}, and \texttt{thm\_bbq\_\allowbreak ferro\_upper}, respectively.
 
 \section{Formal Soundness and Verification Scope}
 
@@ -171,10 +178,16 @@ From the paper directory \texttt{papers/2026-12-frustrated-magnets-sos-lean4}, t
 (cd centered_square/lean && lake build)
 (cd triangular_bbq/lean && lake build)
 
-rustc --edition 2024 -C opt-level=3 -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier
-rustc --edition 2024 --test -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier_test && /tmp/csq_verifier_test
-rustc --edition 2024 -C opt-level=3 -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
-rustc --edition 2024 --test -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test && /tmp/tri_bbq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings \
+  centered_square/csq_verifier.rs -o /tmp/csq_verifier
+rustc --edition 2024 --test -D warnings \
+  centered_square/csq_verifier.rs -o /tmp/csq_verifier_test \
+  && /tmp/csq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings \
+  triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
+rustc --edition 2024 --test -D warnings \
+  triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test \
+  && /tmp/tri_bbq_verifier_test
 \end{verbatim}
 
 \begin{thebibliography}{9}

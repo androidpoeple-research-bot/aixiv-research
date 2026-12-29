@@ -1,0 +1,19 @@
+=== Exhaustive Partition DP Audit (0 <= N <= 28) ===
+Total partitions verified per game: 18460
+0.55:0.33 SPA mismatches: 0 (L=6395, R=8644, N=3370, P=51)
+0.53:0.33 SPA mismatches: 0 (L=11594, R=4516, N=2223, P=127)
+0.55:0.33 single-heap outcomes (h=1..16): NNLLPRNNLLLLLLLL
+0.53:0.33 single-heap outcomes (h=1..16): NNLPNNLLLLLLLLLL
+=== Single-Heap Move-Delta Audit (1 <= h <= 100) ===
+0.55:0.33: min Delta W_R = -1, max Delta W_L = 1
+0.53:0.33: min Delta W_R = -1, max Delta W_L = 1
+=== Myhill-Nerode Separating Witness Audit ===
+Verified 78 distinct (m, n) pairs (0 <= m < n <= 12) for both games.
+=== Negative Tamper Tests (6/6 Fault Injections) ===
+[PASS] Tamper 1 (0.55:0.33 drop c-flag): caught 1708 mismatches
+[PASS] Tamper 2 (0.55:0.33 corrupt p(6)=0): caught 1368 mismatches
+[PASS] Tamper 3 (0.55:0.33 slope-1 perturbation): caught 3070 mismatches
+[PASS] Tamper 4 (0.53:0.33 drop absorbing q=infty): caught 1245 mismatches
+[PASS] Tamper 5 (0.53:0.33 cap n3 at 1 instead of 2): caught 98 mismatches
+[PASS] Tamper 6 (0.53:0.33 naive uniform W-1 shift on q=infty): caught 3786 mismatches
+ALL VERIFICATION CHECKS AND 6/6 NEGATIVE TAMPER TESTS PASSED.

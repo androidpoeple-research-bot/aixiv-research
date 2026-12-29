@@ -1,0 +1,22 @@
+{
+  "title": "Analytic m -> 1 Replica Limit, Sharp Continuity, and Monotonicity Dichotomy of Non-Abelian Dihedral-Gram Multi-Entropy (q >= 4)",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math-ph",
+  "categories": [
+    "math-ph",
+    "quant-ph"
+  ],
+  "abstract": "Building on the multipartite dihedral-Gram trace identity Z_{D_{2m} x Z_2^{q-3}}(rho) = Tr(K^m) (aiXiv:2612.09088, q >= 4), we analyze the normalized slice Gram operator K_hat = K / Tr(K) and its analytic m -> 1 replica limit S^DG(A_1 : ... : A_q) = -(1/2^{q-2}) Tr(K_hat ln K_hat). We establish four main results: (1) exact analytic convergence lim_{m->1} S_m^DG = S^DG, replica-order monotonicity S_m^DG <= S^DG (m > 1) and S^DG <= S_m^DG (0 < m < 1), sharp dimensional ceiling 0 <= S^DG <= ln min(d_1, d_{q-1}), and exact tensor-product additivity; (2) an unconditional two-step Cauchy-Schwarz positivity floor Tr(K) = Z_{Z_2^2}(rho) >= 1/(d_1^3 d_2^2 d_3^3) > 0 for every trace-1 Hermitian operator at q = 4 (eliminating boundary singularities across the entire state space) paired with the sharp Fannes-Audenaert continuity bound |S^DG(p) - S^DG(q)| <= 2^{-(q-2)} (T ln(D-1) + h_2(T)); (3) a prefactor-independent disproof of party-merging monotonicity on Bell(12)(34), where K_4 has exact rank 1 (S^DG_4 = 0) while merging (A_1, A_2) yields K_hat_3 = I_4/4 (S^DG_3 = ln 2 > 0); and (4) an exact 2^{q-2}-fold deterministic LOCC amplification on GHZ_q for every q >= 4, where local X-basis projective measurements on A_2,...,A_{q-2},A_q raise S^DG deterministically from 2^{-(q-2)} ln 2 to ln 2 across all 2^{q-2} outcomes. All 17 exported theorems are formally verified in Lean 4.37.1 using targeted Mathlib leaf submodules (zero umbrella imports, zero sorry, zero native_decide, standard axioms only), paired with a standalone #![forbid(unsafe_code)] zero-float checked-i128 Rust verifier passing 6/6 negative tamper tests.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with exploratory Rust probes, hybrid Lean 4.37.1 formalization (targeted Mathlib leaf submodules), zero-unsafe zero-float checked-i128 Rust verification, and bilingual manuscript preparation; all 17 Lean theorems and all exact Rust checks plus 6/6 negative tamper tests were deterministically verified.",
+  "verification": "Hybrid Lean 4.37.1 (targeted leaf Mathlib.Analysis.SpecialFunctions.Pow.Deriv, zero umbrella imports, zero sorry, zero native_decide) proves all 17 exported theorems across ReplicaLimit.lean (11) and ContinuityAndMonotonicity.lean (6) with axioms strictly [propext, Classical.choice, Quot.sound]; standalone #![forbid(unsafe_code)] zero-float exact-i128 Rust verifier certifies all exact flat-spectrum projector identities K^2 = c*K for Bell(12)(34) and GHZ_4 post-LOCC outcomes, certifies the positivity floor on I_8 + 100 random Hermitian matrices, and catches 6/6 negative tamper tests.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
+  "short_title": "2026-12: Dihedral-Gram Multi-Entropy Replica Limit & Continuity",
+  "zenodo_doi": null,
+  "auto_publish": false
+}

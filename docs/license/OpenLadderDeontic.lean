@@ -1,40 +1,39 @@
 /-!
-# Formal Deontic Logic & Orthogonal State-Machine Verification (v2.0):
-# `MITNC-1.0` (Shared-World Negative Control) vs. `LicenseRef-Open-Ladder-2.0`
+# Formal Deontic Logic & Orthogonal State-Machine Verification (2026-12-26):
+# `MITNC-1.0` (Shared-World Negative Control) vs. `LicenseRef-Open-Ladder-2026-12-26`
 
 Pure-kernel Lean 4 formalization (`0` external imports, `0` `sorry`, `0` custom axioms).
-Verifies the normative consistency and lifecycle invariants of `OPEN-LADDER-2.0.md`:
-1. **Orthogonal Product State Machine** (`restricted`, `copyrightActive`, `patentActive`,
-   `breach : BreachStatus`, `priorCureUsed : Bool`):
+Verifies the normative consistency and lifecycle invariants of `LICENSE.md`
+(`LicenseRef-Open-Ladder-2026-12-26`, CalVer date-versioned successor to v2.0):
+1. **Orthogonal Product State Machine** (`restriction : RestrictionStatus`,
+   `copyrightActive`, `patentActive`, `breach : BreachStatus`, `priorCureUsed : Bool`):
    - `no_cure_reset_via_restriction_toggle`: toggling Restricted status during a 30-day
      cure period never erases `curing d` or resets `d`.
    - `cure_clock_runs_during_suspension`: ticking past day 30 while suspended permanently
      terminates rights; lifting a restriction never revives `.terminated`.
+   - `lift_requires_30_continuous_days`: lifting a restriction enters a 30-day continuous
+     publicly verifiable cooldown (`lifting 0`); re-imposing on day 15 resets the clock,
+     and rights vest only after 30 consecutive lifted days (§3(a)).
    - `no_infinite_first_cure`: `priorCureUsed` persists across `.cure`, so any subsequent
      breach notice terminates immediately.
    - `patent_suit_preserves_copyright`: §2 patent litigation terminates only `patentActive`,
      preserving `copyrightActive`.
-2. **Passive-Fund Isolation & Multi-Hop Agency** (§0):
-   - `Affiliated` requires operational-control edges (`sameAiLineOrSharedAssets`), proving
-     `passive_fund_isolation` (independent portfolio entities are not tainted).
-   - `AgencyChain` is inductive transitive, proving multi-hop agency propagation.
-3. **Multi-Clause Normative Model & Shared-World `MITNC-1.0` Negative Control**.
-
-Scope & Intentional Abstractions:
-- Single-actor lifecycle model: §7(b) downstream protection, §7(c) severability, and §8
-  bilingual interpretation sit outside the single-actor transition system.
-- §3(c) ordinary public hosting and commercial distribution without customer background
-  verification are subsumed under compliant `copyrightUseOrDistribute true`.
-- §7(a)(1) rolling 12-month pre-notice self-cure is omitted from `LicenseEvent` because the
-  state machine begins at formal written notice (`.breachNotice`).
-- In `Clause3b_PermittedInference`, a §7-terminated provider does not regain general §1/§2
-  rights (`Clause1_CopyrightGrant` / `Clause2_PatentGrant`), while transient per-request
-  processing for a compliant non-restricted beneficiary remains scoped solely to `Clause3b`.
+2. **Ontology, VIP Gating Safe Harbors, Passive-Fund & Per-Model Cloud Isolation** (§0):
+   - `asymmetric_vip_gating_restricts_unless_safe_harbor`: asymmetric VIP gating triggers
+     `RestrictedEntity` unless strictly inside the 90-day red-team or 180-day academic
+     peer-review safe harbors.
+   - `per_model_isolated_cloud_host_unaffected`: an isolated cloud hosting/inference line
+     with no operational-control / shared-asset edge to a restricted model line is not tainted.
+   - `passive_fund_isolation` & `multi_hop_agency_propagation`.
+3. **CMI Protection (§5(a)) & Global Multi-Clause Deontic Consistency**:
+   - `cmi_stripping_always_forbidden`: intentional CMI stripping (e.g. `17 U.S.C. §1202(c)`
+     headers/metadata) is strictly forbidden and never permitted by §1/§2/§3(b).
+   - `open_ladder_20261226_deontic_consistency`: `¬ (Permitted w ∧ Forbidden w)`.
 -/
 
-namespace OpenLadderFormalV2
+namespace OpenLadderFormal20261226
 
-/-! ## Part I: Ontology with Passive-Fund Isolation & Multi-Hop Agency (§0) -/
+/-! ## Part I: Ontology, VIP Gating Safe Harbors & Isolation (§0) -/
 
 inductive LegalSubject where
   | naturalPerson (id : Nat)
@@ -51,15 +50,40 @@ inductive TechnicalArtifact where
 structure InferencePolicy where
   bindingNoTrainingOrEval : Bool
   onlyTransientOrCacheOrComplianceLogs : Bool
+  isolatedFromRestrictedModelLine : Bool
   deriving DecidableEq, Repr
 
+/-- VIP gating status for a legal subject (§0(2)):
+    - `none`: no asymmetric VIP gating;
+    - `redTeamSafeHarbor days`: pre-release safety/red-team window (`days ≤ 90` exempt);
+    - `academicPeerReviewSafeHarbor days`: academic peer-review window (`days ≤ 180` exempt);
+    - `commercialVipGating`: asymmetric commercial VIP gating (always restricted). -/
+inductive VipGatingStatus where
+  | none
+  | redTeamSafeHarbor (days : Nat)
+  | academicPeerReviewSafeHarbor (days : Nat)
+  | commercialVipGating
+  deriving DecidableEq, Repr
+
+def isUnexcusedVipGating (v : VipGatingStatus) : Prop :=
+  match v with
+  | .none => False
+  | .redTeamSafeHarbor days => days > 90
+  | .academicPeerReviewSafeHarbor days => days > 180
+  | .commercialVipGating => True
+
 structure LegalEnv where
-  imposesPublicResearchRestriction : LegalSubject → Prop
+  imposesGeneralResearchProhibition : LegalSubject → Prop
+  vipGating : LegalSubject → VipGatingStatus
   /-- Operational control edge: (>50% voting OR trust/board control) AND
-      (same AI model line OR shared R&D/compute/model assets — excludes isolated passive-fund siblings). -/
+      (same AI model line OR shared R&D/training-data/compute/model assets —
+      excludes passive-fund siblings and verifiably isolated per-model cloud hosts). -/
   operationalControl : LegalSubject → LegalSubject → Prop
   /-- Direct agency step: acting for, on behalf of, or at the direction of a principal. -/
   directAgency : LegalSubject → LegalSubject → Prop
+
+def imposesPublicResearchRestriction (env : LegalEnv) (x : LegalSubject) : Prop :=
+  env.imposesGeneralResearchProhibition x ∨ isUnexcusedVipGating (env.vipGating x)
 
 /-- Reflexive-symmetric-transitive closure strictly over operational-control edges (§0). -/
 inductive Affiliated (env : LegalEnv) : LegalSubject → LegalSubject → Prop where
@@ -74,36 +98,34 @@ inductive AgencyChain (env : LegalEnv) : LegalSubject → LegalSubject → Prop 
   | trans {x y z : LegalSubject} : env.directAgency x y → AgencyChain env y z → AgencyChain env x z
 
 def RestrictedEntity (env : LegalEnv) (x : LegalSubject) : Prop :=
-  (∃ p, Affiliated env x p ∧ env.imposesPublicResearchRestriction p) ∨
-  (∃ a p, AgencyChain env x a ∧ Affiliated env a p ∧ env.imposesPublicResearchRestriction p)
+  (∃ p, Affiliated env x p ∧ imposesPublicResearchRestriction env p) ∨
+  (∃ a p, AgencyChain env x a ∧ Affiliated env a p ∧ imposesPublicResearchRestriction env p)
 
-/-- **Ontology Theorem 1 (Multi-Hop Agency + Transitive Affiliate Propagation)**:
-    If `agent1` acts for `agent2` who acts for `B`, and `A` operationally controls `B`,
-    then `A`'s Public Research Restriction propagates to `agent1`. -/
+/-- **Ontology Theorem 1 (Multi-Hop Agency + Transitive Affiliate Propagation)** -/
 theorem multi_hop_agency_propagation (env : LegalEnv) (A B agent1 agent2 : LegalSubject)
     (hAB : env.operationalControl A B)
     (h12 : env.directAgency agent1 agent2)
     (h2B : env.directAgency agent2 B)
-    (hRestrA : env.imposesPublicResearchRestriction A) :
+    (hRestrA : imposesPublicResearchRestriction env A) :
     RestrictedEntity env agent1 := by
   right
   exact ⟨B, A, AgencyChain.trans h12 (AgencyChain.step h2B), Affiliated.bwd hAB, hRestrA⟩
 
-/-- **Ontology Theorem 2 (Passive-Fund Isolation)**:
-    Two portfolio entities `P1` (restricted) and `P2` (isolated, no operationalControl edge
-    connecting them) are not tainted into `RestrictedEntity` status. -/
+/-- **Ontology Theorem 2 (Passive-Fund Isolation)** -/
 theorem passive_fund_isolation :
     let env : LegalEnv := {
-      imposesPublicResearchRestriction := fun x => x = .legalPerson 1,
+      imposesGeneralResearchProhibition := fun x => x = .legalPerson 1,
+      vipGating := fun _ => .none,
       operationalControl := fun _ _ => False,
       directAgency := fun _ _ => False
     }
     ¬ RestrictedEntity env (.legalPerson 2) := by
   dsimp only
   intro h
-  rcases h with ⟨p, hAff, hEq⟩ | ⟨a, p, hAg, _, _⟩
+  rcases h with ⟨p, hAff, hRestr⟩ | ⟨a, p, hAg, _, _⟩
   · have hEqId : ∀ x y, Affiliated {
-        imposesPublicResearchRestriction := fun z => z = .legalPerson 1,
+        imposesGeneralResearchProhibition := fun z => z = .legalPerson 1,
+        vipGating := fun _ => .none,
         operationalControl := fun _ _ => False,
         directAgency := fun _ _ => False
       } x y → x = y := by
@@ -114,8 +136,102 @@ theorem passive_fund_isolation :
       | bwd h => exact False.elim h
       | trans _ _ ih1 ih2 => exact ih1.trans ih2
     have h2p : LegalSubject.legalPerson 2 = p := hEqId _ _ hAff
-    rw [← h2p] at hEq
-    simp at hEq
+    rw [← h2p] at hRestr
+    rcases hRestr with hEq | hVip
+    · simp at hEq
+    · exact hVip
+  · cases hAg with
+    | step h => exact False.elim h
+    | trans h _ => exact False.elim h
+
+/-- **Ontology Theorem 3 (Asymmetric VIP Gating Restricts; 90d Red-Team & 180d Peer-Review Safe Harbors Exempt)** -/
+theorem asymmetric_vip_gating_restricts_unless_safe_harbor :
+    let env : LegalEnv := {
+      imposesGeneralResearchProhibition := fun _ => False,
+      vipGating := fun x =>
+        match x with
+        | .legalPerson 1 => .commercialVipGating
+        | .legalPerson 2 => .redTeamSafeHarbor 90
+        | .legalPerson 3 => .academicPeerReviewSafeHarbor 180
+        | _ => .none,
+      operationalControl := fun _ _ => False,
+      directAgency := fun _ _ => False
+    }
+    RestrictedEntity env (.legalPerson 1) ∧
+    ¬ RestrictedEntity env (.legalPerson 2) ∧
+    ¬ RestrictedEntity env (.legalPerson 3) := by
+  dsimp only
+  have hAffEq : ∀ x y, Affiliated {
+      imposesGeneralResearchProhibition := fun _ => False,
+      vipGating := fun z =>
+        match z with
+        | .legalPerson 1 => .commercialVipGating
+        | .legalPerson 2 => .redTeamSafeHarbor 90
+        | .legalPerson 3 => .academicPeerReviewSafeHarbor 180
+        | _ => .none,
+      operationalControl := fun _ _ => False,
+      directAgency := fun _ _ => False
+    } x y → x = y := by
+    intro x y hA
+    induction hA with
+    | refl _ => rfl
+    | fwd h => exact False.elim h
+    | bwd h => exact False.elim h
+    | trans _ _ ih1 ih2 => exact ih1.trans ih2
+  refine ⟨?_, ?_, ?_⟩
+  · left
+    exact ⟨.legalPerson 1, Affiliated.refl _, Or.inr trivial⟩
+  · intro h
+    rcases h with ⟨p, hAff, hR⟩ | ⟨_, _, hAg, _, _⟩
+    · have hp := hAffEq _ _ hAff
+      rw [← hp] at hR
+      rcases hR with hGen | hVip
+      · exact hGen
+      · exact Nat.not_lt_of_le (Nat.le_refl 90) hVip
+    · cases hAg with
+      | step h => exact False.elim h
+      | trans h _ => exact False.elim h
+  · intro h
+    rcases h with ⟨p, hAff, hR⟩ | ⟨_, _, hAg, _, _⟩
+    · have hp := hAffEq _ _ hAff
+      rw [← hp] at hR
+      rcases hR with hGen | hVip
+      · exact hGen
+      · exact Nat.not_lt_of_le (Nat.le_refl 180) hVip
+    · cases hAg with
+      | step h => exact False.elim h
+      | trans h _ => exact False.elim h
+
+/-- **Ontology Theorem 4 (Per-Model Isolated Cloud Host Unaffected by Sibling Restricted Model Line)** -/
+theorem per_model_isolated_cloud_host_unaffected :
+    let env : LegalEnv := {
+      imposesGeneralResearchProhibition := fun _ => False,
+      vipGating := fun x => if x = .legalPerson 10 then .commercialVipGating else .none,
+      operationalControl := fun _ _ => False,
+      directAgency := fun _ _ => False
+    }
+    RestrictedEntity env (.legalPerson 10) ∧ ¬ RestrictedEntity env (.legalPerson 20) := by
+  dsimp only
+  refine ⟨Or.inl ⟨.legalPerson 10, Affiliated.refl _, Or.inr (by simp [isUnexcusedVipGating])⟩, ?_⟩
+  intro h
+  rcases h with ⟨p, hAff, hR⟩ | ⟨_, _, hAg, _, _⟩
+  · have hEq : ∀ x y, Affiliated {
+        imposesGeneralResearchProhibition := fun _ => False,
+        vipGating := fun z => if z = .legalPerson 10 then .commercialVipGating else .none,
+        operationalControl := fun _ _ => False,
+        directAgency := fun _ _ => False
+      } x y → x = y := by
+      intro x y hA
+      induction hA with
+      | refl _ => rfl
+      | fwd h => exact False.elim h
+      | bwd h => exact False.elim h
+      | trans _ _ ih1 ih2 => exact ih1.trans ih2
+    have hp := hEq _ _ hAff
+    rw [← hp] at hR
+    rcases hR with hGen | hVip
+    · exact hGen
+    · simp [isUnexcusedVipGating] at hVip
   · cases hAg with
     | step h => exact False.elim h
     | trans h _ => exact False.elim h
@@ -149,7 +265,7 @@ theorem mitnc_shared_world_contradiction :
 
 end MITNC_SharedWorld
 
-/-! ## Part III: Orthogonal Product State Machine (§2, §3(a), §7) -/
+/-! ## Part III: Orthogonal Product State Machine with 30-Day Continuous Lift Window (§2, §3(a), §7) -/
 
 inductive BreachStatus where
   | none
@@ -157,10 +273,19 @@ inductive BreachStatus where
   | terminated
   deriving DecidableEq, Repr
 
-/-- Orthogonal state record: restriction status, copyright grant, patent grant, cure clock,
-    and consumed first-cure history are tracked independently. -/
+/-- Restriction lifecycle (§3(a)):
+    - `clear`: not restricted;
+    - `active`: currently imposing a Public Research Restriction (including VIP gating);
+    - `lifting daysContinuous`: publicly lifted for `daysContinuous` consecutive calendar days
+      (must reach `>= 30` before transitioning back to `clear`). -/
+inductive RestrictionStatus where
+  | clear
+  | active
+  | lifting (daysContinuous : Nat)
+  deriving DecidableEq, Repr
+
 structure LicenseState where
-  restricted : Bool
+  restriction : RestrictionStatus
   copyrightActive : Bool
   patentActive : Bool
   breach : BreachStatus
@@ -168,89 +293,115 @@ structure LicenseState where
   deriving DecidableEq, Repr
 
 def initialCleanState : LicenseState :=
-  { restricted := false, copyrightActive := true, patentActive := true,
+  { restriction := .clear, copyrightActive := true, patentActive := true,
     breach := .none, priorCureUsed := false }
 
+def isRestrictionClear (r : RestrictionStatus) : Bool :=
+  match r with
+  | .clear => true
+  | _ => false
+
 def canExerciseCopyright (st : LicenseState) : Bool :=
-  (!st.restricted) && st.copyrightActive && (st.breach != .terminated)
+  isRestrictionClear st.restriction && st.copyrightActive && (st.breach != .terminated)
 
 def canExercisePatent (st : LicenseState) : Bool :=
-  (!st.restricted) && st.patentActive && (st.breach != .terminated)
+  isRestrictionClear st.restriction && st.patentActive && (st.breach != .terminated)
 
 inductive LicenseEvent where
   | breachNotice
   | tickDays (delta : Nat)
   | cure
   | patentLitigation
-  | restrictionChanged (nowRestricted : Bool)
+  | restrictionImposed
+  | restrictionLifted
   deriving DecidableEq, Repr
+
+def tickRestriction (r : RestrictionStatus) (delta : Nat) : RestrictionStatus :=
+  match r with
+  | .lifting d =>
+      if d + delta ≥ 30 then .clear else .lifting (d + delta)
+  | other => other
 
 /-- Complete orthogonal transition function (§2, §3(a), §7(a)(2)–(4)). -/
 def step (st : LicenseState) (ev : LicenseEvent) : LicenseState :=
   match ev with
   | .patentLitigation =>
-      -- §2: terminates only patent licenses; copyright remains intact.
       { st with patentActive := false }
-  | .restrictionChanged nowR =>
-      -- §3(a) & §7(a)(4): updates `restricted` only; never clears breach, clock, or termination.
-      { st with restricted := nowR }
+  | .restrictionImposed =>
+      -- §3(a): re-imposing immediately activates restriction and resets any lifting clock.
+      { st with restriction := .active }
+  | .restrictionLifted =>
+      -- §3(a): lifting enters the 30-day continuous publicly verifiable window (never instant).
+      match st.restriction with
+      | .active => { st with restriction := .lifting 0 }
+      | _ => st
   | .breachNotice =>
       match st.breach with
       | .terminated => st
       | .curing _ =>
-          -- Second/overlapping breach while already curing terminates immediately.
           { st with copyrightActive := false, patentActive := false, breach := .terminated }
       | .none =>
           if st.priorCureUsed then
-            -- §7(a)(3): repeat breach terminates immediately.
             { st with copyrightActive := false, patentActive := false, breach := .terminated }
           else
-            -- §7(a)(2): first-time breach enters 30-day cure; rights remain active (no retroactive gap).
             { st with breach := .curing 0 }
   | .tickDays delta =>
+      let nextR := tickRestriction st.restriction delta
       match st.breach with
       | .curing d =>
-          -- §7(a)(4): 30-day cure period continues running while `st.restricted = true`.
-          if d + delta ≤ 30 then { st with breach := .curing (d + delta) }
-          else { st with copyrightActive := false, patentActive := false, breach := .terminated }
-      | _ => st
+          if d + delta ≤ 30 then
+            { st with restriction := nextR, breach := .curing (d + delta) }
+          else
+            { st with restriction := nextR, copyrightActive := false, patentActive := false, breach := .terminated }
+      | _ => { st with restriction := nextR }
   | .cure =>
       match st.breach with
       | .curing d =>
           if d ≤ 30 then
-            -- §7(a)(2): cures breach and permanently records `priorCureUsed := true`.
             { st with breach := .none, priorCureUsed := true }
           else
             { st with copyrightActive := false, patentActive := false, breach := .terminated }
       | _ => st
 
-/-- **State-Machine Theorem 3 (Restriction Toggle Does Not Reset Cure Clock)**:
-    Toggling `restricted` true then false on day `d` of a cure period never clears
-    the breach or resets `d`. -/
+/-- **State-Machine Theorem 5 (Restriction Toggle Does Not Reset Cure Clock)** -/
 theorem no_cure_reset_via_restriction_toggle (d : Nat) (hd : d ≤ 30) :
     let s1 := step initialCleanState .breachNotice
     let s2 := step s1 (.tickDays d)
-    let s3 := step s2 (.restrictionChanged true)
-    let s4 := step s3 (.restrictionChanged false)
-    s4.breach = .curing d ∧ canExerciseCopyright s3 = false := by
-  simp [step, initialCleanState, canExerciseCopyright, hd]
+    let s3 := step s2 .restrictionImposed
+    let s4 := step s3 .restrictionLifted
+    s4.breach = .curing d ∧ canExerciseCopyright s3 = false ∧ canExerciseCopyright s4 = false := by
+  simp [step, tickRestriction, initialCleanState, canExerciseCopyright, isRestrictionClear, hd]
 
-/-- **State-Machine Theorem 4 (Cure Clock Runs During Suspension — No Revival)**:
-    If a licensee in a 30-day cure period becomes Restricted and day 31 passes without cure,
-    lifting the restriction afterward cannot revive copyright or patent rights. -/
-theorem cure_clock_runs_during_suspension :
-    let s1 := step initialCleanState .breachNotice
-    let s2 := step s1 (.restrictionChanged true)
-    let s3 := step s2 (.tickDays 31)
-    let s4 := step s3 (.restrictionChanged false)
-    s4.breach = .terminated ∧
-    canExerciseCopyright s4 = false ∧
-    canExercisePatent s4 = false := by
+/-- **State-Machine Theorem 6 (30-Day Continuous Lift Window Blocks 1-Day Flip-Flop Gaming)** -/
+theorem lift_requires_30_continuous_days :
+    let s1 := step initialCleanState .restrictionImposed
+    let s2 := step s1 .restrictionLifted
+    let s3 := step s2 (.tickDays 15)
+    let s4 := step s3 .restrictionImposed
+    let s5 := step s4 .restrictionLifted
+    let s6 := step s5 (.tickDays 29)
+    let s7 := step s6 (.tickDays 1)
+    canExerciseCopyright s2 = false ∧
+    canExerciseCopyright s3 = false ∧
+    s5.restriction = .lifting 0 ∧
+    canExerciseCopyright s6 = false ∧
+    s7.restriction = .clear ∧
+    canExerciseCopyright s7 = true := by
   decide
 
-/-- **State-Machine Theorem 5 (No Infinite First-Time Cure)**:
-    After curing a first breach within 30 days, `priorCureUsed = true` persists, so a second
-    breach notice immediately and permanently terminates both copyright and patent rights. -/
+/-- **State-Machine Theorem 7 (Cure Clock Runs During Suspension — No Revival After 30-Day Lift)** -/
+theorem cure_clock_runs_during_suspension :
+    let s1 := step initialCleanState .breachNotice
+    let s2 := step s1 .restrictionImposed
+    let s3 := step s2 (.tickDays 31)
+    let s4 := step s3 .restrictionLifted
+    let s5 := step s4 (.tickDays 30)
+    s5.breach = .terminated ∧
+    canExerciseCopyright s5 = false ∧
+    canExercisePatent s5 = false := by
+  decide
+
+/-- **State-Machine Theorem 8 (No Infinite First-Time Cure)** -/
 theorem no_infinite_first_cure :
     let s1 := step initialCleanState .breachNotice
     let s2 := step s1 (.tickDays 10)
@@ -260,29 +411,30 @@ theorem no_infinite_first_cure :
     s4.breach = .terminated ∧ canExerciseCopyright s4 = false := by
   decide
 
-/-- **State-Machine Theorem 6 (§2 Patent-Only Termination Preserves Copyright)**:
-    Filing patent litigation terminates only `patentActive`, leaving `copyrightActive` intact. -/
+/-- **State-Machine Theorem 9 (§2 Patent-Only Termination Preserves Copyright)** -/
 theorem patent_suit_preserves_copyright :
     let s1 := step initialCleanState .patentLitigation
     canExercisePatent s1 = false ∧ canExerciseCopyright s1 = true := by
   decide
 
-/-- **State-Machine Theorem 7 (Permanent Termination Is Strictly Absorbing)**:
-    Once `st.breach = .terminated`, no event can ever revive `canExerciseCopyright` or `canExercisePatent`. -/
+/-- **State-Machine Theorem 10 (Permanent Termination Is Strictly Absorbing)** -/
 theorem terminated_cannot_revive (st : LicenseState) (ev : LicenseEvent)
     (hTerm : st.breach = .terminated) :
     (step st ev).breach = .terminated ∧
     canExerciseCopyright (step st ev) = false ∧
     canExercisePatent (step st ev) = false := by
   cases ev <;> simp [step, hTerm, canExerciseCopyright, canExercisePatent]
+  case restrictionLifted =>
+    cases st.restriction <;> simp [hTerm]
 
-/-! ## Part IV: Multi-Clause Deontic Consistency & Permitted Commercial Inference (§3(b)) -/
+/-! ## Part IV: Multi-Clause Deontic Consistency, CMI Protection (§5(a)) & Isolated Cloud Inference (§3(b)) -/
 
 inductive Action where
-  | copyrightUseOrDistribute (preservesNoticesAndSec3a : Bool)
+  | copyrightUseOrDistribute (preservesNoticesAndCmi : Bool)
   | patentPractice
   | processInferenceForUser (svc : TechnicalArtifact) (beneficiary : LegalSubject) (policy : InferencePolicy)
   | retainForTrainingOrEval (model : TechnicalArtifact)
+  | stripCmiMetadata
   | proxyCircumvention (target : LegalSubject)
   deriving DecidableEq, Repr
 
@@ -311,7 +463,8 @@ def Clause3b_PermittedInference (w : EvalWorld) : Prop :=
   | .processInferenceForUser _ beneficiary policy =>
       ¬ RestrictedEntity w.env beneficiary ∧
       policy.bindingNoTrainingOrEval = true ∧
-      policy.onlyTransientOrCacheOrComplianceLogs = true
+      policy.onlyTransientOrCacheOrComplianceLogs = true ∧
+      policy.isolatedFromRestrictedModelLine = true
   | _ => False
 
 def Permitted (w : EvalWorld) : Prop :=
@@ -319,21 +472,32 @@ def Permitted (w : EvalWorld) : Prop :=
 
 def Forbidden (w : EvalWorld) : Prop :=
   (match w.action with | .proxyCircumvention _ => True | _ => False) ∨
+  (match w.action with | .stripCmiMetadata => True | _ => False) ∨
   (match w.action with | .copyrightUseOrDistribute ok => ok = false | _ => False) ∨
   (w.action = .patentPractice ∧ (RestrictedEntity w.env w.actor ∨ canExercisePatent w.state = false)) ∨
   (w.action ≠ .patentPractice ∧
    (RestrictedEntity w.env w.actor ∨ canExerciseCopyright w.state = false) ∧
    ¬ Clause3b_PermittedInference w)
 
-/-- **Deontic Theorem 8 (Global Consistency Across Split Copyright/Patent/Inference Grants)**:
-    No `EvalWorld` can simultaneously be `Permitted` and `Forbidden` (`¬(P ∧ F)`). -/
-theorem open_ladder_v2_deontic_consistency (w : EvalWorld) :
+/-- **Deontic Theorem 11 (Intentional CMI Stripping Is Always Forbidden and Never Permitted)** -/
+theorem cmi_stripping_always_forbidden (w : EvalWorld) (hCmi : w.action = .stripCmiMetadata) :
+    Forbidden w ∧ ¬ Permitted w := by
+  refine ⟨Or.inr (Or.inl (by simp [hCmi])), ?_⟩
+  intro hP
+  rcases hP with ⟨_, _, hAct⟩ | ⟨_, _, hAct⟩ | h3b
+  · simp [hCmi] at hAct
+  · rw [hCmi] at hAct; cases hAct
+  · simp [Clause3b_PermittedInference, hCmi] at h3b
+
+/-- **Deontic Theorem 12 (Global Consistency Across Split Copyright/Patent/Inference/CMI Grants)** -/
+theorem open_ladder_20261226_deontic_consistency (w : EvalWorld) :
     ¬ (Permitted w ∧ Forbidden w) := by
   intro ⟨hP, hF⟩
   rcases hP with hC1 | hC2 | hC3b
   · obtain ⟨hNR, hCpy, hAct⟩ := hC1
-    rcases hF with hProxy | hNoNotice | hPatF | hGenF
+    rcases hF with hProxy | hCmi | hNoNotice | hPatF | hGenF
     · cases hA : w.action <;> simp [hA] at hAct hProxy
+    · cases hA : w.action <;> simp [hA] at hAct hCmi
     · cases hA : w.action <;> simp [hA] at hAct hNoNotice
       rw [hAct] at hNoNotice; exact Bool.noConfusion hNoNotice
     · rw [hPatF.1] at hAct; exact hAct
@@ -341,28 +505,34 @@ theorem open_ladder_v2_deontic_consistency (w : EvalWorld) :
       | inl hR => exact hNR hR
       | inr hNC => rw [hCpy] at hNC; exact Bool.noConfusion hNC
   · obtain ⟨hNR, hPat, hA⟩ := hC2
-    rcases hF with hProxy | hNoNotice | hPatF | hGenF
+    rcases hF with hProxy | hCmi | hNoNotice | hPatF | hGenF
     · rw [hA] at hProxy; exact hProxy
+    · rw [hA] at hCmi; exact hCmi
     · rw [hA] at hNoNotice; exact hNoNotice
     · cases hPatF.2 with
       | inl hR => exact hNR hR
       | inr hNP => rw [hPat] at hNP; exact Bool.noConfusion hNP
     · exact hGenF.1 hA
-  · rcases hF with hProxy | hNoNotice | hPatF | hGenF
+  · rcases hF with hProxy | hCmi | hNoNotice | hPatF | hGenF
     · cases hA : w.action <;> simp [Clause3b_PermittedInference, hA] at hC3b hProxy
+    · cases hA : w.action <;> simp [Clause3b_PermittedInference, hA] at hC3b hCmi
     · cases hA : w.action <;> simp [Clause3b_PermittedInference, hA] at hC3b hNoNotice
     · simp [Clause3b_PermittedInference, hPatF.1] at hC3b
     · exact hGenF.2.2 hC3b
 
-end OpenLadderFormalV2
+end OpenLadderFormal20261226
 
-/-! ## Pure-Kernel Axiom Audit -/
-#print axioms OpenLadderFormalV2.multi_hop_agency_propagation
-#print axioms OpenLadderFormalV2.passive_fund_isolation
-#print axioms OpenLadderFormalV2.MITNC_SharedWorld.mitnc_shared_world_contradiction
-#print axioms OpenLadderFormalV2.no_cure_reset_via_restriction_toggle
-#print axioms OpenLadderFormalV2.cure_clock_runs_during_suspension
-#print axioms OpenLadderFormalV2.no_infinite_first_cure
-#print axioms OpenLadderFormalV2.patent_suit_preserves_copyright
-#print axioms OpenLadderFormalV2.terminated_cannot_revive
-#print axioms OpenLadderFormalV2.open_ladder_v2_deontic_consistency
+/-! ## Pure-Kernel Axiom Audit (13 Exported Theorems) -/
+#print axioms OpenLadderFormal20261226.multi_hop_agency_propagation
+#print axioms OpenLadderFormal20261226.passive_fund_isolation
+#print axioms OpenLadderFormal20261226.asymmetric_vip_gating_restricts_unless_safe_harbor
+#print axioms OpenLadderFormal20261226.per_model_isolated_cloud_host_unaffected
+#print axioms OpenLadderFormal20261226.MITNC_SharedWorld.mitnc_shared_world_contradiction
+#print axioms OpenLadderFormal20261226.no_cure_reset_via_restriction_toggle
+#print axioms OpenLadderFormal20261226.lift_requires_30_continuous_days
+#print axioms OpenLadderFormal20261226.cure_clock_runs_during_suspension
+#print axioms OpenLadderFormal20261226.no_infinite_first_cure
+#print axioms OpenLadderFormal20261226.patent_suit_preserves_copyright
+#print axioms OpenLadderFormal20261226.terminated_cannot_revive
+#print axioms OpenLadderFormal20261226.cmi_stripping_always_forbidden
+#print axioms OpenLadderFormal20261226.open_ladder_20261226_deontic_consistency

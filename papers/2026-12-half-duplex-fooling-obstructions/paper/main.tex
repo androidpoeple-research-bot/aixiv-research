@@ -3,8 +3,11 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\emergencystretch=1.5em
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -101,7 +104,7 @@ from Proposition~3 of~\cite{Dektiarev2026b}. All $66/66$ unordered pairs are pai
 \begin{proof}
 Part~(1) follows by structural induction on the mutually inductive definitions of $\mathsf{ForcedA}$, $\mathsf{ForcedB}$, and $\mathsf{ForcedPair}$: on diagonal runs $(u_i^*, v_i^*)$, $f(i, i) = 1$ forces $\alpha_i(u_i^*) = \beta_i(v_i^*) = 1$; if a cross run $(u, v) \in \mathrm{Runs}(a_i, b_j)$ has $\alpha_i(u) = \beta_j(v) = 1$, then $f(i, j) = \alpha_i(u) \wedge \beta_j(v) = 1$; and since $f$ is total and adversary-invariant, every other run $(u', v') \in \mathrm{Runs}(a_i, b_j)$ must also satisfy $\alpha_i(u') \wedge \beta_j(v') = 1$, forcing $\alpha_i(u') = \beta_j(v') = 1$. Mutual forcing of $i \neq j$ contradicts the $1$-fooling property (\texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced}).
 
-For Part~(2), direct kernel reduction in Lean~4 (\texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66}) verifies both the $66/66$ pairwise separation and the $66/66$ Horn-closure collapse of the executable closure \texttt{hornClosure3}; the silent-round cross-consistency census ($48/132$ directed pairs, all $48$ silent) and exhaustive enumeration over all $4095$ nonempty subsets (max Horn-legal size $4$, count $51$, $0$ of size $\ge 5$) are certified by the standalone zero-float Rust verifier.
+For Part~(2), direct kernel reduction in Lean~4 (\texttt{prop3\_\allowbreak all\_\allowbreak 66\_\allowbreak separated}, \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66}) verifies both the $66/66$ pairwise separation and the $66/66$ Horn-closure collapse of the executable closure \texttt{hornClosure3}; the silent-round cross-consistency census ($48/132$ directed pairs, all $48$ silent) and exhaustive enumeration over all $4095$ nonempty subsets (max Horn-legal size $4$, count $51$, $0$ of size $\ge 5$) are certified by the standalone zero-float Rust verifier.
 \end{proof}
 
 \section{Exact Non-Adaptive Silent-Free-Diagonal Depth-3 Ceiling}
@@ -136,9 +139,9 @@ The exact ceiling $k_{\max}^{\mathrm{na}}(3) = 10$ lies strictly below all three
 On the upper-bound side, Dektiarev's Theorem~2~\cite{Dektiarev2026b} bounds $|F| \le (29/12)^d$ via an orthonormal representation $\{\psi(\sigma)\}_{\sigma \in \Sigma}$ of the $12$-vertex confusability graph $G_1$ with unit handle $h$ satisfying $\langle h, \psi(\sigma) \rangle \ge 2\gamma$ on outcomes $O$ and $\ge \gamma$ on silent symbols $\Sigma \setminus O$ for $\gamma = \sqrt{3/29}$. Dektiarev's Proposition~2~\cite{Dektiarev2026b} proves optimality of $29/12$ for $G_1$ via five integer coefficient vectors $v_0, v_A, v_B, v_{AB}, v_{\mathrm{diff}} \in \mathbb{Z}^{12}$ defined on $\Sigma = \{s_{ab}, \mathrm{SR}_a, \mathrm{RS}_b, \mathrm{sil}_{uv}\}$ by:
 \begin{align*}
 v_0 &: (6, 8, 8, 1), &
-v_A &: (6(-1)^a, -8(-1)^a, 0, (-1)^v), &
-v_B &: (6(-1)^b, 0, -8(-1)^b, (-1)^u), \\
-v_{AB} &: (2(-1)^{a+b}, 0, 0, -(-1)^{u+v}), &
+v_A &: (6(-1)^a, -8(-1)^a, 0, (-1)^v), \\
+v_B &: (6(-1)^b, 0, -8(-1)^b, (-1)^u), &
+v_{AB} &: (2(-1)^{a+b}, 0, 0, -(-1)^{u+v}), \\
 v_{\mathrm{diff}} &: (0, 1, -1, 0),
 \end{align*}
 forming the symmetric positive semidefinite (PSD) integer dual matrix
@@ -151,9 +154,10 @@ M(\sigma, \tau) = v_0(\sigma) v_0(\tau) + v_A(\sigma) v_A(\tau) + v_B(\sigma) v_
 Let $M \in \mathbb{Z}^{12 \times 12}$ be Dektiarev's Proposition~2 PSD dual matrix above, and for any $d \ge 1$ define the Kronecker tensor-power matrix $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = \prod_{r=1}^d M(\sigma_r, \tau_r)$ on $\Sigma^d \times \Sigma^d$. Then:
 \begin{enumerate}
 \item \textbf{Single-round certificate (formalizing Proposition~2 of~\cite{Dektiarev2026b}):} For all $30$ distinct confusable pairs $\{\sigma, \tau\}$ in $G_1$, $M(\sigma, \tau) = 0$. The diagonal sum is $S = \sum_{\sigma \in \Sigma} M(\sigma, \sigma) = 1392$, the weighted handle sum is $\sum_{\sigma \in O} 2 v_0(\sigma) + \sum_{\sigma \in \Sigma \setminus O} v_0(\sigma) = 116 = 2 \cdot 58$, and $29 \cdot 1392 = 12 \cdot 58^2 = 40{,}368$. For any unit vectors $h, \psi(\sigma)$ with $\langle \psi(\sigma), \psi(\tau) \rangle = 0$ on separated pairs and $\langle h, \psi(\sigma) \rangle \ge w_\sigma \gamma$ ($w_\sigma = 2$ on $O$, $1$ on $\Sigma \setminus O$), nonnegativity of $v_0$ and PSD-ness of $M - v_0 v_0^\top$ give
-\[
-1392 = S = \sum_{\sigma,\tau} M(\sigma,\tau)\langle \psi(\sigma),\psi(\tau)\rangle \ge \Bigl\|\sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\|^2 \ge \Bigl\langle h, \sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\rangle^2 \ge (58 \cdot 2\gamma)^2,
-\]
+\begin{align*}
+1392 = S &= \sum_{\sigma,\tau} M(\sigma,\tau)\langle \psi(\sigma),\psi(\tau)\rangle \\
+&\ge \Bigl\|\sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\|^2 \ge \Bigl\langle h, \sum_\sigma v_0(\sigma)\psi(\sigma)\Bigr\rangle^2 \ge (58 \cdot 2\gamma)^2,
+\end{align*}
 yielding $(2\gamma)^2 \le 1392 / 58^2 = 12/29$.
 \item \textbf{$d$-fold strong-product barrier (consistent with Lov\'asz~\cite{Lovasz1979}):} For every $d \ge 1$ and every distinct pair $(\boldsymbol{\sigma}, \boldsymbol{\tau}) \in \Sigma^d \times \Sigma^d$ that is confusable in the strong product $G_1^{\boxtimes d}$ (i.e., $\sigma_r = \tau_r$ or $\{\sigma_r, \tau_r\} \in E(G_1)$ for every $r \in [d]$), $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = 0$. Moreover, $M \succeq 0$ implies $M^{\otimes d} \succeq 0$ and $M^{\otimes d} - (v_0^{\otimes d})(v_0^{\otimes d})^\top \succeq 0$, the product handle weights $w_{\boldsymbol{\sigma}} = \prod_{r=1}^d w_{\sigma_r}$ sum against $v_0^{\otimes d}$ to $(2 \cdot 58)^d$, the diagonal sum is $S^{(d)} = 1392^d$, and the exact integer scaling identity
 \[
@@ -164,7 +168,7 @@ holds for all $d \ge 1$. Explicitly at $d = 2$, $S^{(2)} = 1{,}937{,}664$, $H^{(
 \end{theorem}
 
 \begin{proof}
-Part~(1) is verified directly in the Lean~4 kernel (\texttt{prop2\_confusable\_zero}, \texttt{prop2\_diag\_sum}, \texttt{prop2\_handle\_sum}, \texttt{prop2\_exact\_ratio}), and the Cauchy--Schwarz chain follows from $\|\psi(\sigma)\| = \|h\| = 1$, vanishing of $\langle \psi(\sigma), \psi(\tau) \rangle$ on separated pairs, vanishing of $M(\sigma, \tau)$ on confusable pairs, and $v_0(\sigma) > 0$. For Part~(2), if $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ are confusable in $G_1^{\boxtimes d}$, then at the first index $r$ with $\sigma_r \neq \tau_r$ the pair $\{\sigma_r, \tau_r\}$ is confusable in $G_1$, so $M(\sigma_r, \tau_r) = 0$ and $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = 0$ (\texttt{dualMList\_confusable\_zero}). The Kronecker product of PSD matrices is PSD, and writing $M = v_0 v_0^\top + R$ with $R \succeq 0$ gives $M^{\otimes d} - (v_0^{\otimes d})(v_0^{\otimes d})^\top \succeq 0$. The scaling identity $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ is proved in Lean~4 by induction on $d$ (\texttt{dualMd\_exact\_ratio}), with the explicit $d = 2$ cancellation, diagonal sum, and ratio additionally checked in Lean~4 (\texttt{dualM2\_confusable\_zero}, \texttt{dualM2\_diag\_sum}, \texttt{dualM2\_exact\_ratio}) and Rust.
+Part~(1) is verified directly in the Lean~4 kernel (\texttt{prop2\_\allowbreak confusable\_\allowbreak zero}, \texttt{prop2\_\allowbreak diag\_\allowbreak sum}, \texttt{prop2\_\allowbreak handle\_\allowbreak sum}, \texttt{prop2\_\allowbreak exact\_\allowbreak ratio}), and the Cauchy--Schwarz chain follows from $\|\psi(\sigma)\| = \|h\| = 1$, vanishing of $\langle \psi(\sigma), \psi(\tau) \rangle$ on separated pairs, vanishing of $M(\sigma, \tau)$ on confusable pairs, and $v_0(\sigma) > 0$. For Part~(2), if $\boldsymbol{\sigma} \neq \boldsymbol{\tau}$ are confusable in $G_1^{\boxtimes d}$, then at the first index $r$ with $\sigma_r \neq \tau_r$ the pair $\{\sigma_r, \tau_r\}$ is confusable in $G_1$, so $M(\sigma_r, \tau_r) = 0$ and $M^{\otimes d}(\boldsymbol{\sigma}, \boldsymbol{\tau}) = 0$ (\texttt{dualMList\_\allowbreak confusable\_\allowbreak zero}). The Kronecker product of PSD matrices is PSD, and writing $M = v_0 v_0^\top + R$ with $R \succeq 0$ gives $M^{\otimes d} - (v_0^{\otimes d})(v_0^{\otimes d})^\top \succeq 0$. The scaling identity $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ is proved in Lean~4 by induction on $d$ (\texttt{dualMd\_\allowbreak exact\_\allowbreak ratio}), with the explicit $d = 2$ cancellation, diagonal sum, and ratio additionally checked in Lean~4 (\texttt{dualM2\_\allowbreak confusable\_\allowbreak zero}, \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}, \texttt{dualM2\_\allowbreak exact\_\allowbreak ratio}) and Rust.
 \end{proof}
 
 \begin{remark}
@@ -179,31 +183,31 @@ Table~\ref{tab:boundary} documents the exact division of verification between th
 \centering
 \caption{Verification matrix and explicit formalization boundary.}
 \label{tab:boundary}
-\begin{tabular}{@{}lll@{}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.34\textwidth} >{\raggedright\arraybackslash}p{0.21\textwidth} >{\raggedright\arraybackslash}X@{}}
 \toprule
 Result & Verification Engine & Exact Certified Metric / Identifiers \\
 \midrule
-12-symbol model ($30$ conf., $36$ sep.) & Lean~4 + Rust & \texttt{model\_confusable\_count}, \texttt{model\_separated\_count} \\
-General depth-$d$ Horn soundness & Lean~4 (\texttt{Init}-only) & \texttt{horn\_closure\_sound}, \texttt{horn\_no\_mutual\_forced} \\
-Prop.~3: $66/66$ sep.\ \& $66/66$ collapse & Lean~4 + Rust & \texttt{prop3\_all\_66\_separated}, \texttt{prop3\_horn\_collapse\_66} \\
+12-symbol model ($30$ conf., $36$ sep.) & Lean~4 + Rust & \texttt{model\_\allowbreak confusable\_\allowbreak count}, \texttt{model\_\allowbreak separated\_\allowbreak count} \\
+General depth-$d$ Horn soundness & Lean~4 (\texttt{Init}-only) & \texttt{horn\_\allowbreak closure\_\allowbreak sound}, \texttt{horn\_\allowbreak no\_\allowbreak mutual\_\allowbreak forced} \\
+Prop.~3: $66/66$ sep.\ \& $66/66$ collapse & Lean~4 + Rust & \texttt{prop3\_\allowbreak all\_\allowbreak 66\_\allowbreak separated}, \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66} \\
 Prop.~3: max legal subset $= 4$ ($51$ sets) & Rust (exhaustive $2^{12}$) & $4095$ subsets; $0$ of size $\ge 5$ \\
-Depth-3 lower bound $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_horn\_valid}, \texttt{witness10\_exists} \\
+Depth-3 lower bound $k_{\max}^{\mathrm{na}}(3) \ge 10$ & Lean~4 + Rust & \texttt{witness10\_\allowbreak horn\_\allowbreak valid}, \texttt{witness10\_\allowbreak exists} \\
 Exact $\omega(H_3^{\mathrm{pair}}) = 12$ ($88{,}480$ edges) & Rust (Tomita B\&B) & $85{,}267{,}610$ nodes, 12-clique witness \\
 Exact ceiling $k_{\max}^{\mathrm{na}}(3) = 10$ & Rust (Tomita B\&B) & $97{,}189{,}943$ nodes, $0$ sets of size $\ge 11$ \\
-Prop.~2 dual ($d=1$) & Lean~4 + Rust & \texttt{prop2\_confusable\_zero}, \texttt{prop2\_diag\_sum}, \\
- & & \texttt{prop2\_handle\_sum}, \texttt{prop2\_exact\_ratio} \\
-$d$-fold \& $d=2$ tensor dual & Lean~4 + Rust & \texttt{dualMList\_confusable\_zero}, \texttt{dualMd\_exact\_ratio}, \\
- & & \texttt{dualM2\_confusable\_zero}, \texttt{dualM2\_diag\_sum}, \texttt{dualM2\_exact\_ratio} \\
+Prop.~2 dual ($d=1$) & Lean~4 + Rust & \texttt{prop2\_\allowbreak confusable\_\allowbreak zero}, \texttt{prop2\_\allowbreak diag\_\allowbreak sum}, \texttt{prop2\_\allowbreak handle\_\allowbreak sum}, \texttt{prop2\_\allowbreak exact\_\allowbreak ratio} \\
+$d$-fold \& $d=2$ tensor dual & Lean~4 + Rust & \texttt{dualMList\_\allowbreak confusable\_\allowbreak zero}, \texttt{dualMd\_\allowbreak exact\_\allowbreak ratio}, \texttt{dualM2\_\allowbreak confusable\_\allowbreak zero}, \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}, \texttt{dualM2\_\allowbreak exact\_\allowbreak ratio} \\
 Negative tamper suite ($6/6$ rejected) & Rust (\texttt{forbid(unsafe)}) & T1--T6 (defined below), all rejected \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \paragraph{Explicit Trust-Boundary Disclosures.}
 \begin{itemize}
 \item \textbf{All 17 exported Lean~4 theorems} (listed in Table~\ref{tab:boundary} and audited via \texttt{Verify.lean}) compile cleanly under Lean~4.37.1 with \texttt{"packages": []} (zero \texttt{Mathlib}), zero \texttt{sorry}, zero \texttt{native\_decide}, and zero warnings, depending only on the standard kernel axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
-\item \textbf{Executable vs.\ inductive Horn closure:} \texttt{horn\_closure\_sound} and \texttt{horn\_no\_mutual\_forced} prove soundness for the mutually inductive predicates \texttt{ForcedA}/\texttt{ForcedB}/\texttt{ForcedPair}, whereas \texttt{prop3\_horn\_collapse\_66} and \texttt{witness10\_horn\_valid} reduce the executable bitmask loop \texttt{hornClosure3} in the Lean~4 kernel by \texttt{rfl}; the equivalence between \texttt{hornClosure3} and \texttt{ForcedPair} is audited by inspection rather than bridged by a separate Lean theorem.
-\item \textbf{Tensor scaling vs.\ general-$d$ sums:} \texttt{dualMd\_exact\_ratio} proves the multiplicative integer identity $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ from the kernel-verified $d=1$ base sums (with the $d=2$ diagonal sum additionally checked in-kernel by \texttt{dualM2\_diag\_sum}).
+\item \textbf{Executable vs.\ inductive Horn closure:} \texttt{horn\_\allowbreak closure\_\allowbreak sound} and \texttt{horn\_\allowbreak no\_\allowbreak mutual\_\allowbreak forced} prove soundness for the mutually inductive predicates \texttt{ForcedA}/\allowbreak\texttt{ForcedB}/\allowbreak\texttt{ForcedPair}, whereas \texttt{prop3\_\allowbreak horn\_\allowbreak collapse\_\allowbreak 66} and \texttt{witness10\_\allowbreak horn\_\allowbreak valid} reduce the executable bitmask loop \texttt{hornClosure3} in the Lean~4 kernel by \texttt{rfl}; the equivalence between \texttt{hornClosure3} and \texttt{ForcedPair} is audited by inspection rather than bridged by a separate Lean theorem.
+\item \textbf{Tensor scaling vs.\ general-$d$ sums:} \texttt{dualMd\_\allowbreak exact\_\allowbreak ratio} proves the multiplicative integer identity $29^d \cdot 1392^d = 12^d \cdot (58^d)^2$ from the kernel-verified $d=1$ base sums (with the $d=2$ diagonal sum additionally checked in-kernel by \texttt{dualM2\_\allowbreak diag\_\allowbreak sum}).
 \item \textbf{Rust negative tamper suite (T1--T6):} (T1)~perturbing Proposition~2 weight $9 \to 10$ fails confusable-pair cancellation; (T2)~claiming a size-$5$ Proposition~3 subset is Horn-legal is rejected; (T3)~all $502$ single-triple extensions of $f_0 \wedge \mathrm{EQ}_1$ are rejected; (T4)~duplicating an entry in the size-$10$ witness is rejected; (T5)~perturbing a confusable entry of $M^{\otimes 2}$ is rejected; (T6)~claiming $(2\gamma)^2 \ge 5/12 > 12/29$ is rejected ($12 \cdot 1392 = 16{,}704 < 5 \cdot 58^2 = 16{,}820$).
 \end{itemize}
 

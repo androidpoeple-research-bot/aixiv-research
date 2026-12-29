@@ -9,8 +9,10 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
+\usepackage{tabularx}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\emergencystretch=3em
 
 \hypersetup{
   colorlinks=true,
@@ -27,7 +29,8 @@
 
 \title{\textbf{二维经典阻挫磁体的纯内核 Lean 4 与零浮点有理 SOS 证书}}
 \author{苏铭楷（MingKai Su）\\
-\small 代码仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}\\
+\footnotesize 代码仓库：\href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}{\texttt{https://github.com/androidpoeple-research-bot/aixiv-research/}}\\
+\footnotesize \href{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-frustrated-magnets-sos-lean4}{\texttt{tree/main/papers/2026-12-frustrated-magnets-sos-lean4}}\\
 \small aiXiv:2612.03473 \quad (\texttt{cond-mat.str-el})}
 \date{2026年12月}
 
@@ -45,8 +48,8 @@
 然而，常规数值 SDP 求解器运行于 IEEE-754 浮点算术，可能引入轻微不可行的 Gram 矩阵、微小负特征值或舍入误差。为实现严格数学可信性，本仓库严格区分不受信任的搜索步骤与受信任的验证步骤：
 \begin{enumerate}
   \item \textbf{不受信任的候选生成（浮点）：} Python 脚本（\texttt{centered\_square/solve\_csq\_sdp.py} 与 \texttt{triangular\_bbq/solve\_tri\_bbq\_sdp.py}）调用 Clarabel~\cite{clarabel2024} 在浮点算术下求解对偶 SOS SDP，将所得 Gram 矩阵投影为满足多项式恒等式的精确有理矩阵，并导出整数缩放的 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$ JSON 证书。同样，\texttt{csq\_var.rs} 与 \texttt{tri\_bbq\_var.rs} 中的浮点多起点变分搜索仅用于寻找候选上界自旋构型。
-  \item \textbf{独立零浮点审计（Rust \texttt{i128}）：} 独立验证器（\texttt{csq\_verifier.rs} 与 \texttt{tri\_bbq\_verifier.rs}）仅使用纯 \texttt{i128} 整数算术（零 \texttt{f32}/\texttt{f64}）验证：(a) $D_k \ge 0$ 且 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$；(b) 独立的无分数主元 Bareiss $LDL^\mathsf{T}$ 半正定检验；(c) 精确平移不变键类守恒；(d) 与 $\lambda = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ 一致的精确迹界。两个验证器均包含防篡改单元测试。
-  \item \textbf{纯内核形式化证明（Lean~4 \texttt{v4.36.0}）：} 每个模型对应一个独立的 Lean~4 包（\texttt{CenteredSquare} 与 \texttt{TriangularBBQ}），零外部依赖（不依赖 Mathlib），自行定义了满足 $\mathbb{R}$ 与 $\mathbb{Q}$ 的最小 \texttt{OrderedCommRing} 与 \texttt{OrderedField} 类型类。全部 20 条主定理均通过纯内核求值（\texttt{by decide}）与一般可靠性定理完成，不包含 \texttt{native\_decide}、\texttt{sorry} 或自定义公理。
+  \item \textbf{独立零浮点审计（Rust \texttt{i128}）：} 独立验证器（\texttt{csq\_\allowbreak verifier.rs} 与 \texttt{tri\_\allowbreak bbq\_\allowbreak verifier.rs}）仅使用纯 \texttt{i128} 整数算术（零 \texttt{f32}/\texttt{f64}）验证：(a) $D_k \ge 0$ 且 $Q_{\mathrm{int}} = L_{\mathrm{int}} \operatorname{diag}(D_{\mathrm{int}}) L_{\mathrm{int}}^\mathsf{T}$；(b) 独立的无分数主元 Bareiss $LDL^\mathsf{T}$ 半正定检验；(c) 精确平移不变键类守恒；(d) 与 $\lambda = \lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$ 一致的精确迹界。两个验证器均包含防篡改单元测试。
+  \item \textbf{纯内核形式化证明（Lean~4 \texttt{v4.36.0}）：} 每个模型对应一个独立的 Lean~4 包\allowbreak （\texttt{Centered\allowbreak Square} 与 \texttt{TriangularBBQ}），零外部依赖（不依赖 Mathlib），自行定义了满足 $\mathbb{R}$ 与 $\mathbb{Q}$ 的最小 \texttt{Ordered\allowbreak CommRing} 与 \texttt{OrderedField} 类型类。全部 20 条主定理均通过纯内核求值（\texttt{by decide}）与一般可靠性定理完成，不包含 \texttt{native\_\allowbreak decide}、\texttt{sorry} 或自定义公理。
 \end{enumerate}
 
 \section{模型一：二维中心方格反铁磁海森堡模型}
@@ -54,9 +57,11 @@
 \subsection{哈密顿量与形式化规范}
 二维中心方格晶格在周期 $L_x \times L_y$ 环面（$L_x, L_y \ge 1$）上每个原胞含 $n_s = 2$ 个格点：角点自旋 $A_{x,y} \in S^2$（配位数 8）与中心自旋 $B_{x,y} \in S^2$（配位数 4），满足 $\|S\|^2 = S_x^2 + S_y^2 + S_z^2 = 1$。根据 Paul 与 Refael~\cite{paul2026}（第 III.1 节），\texttt{CenteredSquare/Statements.lean}（\texttt{cellEnergyScaled}）中去分母后的单原胞能量为
 \begin{equation}
+\begin{split}
   h^{\mathrm{scaled}}_{x,y}
-  = (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr)
-  + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+  ={}& (J_{1,\mathrm{num}} J_{2,\mathrm{den}})\bigl(A_{x,y}\!\cdot\!A_{x+1,y} + A_{x,y}\!\cdot\!A_{x,y+1}\bigr) \\
+     & + (J_{2,\mathrm{num}} J_{1,\mathrm{den}})\,B_{x,y}\!\cdot\!\bigl(A_{x,y} + A_{x+1,y} + A_{x,y+1} + A_{x+1,y+1}\bigr),
+\end{split}
 \end{equation}
 坐标按 $L_x, L_y$ 取模回卷。将全部 $L_x L_y$ 个原胞之和除以 $2 J_{1,\mathrm{den}} J_{2,\mathrm{den}}$ 即得单格点能量密度 $\mathcal{E}$。形式化下界谓词 \texttt{EnergyDensityLowerBound} 断言，对任意线序交换环 $R$、任意 $L_x, L_y \ge 1$ 以及任意合法自旋构型（\texttt{IsValidConfig}），有
 \begin{equation}
@@ -77,14 +82,15 @@
   \item 精确迹界 $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda_{\mathrm{num}}/\lambda_{\mathrm{den}}$。
 \end{enumerate}
 
-表~\ref{tab:csq-certs} 汇总了 \texttt{centered\_square/certs/} 中的全部 9 份 Rust 验证证书及 \texttt{CenteredSquare/Proofs.lean} 中的 9 条 Lean~4 定理。在毕达哥拉斯倾斜相点 $J_2 = 6/5$（3-4-5）、$J_2 = 8/5$（4-3-5）以及共线亚铁磁相点 $J_2 = 5/2$ 处，代码还形式化证明了精确上界达成定理。
+表~\ref{tab:csq-certs} 汇总了 \texttt{centered\_square/\allowbreak certs/} 中的全部 9 份 Rust 验证证书及 \texttt{CenteredSquare/\allowbreak Proofs.lean} 中的 9 条 Lean~4 定理。在毕达哥拉斯倾斜相点 $J_2 = 6/5$（3-4-5）、$J_2 = 8/5$（4-3-5）以及共线亚铁磁相点 $J_2 = 5/2$ 处，代码还形式化证明了精确上界达成定理。
 
 \begin{table}[htbp]
 \centering
 \caption{模型一（二维中心方格晶格，$J_1 = 1$，$r=1$ SOS）：全部 9 份精确有理 JSON 证书与 9 条纯内核 Lean~4 定理。每份证书均满足精确 $Q_{\mathrm{int}} = L_{\mathrm{int}}\operatorname{diag}(D_{\mathrm{int}})L_{\mathrm{int}}^\mathsf{T}$、$D_k \ge 0$ 且 $\operatorname{Tr}(Q_{\mathrm{int}})/\text{scale\_den} = -\lambda$。}
 \label{tab:csq-certs}
-\small
-\begin{tabular}{@{}lcccccc@{}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
 \toprule
 证书 JSON & $J_2$ & 精确 $\lambda$ & 小数值 & \texttt{scale\_den} & 秩 & Lean~4 定理 \\
 \midrule
@@ -98,7 +104,7 @@
 \texttt{csq\_J2\_2p00.json} & $2$   & $-3$      & $-3.000000$ & $128$    & $3$ & （仅 Rust 验证） \\
 \texttt{csq\_J2\_2p50.json} & $5/2$ & $-4$      & $-4.000000$ & $175616$ & $4$ & \texttt{thm\_J2\_5\_2\_lower}, \texttt{thm\_J2\_5\_2\_upper} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{模型二：二维三角晶格双线性-双二次海森堡模型}
@@ -108,7 +114,7 @@
 \begin{equation}
   H = \sum_{\langle ij\rangle} \bigl[ J\,(S_i\cdot S_j) + K\,(S_i\cdot S_j)^2 \bigr], \qquad \|S_i\|^2 = 1.
 \end{equation}
-记上三角形内积为 $g_{01} = S_0\cdot S_1$、$g_{12} = S_1\cdot S_2$、$g_{20} = S_2\cdot S_0$，则 \texttt{TriangularBBQ/Statements.lean}（\texttt{triangleEnergyScaled}）中去分母后的局域能量为
+记上三角形内积为 $g_{01} = S_0\cdot S_1$、\allowbreak $g_{12} = S_1\cdot S_2$、\allowbreak $g_{20} = S_2\cdot S_0$，则 \texttt{TriangularBBQ/\allowbreak Statements.lean}\allowbreak （\texttt{triangle\allowbreak EnergyScaled}）中去分母后的局域能量为
 \begin{equation}
   h^{\mathrm{scaled}}_\Delta(x,y)
   = (J_{\mathrm{num}} K_{\mathrm{den}})(g_{01} + g_{12} + g_{20})
@@ -131,14 +137,15 @@
 \end{equation}
 其中 $v_{\mathrm{vec}} = (S_0, S_1, S_2) \in (R^3)^3$，$Q_1 \in \mathbb{S}^3_+$，$v_{\mathrm{sca}} = (1, g_{01}, g_{12}, g_{20}) \in R^4$，$Q_2 \in \mathbb{S}^4_+$。两个矩阵均以整数缩放 $LDL^\mathsf{T}$ 形式存储，精确匹配 $\{1, g_{01}, g_{12}, g_{20}, g_{01}^2, g_{12}^2, g_{20}^2, g_{01}g_{12}, g_{12}g_{20}, g_{20}g_{01}\}$ 全部 10 个单项式的系数，并满足迹条件 $(\operatorname{Tr}(Q_{1,\mathrm{int}}) + Q_{2,\mathrm{int}}[0,0])/\text{scale\_den} = -\lambda$。
 
-表~\ref{tab:bbq-certs} 列出了 \texttt{triangular\_bbq/certs/} 中的全部 10 份 Rust 验证证书及 \texttt{TriangularBBQ/Proofs.lean} 中的全部 11 条 Lean~4 定理。需要说明的是，对于 \texttt{tri\_bbq\_th\_0p2866pi\_umb.json}（$(J,K)=(96,121)$），精确角度为 $\operatorname{atan2}(121,96)/\pi \approx 0.2865$（文件名与源码注释中简写为 $0.2866\pi$）。
+表~\ref{tab:bbq-certs} 列出了 \texttt{triangular\_bbq/\allowbreak certs/} 中的全部 10 份 Rust 验证证书及 \texttt{TriangularBBQ/\allowbreak Proofs.lean} 中的全部 11 条 Lean~4 定理。需要说明的是，对于 \texttt{tri\_bbq\_th\_\allowbreak 0p2866pi\_\allowbreak umb.json}\allowbreak （$(J,K)=(96,121)$），精确角度为 $\operatorname{atan2}(121,96)/\pi \approx 0.2865$（文件名与源码注释中简写为 $0.2866\pi$）。
 
 \begin{table}[htbp]
 \centering
 \caption{模型二（二维三角晶格 BBQ 模型，$r=2$ 四次 SOS）：全部 10 份精确有理 JSON 证书与 11 条纯内核 Lean~4 定理。秩写作 $(\operatorname{rank} Q_1, \operatorname{rank} Q_2)$。}
 \label{tab:bbq-certs}
-\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{@{}lccccc>{\raggedright\arraybackslash}X@{}}
 \toprule
 证书 JSON & $(J, K)$ & $\theta/\pi$ & 精确 $\lambda$ & \texttt{scale\_den} & 秩 & Lean~4 定理 \\
 \midrule
@@ -153,10 +160,10 @@
 \texttt{tri\_bbq\_th\_0p8743pi.json}     & $(-12/13, 5/13)$ & $0.8743$ & $-21/13$     & $78$  & $(2,3)$ & \texttt{thm\_bbq\_ferro\_lower}, \texttt{upper} \\
 \texttt{tri\_bbq\_th\_1p0000pi.json}     & $(-1, 0)$        & $1.0000$ & $-3$         & $4$   & $(2,0)$ & （仅 Rust 验证） \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\noindent\emph{定理名缩写说明：} 表~\ref{tab:bbq-certs} 中的``\texttt{upper}''依次对应 \texttt{thm\_bbq\_afm\_umb\_upper}、\texttt{thm\_bbq\_orth\_upper}、\texttt{thm\_bbq\_fm\_umb\_upper} 与 \texttt{thm\_bbq\_ferro\_upper}。
+\noindent\emph{定理名缩写说明：} 表~\ref{tab:bbq-certs} 中的``\texttt{upper}''依次对应 \texttt{thm\_bbq\_\allowbreak afm\_umb\_upper}、\allowbreak \texttt{thm\_bbq\_\allowbreak orth\_upper}、\allowbreak \texttt{thm\_bbq\_\allowbreak fm\_umb\_upper} 与 \texttt{thm\_bbq\_\allowbreak ferro\_upper}。
 
 \section{验证范围与局限性}
 
@@ -171,10 +178,16 @@
 (cd centered_square/lean && lake build)
 (cd triangular_bbq/lean && lake build)
 
-rustc --edition 2024 -C opt-level=3 -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier
-rustc --edition 2024 --test -D warnings centered_square/csq_verifier.rs -o /tmp/csq_verifier_test && /tmp/csq_verifier_test
-rustc --edition 2024 -C opt-level=3 -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
-rustc --edition 2024 --test -D warnings triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test && /tmp/tri_bbq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings \
+  centered_square/csq_verifier.rs -o /tmp/csq_verifier
+rustc --edition 2024 --test -D warnings \
+  centered_square/csq_verifier.rs -o /tmp/csq_verifier_test \
+  && /tmp/csq_verifier_test
+rustc --edition 2024 -C opt-level=3 -D warnings \
+  triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier
+rustc --edition 2024 --test -D warnings \
+  triangular_bbq/tri_bbq_verifier.rs -o /tmp/tri_bbq_verifier_test \
+  && /tmp/tri_bbq_verifier_test
 \end{verbatim}
 
 \begin{thebibliography}{9}

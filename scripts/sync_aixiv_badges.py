@@ -38,8 +38,9 @@ def load_paper_manifests(papers_dir: pathlib.Path) -> list[dict[str, Any]]:
         return manifests
     for path in sorted(papers_dir.glob("*/aixiv.json"), reverse=True):
         data = json.loads(path.read_text(encoding="utf-8"))
-        aixiv_id = str(data.get("aixiv_id") or "").strip()
+        aixiv_id = str(data.get("aixiv_id") or "").replace("aiXiv:", "").strip()
         if aixiv_id:
+            data["aixiv_id"] = aixiv_id
             data["_manifest_path"] = str(path)
             manifests.append(data)
     return manifests
@@ -72,11 +73,13 @@ def format_badge(aixiv_id: str, listed: bool, listed_only: bool = False) -> str 
 
 
 def format_zenodo_badge(zenodo_doi: str) -> str | None:
-    """Format a Zenodo DOI badge for an archival minted DOI."""
+    """Format a reliable shields.io flat-square Zenodo DOI badge."""
     doi = zenodo_doi.strip()
     if not doi:
         return None
-    return f"[![DOI:{doi}](https://zenodo.org/badge/DOI/{doi}.svg)](https://doi.org/{doi})"
+    safe_doi = urllib.parse.quote(doi.replace("-", "--"), safe="")
+    badge_url = f"https://img.shields.io/badge/DOI-{safe_doi}-007ec6?style=flat-square"
+    return f"[![DOI:{doi}]({badge_url})](https://doi.org/{doi})"
 
 
 def render_badges_block(records: list[dict[str, Any]], listed_only: bool = False) -> str:
@@ -85,21 +88,32 @@ def render_badges_block(records: list[dict[str, Any]], listed_only: bool = False
     doi_badges: list[str] = []
     listed_count = 0
 
+    aixiv_items: list[tuple[str, str, bool]] = []
+    doi_items: list[tuple[int, str, str]] = []
+
     for rec in records:
         aixiv_id = str(rec.get("aixiv_id") or "").strip()
-        if not aixiv_id:
-            continue
-        is_listed = bool(rec.get("listed"))
-        badge = format_badge(aixiv_id, is_listed, listed_only=listed_only)
-        if badge:
-            aixiv_badges.append(badge)
-            if is_listed:
-                listed_count += 1
+        if aixiv_id:
+            is_listed = bool(rec.get("listed"))
+            badge = format_badge(aixiv_id, is_listed, listed_only=listed_only)
+            if badge:
+                aixiv_items.append((aixiv_id, badge, is_listed))
         zenodo_doi = str(rec.get("zenodo_doi") or "").strip()
         if zenodo_doi:
             z_badge = format_zenodo_badge(zenodo_doi)
             if z_badge:
-                doi_badges.append(z_badge)
+                tail = zenodo_doi.rsplit(".", 1)[-1]
+                num = int(tail) if tail.isdigit() else 0
+                doi_items.append((num, zenodo_doi, z_badge))
+
+    aixiv_items.sort(key=lambda x: x[0], reverse=True)
+    doi_items.sort(key=lambda x: (x[0], x[1]), reverse=True)
+
+    for _, badge, is_listed in aixiv_items:
+        aixiv_badges.append(badge)
+        if is_listed:
+            listed_count += 1
+    doi_badges = [b for _, _, b in doi_items]
 
     if not aixiv_badges and not doi_badges:
         return f"{START_MARKER}\n{END_MARKER}"
@@ -144,21 +158,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--listed-only", action="store_true", help="Only render badges once listed=true")
     args = parser.parse_args(argv)
 
+    readme_path = pathlib.Path(args.readme)
+    old_text = readme_path.read_text(encoding="utf-8") if readme_path.exists() else ""
+
     manifests = load_paper_manifests(pathlib.Path(args.papers_dir))
     records: list[dict[str, Any]] = []
     for m in manifests:
         aid = str(m["aixiv_id"])
         status = fetch_aixiv_status(aid)
+        is_listed = bool(status.get("listed"))
+        if status.get("error"):
+            prev_green = format_badge(aid, listed=True)
+            if prev_green and prev_green in old_text:
+                is_listed = True
+                print(f"[aixiv-badge] {aid}: transient error ({status['error']}); preserving listed=True")
         records.append({
             "aixiv_id": aid,
-            "listed": bool(status.get("listed")),
+            "listed": is_listed,
             "zenodo_doi": str(m.get("zenodo_doi") or "").strip(),
             "error": status.get("error"),
         })
-        print(f"[aixiv-badge] {aid}: listed={bool(status.get('listed'))}, zenodo_doi={m.get('zenodo_doi') or 'none'}")
-
-    readme_path = pathlib.Path(args.readme)
-    old_text = readme_path.read_text(encoding="utf-8")
+        print(f"[aixiv-badge] {aid}: listed={is_listed}, zenodo_doi={m.get('zenodo_doi') or 'none'}")
     new_text = update_readme_content(old_text, render_badges_block(records, listed_only=args.listed_only))
     if new_text != old_text:
         readme_path.write_text(new_text, encoding="utf-8")

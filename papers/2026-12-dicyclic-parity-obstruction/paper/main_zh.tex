@@ -87,12 +87,17 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
 \end{enumerate}
 \end{theorem}
 
-\begin{proof}[证明概要（已在 \texttt{TransferMatrix.lean} 中于 {$\mathbb{Z}[i]$} 上完成形式化证明；相同环论论证直接适用于 $\mathbb{C}$）]
+\begin{proof}[证明概要]
+\emph{（已在 \texttt{TransferMatrix.lean} 中于 $\mathbb{Z}[i]$ 上完成形式化证明；相同环论论证直接适用于 $\mathbb{C}$。）}
 置换 $\sigma_B$ 将 $4m$ 个副本划分为 $m$ 个互不相交的 4-循环：对每个 $k \in \{0, \dots, m-1\}$，
 \[
   k \xrightarrow{\sigma_B} 2m+k \xrightarrow{\sigma_B} m+k \xrightarrow{\sigma_B} 3m+k \xrightarrow{\sigma_B} k.
 \]
-对第 $k$ 个 4-循环中的 4 个 $B$ 指标求和，精确给出 $\Tr_B(R_{a_k, a_{k+1}} R_{a'_{k+1}, a'_k} R_{a_{m+k}, a_{m+k+1}} R_{a'_{m+k+1}, a'_{m+k}})$（其中 $a'_k := a_{2m+k}$，$a'_{m+k} := a_{3m+k}$）。沿 $k = 0, \dots, m-1$ 步进即乘以 $m$ 次 $\mathcal{L}$，而半周期边界 $k=m$ 将 $(a_m, a_{2m}, a'_m, a'_{2m}) = (a_m, a_0, a'_m, a'_0) = \Pi_{\mathrm{swap}}(a_0, a_m, a'_0, a'_m)$ 粘合，得到 (1)。
+对第 $k$ 个 4-循环中的 4 个 $B$ 指标求和，精确给出
+\[
+  \Tr_B\!\left(R_{a_k, a_{k+1}}\, R_{a'_{k+1}, a'_k}\, R_{a_{m+k}, a_{m+k+1}}\, R_{a'_{m+k+1}, a'_{m+k}}\right)
+\]
+（其中 $a'_k := a_{2m+k}$，$a'_{m+k} := a_{3m+k}$）。沿 $k = 0, \dots, m-1$ 步进即乘以 $m$ 次 $\mathcal{L}$，而半周期边界 $k=m$ 将 $(a_m, a_{2m}, a'_m, a'_{2m}) = (a_m, a_0, a'_m, a'_0) = \Pi_{\mathrm{swap}}(a_0, a_m, a'_0, a'_m)$ 粘合，得到 (1)。
 
 利用 $\Tr_B$ 的循环不变性平移两位即得 $\Pi_{\mathrm{swap}} \mathcal{L} \Pi_{\mathrm{swap}} = \mathcal{L}$，即 (2)。对~\eqref{eq:L-def} 取厄米共轭并应用 $R_{x,y}^\dagger = R_{y,x}$ 与迹循环性，交换第 3 与第 4 股指标即得 $\mathcal{L}^\dagger = P\mathcal{L}P$，即 (3)。最后由 $P\Pi_{\mathrm{swap}} = \Pi_{\mathrm{swap}}P$ 与 $P^2 = I$ 得 $(\Pi_{\mathrm{swap}}\mathcal{L}^m)^\dagger = P(\mathcal{L}^m\Pi_{\mathrm{swap}})P$，取迹即证 (4)。
 \end{proof}
@@ -135,7 +140,11 @@ Su（\texttt{aiXiv:2612.09088}，2026年12月）在猜想~4中提出：非对合
     Z_{\Dic_m}\!\left(W(\sqrt{3m}, 2); r, s, 1\right) = P_m(3m, 4) < 0,
   \]
   在一切奇数阶 $m \ge 3$ 上否证文献~\cite{Su2026} 的猜想~4。
-  \item[\textbf{(2C)}] \textbf{极小整数见证：} 在 $m = 3$ 处，仅含 4 个 $\pm 1$ 元素的实对称矩阵 $W(1,1)$ 满足 $Z_{\Dic_3}(W(1,1); r, s, 1) = -2 < 0$；此外 $W(2,1)$ 在 $m = 5, 7, 9$ 处分别给出 $-146{,}976$、$-672{,}324{,}960$ 与 $-128{,}177{,}831{,}072$。
+  \item[\textbf{(2C)}] \textbf{极小整数见证：} 在 $m = 3$ 处，仅含 4 个 $\pm 1$ 元素的实对称矩阵 $W(1,1)$ 满足
+  \[
+    Z_{\Dic_3}(W(1,1); r, s, 1) = -2 < 0.
+  \]
+  此外 $W(2,1)$ 在 $m = 5, 7, 9$ 处分别给出 $-146{,}976$、$-672{,}324{,}960$ 与 $-128{,}177{,}831{,}072$。
 \end{enumerate}
 \end{theorem}
 

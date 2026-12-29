@@ -1,0 +1,39 @@
+name = "mycielskian_goodness_threshold"
+version = "0.1.0"
+defaultTargets = ["Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "Dichotomy"
+
+[[lean_lib]]
+name = "SubGirthDouble"
+
+[[lean_lib]]
+name = "SingleStepWedge"
+
+[[lean_lib]]
+name = "StaircaseWedge"
+
+[[lean_lib]]
+name = "Obstruction"
+
+[[lean_lib]]
+name = "PeakSourceOrientation"
+
+[[lean_lib]]
+name = "SeparationLift"
+
+[[lean_lib]]
+name = "RefTreeChecker"
+
+[[lean_lib]]
+name = "CertData"
+
+[[lean_lib]]
+name = "UnsatRefutation"
+
+[[lean_lib]]
+name = "Verify"

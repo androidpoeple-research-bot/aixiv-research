@@ -56,14 +56,28 @@ def touches_protected_paths(files: list[dict[str, Any]]) -> list[str]:
     return sorted(set(touched))
 
 
+OPTIONAL_SKIPPABLE_CHECKS = frozenset({
+    "Targeted Community & Mathlib Lean 4 Verification (Tier B/C Diff-Scoped)",
+})
+
+
 def _is_check_green(check: dict[str, Any]) -> bool:
-    """Return True iff a single statusCheckRollup item is completed and green."""
+    """Return True iff a single statusCheckRollup item is completed and green.
+
+    Only explicitly allowlisted diff-scoped checks may pass with SKIPPED;
+    all mandatory checks must finish with conclusion == SUCCESS.
+    """
     typename = check.get("__typename", "")
     if typename == "StatusContext":
         return str(check.get("state") or "").upper() == "SUCCESS"
     status = str(check.get("status") or "").upper()
     conclusion = str(check.get("conclusion") or "").upper()
-    return status == "COMPLETED" and conclusion in {"SUCCESS", "NEUTRAL", "SKIPPED"}
+    name = str(check.get("name") or check.get("context") or "")
+    if status != "COMPLETED":
+        return False
+    if conclusion == "SUCCESS":
+        return True
+    return conclusion == "SKIPPED" and name in OPTIONAL_SKIPPABLE_CHECKS
 
 
 def is_clean_ready(pr: dict[str, Any], ignore_check_names: frozenset[str] = frozenset()) -> tuple[bool, str]:
@@ -108,7 +122,12 @@ def evaluate_pr(
     if open_blockers:
         reasons.append("open_blockers:" + ",".join(str(b) for b in sorted(set(open_blockers))))
 
-    protected = touches_protected_paths(pr.get("files") or [])
+    files_list = pr.get("files") or []
+    changed_files = pr.get("changedFiles")
+    if isinstance(changed_files, int) and changed_files > len(files_list):
+        reasons.append(f"truncated_files_list:{len(files_list)}_of_{changed_files}")
+
+    protected = touches_protected_paths(files_list)
     if protected and GOVERNANCE_OVERRIDE_LABEL not in labels:
         reasons.append("protected_paths_without_governance_approval:" + ",".join(protected))
 

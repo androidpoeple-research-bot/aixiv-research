@@ -134,7 +134,7 @@
 - **Why Non-Trivial**: Every game settled so far falls in 1-counter semilinear rank with $\alpha \in \{1/2, 1\}$; the triangular blocks couple larger Left octal digits ($e_1 \in \{6,7\}$), probing whether Problem 8.1 alternative (iii) genuinely requires rank $\ge 2$ counters.
 - **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` for rank-1 SPA proofs; `TIER_B_LIGHTWEIGHT_COMMUNITY` if proving a rank-2 pumping lower bound.
 
-## [SEED-18] Mixed-Budget vs. Generalized Up-Star SPA Dichotomy for `0.53:0.33` and `0.55:0.33`
+## [SEED-18] [DONE — 2026-12-27, `papers/2026-12-octal-33-spa/`] Mixed-Budget vs. Generalized Up-Star SPA Dichotomy for `0.53:0.33` and `0.55:0.33`
 - **Source Paper**: `papers/2026-12-upstar-octal-spa` (`2026-12-25`)
 - **Exact Mathematical Statement / Question**: In `0.55:0.33`, does the single-heap $\mathrm{R}$ outcome at $h=6$ witness an exact mixed pair budget (Liang `arXiv:2612.33204v1`, Def. 2.2), or does it admit a slope-$1/2$ one-counter SPA with $\Delta W_R \ge -2$? For `0.53:0.33` (which breaks $\Phi_{53}$ at $[6]\mapsto\mathrm{N}$ and $[6,2]\mapsto\mathrm{R}$), does a modified $(W,p,c) \in \mathbb{Z}\times\{0,1\}\times\{0,\dots,K\}$ specification with $h\mapsto(h-2)$ Right-deltas unconditionally classify all finite positive-heap multisets?
 - **Motivation**: Restoring Right's $b_1$ bit in $e_2=3$ destroys Lemma 2's $\Delta W_R \ge -1$ invariant, yielding $256$ (`0.53:0.33`) and $682$ (`0.55:0.33`) mismatches vs. $\Phi_{53}/\Phi_{55}$ across $1{,}597$ partitions ($N \le 18$), plus a single-heap $\mathrm{R}$ outcome at $[6]$ in `0.55:0.33`.
@@ -153,3 +153,48 @@
 - **Origin**: Distilled by `D0` from Theorem 3 (Order-18 separation $\Z_{18}$ vs. $\Z_2 \times \Z_3^2$) and Conjecture 2 of `2026-12-bidistinct-abelian-terraces`.
 - **Conjecture / Target**: Currently $\Z_2 \times \Z_3^2$ is the sole non-cyclic witness. At the next order with non-cyclic Sylow $3$-subgroups ($n = 54$), determine whether both $\Z_2 \times \Z_3^3$ and $\Z_2 \times \Z_3 \times \Z_9$ admit bi-distinct directed terraces (or whether $\Z_2 \times \Z_3 \times \Z_9$, which projects onto $\Z_9$ with fiber $6$ divisible by $3$, reveals a finer $3$-adic higher-moment obstruction).
 - **Recommended Pipeline**: Zero-float Rust constraint-propagation search (or GitHub Actions matrix offload if order-54 search requires sharding) + pure-kernel Tier A Lean 4 (`Init`-only) witness/obstruction certification.
+
+## [SEED-21] Universal $b_1$-Bit Slope-Doubling Law Across the 36 Open Games of Problem 8.1
+- **Source Paper**: `papers/2026-12-octal-33-spa/` (`2026-12-27`), Theorem 3(2).
+- **Exact Statement**: Let $(L:R,\, L:R')$ be any pair among the $36$ remaining open two-digit partizan octal games in Liang (`arXiv:2612.33204v1`, Problem 8.1) sharing Left code $L$ whose Right codes differ solely in the $2$-reduction bit $b_1$ of $e_2$ ($e_2(R') = e_2(R) + 2$, $e_2(R) \bmod 4 \in \{0,1\}$). If both admit one-counter SPAs with asymptotic counter slopes $\alpha(L:R), \alpha(L:R') \in \mathbb{Q}_{>0}$, then $\alpha(L:R) = 2\,\alpha(L:R')$. Equivalently, test whether any paired open game violates $\alpha(L:R)/\alpha(L:R') = 2$ or exits rank-$1$ one-counter class.
+- **Why Non-Trivial**: Directly lifts the complete `{0.53, 0.55, 0.57} × {0.31, 0.33}` dichotomy (`0.33 → 0.31` uniformly doubles $\alpha : 1/2 \to 1$) to test whether clearing Right's $b_1$ bit is a universal slope-doubling operator or breaks down for larger Left/Right octal digits.
+- **Rust DP Falsification Hook & Lean 4 Tier**: Zero-float Rust DP sweep ($0 \le N \le 24$, single-heap $h \le 100$) extracting candidate $(w, \alpha)$ across all $b_1$-paired open games; falsified by any pair with $\alpha(L:R) \neq 2\alpha(L:R')$ or non-semilinear residuals. Lean 4: `TIER_A_INIT_STD` (rank-$1$ SPAs); `TIER_B_LIGHTWEIGHT_COMMUNITY` if proving a rank-$2$ separation.
+
+## [SEED-22] Parity-Asymmetric Absorbing-Monoid Shifts in the Remaining 36 Open Games
+- **Source Paper**: `papers/2026-12-octal-33-spa/` (`2026-12-27`), Theorem 2.
+- **Exact Statement**: Call an extended one-counter SPA over $\mathbb{Z} \times (\mathbb{Z}/2\mathbb{Z}) \times Q$ (with absorbing $\infty \in Q$) *parity-asymmetric absorbing* if replacing $q = 0$ by $q = \infty$ leaves every $p = 1$ cell invariant while shifting at least two $p = 0$ cells strictly toward $\mathcal{R}$ (as in `0.53:0.33`: `(-1,0): N → R`, `(0,0): P → R`). **Conjecture**: Among the $36$ open games in `arXiv:2612.33204v1` Problem 8.1, every one-counter SPA with an absorbing state $\infty$ satisfies $q = 0 \to \infty$ invariance on all $p = 1$ cells and confines all $p = 0$ shifts to $|W| \le 1$; no game exhibits an isolated $p = 1$ shift or $|W| \ge 2$ jump.
+- **Why Non-Trivial**: Lifts Theorem 2's unexpected monoid mechanism—where $h \ge 6$ activates $q = \infty$ asymmetrically on $p = 0$ instead of translating $W$ uniformly—to test whether parity-selective absorption is a structural law of partizan octal games.
+- **Rust DP Falsification Hook & Lean 4 Tier**: Zero-float Rust outcome-table fitter ($0 \le N \le 24$) comparing $(W, p, q=0)$ against $(W, p, q=\infty)$ slices across all $36$ open games; falsified by any $p = 1$ cell change or $|W| \ge 2$ shift. Lean 4: `TIER_A_INIT_STD` (`Init`-only).
+
+## SEED-31: Parametric Non-Goodness of $M_r(M_{2r-2}(C_{2r+1}))$ and Uniform All-$r$ Threshold $r_1^{\\mathrm{good}}(r) = 2r - 1$ (Derived from `2026-12-mycielskian-goodness-threshold`, 2026-12-28)
+- **Statement**: Prove uniformly for all $r \ge 2$ that $M_r(M_{2r-2}(C_{2r+1}))$ is not good at odd girth $2r+1$ (establishing $r_1^{\\mathrm{good}}(r) = 2r - 1$; warm-up sub-target: $M_r(M_r(C_{2r+1}))$ not good for all $r \ge 2$).
+- **Why Non-Trivial**: Instance-level pure-kernel refutation trees grow rapidly (`317`, `1508`, `2488` cited cycles for $r=2,3$); all-$r$ requires a uniform symbolic parity or implication-cycle obstruction around the missing staircase level at $v_{\\mathrm{peak}}$.
+- **Feasibility**: Zero-float Rust probe on $r=4$ ($M_4(M_6(C_9))$, $M_4(M_4(C_9))$) to extract minimal UNSAT cores and identify an $r$-indexed forcing motif, then formalize directly by induction on $r$ in Tier A (`Init`-only) Lean 4.
+
+## SEED-32: Strict Growth of the Second-Order Goodness Threshold $r_2^{\\mathrm{good}}(r)$ in Triply Iterated Generalized Mycielskians (Derived from `2026-12-mycielskian-goodness-threshold`, 2026-12-28)
+- **Statement**: Define $r_2^{\\mathrm{good}}(r) = \min\{t \ge r : M_r(M_r(M_t(C_{2r+1}))) \text{ is good}\}$. Determine $r_2^{\\mathrm{good}}(2)$ exactly and test whether $M_r(M_r(M_{2r-1}(C_{2r+1})))$ is non-good for all $r \ge 2$ (hence $r_2^{\\mathrm{good}}(r) \ge 2r > r_1^{\\mathrm{good}}(r)$).
+- **Why Non-Trivial**: Setting the outer lift $s_1 = r$ introduces coupled triple-level $(2r+1)$-cycles where the single-peak local-source modification can collide across copies.
+- **Feasibility**: Rust scan on $M_2(M_2(M_t(C_5)))$ ($t=3,4,5,6$) and $M_3(M_3(M_5(C_7)))$; witnesses or compact refutation trees directly checkable in Tier A (`Init`-only) Lean 4.
+
+## [SEED-35] Uniform Positivity Floor for Multipartite Dihedral-Gram Partition Functions ($q \ge 5$)
+
+- **Origin**: Distilled by `D0` from the open gap identified in `2026-12-dihedral-gram-replica-limit` (Theorem 2(1), which proved $\operatorname{Tr}\mathcal{K} = Z_{\mathbb{Z}_2^2}(\rho) \ge (d_1^3 d_2^2 d_3^3)^{-1} > 0$ strictly at $q = 4$).
+- **Problem Statement**: For every $q \ge 5$ and every finite-dimensional trace-$1$ Hermitian operator $\rho$ on $\bigotimes_{j=1}^{q-1} \mathcal{H}_{A_j}$, prove an explicit strictly positive lower bound $Z_{\mathbb{Z}_2^{q-2}}(\rho) = \operatorname{Tr}\mathcal{K}(\rho) \ge c(d_1, \dots, d_{q-1}) > 0$ (or exhibit a valid density operator with $Z_{\mathbb{Z}_2^{q-2}}(\rho) = 0$).
+- **Recommended Formalization Tier (`D3`)**: `TIER_A_INIT_STD` / `TIER_C_TARGETED_HYBRID` (inductive hypercube Cauchy–Schwarz bound on diagonal slice blocks + Rust witness check at $q=5$).
+
+## [SEED-36] Exact Multipartite LOCC-Monotone Modification of the Dihedral-Gram Slice Operator
+
+- **Origin**: Distilled by `D0` from Theorem 3(2) of `2026-12-dihedral-gram-replica-limit` (exact $2^{q-2}$-fold deterministic LOCC amplification of $S^{\mathrm{DG}}$ on $\mathrm{GHZ}_q$ via local $X$-basis measurements).
+- **Problem Statement**: Determine whether replacing the raw slice normalization $\hat{\mathcal{K}} = \mathcal{K}/\operatorname{Tr}\mathcal{K}$ with the *unnormalized* log-ratio $-\ln \operatorname{Tr}(\mathcal{K}^m)$ or a convex-roof/symmetrized Coxeter average restores weak or strong LOCC monotonicity across $q \ge 4$ qubit pure states, or whether every non-abelian dihedral-Gram functional fails pure-state LOCC monotonicity on $\mathrm{GHZ}_q$.
+- **Recommended Formalization Tier (`D3`)**: `TIER_C_TARGETED_HYBRID` (exact Rust optimization over local Kraus channels + Lean 4 certificate of any surviving monotone or minimal counterexample).
+## [SEED-33] Switching-Class Rigidity & Exact Enumeration of $\{T_4, S_4\}$-Extremal Tournaments
+- **Source Paper**: `papers/2026-12-skew-doubling-c4-rigidity/` (`2026-12-28`), Theorem 5.1 & Remark 5.2.
+- **Exact Statement**: Prove that for every $k \ge 1$, a $k$-vertex tournament $A$ satisfies $(k-3)c_3(A) = 2c_4(A)$ (equivalently, every induced $4$-subtournament lies in $\{T_4, S_4\}$, avoiding $C_3^\pm$) if and only if $A$ is Seidel-switching-equivalent (reversing all arcs across some cut $(X, V \setminus X)$) to a transitive tournament $U_k$. Deduce that the exact labeled maximizer count for $c_4(D(A))$ is $(k-1)!\,2^{k-1}$ for all $k \ge 1$.
+- **Why Non-Trivial**: Connects an extremal $4$-cycle inequality on the $2k$-vertex skew-doubled tournament $D(A)$ to a global cut-equivalence rigidity theorem; the factor $(k-1)!\,2^{k-1}$ (rather than $k!\,2^{k-1}$) requires proving that the stabilizer of the transitive switching class under switching plus relabeling has exact order $k$.
+- **Rust Probe & Lean 4 Tier**: Exhaustive Rust census already matches $1, 2, 8, 48, 384, 3{,}840 = (k-1)!\,2^{k-1}$ for $1 \le k \le 6$; Rust backtracking can verify $k = 7, 8$. Pure-`Init` Lean 4 (`TIER_A_INIT_STD`) is tractable via induction on $k$ after switching $N^-(v)$ to make a fixed vertex $v$ a source.
+
+## [SEED-34] Finite-Fiber $c_5(D(A))$ Decomposition and $2$-Adic Rigidity Under Iterated Skew Doubling
+- **Source Paper**: `papers/2026-12-skew-doubling-c4-rigidity/` (`2026-12-28`), Theorems 3.2 & 4.2.
+- **Exact Statement**: Determine the exact finite-fiber expansion of the directed $5$-cycle count $c_5(D(A))$ over $s$-vertex subsets of $A$ ($s \in \{2, 3, 4, 5\}$) as a linear combination of $\binom{k}{s}$ and induced subtournament invariants ($c_3(A), c_4(A), c_5(A)$, plus any mixed $5$-vertex motifs if $s = 5$ does not collapse). Determine the sharpest modulus $2^{r(k)}$ making $c_5(D(A)) \bmod 2^{r(k)}$ independent of $A$, and test whether $D^{(m)}(A)$ exhibits a linear-in-$m$ $2$-adic rigidity tower.
+- **Why Non-Trivial**: Unlike $c_3$ and $c_4$, $5$-cycles wrap asymmetrically between the two copies of $A$ (profiles $(4,1)$ and $(3,2)$), testing whether skew doubling's cancellation persists beyond $4$-cycles or forces a new invariant at the first non-trivial power of $2$.
+- **Rust Probe & Lean 4 Tier**: Exhaustive zero-float Rust enumeration across all $33{,}867$ tournaments for $k \le 6$ directly solves for exact fiber coefficients and $2$-adic valuation; pure-`Init` Lean 4 (`TIER_A_INIT_STD`) via finite-fiber case splits on `Fin s -> Bool`.

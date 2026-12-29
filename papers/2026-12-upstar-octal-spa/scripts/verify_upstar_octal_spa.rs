@@ -665,7 +665,7 @@ fn main() {
     let table = build_part_table(MAX_N_DEFAULT);
     let mut out = String::new();
     out.push_str("=== upstar-octal-spa Zero-Unsafe Zero-Float Rust Verifier ===\n");
-    out.push_str("mode: #![forbid(unsafe_code)], zero f32/f64, rustc -O -D warnings\n\n");
+    out.push_str("mode: #![forbid(unsafe_code)], zero floating-point, rustc -O -D warnings\n\n");
 
     // 1. Exhaustive Normal-Play DP for 0.53:0.31 and 0.55:0.31
     out.push_str("## 1. Exhaustive Normal-Play DP vs Up-Star 3-State SPA (W, p, c)\n");

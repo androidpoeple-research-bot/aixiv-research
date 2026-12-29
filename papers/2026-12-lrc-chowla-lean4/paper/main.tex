@@ -5,8 +5,15 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{tabularx}
 \usepackage{array}
 \usepackage{hyperref}
+
+\def\UrlBreaks{\do\/\do-\do.\do_}
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\emergencystretch=2em
+\sloppy
 
 \hypersetup{
   colorlinks=true,
@@ -30,7 +37,7 @@
 
 \author{MingKai Su\\[4pt]
 \small \texttt{aiXiv:2612.03227} \quad $\cdot$ \quad Category: \texttt{math.NT}\\[2pt]
-\small Repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-lrc-chowla-lean4}}
+\parbox{0.92\linewidth}{\centering\small Repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-lrc-chowla-lean4}}}
 
 \date{December 2026}
 
@@ -64,7 +71,8 @@ All 18 Lean~4 files in this repository are pinned to \texttt{leanprover/lean4:v4
 \centering
 \caption{Summary of the 18 Lean~4 modules in \texttt{LrcMathlib} by dependency tier.}
 \label{tab:modules}
-\begin{tabular}{@{}llp{7.8cm}@{}}
+\small
+\begin{tabularx}{\linewidth}{@{}ll>{\raggedright\arraybackslash}X@{}}
 \toprule
 Tier / Module & Dependency & Key Formalized Theorems / Definitions \\
 \midrule
@@ -81,7 +89,7 @@ Tier / Module & Dependency & Key Formalized Theorems / Definitions \\
 \quad \texttt{EndpointRieszBridge.lean} & Mathlib4 & \texttt{endpoint\_self\_safe}, \texttt{endpoint\_weighted\_witness}, \texttt{damped\_riesz\_nonneg}, \texttt{holder\_L1\_from\_L2\_L3} \\
 \quad 10 companion modules & Mathlib4 & \texttt{OriginExcisor}, \texttt{InductiveReduction}, \texttt{DilationSpillover}, \texttt{ContinuousSpillover}, \texttt{RationalCenters}, \texttt{LevelExcess}, \texttt{RationalBox}, \texttt{ToricMeasureBridge}, \texttt{ValuationConcentration}, \texttt{HuJingBridge} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \begin{remark}[Explicit Hypotheses / Scope Transparency]
@@ -111,7 +119,7 @@ The proof proceeds by showing $\gcd(v, N) = 1$ (\texttt{gcd\_add\_one\_eq\_one})
 For every $p \ge 3$ and every speed list $V$ with $p \nmid v$ for all $v \in V$, we have $1 \le v \bmod p \le p - 1$ for all $v \in V$. Taking $p = 2k - 1$ strictly beats $1/(2k)$ to $\mathrm{ML}(V) \ge 1/(2k-1)$.
 \end{theorem}
 
-\subsection{Narrow-Span Theorem and Exponential Spillover (\texttt{NarrowSpan.lean}, \texttt{ExpSpillover.lean})}
+\subsection{Narrow-Span Theorem and Exponential Spillover\texorpdfstring{\\}{ }(\texttt{NarrowSpan.lean}, \texttt{ExpSpillover.lean})}
 
 \begin{theorem}[Narrow-Span Theorem; \texttt{narrow\_span\_lonely\_nat}, \texttt{narrow\_span\_lonely\_real}]
 For any integers $k \ge 1$ and $v_{\min} \ge 1$, if every speed $v \in V$ satisfies $v_{\min} \le v \le k v_{\min}$, then:
@@ -165,7 +173,7 @@ Evaluating dilation spillover directly at $x = 57/50 = 1.14$ with $y = 141/100$,
 implying a direct loneliness gap $\mathrm{ML}(V) > 1.14/(2n)$. Relative to the baseline $1/(2n)$, the excess $0.14$ represents a $5.37\times$ improvement over the relative gap $5/192 \approx 0.02604$ reported in the module docstring for Hu--Jing~\cite{hujing2026}.
 \end{corollary}
 
-\section{Harmonic and Algebraic Bridges (\texttt{FourierFKG}, \texttt{EndpointRieszBridge})}
+\section{Harmonic and Algebraic Bridges\texorpdfstring{\\}{ }(\texttt{FourierFKG}, \texttt{EndpointRieszBridge})}
 
 \subsection{Fourier-FKG Positive Correlation (\texttt{FourierFKG.lean})}
 
@@ -189,7 +197,7 @@ Let $s$ be a finite index set, $V$ a finite set of nonzero natural numbers, and 
 \end{enumerate}
 \end{theorem}
 
-\subsection{Self-Dual Endpoint Measure and $L^2/L^3$ Excess Bridge (\texttt{EndpointRieszBridge.lean})}
+\subsection{Self-Dual Endpoint Measure and $L^2/L^3$ Excess Bridge\texorpdfstring{\\}{ }(\texttt{EndpointRieszBridge.lean})}
 
 For any $v_j > 0$ and $\delta \in [0, 1/2]$, define the right-endpoint times $t_m = (m + \delta)/v_j$.
 

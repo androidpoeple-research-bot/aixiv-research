@@ -56,7 +56,7 @@ Let $G$ be a finite group of order $N = |G|$, and let $L_g : G \to G$, $h \mapst
 \end{align}
 where $\pi_g$ permutes the $N$ replica slots according to $L_g$. For $q = 3$ (bipartite reduced operator $\rho_{AB}$ on $\mathcal{H}_A \otimes \mathcal{H}_B$ with $\dim \mathcal{H}_A = d_A$, $\dim \mathcal{H}_B = d_B$), we write $\rho^{(b,c)} \in \mathbb{C}^{d_A \times d_A}$ for the $A$-block with entries $(\rho^{(b,c)})_{a,a'} = \langle a, b | \rho_{AB} | a', c \rangle$. Hermiticity $\rho_{AB}^\dagger = \rho_{AB}$ is equivalent to $(\rho^{(b,c)})^\dagger = \rho^{(c,b)}$.
 
-\section{Theorem 1: Multipartite Dihedral-Gram Identity and Spectral-Free Monotonicity (\texorpdfstring{$q \ge 4$}{q >= 4})}
+\section[Theorem 1: Multipartite Dihedral-Gram Identity and Spectral-Free Monotonicity (q >= 4)]{Theorem 1: Multipartite Dihedral-Gram Identity and\\ Spectral-Free Monotonicity (\texorpdfstring{$q \ge 4$}{q >= 4})}
 
 For any integers $q \ge 3$ and $m \ge 1$, consider the non-abelian finite group
 \[
@@ -95,13 +95,13 @@ and set the Hilbert--Schmidt Gram matrix $\mathcal{K} := M M^\dagger$. Then:
   \]
   hence $|\mathcal{K}_{ij}|^2 \le \mathcal{K}_{ii}\mathcal{K}_{jj}$ with $\mathcal{K}_{ii} = \sum_k |M_{ik}|^2 \ge 0$.
   \item \emph{Cycle-by-cycle upper bound:} Expanding $\Tr(\mathcal{K}^m) = \sum_{i_1,\dots,i_m} \mathcal{K}_{i_1 i_2}\mathcal{K}_{i_2 i_3}\cdots\mathcal{K}_{i_m i_1}$, each term satisfies
-  \[
+  \begin{align*}
     \big(\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1})\big)^2
-    \le |\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1}|^2
-    = \prod_{t=1}^m |\mathcal{K}_{i_t i_{t+1}}|^2
-    \le \prod_{t=1}^m (\mathcal{K}_{i_t i_t}\mathcal{K}_{i_{t+1} i_{t+1}})
+    &\le |\mathcal{K}_{i_1 i_2}\cdots \mathcal{K}_{i_m i_1}|^2
+    = \prod_{t=1}^m |\mathcal{K}_{i_t i_{t+1}}|^2 \\
+    &\le \prod_{t=1}^m (\mathcal{K}_{i_t i_t}\mathcal{K}_{i_{t+1} i_{t+1}})
     = \Big(\prod_{t=1}^m \mathcal{K}_{i_t i_t}\Big)^2.
-  \]
+  \end{align*}
   Since $\prod_{t=1}^m \mathcal{K}_{i_t i_t} \ge 0$, it follows immediately that $\operatorname{Re}(\mathcal{K}_{i_1 i_2}\cdots\mathcal{K}_{i_m i_1}) \le \prod_{t=1}^m \mathcal{K}_{i_t i_t}$. Summing over all $(i_1, \dots, i_m)$ yields $\Tr(\mathcal{K}^m) \le (\Tr\mathcal{K})^m$. Finally, setting $m = 1$ gives $\Tr\mathcal{K} = Z_{D_2 \times \mathbb{Z}_2^{q-3}} = Z_{\mathbb{Z}_2^{q-2}}$.
 \end{itemize}
 \end{proof}
@@ -110,7 +110,7 @@ and set the Hilbert--Schmidt Gram matrix $\mathcal{K} := M M^\dagger$. Then:
 Theorem~\ref{thm:dihedral} and Jansma's disproof~\cite{Jansma2026} address two structurally distinct inequalities: Jansma disproved \emph{party-merging} monotonicity of abelian R\'enyi multi-entropy $S_n^{(q)}$ at $n \ge 3, q > 3$, whereas Theorem~\ref{thm:dihedral} establishes \emph{fixed-partition subgroup-index} monotonicity $Z_{D_{2m}\times\mathbb{Z}_2^{q-3}} \le (Z_{\mathbb{Z}_2^{q-2}})^m$ with no party merging, holding unconditionally for all $q \ge 4$, all $m \ge 1$, and even arbitrary indefinite Hermitian operators $\rho$.
 \end{remark}
 
-\section{Theorem 2: Non-Involutive Dicyclic Coset-Reversal and Sum-of-Squares Domination}
+\section[Theorem 2: Non-Involutive Dicyclic Coset-Reversal and Sum-of-Squares Domination]{Theorem 2: Non-Involutive Dicyclic Coset-Reversal and\\ Sum-of-Squares Domination}
 
 We now pass to the non-involutive dicyclic groups of order $4m$ ($m \ge 1$):
 \[

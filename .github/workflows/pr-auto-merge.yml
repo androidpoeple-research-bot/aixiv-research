@@ -56,7 +56,10 @@ jobs:
 
             pr_json=$(gh pr view "$PR_NUMBER" \
               --repo "$REPO" \
-              --json number,body,title,author,files,isDraft,isCrossRepository,autoMergeRequest,labels,mergeable,headRefName,mergeStateStatus,statusCheckRollup)
+              --json number,body,title,author,changedFiles,headRefOid,isDraft,isCrossRepository,autoMergeRequest,labels,mergeable,headRefName,mergeStateStatus,statusCheckRollup)
+            all_files_json=$(gh api --paginate "repos/${REPO}/pulls/${PR_NUMBER}/files" --jq '[.[].filename | {path: .}]' | python3 -c 'import json,sys; merged=[]; [merged.extend(json.loads(line)) for line in sys.stdin if line.strip()]; print(json.dumps(merged))')
+            pr_json=$(python3 -c 'import json,sys; pr=json.loads(sys.argv[1]); pr["files"]=json.loads(sys.argv[2]); print(json.dumps(pr))' "$pr_json" "$all_files_json")
+            HEAD_OID=$(printf '%s' "$pr_json" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("headRefOid",""))')
 
             blocker_refs=$(python3 scripts/research_auto_merge_policy.py \
               --pr-json "$pr_json" \
@@ -84,7 +87,7 @@ jobs:
               elif grep -qi "clean status" "$merge_err"; then
                 rm -f "$merge_err"
                 if python3 scripts/research_auto_merge_policy.py --pr-json "$pr_json" --check-clean-ready > /dev/null; then
-                  gh pr merge "$PR_NUMBER" --repo "$REPO" --squash
+                  gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --match-head-commit "$HEAD_OID"
                   echo "PR #${PR_NUMBER} is CLEAN with all checks green; squash-merged."
                 else
                   echo "::warning::PR #${PR_NUMBER} reported clean status, but checks are empty/pending/non-green; failing closed."

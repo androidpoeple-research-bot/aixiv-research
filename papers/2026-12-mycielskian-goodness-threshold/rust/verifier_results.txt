@@ -1,0 +1,20 @@
+=== PART 1: Exhaustive Verification of Peak-Source Orientation D_r (Theorem 1) ===
+r=2 (M_2(M_3(C_5))): n=33, m=106, 5-cycles=611, bad(tie=u<v)=0, bad(tie=u>v)=0
+r=3 (M_3(M_5(C_7))): n=109, m=386, 7-cycles=20889, bad(tie=u<v)=0, bad(tie=u>v)=0
+r=4 (M_4(M_7(C_9))): n=257, m=946, 9-cycles=602755, bad(tie=u<v)=0, bad(tie=u>v)=0
+
+=== PART 2: Exact UNSAT Refutation-Tree Certificates (Theorem 3) ===
+[UNSAT CERT] m2_m2_c5     (n=23, m=71, total_cycles=616): branches=27, props=706, conflicts=28, cited_cycles=317
+[UNSAT CERT] m3_m3_c7     (n=67, m=232, total_cycles=19706): branches=41, props=2889, conflicts=42, cited_cycles=1508
+[UNSAT CERT] m3_m4_c7     (n=88, m=309, total_cycles=17305): branches=116, props=6817, conflicts=117, cited_cycles=2488
+[EMIT] Wrote Lean 4 certificates to lean/CertData.lean
+
+=== PART 3: 6 Live Fault-Injection Negative Tamper Tests ===
+[TAMPER 1 PASS] Peak-sink inversion at r=2 detected: 1 bad 5-cycles
+[TAMPER 2 PASS] Omitting peak-source rule at r=3 detected: 3 bad 7-cycles
+[TAMPER 3 PASS] Corrupting χ(v_peak) at r=2 detected: 15 bad 5-cycles
+[TAMPER 4 PASS] Dropping cited cycle from M_2(M_2(C_5)) certificate rejected
+[TAMPER 5 PASS] Polarity-flipped root assumption on M_3(M_3(C_7)) tree rejected
+[TAMPER 6 PASS] Corrupted refutation node on M_3(M_4(C_7)) tree rejected
+
+ALL CHECKS PASSED (6/6 negative tamper tests detected).

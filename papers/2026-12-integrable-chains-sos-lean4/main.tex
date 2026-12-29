@@ -3,6 +3,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{microtype}
@@ -107,7 +108,7 @@ For all $(a_1, a_2, a_3, b_1, b_2, b_3) \in \mathbb{Q}^6$ and spectral parameter
 \end{enumerate}
 \end{theorem}
 
-In Lean 4, Theorem~\ref{thm:toda} is mechanized as six universal polynomial theorems (\texttt{toda\_lax\_equation}, \texttt{toda\_involution\_I1\_I2}, \texttt{toda\_involution\_I1\_I3}, \texttt{toda\_involution\_I2\_I3}, \texttt{toda\_casimir\_invariance}, and \texttt{toda\_spectral\_curve}) quantified over arbitrary rationals $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$, proved purely in the kernel without floating-point evaluation.
+In Lean 4, Theorem~\ref{thm:toda} is mechanized as six universal polynomial theorems (\texttt{toda\_\allowbreak lax\_\allowbreak equation}, \texttt{toda\_\allowbreak involution\_\allowbreak I1\_\allowbreak I2}, \texttt{toda\_\allowbreak involution\_\allowbreak I1\_\allowbreak I3}, \texttt{toda\_\allowbreak involution\_\allowbreak I2\_\allowbreak I3}, \texttt{toda\_\allowbreak casimir\_\allowbreak invariance}, and \texttt{toda\_\allowbreak spectral\_\allowbreak curve}) quantified over arbitrary rationals $a_1, a_2, a_3, b_1, b_2, b_3, \mu, \lambda, \lambda^{-1} : \mathbb{Q}$, proved purely in the kernel without floating-point evaluation.
 
 \section{Non-Integrable Deformation and Sharp Toda--FPUT SOS Stability Threshold}
 
@@ -216,7 +217,7 @@ Let $R_{12}, R_{13}, R_{23}$ denote the embeddings of $R(u)$ into $\mathrm{End}(
 \end{enumerate}
 \end{theorem}
 
-Parts (1)--(3) of Theorem~\ref{thm:quantum-int} are proved directly in the pure Lean 4 kernel via sparse bivariate polynomial reduction (\texttt{by decide} without \texttt{native\_decide}: \texttt{ybe\_lai\_sutherland\_poly\_exact}, \texttt{ybe\_takhtajan\_babujian\_poly\_exact}, \texttt{temperley\_lieb\_relations\_exact}), and all four parts---including full $L=3$ transfer-matrix commutativity $[T(u), T(v)] = 0$---are verified deterministically in the zero-float Rust verifier.
+Parts (1)--(3) of Theorem~\ref{thm:quantum-int} are proved directly in the pure Lean 4 kernel via sparse bivariate polynomial reduction (\texttt{by decide} without \texttt{native\_\allowbreak decide}: \texttt{ybe\_\allowbreak lai\_\allowbreak sutherland\_\allowbreak poly\_\allowbreak exact}, \texttt{ybe\_\allowbreak takhtajan\_\allowbreak babujian\_\allowbreak poly\_\allowbreak exact}, \texttt{temperley\_\allowbreak lieb\_\allowbreak relations\_\allowbreak exact}), and all four parts---including full $L=3$ transfer-matrix commutativity $[T(u), T(v)] = 0$---are verified deterministically in the zero-float Rust verifier.
 
 \section{Exact Rational \texorpdfstring{$LDL^\top$}{LDL\^{}T} SOS Thermodynamic Lower Bounds}
 
@@ -263,7 +264,7 @@ For the periodic spin-1 bilinear--biquadratic chain \eqref{eq:blbq}, exact ratio
       |\Psi_{\mathrm{sing}}\rangle = \sum_{\pi \in S_3} \mathrm{sgn}(\pi)\,|\pi(0),\pi(1),\pi(2)\rangle \in (\mathbb{C}^3)^{\otimes 3}
       \label{eq:su3-singlet}
     \end{equation}
-    satisfies $H_3^{\mathrm{open}}(1,1)\,|\Psi_{\mathrm{sing}}\rangle = 0$ identically (certified in both Lean 4 as \texttt{ls3\_singlet\_in\_kernel} and Rust).
+    satisfies $H_3^{\mathrm{open}}(1,1)\,|\Psi_{\mathrm{sing}}\rangle = 0$ identically (certified in both Lean 4 as \texttt{ls3\_\allowbreak singlet\_\allowbreak in\_\allowbreak kernel} and Rust).
     \item At $n=4$ ($81\times 81$), no totally antisymmetric $SU(3)$ state exists in $(\mathbb{C}^3)^{\otimes 4}$; exact full-rank rational $LDL^\top$ certificates break the 3-site singlet barrier, certifying $e_0(1,1) \ge \frac{1}{6} \approx 0.166667$ and $e_0(1,1) \ge \frac{39}{200} = 0.195$ (approaching the exact 4-site open-cluster limit $\frac{2-\sqrt{2}}{3} \approx 0.195262$; Bethe-ansatz thermodynamic value $e_0 = 2 - \frac{\pi}{\sqrt{3}} - \ln 3 + 1 \approx 0.2967$).
   \end{itemize}
   \item \textbf{Temperley--Lieb} $(0, -1)$ (integrable): $e_0(0,-1) \ge -3$ (exact 3-site saturation; Bethe-ansatz thermodynamic value \cite{BarberBatchelor1989} $e_0 \approx -2.7969$).
@@ -275,6 +276,7 @@ For the periodic spin-1 bilinear--biquadratic chain \eqref{eq:blbq}, exact ratio
 \caption{Certified exact rational $LDL^\top$ SOS thermodynamic ground-state energy density lower bounds $e_0(J_1, J_2) \ge e_{\mathrm{LB}}$ across integrable and non-integrable points of the spin-1 BLBQ chain. All 3-site certificates are verified in both pure-kernel Lean 4 and zero-float Rust; 4-site certificates are verified in zero-float Rust.}
 \label{tab:blbq-bounds}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
 Point & $(J_1, J_2)$ & Status & Cluster & Certified $e_{\mathrm{LB}}$ & Rank & $|L_{\mathrm{nz}}|$ \\
@@ -287,7 +289,8 @@ Lai--Sutherland $SU(3)$ & $(1, 1)$ & Integrable & 4-site ($81\times 81$) & $1/6 
 Lai--Sutherland $SU(3)$ & $(1, 1)$ & Integrable & 4-site ($81\times 81$) & $39/200 = 0.195$ & $81/81$ & $129$ \\
 Temperley--Lieb & $(0, -1)$ & Integrable & 3-site ($27\times 27$) & $-3$ & $24/27$ & $19$ \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
 \section{Formal Verification Architecture and Independent Audit}
@@ -295,7 +298,7 @@ Temperley--Lieb & $(0, -1)$ & Integrable & 3-site ($27\times 27$) & $-3$ & $24/2
 To ensure complete independence between certificate generation and certificate checking, the verification suite is organized into two independent codebases:
 
 \paragraph{1. Zero-float, zero-unsafe Rust verifier (\texttt{rust\_verifier/}).}
-Compiled with \texttt{\#![forbid(unsafe\_code)]} and \texttt{RUSTFLAGS="-D warnings"} under \texttt{rustc 1.100.1} with zero external crates and zero \texttt{f32}/\texttt{f64} types anywhere in the source tree. Arbitrary-precision exact integers (\texttt{BigInt}) and reduced rationals (\texttt{Rat}) verify Theorems~\ref{thm:toda}--\ref{thm:blbq-bounds} in $0.13\;\text{s}$ (\texttt{cargo test --release}). In addition to the positive verification suite, six negative tamper tests confirm that: (i) raising the AKLT bound above $-2/3$ fails, (ii) raising the Haldane bound above $-3/2$ fails, (iii) raising the Takhtajan--Babujian bound above $-\frac{11+\sqrt{41}}{4}$ fails, (iv) perturbing a single entry of $L$ fails the exact $LDL^\top$ check, (v) flipping a sign in $R_{\mathrm{TB}}(u)$ fails the polynomial YBE check, and (vi) any nonzero Toda quartic deformation $\varepsilon$ produces a nonzero Poisson bracket $\{H_\varepsilon, I_3\}$.
+Compiled with \texttt{\#![forbid(\allowbreak unsafe\_\allowbreak code)]} and \texttt{RUSTFLAGS=\allowbreak"-D warnings"} under \texttt{rustc 1.100.1} with zero external crates and zero \texttt{f32}/\texttt{f64} types anywhere in the source tree. Arbitrary-precision exact integers (\texttt{BigInt}) and reduced rationals (\texttt{Rat}) verify Theorems~\ref{thm:toda}--\ref{thm:blbq-bounds} in $0.13\;\text{s}$ (\texttt{cargo test --release}). In addition to the positive verification suite, six negative tamper tests confirm that: (i) raising the AKLT bound above $-2/3$ fails, (ii) raising the Haldane bound above $-3/2$ fails, (iii) raising the Takhtajan--Babujian bound above $-\frac{11+\sqrt{41}}{4}$ fails, (iv) perturbing a single entry of $L$ fails the exact $LDL^\top$ check, (v) flipping a sign in $R_{\mathrm{TB}}(u)$ fails the polynomial YBE check, and (vi) any nonzero Toda quartic deformation $\varepsilon$ produces a nonzero Poisson bracket $\{H_\varepsilon, I_3\}$.
 
 \paragraph{2. Pure-kernel Lean 4 formalization (\texttt{lean/}).}
 Built under Lean 4.36.0 using exclusively the core library \texttt{Init} (zero Mathlib, $4.9\;\text{MB}$ total build artifacts) in four cleanly separated modules: \texttt{Statements.lean} (definitions of exact rational arithmetic, Toda Lax/Poisson structures, spin-1 operators, and $LDL^\top$ PSD property), \texttt{Certificates.lean} (all five exact $27\times 27$ rational $LDL^\top$ certificates), \texttt{Proofs.lean} (19 main theorems), and \texttt{CheckAxioms.lean} (automated \texttt{\#print axioms} audit). Every matrix identity, YBE polynomial check, Temperley--Lieb relation, and $LDL^\top$ SOS certificate is verified purely inside the Lean 4 kernel (\texttt{by decide} and \texttt{grind}/\texttt{omega}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero custom axioms). All 19 theorems depend solely on standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}; \texttt{ls3\_singlet\_in\_kernel} uses only \texttt{propext}, \texttt{Quot.sound}). Finally, the standalone Lean 4 kernel verifier \texttt{lake env leanchecker} was executed on all four compiled modules (\texttt{Statements}, \texttt{Certificates}, \texttt{Proofs}, \texttt{CheckAxioms}), returning exit code $0$ on every module.

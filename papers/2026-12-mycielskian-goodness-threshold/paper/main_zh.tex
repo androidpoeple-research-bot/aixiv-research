@@ -1,0 +1,250 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[chinese,provide=*]{babel}
+\babelfont{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do-\do_}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{conjecture}[theorem]{猜想}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\godd}{g_{\mathrm{odd}}}
+
+\title{\textbf{迭代广义 Mycielski 图临界边界的好图阈值与任意奇围长分离定理}}
+
+\author{
+  苏铭楷（MingKai Su）\\
+  \small 独立研究者\\
+  \small \texttt{ORCID: 0009-0008-2312-6913}
+}
+\date{2026 年 12 月 28 日}
+
+\sloppy
+\begin{document}
+\maketitle
+
+\begin{abstract}
+设 $G$ 为有限奇围长 $\godd(G) = 2\ell + 1$ 的有限简单图。若 $G$ 存在边定向使每条最短奇圈均为\emph{交替圈}（沿圈恰有一对相邻边同向），则称 $G$ 为\emph{好图}（good）；若 $G$ 存在顶点 $2$-着色使每条最短奇圈恰含一条单色边，则称 $G$ 为\emph{$1$-单色边-$2$-可着色的}（$1$-mono-$2$-colorable）。显然 $1$-单色边-$2$-可着色蕴含好图。已有工作~\cite{Su2026Double} 彻底分类了全体二重迭代广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 的 $1$-单色边-$2$-可着色性，证明在临界边界 $r_2 = k \le r_1$ 上，$M_r(M_{r_1}(C_{2r+1}))$ 为 $1$-单色边-$2$-可着色当且仅当 $r_1 \ge 2r$。这留下了两个自然公开问题：临界边界上好图性质的精确阈值 $r_1^{\mathrm{good}}(r) \in [r, 2r]$ 是多少，以及“好图但非 $1$-单色边-$2$-可着色”的分离现象能否推广至任意大奇围长与任意高色数。
+
+本文对一切 $r \ge 2$ 彻底给出万有上界，并精确确定 $r \in \{1, 2, 3\}$ 的阈值：
+\begin{enumerate}
+  \item \textbf{万有峰值源点定向定理（定理~\ref{thm:zh-peak}）：}对一切整数 $r \ge 2$，图 $M_r(M_{2r-1}(C_{2r+1}))$ 的奇围长为 $2r + 1$ 且是好图。见证由显式\emph{峰值源点定向} $\vec{D}_r$ 给出：从阶梯楔形 $2$-着色 $\chi_r$ 出发，将所有 $\chi_r$-双色边由 $0$ 指向 $1$，将关联于唯一峰值顶点 $v_{\mathrm{peak}} = ((r - 1, r), r - 1)$ 的所有 $\chi_r$-单色边均由 $v_{\mathrm{peak}}$ 向外定向，其余单色边按任意反对称规则定向。由此得对一切 $r \ge 2$ 均有 $r_1^{\mathrm{good}}(r) \le 2r - 1$。
+  \item \textbf{任意奇围长与任意色数分离定理（定理~\ref{thm:zh-sep}）：}对一切 $r \ge 2$ 及任意有限超围长序列 $s_1, \dots, s_t > r$，迭代图 $M_{s_t}(\cdots M_{s_1}(G_r)\cdots)$（其中 $G_r = M_r(M_{2r-1}(C_{2r+1}))$）具有精确奇围长 $2r + 1$，是好图，但\emph{不是} $1$-单色边-$2$-可着色的。由于 $C_{2r+1}$ 是拓扑 $3$-色图且每步广义 Mycielski 构造使拓扑色数下界至少加 $1$~\cite{Stiebitz1985,GyarfasJensenStiebitz2004}，这给出了一族奇围长与色数均可任意大的显式分离图。
+  \item \textbf{$r \in \{1, 2, 3\}$ 的精确好图阈值（定理~\ref{thm:zh-small}）：}当 $r = 1$ 时，$M_1(M_1(C_3)) \cong K_5$ 已是好图，故 $r_1^{\mathrm{good}}(1) = 1$；当 $r = 2$ 时，$M_2(M_2(C_5))$ 非好图（本文在纯内核 Lean~4 中独立重认证），故 $r_1^{\mathrm{good}}(2) = 3$；当 $r = 3$ 时，$M_3(M_3(C_7))$ 与 $M_3(M_4(C_7))$ 均\emph{非}好图，故 $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$。这排除了 $r_1^{\mathrm{good}}(r) = r + 1$ 的假设，并支持猜想 $r_1^{\mathrm{good}}(r) = 2r - 1$（$r \ge 2$）。
+\end{enumerate}
+本文全部定理均已在闭游走级别通过纯内核 Lean~4.37.1（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_\allowbreak decide}、仅标准内核公理）形式化认证，包括三份非好图反驳树证书（分别引用 $317$、$1{,}508$ 与 $2{,}488$ 条最短奇圈）的纯内核归约验证；同时由零浮点、\texttt{\#![forbid(unsafe\_code)]} 的 Rust 验证器对至多 $257$ 顶点（$602{,}755$ 条 $9$-圈）的全部简单最短奇圈及 $6$ 项活体篡改测试完成独立交叉核验。
+\end{abstract}
+
+\section{引言}
+
+Alm\'asi 与 Simonyi~\cite{AlmasiSimonyi2025} 在研究类 Kneser 图中的交替奇圈与边定向时，考察了满足如下性质的有限奇围长简单图 $G$：存在边定向使每条最短奇圈均为交替圈（沿圈仅有一对相邻边同向）；沿用文献~\cite{Su2026Separation} 的术语，我们称此类图为\emph{好图}（good）。文献~\cite[注~2]{AlmasiSimonyi2025} 指出其更强的充分条件是存在顶点 $2$-着色 $\chi$ 使每条最短奇圈恰含 $1$ 条单色边（称作\emph{$1$-单色边-$2$-可着色}）：将所有双色边由 $0$ 指向 $1$、单色边任意定向即得交替定向。
+
+对有限简单图 $G$ 与整数 $r \ge 1$，Stiebitz~\cite{Stiebitz1985} 引入的广义 Mycielski 图 $M_r(G)$ 的顶点集为 $(V(G) \times \{0, \dots, r-1\}) \cup \{\omega\}$，边集包含底层拷贝 $(u,0)\sim(v,0)$（$u \sim_G v$）、相邻层 $(u,b)\sim(v,b+1)$ 与 $(u,b+1)\sim(v,b)$（$u \sim_G v$，$0 \le b \le r - 2$）以及顶点边 $\omega \sim (v, r-1)$。非空边图满足 $\godd(M_r(G)) = \min(\godd(G), 2r + 1)$。
+
+近期三项工作构成了本文背景：Tomar~\cite{Tomar2026} 解决了 Alm\'asi 与 Simonyi 关于类 Kneser 图交替奇圈的若干问题；文献~\cite{Su2026Wedge,Su2026Separation} 证明所有单步图 $M_r(C_{2k+1})$ 均为 $1$-单色边-$2$-可着色，建立非临界二分性（次围长步恒成立、超围长步保持好图性与 $1$-单色边-$2$-可着色性），并通过 $M_2(M_3(C_5))$ 及其超围长提升在无三角形图（奇围长 $5$）中分离了好图与 $1$-单色边-$2$-可着色性；文献~\cite{Su2026Double} 彻底分类了二重广义 Mycielski 图 $M_{r_2}(M_{r_1}(C_{2k+1}))$ 的 $1$-单色边-$2$-可着色性，证明在临界边界 $r_2 = k = r \le r_1$ 上，$1$-单色边-$2$-可着色当且仅当 $r_1 \ge 2r$。
+
+本文着力解决临界边界上的精确好图阈值
+\[
+  r_1^{\mathrm{good}}(r) := \min\bigl\{r_1 \ge r : M_r(M_{r_1}(C_{2r+1})) \text{ 在长度 } 2r+1 \text{ 处为好图}\bigr\}
+\]
+以及任意奇围长分离问题。我们证明了对一切 $r \ge 2$ 均有 $r_1^{\mathrm{good}}(r) \le 2r - 1$，且在首个可区分 $r + 1$ 与 $2r - 1$ 的情形 $r = 3$ 下，通过纯内核反驳树严格证明 $M_3(M_4(C_7))$ 非好图，从而确立 $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$。
+
+\section{预备知识与游走级相容引理}
+
+设 $G = (V, E)$ 为有限简单图，$L \ge 1$。长为 $L$ 的闭游走 $w : \mathbb{Z}/L\mathbb{Z} \to V$ 满足 $w(i) \sim_G w(i+1)$。边定向 $D : V \times V \to \{\mathrm{false}, \mathrm{true}\}$ 在相邻顶点上反对称，定义传递拐角数
+\[
+  \mathrm{trans}(D, w) = \bigl|\{i \in \mathbb{Z}/L\mathbb{Z} : D(w(i), w(i+1)) = D(w(i+1), w(i+2))\}\bigr|。
+\]
+若 $\mathrm{trans}(D, w) = 1$ 则称 $w$ 在 $D$ 下交替；若存在定向 $D$ 使一切长为 $L$ 的闭游走均交替，则称 $G$ 在长度 $L$ 处为好图（$\mathrm{IsGoodAt}(G, L)$）。类似地，对顶点 $2$-着色 $\chi : V(G) \to \{0, 1\}$（将 $0 \equiv \mathrm{false}$、$1 \equiv \mathrm{true}$ 视为布尔值），定义单色边数 $\mathrm{mono}(\chi, w) := |\{i \in \mathbb{Z}/L\mathbb{Z} : \chi(w(i)) = \chi(w(i+1))\}|$；若存在 $\chi$ 使一切长为 $L$ 的闭游走满足 $\mathrm{mono}(\chi, w) = 1$，则称 $G$ 在长度 $L$ 处为 $1$-单色边-$2$-可着色（$\mathrm{IsOneMonoAt}(G, L)$）。当 $L = \godd(G)$ 时，所有长为 $L$ 的闭游走自动为简单奇圈，故游走级定义与圈级定义严格等价。
+
+在 $G_{r, r_1} := M_r(M_{r_1}(C_{2r+1}))$ 中，顶点分为格点 $((v, a), b)$（$0 \le v \le 2r$，$0 \le a \le r_1 - 1$，$0 \le b \le r - 1$）、内顶点拷贝 $(\omega_1, b)$ 以及外顶点 $\omega_2$，总顶点数为 $1 + r + r \cdot r_1 \cdot (2r + 1)$。定义外层高 $\ell_2(\omega_2) = r$、$\ell_2(y, b) = b$，并对 $x \neq \omega_2$ 定义内层高 $\ell_1(\omega_1, b) = r_1$、$\ell_1((v, a), b) = a$。经过 $\omega_2$ 的 $(2r+1)$-闭游走称为 II 型，避开 $\omega_2$ 的称为 I 型。
+
+\begin{lemma}[游走局部相容引理]\label{lem:zh-compat}
+设 $g \ge 3$，$D$ 为 $G$ 的边定向，$\chi : V(G) \to \{0, 1\}$，$w$ 为长为 $g$ 的闭游走。若 $\mathrm{mono}(\chi, w) = 1$，且对 $w$ 上每一条 $\chi$-双色边 $(w(k), w(k+1))$ 均有 $D(w(k), w(k+1)) = \neg\chi(w(k))$（由色 $0$ 指向色 $1$），则 $\mathrm{trans}(D, w) = 1$。
+\end{lemma}
+\begin{proof}
+设 $j$ 为唯一单色边下标，$j^- = j - 1 \pmod g$，$j^+ = j + 1 \pmod g$。对一切 $k \notin \{j^-, j\}$，相邻两条边均为双色边，故方向严格交替。在仅剩的两个拐角 $j^-$ 与 $j$ 处，相邻双色边的定向分别等于 $\chi(w(j))$ 与 $\neg\chi(w(j))$，因此无论唯一单色边 $(w(j), w(j^+))$ 如何定向，都恰与其中之一同向，从而 $\mathrm{trans}(D, w) = 1$。
+\end{proof}
+
+\section{万有峰值源点定向定理（$r_1 = 2r - 1$）}
+
+固定整数 $r \ge 2$，令 $r_1 = 2r - 1$，$G_r := M_r(M_{2r-1}(C_{2r+1}))$。定义阶梯楔形支集函数
+\[
+  f_r(x) = \begin{cases}
+    1 & \text{若 } x = ((v, a), b) \text{ 且 } a + b \le 2r - 2,\; b \le v \le 2r - 2 - b,\; v \equiv b \pmod 2, \\
+    0 & \text{否则},
+  \end{cases}
+\]
+以及顶点 $2$-着色 $\chi_r(x) = f_r(x) \oplus ((r - \ell_2(x)) \bmod 2)$。在 $r_1 = 2r - 1$ 处，唯一满足楔形条件 $b \le v \le 2r - 2 - b$、$v \equiv b \pmod 2$ 但超过阶梯截断 $a + b \le 2r - 2$ 的格点是\emph{峰值顶点}
+\[
+  v_{\mathrm{peak}} := \bigl((r - 1,\, r),\, r - 1\bigr) \in V(G_r)。
+\]
+
+\begin{definition}[峰值源点定向 $\vec{D}_r$]\label{def:zh-peak}
+任取边集上的反对称破平局规则 $\tau$。对 $G_r$ 的每条边 $u \sim v$ 定义定向 $\vec{D}_r$：
+\begin{enumerate}
+  \item 若 $\chi_r(u) \neq \chi_r(v)$，由色 $0$ 指向色 $1$；
+  \item 若 $\chi_r(u) = \chi_r(v)$ 且 $u = v_{\mathrm{peak}}$，定向 $u \to v$；若 $v = v_{\mathrm{peak}}$，定向 $v \to u$（使 $v_{\mathrm{peak}}$ 成为其所有关联单色边的局部源点）；
+  \item 其余单色边按 $\tau(u, v)$ 定向。
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[万有峰值源点定向定理]\label{thm:zh-peak}
+对一切整数 $r \ge 2$ 及任意反对称破平局规则 $\tau$，$\vec{D}_r$ 使 $G_r = M_r(M_{2r-1}(C_{2r+1}))$ 的每条 $(2r+1)$-闭游走均交替。因此 $G_r$ 在长度 $2r + 1$ 处是好图，且 $r_1^{\mathrm{good}}(r) \le 2r - 1$。
+\end{theorem}
+\begin{proof}
+任取 $G_r$ 中长为 $2r + 1$ 的闭游走 $w$：
+
+\textbf{情形 1（II 型，经过 $\omega_2$）：}显然 $f_r(\omega_2) = 0$。向下单调性：若 $x = ((v, a), b+1) \sim (z, b)$ 且 $f_r(x) = 1$，则 $a + b + 1 \le 2r - 2$ 蕴含 $a < r_1 - 1$，故 $z = (v', a')$ 不能为 $\omega_1$；又 $1 \le v \le 2r - 3 - b$ 保证 $v' = v \pm 1$ 不越界回绕，且 $a' + b \le a + b + 1 \le 2r - 2$，故 $f_r(z, b) = 1$。外零层独立性：若 $((v, a), 0)$ 满足 $f_r = 1$，其外零层邻点若为 $(\omega_1, 0)$ 则 $f_r = 0$，否则基圈邻点 $v'$ 必为奇数或等于 $2r > 2r - 2$，仍有 $f_r = 0$。由文献~\cite[引理~2.2]{Su2026Double} 得 $\mathrm{mono}(\chi_r, w) = 1$，再由引理~\ref{lem:zh-compat} 得 $\mathrm{trans}(\vec{D}_r, w) = 1$。
+
+\textbf{情形 2（I 型，避开 $\omega_2$）：}由于 $r \ge 2$ 蕴含 $2r - 1 > r$，$w$ 的内投影长为 $2r + 1 < 2(2r-1)+1$，由引理~\ref{lem:zh-odd-girth} 必避开 $\omega_1$；又因删去 $\omega_1$ 与内零层边后图二分，内投影必含一条内零层边，从而沿 $(2r+1)$-游走两侧距离之和为 $2r$，推出每个顶点 $((v_i, a_i), b_i)$ 满足 $a_i \le r$、$b_i \le r - 1$。定义遗忘内层高 $a$ 的提升单步楔形着色 $\psi_r((v, a), b) := \mathbf{1}[b \le v \le 2r - 2 - b \wedge v \equiv b \pmod 2] \oplus ((r - b) \bmod 2)$。由单步楔形定理~\cite{Su2026Wedge} 得 $\mathrm{mono}(\psi_r, w) = 1$。
+
+在 $w$ 的所有顶点上，$a + b \le 2r - 1$，且等号在楔形内成立当且仅当顶点等于 $v_{\mathrm{peak}}$。因此 $\chi_r$ 与 $\psi_r$ 在 $w$ 上除 $v_{\mathrm{peak}}$ 之外处处相等，而在 $v_{\mathrm{peak}}$ 处有 $\psi_r(v_{\mathrm{peak}}) = 0$、$\chi_r(v_{\mathrm{peak}}) = 1$。对 $w$ 上任一条 $\psi_r$-双色边 $(u, v)$：若两端均非 $v_{\mathrm{peak}}$，则 $\vec{D}_r$ 按 $\chi_r = \psi_r$ 由 $0$ 指向 $1$；若 $u = v_{\mathrm{peak}}$，则 $\psi_r(u) = 0$、$\psi_r(v) = 1 = \chi_r(v) = \chi_r(u)$，该边为 $\chi_r$-单色边，由峰值源点规则仍定向为 $u \to v$，恰与 $\psi_r(u) = 0 \to 1 = \psi_r(v)$ 一致（$v = v_{\mathrm{peak}}$ 同理）。对 $\psi_r$ 应用引理~\ref{lem:zh-compat} 即得 $\mathrm{trans}(\vec{D}_r, w) = 1$。
+\end{proof}
+
+\section{任意奇围长与任意色数分离定理}
+
+\begin{lemma}[迭代广义 Mycielski 图的精确奇围长]\label{lem:zh-odd-girth}
+对一切 $r \ge 1$，$C_{2r+1}$ 不含长度小于 $2r + 1$ 的闭奇游走；若简单图 $H$ 不含长度小于 $g$ 的闭奇游走且 $2s + 1 \ge g$，则 $M_s(H)$ 亦不含长度小于 $g$ 的闭奇游走。
+\end{lemma}
+\begin{proof}
+$C_{2r+1}$ 中长为奇数 $L < 2r + 1$ 的游走步长和为 $[-L, L]$ 内的奇数，不可能被 $2r + 1$ 整除。在 $M_s(H)$ 中，若闭奇游走 $w$ 经过顶点 $\omega$，则按相邻两次访问 $\omega$ 分解必含一段长为奇数 $L' \le L$ 的子回路，删去两端顶点步后剩余长为奇数 $L' - 2$ 且起止均在 $s - 1$ 层的子游走，必经至少一条零层边，故 $L' \ge 2 + (s-1) + 1 + (s-1) = 2s + 1$。因此 $L < g \le 2s + 1$ 时 $w$ 必避开 $\omega$ 并投影至 $H$，导出矛盾。
+\end{proof}
+
+\begin{theorem}[任意奇围长与任意色数分离]\label{thm:zh-sep}
+对一切 $r \ge 2$ 及任意有限序列 $s_1, \dots, s_t > r$（$t \ge 0$），令 $G_{r; s_1, \dots, s_t} := M_{s_t}(\cdots M_{s_1}(M_r(M_{2r-1}(C_{2r+1})))\cdots)$。则 $G_{r; s_1, \dots, s_t}$ 具有精确奇围长 $2r + 1$（存在 $(2r+1)$-闭游走且无更短闭奇游走），在长度 $2r + 1$ 处是好图，但\emph{不是} $1$-单色边-$2$-可着色的。
+\end{theorem}
+\begin{proof}
+由引理~\ref{lem:zh-odd-girth} 与零层嵌入即得精确奇围长为 $2r + 1$。当 $t = 0$ 时，好图性由定理~\ref{thm:zh-peak} 保证，非 $1$-单色边-$2$-可着色性由文献~\cite[定理~4.2]{Su2026Double} 保证。当 $t \ge 1$ 时，每个超围长步（$2s_i + 1 > 2r + 1$）均保持好图性与非 $1$-单色边-$2$-可着色性~\cite{Su2026Separation}。由于 $C_{2r+1}$ 是拓扑 $3$-色图（其 $\mathbb{Z}_2$-余指标下界等于 $3$），且由 Stiebitz 定理~\cite{Stiebitz1985}（亦见~\cite{GyarfasJensenStiebitz2004}）每步 $M_s$ 使拓扑色数下界至少加 $1$，归纳得 $\chi(G_{r; s_1, \dots, s_t}) \ge t + 5$，从而奇围长与色数均可任意大。
+\end{proof}
+
+\section{$r \in \{1, 2, 3\}$ 的精确阈值与纯内核反驳树认证}
+
+\begin{theorem}[$r \in \{1, 2, 3\}$ 的精确好图阈值]\label{thm:zh-small}
+在临界边界 $M_r(M_{r_1}(C_{2r+1}))$ 上：
+\begin{enumerate}
+  \item $r = 1$ 时，$M_1(M_1(C_3)) \cong K_5$ 由任意严格全序定向即成好图，故 $r_1^{\mathrm{good}}(1) = 1$；
+  \item $r = 2$ 时，$M_2(M_2(C_5))$ 非好图（纯内核 Lean~4 独立重认证~\cite{Su2026Separation}）而 $r_1 \ge 3$ 均为好图，故 $r_1^{\mathrm{good}}(2) = 3$；
+  \item $r = 3$ 时，$M_3(M_3(C_7))$ 与 $M_3(M_4(C_7))$ 均非好图而 $r_1 \ge 5$ 均为好图，故 $r_1^{\mathrm{good}}(3) = 5 = 2 \cdot 3 - 1$。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+$r = 1$ 时，按严格顶点序号 $\mathrm{rank}(u) < \mathrm{rank}(v)$ 定向 $K_5$ 使每个三角形均为传递三元圈（$\mathrm{trans} = 1$）。$r \in \{2, 3\}$ 时，$r_1 = 2r - 1$ 的好图性由定理~\ref{thm:zh-peak} 给出，$r_1 \ge 2r$ 由 $1$-单色边-$2$-可着色性~\cite{Su2026Double} 给出。三个非好图结论分别由纯内核 Lean~4 反驳树定理 \texttt{m2\_m2\_c5\_not\_good}、\texttt{m3\_m3\_c7\_not\_good} 与 \texttt{m3\_m4\_c7\_not\_good} 严格确立（表~\ref{tab:zh-certs}）。
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{定理~\ref{thm:zh-small} 的纯内核 Lean~4 非好图反驳树证书（全部经 \texttt{Init}-only Lean~4.37.1 \texttt{rfl} 验证，零 \texttt{native\_decide}）。}
+\label{tab:zh-certs}
+\small
+\begin{tabular}{l r r r r r r}
+\toprule
+图实例 & $|V|$ & $|E|$ & 最短奇圈总数 & 引用圈数 & 分支数 & 传播步数 \\
+\midrule
+$M_2(M_2(C_5))$ & $23$ & $71$ & $616$ & $317$ & $27$ & $706$ \\
+$M_3(M_3(C_7))$ & $67$ & $232$ & $19{,}706$ & $1{,}508$ & $41$ & $2{,}889$ \\
+$M_3(M_4(C_7))$ & $88$ & $309$ & $17{,}305$ & $2{,}488$ & $116$ & $6{,}817$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{机器形式化认证与独立交叉审计}
+
+全部定理在 $12$ 个纯内核 Lean~4.37.1 文件中形式化完成（仅依赖 \texttt{Init}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）。在 \texttt{RefTreeChecker.lean} 中，我们形式化了包含冲突叶 $\mathsf{conflict}(c)$（至少 $2$ 个传递拐角或全赋值后传递拐角数 $\neq 1$）、单位传播 $\mathsf{prop}(c, e, b, T)$ 与分支 $\mathsf{branch}(e, T_0, T_1)$ 的二元反驳树检验器，利用全局定向翻转对称性固定根赋值 \texttt{rootAssignMap}（边 $0 \mapsto \mathrm{true}$），并通过 \texttt{refTree\_proves\_not\_good} 证明其可靠性；结合基数前缀树 \texttt{AssignMap} 与平衡二叉树 \texttt{CertData.lean}，Lean 内核在 $114$ 秒内完成全部三份证书的 \texttt{rfl} 归约验证。执行 \texttt{lake env lean Verify.lean} 审计命名空间 \texttt{GoodnessThreshold} 下的全部 $9$ 个导出定理：
+\begin{itemize}
+  \item 定理~\ref{thm:zh-peak}：\texttt{peakSourceOrientation\_is\_good}，\allowbreak\texttt{critical\_boundary\_good}；
+  \item 定理~\ref{thm:zh-sep}：\texttt{critical\_boundary\_separation}，\\ \texttt{super\_girth\_sequence\_separation}；
+  \item 定理~\ref{thm:zh-small}：\texttt{m1\_m1\_c3\_good}，\allowbreak\texttt{m2\_m2\_c5\_not\_good}，\allowbreak\texttt{m3\_m3\_c7\_not\_good}，\\ \texttt{m3\_m4\_c7\_not\_good} 与 \texttt{exact\_goodness\_threshold\_r1\_r2\_r3}。
+\end{itemize}
+全部定理均严格仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}。
+
+独立于 Lean~4，\texttt{rust/verify\_goodness\_threshold.rs}（以 \texttt{rustc -O -D warnings} 编译，\texttt{\#![forbid(unsafe\_code)]}，零浮点运算）穷举验证了 $r \in \{2, 3, 4\}$ 的全部简单 $(2r+1)$-圈及 $6$ 项活体篡改测试（表~\ref{tab:zh-rust}）。
+
+\begin{table}[ht]
+\centering
+\caption{零浮点、零 \texttt{unsafe} Rust 独立穷举验证与活体负向篡改测试汇总。}
+\label{tab:zh-rust}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r >{\raggedleft\arraybackslash}p{4.8cm}}
+\toprule
+检验项目 & $|V|$ & $|E|$ & 精确结果 \\
+\midrule
+$M_2(M_3(C_5))$ 峰值定向（双极性 $\tau$） & $33$ & $106$ & $611$ 条 $5$-圈，$0$ 坏圈（Rust 枚举） \\
+$M_3(M_5(C_7))$ 峰值定向（双极性 $\tau$） & $109$ & $386$ & $20{,}889$ 条 $7$-圈，$0$ 坏圈（Rust 枚举） \\
+$M_4(M_7(C_9))$ 峰值定向（双极性 $\tau$） & $257$ & $946$ & $602{,}755$ 条 $9$-圈，$0$ 坏圈（Rust 枚举） \\
+篡改 1：$r = 2$ 峰值点改为汇点 & $33$ & $106$ & 捕获（$1$ 条坏 $5$-圈） \\
+篡改 2：$r = 3$ 去掉峰值源点规则 & $109$ & $386$ & 捕获（$3$ 条坏 $7$-圈） \\
+篡改 3：$r = 2$ 破坏 $\chi_2(v_{\mathrm{peak}})$ & $33$ & $106$ & 捕获（$15$ 条坏 $5$-圈） \\
+篡改 4--6：删引用圈 / 翻根赋值 / 损节点 & $23$--$88$ & $71$--$309$ & $3/3$ 份证书均被拒绝 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{公开问题}
+
+\begin{conjecture}[临界边界精确好图阈值猜想]\label{conj:zh-threshold}
+对一切整数 $r \ge 2$，均有 $r_1^{\mathrm{good}}(r) = 2r - 1$，即 $M_r(M_{r_1}(C_{2r+1}))$ 对一切 $r \le r_1 \le 2r - 2$ 均不是好图。
+\end{conjecture}
+
+\begin{thebibliography}{9}
+
+\bibitem{AlmasiSimonyi2025}
+N.~Alm\'asi and G.~Simonyi,
+\emph{Alternating odd cycles and orientations of Kneser-like graphs},
+arXiv:2508.18487v1, August 2025.
+\url{https://arxiv.org/abs/2508.18487}
+
+\bibitem{Stiebitz1985}
+M.~Stiebitz,
+\emph{Beitr\"age zur Theorie der f\"arbungskritischen Graphen},
+Habilitationsschrift, Technische Hochschule Ilmenau, 1985.
+
+\bibitem{GyarfasJensenStiebitz2004}
+A.~Gy\'arf\'as, T.~Jensen, and M.~Stiebitz,
+\emph{On graphs with strongly independent color-classes},
+Journal of Graph Theory \textbf{46}(1) (2004), 1--14.
+\url{https://doi.org/10.1002/jgt.10165}
+
+\bibitem{Tomar2026}
+T.~S.~Tomar,
+\emph{On questions of Alm\'asi and Simonyi about alternating odd cycles in Kneser-like graphs},
+Hexagon:2612.05181v1, December 2026.
+\url{https://hexagonmath.org/2612.05181v1}
+
+\bibitem{Su2026Wedge}
+M.~Su,
+\emph{Universal Wedge 2-Coloring and Alternating Shortest Odd Cycles in Generalized Mycielskians of Odd Cycles},
+aiXiv:2612.09079 (DOI: 10.5281/zenodo.25550061), December 2026.
+\url{https://aixiv.online/abs/2612.09079}
+
+\bibitem{Su2026Separation}
+M.~Su,
+\emph{Non-Critical Dichotomy, Iterated Classical Mycielskians, and Infinite Triangle-Free Separation of Alternating Odd Cycles from 1-Mono-2-Colorability},
+aiXiv:2612.09082 (DOI: 10.5281/zenodo.25576843), December 2026.
+\url{https://aixiv.online/abs/2612.09082}
+
+\bibitem{Su2026Double}
+M.~Su,
+\emph{Complete Classification of 1-Mono-2-Colorability for Doubly Iterated Generalized Mycielskians of Odd Cycles},
+Research preprint, December 2026.
+\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-double-mycielskian-classification}
+
+\end{thebibliography}
+
+\end{document}
