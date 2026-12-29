@@ -20,6 +20,16 @@ on:
         required: false
         default: '1'
         type: string
+      backfill_bundles:
+        description: 'Backfill deterministic artifact bundles onto existing Zenodo records via newversion'
+        required: false
+        default: false
+        type: boolean
+      max_backfill_per_run:
+        description: 'Maximum number of existing Zenodo records to backfill with artifact bundles in this run'
+        required: false
+        default: '20'
+        type: string
 
 permissions:
   contents: read
@@ -92,6 +102,22 @@ jobs:
             --max-per-run "${MAX_PER_RUN}" \
             "${EXTRA_FLAGS[@]}"
 
+      - name: Step 2b - Backfill deterministic artifact bundles onto existing Zenodo records
+        id: zenodo_backfill
+        if: inputs.backfill_bundles == true
+        continue-on-error: true
+        env:
+          ZENODO_TOKEN: ${{ secrets.ZENODO_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          MAX_BACKFILL: ${{ inputs.max_backfill_per_run || '20' }}
+        run: |
+          set -euo pipefail
+          EXTRA_FLAGS=()
+          if [ "${DRY_RUN}" = "true" ]; then
+            EXTRA_FLAGS+=(--dry-run)
+          fi
+          python3 scripts/publish_zenodo_queue.py             --papers-dir papers             --readme README.md             --max-per-run 0             --backfill-bundles             --max-backfill "${MAX_BACKFILL}"             "${EXTRA_FLAGS[@]}"
+
       - name: Step 3 - Sync collapsed aiXiv & Zenodo badges into README.md
         id: badge_sync
         if: always()
@@ -137,7 +163,7 @@ jobs:
           gh pr merge "${OPEN_PR}" --auto --squash --delete-branch || true
 
       - name: Step 5 - Fail job if any publisher or badge sync step errored
-        if: steps.aixiv_pub.outcome == 'failure' || steps.zenodo_pub.outcome == 'failure' || steps.badge_sync.outcome == 'failure'
+        if: steps.aixiv_pub.outcome == 'failure' || steps.zenodo_pub.outcome == 'failure' || steps.zenodo_backfill.outcome == 'failure' || steps.badge_sync.outcome == 'failure'
         run: |
           echo "::error::Release train step failed (aixiv=${{ steps.aixiv_pub.outcome }}, zenodo=${{ steps.zenodo_pub.outcome }}, badges=${{ steps.badge_sync.outcome }})."
           exit 1

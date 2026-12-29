@@ -192,7 +192,7 @@ class TestPublishZenodoQueue(unittest.TestCase):
                         "id": 777,
                         "links": {"bucket": "https://zenodo.org/api/files/bucket777"},
                     }
-                if method == "PUT" and "bucket777/main.pdf" in url:
+                if method == "PUT" and "bucket777/" in url:
                     md5 = hashlib.md5(kwargs["raw_body"]).hexdigest()
                     return 200, {"checksum": f"md5:{md5}"}
                 if method == "POST" and url.endswith("/deposit/depositions/777/actions/publish"):
@@ -333,7 +333,7 @@ class TestPublishZenodoQueue(unittest.TestCase):
                     return 200, []
                 if method == "POST" and url.endswith("/deposit/depositions"):
                     return 201, {"id": 901, "links": {"bucket": "https://zenodo.org/api/files/b901"}}
-                if method == "PUT" and "b901/main.pdf" in url:
+                if method == "PUT" and "b901/" in url:
                     md5 = hashlib.md5(kwargs["raw_body"]).hexdigest()
                     return 200, {"checksum": f"md5:{md5}"}
                 if method == "POST" and url.endswith("/deposit/depositions/901/actions/publish"):
@@ -381,7 +381,7 @@ class TestPublishZenodoQueue(unittest.TestCase):
                     return 204, None
                 if method == "POST" and url.endswith("/deposit/depositions"):
                     return 201, {"id": 25720001, "links": {"bucket": "https://zenodo.org/api/files/b25720001"}}
-                if method == "PUT" and "b25720001/main.pdf" in url:
+                if method == "PUT" and "b25720001/" in url:
                     md5 = hashlib.md5(kwargs["raw_body"]).hexdigest()
                     return 200, {"checksum": f"md5:{md5}"}
                 if method == "POST" and url.endswith("/deposit/depositions/25720001/actions/publish"):
@@ -399,6 +399,133 @@ class TestPublishZenodoQueue(unittest.TestCase):
             self.assertEqual(res[0]["action"], "published")
             self.assertEqual(res[0]["zenodo_doi"], "10.5281/zenodo.25720000")
             self.assertTrue(any(m == "DELETE" and u.endswith("/25719897") for m, u in calls))
+
+
+    def test_build_artifact_bundle_is_deterministic_and_excludes_caches_and_pdfs(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            pdir = pathlib.Path(tmp) / "2026-12-demo"
+            (pdir / "lean").mkdir(parents=True)
+            (pdir / ".lake" / "build").mkdir(parents=True)
+            (pdir / "paper").mkdir(parents=True)
+            pdf = pdir / "paper" / "main.pdf"
+            pdf.write_bytes(b"%PDF-1.4")
+            (pdir / "paper" / "main.tex").write_text("\\documentclass{article}\n", encoding="utf-8")
+            (pdir / "paper" / "main.aux").write_text("aux", encoding="utf-8")
+            (pdir / "lean" / "Proof.lean").write_text("theorem t : True := trivial\n", encoding="utf-8")
+            (pdir / ".lake" / "build" / "cache.olean").write_bytes(b"cache")
+
+            b1 = pzq.build_artifact_bundle(pdir, exclude_paths={pdf})
+            b2 = pzq.build_artifact_bundle(pdir, exclude_paths={pdf})
+            self.assertIsNotNone(b1)
+            assert b1 is not None and b2 is not None
+            self.assertEqual(b1[0], "2026-12-demo-artifacts.tar.gz")
+            self.assertEqual(b1[1], b2[1])
+
+            import io, tarfile
+            with tarfile.open(fileobj=io.BytesIO(b1[1]), mode="r:gz") as tf:
+                names = tf.getnames()
+            self.assertIn("2026-12-demo/lean/Proof.lean", names)
+            self.assertIn("2026-12-demo/paper/main.tex", names)
+            self.assertFalse(any("main.pdf" in n for n in names))
+            self.assertFalse(any(".lake" in n for n in names))
+            self.assertFalse(any("main.aux" in n for n in names))
+
+    def test_backfill_artifact_bundles_creates_newversion_and_skips_already_bundled(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            p1 = root / "papers" / "2026-12-needs-bundle"
+            (p1 / "lean").mkdir(parents=True)
+            (p1 / "main.pdf").write_bytes(b"%PDF-1.4")
+            (p1 / "lean" / "Main.lean").write_text("theorem x : True := trivial\n", encoding="utf-8")
+            (p1 / "aixiv.json").write_text(
+                json.dumps(
+                    {
+                        "title": "Needs Bundle",
+                        "abstract": "Has Lean proof.",
+                        "aixiv_id": "2612.11111",
+                        "zenodo_doi": "10.5281/zenodo.1000",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            p2 = root / "papers" / "2026-12-already-bundled"
+            p2.mkdir(parents=True)
+            (p2 / "main.pdf").write_bytes(b"%PDF-1.4")
+            (p2 / "aixiv.json").write_text(
+                json.dumps(
+                    {
+                        "title": "Already Bundled",
+                        "abstract": "Already done.",
+                        "aixiv_id": "2612.22222",
+                        "zenodo_doi": "10.5281/zenodo.2000",
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            calls: list[tuple[str, str]] = []
+
+            def fake_requester(method, url, token, **kwargs):
+                calls.append((method, url))
+                if method == "GET" and "/deposit/depositions?size=100" in url:
+                    return 200, [
+                        {
+                            "id": 1001,
+                            "conceptrecid": "1000",
+                            "submitted": True,
+                            "conceptdoi": "10.5281/zenodo.1000",
+                            "doi": "10.5281/zenodo.1001",
+                            "files": [{"filename": "main.pdf"}],
+                        },
+                        {
+                            "id": 2001,
+                            "conceptrecid": "2000",
+                            "submitted": True,
+                            "conceptdoi": "10.5281/zenodo.2000",
+                            "doi": "10.5281/zenodo.2001",
+                            "files": [
+                                {"filename": "main.pdf"},
+                                {"filename": "2026-12-already-bundled-artifacts.tar.gz"},
+                            ],
+                        },
+                    ]
+                if method == "POST" and url.endswith("/deposit/depositions/1001/actions/newversion"):
+                    return 201, {
+                        "links": {"latest_draft": "https://zenodo.org/api/deposit/depositions/1002"}
+                    }
+                if method == "GET" and url.endswith("/deposit/depositions/1002"):
+                    return 200, {
+                        "id": 1002,
+                        "links": {"bucket": "https://zenodo.org/api/files/b1002"},
+                        "metadata": {"publication_date": "2026-12-25"},
+                    }
+                if method == "PUT" and "files/b1002/" in url:
+                    raw = kwargs["raw_body"]
+                    return 200, {"checksum": f"md5:{hashlib.md5(raw).hexdigest()}"}
+                if method == "PUT" and url.endswith("/deposit/depositions/1002"):
+                    return 200, {"id": 1002}
+                if method == "POST" and url.endswith("/deposit/depositions/1002/actions/publish"):
+                    return 202, {
+                        "id": 1002,
+                        "conceptdoi": "10.5281/zenodo.1000",
+                        "doi": "10.5281/zenodo.1002",
+                    }
+                raise AssertionError(f"Unexpected call: {method} {url}")
+
+            results = pzq.backfill_artifact_bundles(
+                root / "papers",
+                token="fake-token",
+                max_per_run=5,
+                requester=fake_requester,
+            )
+            self.assertEqual(len(results), 1)
+            self.assertEqual(results[0]["slug"], "2026-12-needs-bundle")
+            self.assertEqual(results[0]["version_doi"], "10.5281/zenodo.1002")
+            self.assertTrue(
+                any(m == "PUT" and u.endswith("2026-12-needs-bundle-artifacts.tar.gz") for m, u in calls)
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
