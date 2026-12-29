@@ -236,6 +236,11 @@ fn verify_exhaustive_tournaments() -> (u64, u64) {
                     }
                     skew_barrier_checked += 1;
                 }
+            } else {
+                assert!(
+                    d == 0 || d == gap1,
+                    "Base dichotomy violated at k={k}, d={d}"
+                );
             }
         }
 

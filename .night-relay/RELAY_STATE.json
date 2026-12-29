@@ -3,11 +3,11 @@
   "mode": "SINGLE_NIGHT",
   "slug": "2026-12-tournament-second-stability-gap",
   "branch": "night/2026-12-30-tournament-second-stability-gap",
-  "state": "WAVE2_DONE",
-  "updated_utc": "2026-12-29T22:07:30Z",
+  "state": "READY_FOR_REVIEW",
+  "updated_utc": "2026-12-29T23:05:30Z",
   "lean_tier": "TIER_A_INIT_STD",
   "offload_pending": false,
-  "subagents_used_this_wakeup": 0,
+  "subagents_used_this_wakeup": 4,
   "wave1_verdict": "APPROVE",
   "wave2_checks": {
     "lean_theorems_exported": 19,
@@ -19,5 +19,14 @@
     "en_pdf_ok": true,
     "zh_pdf_ok": true,
     "preflight_audit_pass": true
+  },
+  "wave3_audit": {
+    "tavern_version": "v6_strict_blind",
+    "auditors": ["D1_math", "D2_lean", "D3_rust", "E1_bilingual_metadata"],
+    "p0_count": 0,
+    "p1_fixed": 8,
+    "p2_fixed": 10,
+    "derived_seeds": ["SEED-39", "SEED-40"],
+    "dry_run_ok": true
   }
 }

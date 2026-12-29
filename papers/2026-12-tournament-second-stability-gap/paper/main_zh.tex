@@ -76,12 +76,12 @@ c_4(D(T)) \le c_4(D(U_k)) - 16(k-4),
 \begin{theorem}[第二交替三元组间隙与唯一-$C_3$ 切换类间隙]\label{thm:c3-gaps-zh}
 设 $m \ge 5$。
 \begin{enumerate}
-\item 对任意 $m$ 顶点传递锦标赛 $U$ 与任意切换掩码 $X \subseteq V(U)$，有
+\item[(a)] 对任意 $m$ 顶点传递锦标赛 $U$ 与任意切换掩码 $X \subseteq V(U)$，有
 \[
 c_3(U^X) \in \{0,\, m-2\} \cup [2(m-3),\infty).
 \]
 模补集 $X \sim V \setminus X$ 下，取等 $c_3(U^X) = 2(m-3)$ 的掩码个数在 $m = 5$ 时恰好为 $5$，在所有 $m \ge 6$ 时恰好为 $2m$。
-\item 对任意满足 $c_3(B) = 1$ 的 $m$ 顶点锦标赛 $B$ 与任意切换掩码 $X \subseteq V(B)$，有
+\item[(b)] 对任意满足 $c_3(B) = 1$ 的 $m$ 顶点锦标赛 $B$ 与任意切换掩码 $X \subseteq V(B)$，有
 \[
 c_3(B^X) \in \{1\} \cup [m-3,\infty).
 \]
@@ -92,9 +92,9 @@ c_3(B^X) \in \{1\} \cup [m-3,\infty).
 \begin{theorem}[第二层级 $S_4$-等号刚性]\label{thm:second-rigidity-zh}
 对任意 $k \ge 6$ 与任意 $k$ 顶点锦标赛 $T$，以下三条等价：
 \begin{enumerate}
-\item $\Delta(T) = 2(k-4)$；
-\item 存在 $X \subseteq V(T)$ 使得 $c_3(T^X) = 2$ 且 $c_4(T^X) = 1$；
-\item $T$ 切换等价于间隔-$3$ 单弧反转 $U_k^{(0,3)}$ 的某个同构副本。
+\item[(i)] $\Delta(T) = 2(k-4)$；
+\item[(ii)] 存在 $X \subseteq V(T)$ 使得 $c_3(T^X) = 2$ 且 $c_4(T^X) = 1$；
+\item[(iii)] $T$ 切换等价于间隔-$3$ 单弧反转 $U_k^{(0,3)}$ 的某个同构副本。
 \end{enumerate}
 此外，在 $k \ge 6$ 的所有单弧反转 $U_k^{(i,j)}$（$0 \le i < j < k$）中，$\Delta(U_k^{(i,j)}) = 2(k-4)$ 当且仅当 $j - i \in \{3, k-3\}$。
 \end{theorem}
@@ -119,18 +119,18 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 \paragraph{核验边界声明。}
 为严格区分机器形式化与正文证明范围：
 \begin{itemize}
-\item \textbf{纯 \texttt{Init} Lean~4.37.1 机器核验}（\texttt{Verify.lean} 导出 $19$ 条定理，零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}）：定理~\ref{thm:second-gap-zh}（\texttt{delta\_second\_stability\_gap} 与 \texttt{delta\_five\_dichotomy}）、定理~\ref{thm:c3-gaps-zh}(a)--(b) 的不等式部分（\texttt{c3\_switch\_transitive\_second\_gap} 与 \texttt{c3\_switch\_unique\_c3\_gap}）、推论~\ref{cor:skew-barrier-zh} 的算术下界 $16(k-4) \le 8\Delta(T)$（\texttt{skew\_doubling\_third\_max\_barrier}，恒等式~\eqref{eq:skew-doubling-zh} 引用~\cite{Su2026SkewDoubling}）、定理~\ref{thm:second-rigidity-zh} 的充分性（\texttt{delta\_eq\_second\_gap\_of\_switching\_s4}）以及单弧反转精确谱（\texttt{singleArcRev\_delta\_eq\_second\_gap\_iff}）。
-\item \textbf{正文完整证明并经零浮点 Rust 穷举验证}：定理~\ref{thm:c3-gaps-zh}(a)--(b) 的取等掩码精确计数（$5 \le m \le 14$）、定理~\ref{thm:second-rigidity-zh} 的必要性（第~\ref{sec:rigidity-zh} 节，并对 $4 \le k \le 7$ 的全部 $2{,}131{,}008$ 个标号锦标赛穷举验证）以及定理~\ref{thm:fiber-enum-zh}（第~\ref{sec:fiber-zh} 节，纤维验证覆盖 $6 \le k \le 14$，标号总数穷举覆盖 $k \in \{6, 7\}$）。
+\item \textbf{纯 \texttt{Init} Lean~4.37.1 机器核验}（\texttt{Verify.lean} 导出 $19$ 条定理，零 \texttt{sorry}、零 \texttt{native\_decide}、仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}）：定理~\ref{thm:second-gap-zh}（\texttt{delta\_second\_stability\_gap} 与 \texttt{delta\_five\_dichotomy}）、定理~\ref{thm:c3-gaps-zh}(a)--(b) 的不等式部分（\texttt{c3\_switch\_transitive\_second\_gap} 与 \texttt{c3\_switch\_unique\_c3\_gap}）、推论~\ref{cor:skew-barrier-zh} 的算术下界 $16(k-4) \le 8\Delta(T)$（\texttt{skew\_doubling\_third\_max\_barrier}，恒等式~\eqref{eq:skew-doubling-zh} 引用~\cite{Su2026SkewDoubling}）、定理~\ref{thm:second-rigidity-zh} 的充分性 (ii)$\Rightarrow$(i)（\texttt{delta\_eq\_second\_gap\_of\_switching\_s4}）以及单弧反转精确谱（\texttt{singleArcRev\_delta\_eq\_second\_gap\_iff}）。
+\item \textbf{正文完整证明并经零浮点 Rust 穷举验证}：定理~\ref{thm:c3-gaps-zh}(a)--(b) 的取等掩码精确计数（$5 \le m \le 14$）、定理~\ref{thm:second-rigidity-zh} 的必要性 (i)$\Rightarrow$(ii)$\Leftrightarrow$(iii)（第~\ref{sec:rigidity-zh} 节，并对 $k \in \{6, 7\}$ 的全部 $2{,}129{,}920$ 个标号锦标赛穷举验证，涵盖于 $4 \le k \le 7$ 共 $2{,}131{,}008$ 个标号锦标赛的全套验证之中）以及定理~\ref{thm:fiber-enum-zh}（第~\ref{sec:fiber-zh} 节，纤维验证覆盖 $6 \le k \le 14$，标号总数穷举覆盖 $k \in \{6, 7\}$）。
 \end{itemize}
 
 \section{预备知识与代数恒等式}\label{sec:prelim-zh}
 
 对 $n$ 顶点传递锦标赛 $U$、切换掩码 $X : V(U) \to \{\mathrm{false}, \mathrm{true}\}$ 与颜色 $c$，定义有向逆序数 $\inv(U, X, c) := \#\{(u,v) : u \to_U v,\; X(u)=c,\; X(v)=\neg c\}$。引用~\cite{Su2026Stability} 中已形式化的四条基础性质：
 \begin{enumerate}
-\item \emph{源点归一化分解}：若 $S$ 的末顶点 $s$ 击败 $B := S - s$ 的全部顶点，则 $\Delta(S) = c_3(B) + \Delta(B)$。
-\item \emph{汇点删除分解}：若 $s$ 为传递锦标赛 $U$ 的唯一汇点，$U' := U - s$，$X' := X|_{V(U')}$，则 $c_3(U^X) = c_3((U')^{X'}) + \inv(U', X', X(s))$。
-\item \emph{第一传递间隙与取等三分}：对 $n \ge 4$ 顶点传递锦标赛 $U$，$c_3(U^X) > 0 \implies c_3(U^X) \ge n-2$；且 $c_3(U^X) = n-2$ 当且仅当 $\inv(U,X,\mathrm{false})=1$、$\inv(U,X,\mathrm{true})=1$，或 $X$ 为边界掩码（源点与汇点同色且与所有内部顶点异色）。
-\item \emph{单弧反转公式}：对 $0 \le i < j < k$，$\Delta(U_k^{(i,j)}) = (j-i-1)(k-1-(j-i))$。
+\item[(P1)] \emph{源点归一化分解}：若 $S$ 的末顶点 $s$ 击败 $B := S - s$ 的全部顶点，则 $\Delta(S) = c_3(B) + \Delta(B)$。对任意 $T$，取 $X(s) = \mathrm{false}$ 与 $X(i) = \mathbf{1}_{i \to_T s}$（$i \ne s$）即可切换为源点归一化锦标赛 $S$。
+\item[(P2)] \emph{汇点删除分解}：若 $s$ 为传递锦标赛 $U$ 的唯一汇点，$U' := U - s$，$X' := X|_{V(U')}$，则 $c_3(U^X) = c_3((U')^{X'}) + \inv(U', X', X(s))$。
+\item[(P3)] \emph{第一传递间隙与取等三分}：对 $n \ge 4$ 顶点传递锦标赛 $U$，$c_3(U^X) > 0 \implies c_3(U^X) \ge n-2$；且 $c_3(U^X) = n-2$ 当且仅当 $\inv(U,X,\mathrm{false})=1$、$\inv(U,X,\mathrm{true})=1$，或 $X$ 为边界掩码（源点与汇点同色且与所有内部顶点异色）。
+\item[(P4)] \emph{单弧反转公式}：对 $0 \le i < j < k$，$\Delta(U_k^{(i,j)}) = (j-i-1)(k-1-(j-i))$。
 \end{enumerate}
 
 \section{定理~\ref{thm:c3-gaps-zh}、\ref{thm:second-gap-zh} 与推论~\ref{cor:skew-barrier-zh} 的证明}\label{sec:gaps-zh}
@@ -151,13 +151,15 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 若 $c_3((U')^{X'}) = 0$，则 $(U')^{X'}$ 传递，故要么 $\inv(U', X', X(s)) = 0$，要么所有 $X(s)$-色顶点在 $U'$ 中均击败所有 $\neg X(s)$-色顶点，从而 $\inv = ab$（$a+b=n, a,b \ge 1$）：若 $\min(a,b)=1$ 则 $ab = m-2$，若 $a,b \ge 2$ 则 $ab \ge 2(n-2) = 2(m-3)$。
 若 $c_3((U')^{X'}) > 0$，由~(P3) 有 $c_3((U')^{X'}) \ge n-2$ 且 $\inv \ge 1$。若 $c_3((U')^{X'}) = n-2$：当 $\inv = 1$ 时总和为 $m-2$；当 $\inv \ge 2$ 时由~(P3) 三分与引理~\ref{lem:cores-zh}(2)--(3) 必有 $\inv \ge n-2$，总和 $\ge 2(n-2) = 2(m-3)$。若 $c_3((U')^{X'}) > n-2$：由引理~\ref{lem:cores-zh}(1) 必有 $\inv \ge 2$；当 $n \ge 5$ 时归纳假设给出 $c_3((U')^{X'}) \ge 2(n-3)$，总和 $\ge 2(m-3)$；当 $n = 4$ 时 $c_3((U')^{X'}) \ge 3$，总和 $\ge 5 > 4 = 2(5-3)$。
 
-关于取等掩码数：在传递锦标赛 $U_m$ 的切换群中，前缀切换诱导 $m$-位二进制字的循环取反移位（$\mathbb{Z}/m\mathbb{Z}$ 作用），保持 $c_3(U_m^X)$ 不变。$c_3(U_m^X) = 2(m-3)$ 的解恰由两条轨道构成：单点距离-$2$ 字 $0010\dots 0$ 的轨道与相邻双点字 $0110\dots 0$ 的轨道。当 $m \ge 6$ 时两条轨道互不相交，各含 $m$ 个模补集掩码，总计 $2m$ 个；而在 $m = 5$ 时将 $00100$ 循环取反移位两步即得 $01100$，两轨道重合，坍缩为恰好 $5$ 个掩码。
+关于取等掩码的完备分类与计数：在传递锦标赛 $U_m$ 的切换群中，前缀切换诱导 $m$-位二进制字的循环取反移位（$\mathbb{Z}/m\mathbb{Z}$ 作用），保持 $c_3(U_m^X)$ 不变。考虑两条规范轨道：轨道~1（单点距离-$2$ 字 $0010\dots 0$）与轨道~2（相邻双点字 $0110\dots 0$），每条轨道在模补集下恰含 $m$ 个掩码且均满足 $c_3 = 2(m-3)$。对 $m \ge 5$ 归纳证明二者穷尽所有取等掩码：基例 $m = 5$ 直接检验全部 $16$ 个模补集掩码得 $c_3 = 0, 3, 4, 5$ 的分布为 $5, 5, 5, 1$，且将 $00100$ 循环取反左移两步得 $10011 \sim 01100$，两轨道重合为恰好 $5$ 个掩码；对 $m = n + 1 \ge 6$，追踪上述各情形取等条件——情形~1 中 $(a-2)(b-2)=0$ 迫使 $a=2$ 或 $b=2$，对应 $001\dots 10$（轨道~1）或 $0\dots 0110$（轨道~2）；情形~2a 中边界掩码或唯一逆序弧迫使 $X$ 为 $01\dots 100$（轨道~2）、$01\dots 101$、$101\dots 10$ 或 $0\dots 0100$（均属轨道~1）；情形~2b 中由归纳假设 $X'$ 属两条轨道之一，而 $\inv(U', X', X(s)) = 2$ 仅在延伸尾段或 $n=5$ 的 $010011 \sim 101100$ 处成立，故 $X$ 仍落入两条轨道。当 $m \ge 6$ 时两条轨道最小 Hamming 权分别为 $1$ 与 $2$，互不相交，总计 $2m$ 个。
 \end{proof}
 
 \begin{proof}[定理~\ref{thm:c3-gaps-zh}(b) 的证明]
-设 $B$ 的唯一 $3$-圈为 $C = (p \to q \to r \to p)$。由于 $c_3(B) = 1$，任意外部顶点 $w \notin C$ 必一致击败 $C$ 或一致负于 $C$。
-若 $X$ 在 $C$ 上非常值，逐一检验 $2 \times 14$ 种局部定向与染色组合可知，每个 $w \notin C$ 在 $B^X$ 中必与 $C$ 的某对顶点构成至少一个 $3$-圈，且该 $3$-圈唯一确定 $w$，故 $c_3(B^X) \ge m - 3$。
-若 $X$ 在 $C$ 上常值，则 $C$ 在 $B^X$ 中仍为 $3$-圈。删去 $p, q$ 得 $n = m-2 \ge 3$ 顶点传递锦标赛 $B'$，且 $c_3(B^X) \ge 1 + c_3((B')^{X'})$。若 $c_3((B')^{X'}) > 0$，由~(P3) 得 $c_3(B^X) \ge 1 + (m-4) = m-3$；若 $c_3((B')^{X'}) = 0$，利用 $C$ 中三点对外部顶点邻接关系完全一致，可将 $C$ 缩为 $r$ 映入传递锦标赛 $(B')^{X'}$，从而 $B^X$ 不含其他 $3$-圈，即 $c_3(B^X) = 1$。模补集下，$c_3 = 1$ 对应 $B'$ 的 $m-2$ 个前缀切分，而 $c_3 = m-3$ 对所有 $m \ge 5$ 均恰有 $6$ 个掩码。
+设 $B$ 的唯一 $3$-圈为 $C = (p \to q \to r \to p)$。由于 $c_3(B) = 1$，外部顶点分为 $O_- := \{w \notin C : w \to_B C\}$ 与 $O_+ := \{w \notin C : C \to_B w\}$（$|O_-| + |O_+| = m - 3 \ge 2$）。
+若 $X$ 在 $C$ 上非常值（情形~1），固定 $X(w)$ 后逐一检验 $2 \times 6$ 种定向与非恒定染色 $X|_C$ 可知，每个 $w \notin C$ 在 $B^X$ 中与 $C$ 的顶点恰好构成 $1$ 个 $3$-圈，且该 $3$-圈唯一确定 $w$，故 $c_3(B^X) \ge m - 3$。
+若 $X$ 在 $C$ 上常值（情形~2），则 $C$ 在 $B^X$ 中仍为 $3$-圈。删去 $p, q$ 得 $n = m-2 \ge 3$ 顶点传递锦标赛 $B'$，且 $c_3(B^X) \ge 1 + c_3((B')^{X'})$。若 $c_3((B')^{X'}) > 0$，则 $c_3((B')^{X'}) \ge n - 2 = m - 4$（$n = 3$ 时平凡有 $c_3 = 1 = 3 - 2$，$n \ge 4$ 时由~(P3) 得），故 $c_3(B^X) \ge m - 3$；若 $c_3((B')^{X'}) = 0$，将 $C$ 缩为 $r$ 映入传递锦标赛 $(B')^{X'}$，知 $B^X$ 不含其他 $3$-圈，即 $c_3(B^X) = 1$。
+
+关于精确掩码数：模补集下，$c_3(B^X) = 1$ 对应 $B'$ 的 $m-2$ 个前缀切分。对于 $c_3(B^X) = m - 3$，情形~2 贡献零个取等掩码：若 $c_3((B')^{X'}) \ge m - 3$ 则 $c_3(B^X) \ge m - 2$；若 $c_3((B')^{X'}) = m - 4 = n - 2$，由 $n=3$ 或~(P3) 的三条取等情形可知 $B'$ 的每个顶点（特别是 $r$）均落在 $(B')^{X'}$ 的至少一个 $3$-圈中，将 $r$ 替换为 $p$ 或 $q$ 即产生至少 $2$ 个额外 $3$-圈，故 $c_3(B^X) \ge 1 + (m-4) + 2 = m - 1 > m - 3$。因此在情形~1 中，外顶点已贡献恰好 $m-3$ 个 $\{w,u,v\}$ 型 $3$-圈，取等当且仅当不含含 $\ge 2$ 个外顶点的 $3$-圈：这迫使 $X$ 在 $O_-$ 上常值、在 $O_+$ 上常值且当二者皆非空时取异色，即模补集下唯一固定为 $X|_{O_-} \equiv 1, X|_{O_+} \equiv 0$。反之，在此赋值下 $(O_- \cup O_+)^X$ 传递且 $C$ 中每点均一致定向于 $O_- \cup O_+$，不产生额外 $3$-圈；因 $|O_- \cup O_+| \ge 2$ 唯一锁定补集代表，故 $C$ 上全部 $6$ 个非常值掩码（权~$1$ 与权~$2$ 各 $3$ 个）恰给出 $6$ 个取等掩码。
 \end{proof}
 
 \begin{proof}[定理~\ref{thm:second-gap-zh} 与推论~\ref{cor:skew-barrier-zh} 的证明]
@@ -172,12 +174,12 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 \section{定理~\ref{thm:second-rigidity-zh}（第二层级 $S_4$-等号刚性）的证明}\label{sec:rigidity-zh}
 
 \begin{proof}
-(iii)$\Rightarrow$(ii)$\Rightarrow$(i) 直接由 $U_k^{(0,3)}$ 的 $(c_3, c_4) = (2,1)$ 与恒等式~\eqref{eq:delta-def-zh} 得到。反之，若 $T'$ 满足 $c_3(T')=2, c_4(T')=1$，则唯一强 $4$-子锦标赛 $Q \cong S_4$ 已包含全部 $2$ 个 $3$-圈，故每个外部顶点均一致定向于 $Q$，且 $T' - Q$ 传递，从而 $T' \cong U_k^{(r, r+3)}$；前缀切换 $\{0,\dots,r-1\}$ 即将其变为 $U_k^{(0,3)}$，证得 (ii)$\Leftrightarrow$(iii)。单弧反转谱由~(P4) 及 $4 \le d \le k-4$ 时的恒等式 $(d-1)(k-1-d) - 2(k-4) = (d-4)(k-4-d) + (k-7) + 2(d-4) + 2 > 0$ 得出。
+(iii)$\Rightarrow$(ii)$\Rightarrow$(i) 直接由 $U_k^{(0,3)}$ 的 $(c_3, c_4) = (2,1)$ 与恒等式~\eqref{eq:delta-def-zh} 得到。反之，若 $T'$ 满足 $c_3(T')=2, c_4(T')=1$，则唯一强 $4$-子锦标赛 $Q \cong S_4$ 已包含全部 $2$ 个 $3$-圈，故每个外部顶点均一致定向于 $Q$，且 $T' - Q$ 传递，从而 $T' \cong U_k^{(r, r+3)}$；前缀切换 $\{0,\dots,r-1\}$ 即将其变为 $U_k^{(0,3)}$，证得 (ii)$\Leftrightarrow$(iii)。单弧反转谱由~(P4) 及 $4 \le d \le k-4$ 时的恒等式 $(d-1)(k-1-d) - 2(k-4) = (d-4)(k-4-d) + (k-7) > 0$ 得出。
 
 下对 $k \ge 6$ 归纳证明必要性 (i)$\Rightarrow$(ii)。源点归一化 $T \sw S$ 得 $B := S - s$（$m = k-1$），满足 $c_3(B) + \Delta(B) = 2(k-4)$：
 \begin{enumerate}
 \item $\Delta(B) = 0$ 且 $c_3(B) = 2(m-3)$。此时 $B = U_m^Y$，由定理~\ref{thm:c3-gaps-zh}(a) 的轨道分类，经前缀切换规范后 $Y$ 为 $0010\dots 0$ 或 $0110\dots 0$。令 $Y(s) = 0$ 对 $S$ 切换：在轨道~1 下，$S^Y$ 仅反转单弧 $2 \to s$，重排为 $(s, 0, 1, 2, \dots, m-1)$ 即得 $U_k^{(0,3)}$；在轨道~2 下，$S^Y$ 反转 $\{1 \to s, 2 \to s\}$，重排为 $(0, 1, 2, s, 3, \dots, m-1)$ 后 $s \to 0$ 为唯一反转弧，亦同构于 $U_k^{(0,3)}$。
-\item $\Delta(B) = m-3$ 且 $c_3(B) = m-3$。此时 $B = B_0^Y$，$c_3(B_0) = 1$。追踪定理~\ref{thm:c3-gaps-zh}(b) 的取等条件：若 $Y$ 在唯一 $3$-圈 $C$ 上非常值，则 $Y$ 仅翻转 $C$ 中一点 $u$ 并对外顶点保持常值，令 $Y(s)$ 匹配外顶点颜色，则 $S^Y$ 仅反转 $s \to u$，使 $\{s\} \cup C \cong S_4$ 且外部无新 $3$-圈，即 $(c_3, c_4) = (2,1)$；若 $Y$ 在 $C$ 上常值，则 $Y'$ 为 $B_0' := B_0 - \{p,q\}$ 上的第一间隙取等掩码，切换 $S$ 同样得到 $(c_3, c_4) = (2,1)$（不可能得到两个不交 $3$-圈，因其 $c_4 = 0$ 将导致 $\Delta = 2(k-3) > 2(k-4)$）。
+\item $\Delta(B) = m-3$ 且 $c_3(B) = m-3$。此时 $B = B_0^Y$，其中 $B_0 \cong U_m^{(r, r+2)}$ 含唯一 $3$-圈 $C$ 与外集 $O_-, O_+$。由定理~\ref{thm:c3-gaps-zh}(b) 的精确取等分类（情形~2 无取等掩码），模补集下 $Y|_{O_-} \equiv 1$、$Y|_{O_+} \equiv 0$ 且 $Y|_C$ 非常值（权~$1$ 或权~$2$）。令 $Y(s) = 0$ 对 $S$ 切换，则 $B_0^Y$ 还原为 $B_0$，同时 $O_-$ 中每点均反转击败 $s$，$O_+$ 中每点仍负于 $s$，从而 $O_- \to (\{s\} \cup C) \to O_+$ 且 $O_-, O_+$ 传递；而因 $Y|_C$ 权为 $1$ 或 $2$，$s$ 与 $C$ 之间呈 $1$ 负 $2$ 胜或 $1$ 胜 $2$ 负，均导出 $\{s\} \cup C \cong S_4$。故 $S^Y \cong U_k^{(|O_-|, |O_-|+3)}$ 满足 $(c_3, c_4) = (2,1)$。
 \item $\Delta(B) = 2(m-4)$ 且 $c_3(B) = 2$（仅 $k \ge 7$）。由~\eqref{eq:delta-def-zh} 得 $c_4(B) = 1$；由于 $s$ 为源点不产生新圈，直接有 $c_3(S) = 2, c_4(S) = 1$。
 \end{enumerate}
 归纳完成。
@@ -189,9 +191,9 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 设 $T_0 := U_k^{(0,3)}$，$Q = \{0,1,2,3\} \cong S_4$，$O = \{4, \dots, k-1\}$（$|O| = k-4 \ge 2$）。
 若切换掩码 $X$ 在 $Q$ 上常值，则 $Q$ 保持为 $S_4$，且 $T_0^X$ 无额外 $3$-圈当且仅当 $X$ 是商传递锦标赛 $T_0/Q \cong U_{k-3}$ 的前缀切分，给出 $k-3$ 个模补集代表元。
 
-若 $X$ 在 $Q$ 上非常值，设 $T_0^X$ 的唯一 $S_4$ 块为 $Q'$，则所有 $w \notin Q'$ 必一致定向于 $Q'$。首先 $Q' \ne Q$（否则 $O$ 中顶点无法一致定向于 $Q$）；其次 $|Q' \cap Q| \ne 3$（否则 $Q'$ 中来自 $O$ 的唯一顶点将一致定向于 $Q' \cap Q$，无法构成 $S_4$）。因此必有 $|Q' \cap Q| = 2$ 且 $|Q' \cap O| = 2$，记 $Q' \cap Q = \{a,b\}$，$Q' \cap O = \{u,v\}$。为使 $Q' \cong S_4$，必须有 $X(a) \ne X(b)$；但此时任意 $w \in O \setminus \{u,v\}$ 在 $T_0$ 中均负于 $a, b$，切换后必胜其一而负其一，与 $w$ 一致定向于 $Q'$ 矛盾！因此 $O \setminus \{u,v\} = \emptyset$，即 $|O| = 2$、$k = 6$。由此立得：对所有 $k \ge 7$，非常值情形为空，故 $|\mathcal{F}_k| = k - 3$。
+若 $X$ 在 $Q$ 上非常值，设 $T_0^X$ 的唯一 $S_4$ 块为 $Q'$，则所有 $w \notin Q'$ 必一致定向于 $Q'$。首先 $Q' \ne Q$（否则 $O$ 中顶点无法一致定向于 $Q$）；其次 $|Q' \cap Q| \ne 3$（若 $Q' \cap O = \{u\}$，则 $X$ 在 $Q' \cap Q$ 上常值时 $u$ 一致定向于 $Q' \cap Q$ 使 $Q'$ 可约，非常值时另一外点 $w \in O \setminus \{u\}$ 对 $Q' \cap Q$ 定向混杂）；再者 $|Q' \cap Q| \le 1$ 亦不可能（因 $|Q' \cap O| \ge 3$ 且 $O$ 传递，为使 $Q'$ 含 $3$-圈必须使 $X$ 在 $Q' \cap O$ 上非常值，但此时 $Q \setminus Q'$ 中至少 $3$ 个顶点在 $T_0$ 中均击败 $Q' \cap O$，切换后必对 $Q' \cap O$ 定向混杂，矛盾）。因此必有 $|Q' \cap Q| = 2$ 且 $|Q' \cap O| = 2$，记 $Q' \cap Q = \{a,b\}$，$Q' \cap O = \{u,v\}$。由于 $Q \setminus \{a,b\}$ 中两点在 $T_0$ 中均击败 $u, v$，其对 $Q'$ 一致定向迫使 $X(u) = X(v)$。在 $X(u) = X(v)$ 下，必有 $X(a) \ne X(b)$（否则 $\{a,b\}$ 与 $\{u,v\}$ 在 $T_0^X$ 中构成齐次割，使 $Q'$ 可约而非 $S_4$）。于是任意 $w \in O \setminus \{u,v\}$（在 $T_0$ 中负于 $a, b$）切换后必胜其一而负其一，与 $w$ 一致定向于 $Q'$ 矛盾。因此 $O \setminus \{u,v\} = \emptyset$，即 $|O| = 2$、$k = 6$。由此立得：对所有 $k \ge 7$，非常值情形为空，故 $|\mathcal{F}_k| = k - 3$。
 
-当 $k = 6$（$O = \{4,5\}$）时，若 $X(4) \ne X(5)$ 则 $Q \setminus \{a,b\}$ 无法一致定向于 $\{4,5\}$，故 $X(4) = X(5)$。不妨设 $X(a) = X(4) = X(5) = 0$、$X(b) = 1$，则 $Q \setminus \{a,b\} = \{c, d\}$ 一致定向于 $Q'$ 迫使在 $T_0$ 中有 $b \to c \to a$ 与 $b \to d \to a$，从而 $(a, b) = (3, 0)$（共享弧 $3 \to 0$）且 $\{c, d\} = \{1, 2\}$。逐一检验 $(X(1), X(2)) \in \{0,1\}^2$ 可知 $(0,0), (1,0), (1,1)$ 均满足 $(c_3, c_4) = (2,1)$，而 $(0,1)$ 产生额外 $3$-圈；故恰有 $3$ 个额外掩码 $\{0\}, \{0,1\}, \{0,1,2\}$，总计 $|\mathcal{F}_6| = 3 + 3 = 6$。
+当 $k = 6$（$O = \{4,5\}$）时，已有 $X(4) = X(5)$ 且 $X(a) \ne X(b)$。不妨设 $X(a) = X(4) = X(5) = 0$、$X(b) = 1$，则 $Q \setminus \{a,b\} = \{c, d\}$ 一致定向于 $Q'$ 迫使在 $T_0$ 中有 $b \to c \to a$ 与 $b \to d \to a$，从而 $(a, b) = (3, 0)$（共享弧 $3 \to 0$）且 $\{c, d\} = \{1, 2\}$。逐一检验 $(X(1), X(2)) \in \{0,1\}^2$ 可知 $(0,0), (1,0), (1,1)$ 均满足 $(c_3, c_4) = (2,1)$，而 $(0,1)$ 产生额外 $3$-圈；故恰有 $3$ 个额外掩码 $\{0\}, \{0,1\}, \{0,1,2\}$，总计 $|\mathcal{F}_6| = 3 + 3 = 6$。
 
 最后，由于 $k-3$ 个位置不同的 $U_k^{(r, r+3)}$（$0 \le r \le k-4$）得分序列两两不同且自同构群平凡，标号 $(c_3=2, c_4=1)$ 锦标赛恰有 $(k-3)k!$ 个。每个切换类含 $2^{k-1}$ 个标号锦标赛与 $|\mathcal{F}_k|$ 个 $(c_3=2, c_4=1)$ 代表元，双向计数即得 $N_2(k) = (k-3)k!\cdot 2^{k-1}/|\mathcal{F}_k|$，给出 $N_2(6) = 11{,}520$ 与 $N_2(k) = k!\cdot 2^{k-1}$（$k \ge 7$）。
 \end{proof}
@@ -214,7 +216,7 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 推论~\ref{cor:skew-barrier-zh} & \texttt{skew\_doubling\_third\_max\_barrier} + \cite{Su2026SkewDoubling} & $k=6$ 精确（$315 - 32 = 283$） \\
 定理~\ref{thm:c3-gaps-zh}(a)（间隙） & \texttt{c3\_switch\_transitive\_second\_gap} & $5 \le m \le 14$ 精确掩码 \\
 定理~\ref{thm:c3-gaps-zh}(b)（间隙） & \texttt{c3\_switch\_unique\_c3\_gap} & $5 \le m \le 14$ 精确掩码 \\
-定理~\ref{thm:second-rigidity-zh}（充分性与反转） & \texttt{delta\_eq\_second\_gap\_of\_switching\_s4}, \newline \texttt{singleArcRev\_delta\_eq\_second\_gap\_iff} & $4 \le k \le 7$ 完整充要性 \\
+定理~\ref{thm:second-rigidity-zh}（(ii)$\Rightarrow$(i) 与反转） & \texttt{delta\_eq\_second\_gap\_of\_switching\_s4}, \newline \texttt{singleArcRev\_delta\_eq\_second\_gap\_iff} & $k \in \{6, 7\}$ 穷举验证 (i)$\Rightarrow$(ii) \\
 定理~\ref{thm:second-rigidity-zh}（必要性） & 正文证明（第~\ref{sec:rigidity-zh} 节） & $k \in \{6, 7\}$ 穷举验证 \\
 定理~\ref{thm:fiber-enum-zh}（纤维与 $N_2$） & 正文证明（第~\ref{sec:fiber-zh} 节） & 纤维 $6 \le k \le 14$；$N_2$ $k \in \{6,7\}$ \\
 \bottomrule
@@ -222,7 +224,7 @@ k!\cdot 2^{k-1} & \text{若 } k \ge 7 \quad (\text{源点归一化 } k!).
 \end{table}
 
 \subsection{零浮点 Rust 穷举核验}
-独立 Rust 验证器（\texttt{rust/src/main.rs}）启用 \texttt{\#![forbid(unsafe\_code)]}、零浮点、零外部依赖，并在 \texttt{RUSTFLAGS="-D warnings"} 下通过全部 $6$ 项负向篡改单元测试（\texttt{cargo test --release}）。表~\ref{tab:rust-zh} 汇总了 $4 \le k \le 7$ 共 $33{,}864$ 个源点归一化（$2{,}131{,}008$ 个标号）锦标赛的精确谱分布及 $|\mathcal{F}_k|$。
+独立 Rust 验证器（\texttt{rust/src/main.rs}）启用 \texttt{\#![forbid(unsafe\_code)]}、零浮点、零外部依赖，并在 \texttt{RUSTFLAGS="-D warnings"} 下通过全部 $6$ 项负向篡改单元测试（\texttt{cargo test --release}，分别注入 $k=6$ 的虚假收紧间隙 $2(k-4)+1$、朴素标号计数 $23{,}040$、$m=5$ 的朴素 $2m=10$ 掩码数、收紧斜倍增障碍 $275$、虚假唯一-$C_3$ 间隙 $m-2$ 及虚假纤维大小 $|\mathcal{F}_6|=3$，均被断言精确捕获）。表~\ref{tab:rust-zh} 汇总了 $4 \le k \le 7$ 共 $33{,}864$ 个源点归一化（$2{,}131{,}008$ 个标号）锦标赛的精确谱分布及 $|\mathcal{F}_k|$。
 
 \begin{table}[ht]
 \centering
@@ -271,8 +273,7 @@ M.~Su,
 \bibitem{Su2026Stability}
 M.~Su,
 \emph{Sharp Quantitative Stability and Equality Rigidity for Tournament Seidel Switching},
-\texttt{aixiv-research} repository, Dec 2026.
-(companion preprint, \texttt{aixiv-research}, branch \texttt{night/2026-12-30-tournament-switching-stability})
+companion preprint, \texttt{aixiv-research} repository, Dec 2026.
 
 \end{thebibliography}
 
