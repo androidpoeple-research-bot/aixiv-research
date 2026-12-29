@@ -9,41 +9,51 @@
   "consecutive_zero_progress_ticks": 0,
   "extension_used": false,
   "created_at_utc": "2026-12-29T18:35:00Z",
-  "updated_at_utc": "2026-12-29T18:35:00Z",
+  "updated_at_utc": "2026-12-29T18:41:00Z",
   "nodes": [
     {
       "id": "N1_MAGNUS_DECK_REDUCTION",
       "statement": "Pure-Init Lean 4 formalization of scattered subsequence counts X_u(w), Magnus convolution multiplicativity mu(uv)=mu(u)mu(v), concatenation congruence mod I^{j+1}, and Manvel length-k deck reduction sum_{|u|=k} X_v(u) X_u(w) = binom(n-|v|, k-|v|) X_v(w) for n >= k.",
-      "status": "OPEN",
+      "status": "LEAN_PROVED",
       "dependencies": [],
       "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/MagnusAlgebra.lean"
     },
     {
       "id": "N2_UNIVERSAL_COMMUTATOR_LIFT",
       "statement": "Pure-Init Lean 4 formalization of the Universal Commutator Lifting Lemma (C_+ = P_+ b^e P_-^2 P_+, C_- = P_- b^e P_+^2 P_-, mu(C_+)-mu(C_-) == e[Delta_j, b] mod I^{j+2} for j >= 2) and inductive left-normed switch family (W_+, W_-) with exact length and degree-j Lie bracket delta.",
-      "status": "PROBED",
-      "dependencies": ["N1_MAGNUS_DECK_REDUCTION"],
+      "status": "LEAN_PROVED",
+      "dependencies": [
+        "N1_MAGNUS_DECK_REDUCTION"
+      ],
       "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/CommutatorLift.lean"
     },
     {
       "id": "N3_LYNDON_LIE_RANK",
       "statement": "Pure-Init Lean 4 formalization of q-ary Lyndon words, standard Lyndon bracketing triangularity (Z-linear independence of cardinality L_q(j)), left-normed Jacobi spanning of L_j(Sigma_q), and Q-Steinitz exchange yielding L_q(j) Z-linearly independent left-normed brackets.",
       "status": "PROBED",
-      "dependencies": ["N1_MAGNUS_DECK_REDUCTION"],
+      "dependencies": [
+        "N1_MAGNUS_DECK_REDUCTION"
+      ],
       "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/LyndonLieRank.lean"
     },
     {
       "id": "N4_DYADIC_ENCODING_MAIN_THEOREM",
       "statement": "Pure-Init Lean 4 formalization of the dyadic multi-layer encoder Phi_{q,k,L,n}, exact length C_{q,k}(2^L - 1), layer-by-layer k-deck injectivity for all q >= 2, k >= 1, L >= 1, n >= C_{q,k}(2^L - 1), and 2^{E_q(k)*L} <= D_{q,k}(n) with clean #print axioms.",
       "status": "OPEN",
-      "dependencies": ["N1_MAGNUS_DECK_REDUCTION", "N2_UNIVERSAL_COMMUTATOR_LIFT", "N3_LYNDON_LIE_RANK"],
+      "dependencies": [
+        "N1_MAGNUS_DECK_REDUCTION",
+        "N2_UNIVERSAL_COMMUTATOR_LIFT",
+        "N3_LYNDON_LIE_RANK"
+      ],
       "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/lean/UniversalKDeck/DyadicLowerBound.lean"
     },
     {
       "id": "N5_RUST_VERIFIER_BILINGUAL_PAPER",
       "statement": "Zero-float #![forbid(unsafe_code)] Rust encoder + algebraic peeling decoder + tamper tests + constant analysis + standalone EN (pdflatex) and ZH (lualatex) PDFs + Doc Tavern v6 blind audit + aixiv --dry-run.",
       "status": "OPEN",
-      "dependencies": ["N4_DYADIC_ENCODING_MAIN_THEOREM"],
+      "dependencies": [
+        "N4_DYADIC_ENCODING_MAIN_THEOREM"
+      ],
       "artifact_path": "papers/2026-12-universal-kdeck-sharp-degree/paper/main.tex"
     }
   ]
