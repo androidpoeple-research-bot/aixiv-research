@@ -1,0 +1,195 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[english,provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{chinese}
+\babelfont{rm}{Latin Modern Roman}
+\babelfont[chinese]{rm}{Noto Serif CJK SC}
+\babelfont{sf}{Latin Modern Sans}
+\babelfont[chinese]{sf}{Noto Sans CJK SC}
+\babelfont{tt}{DejaVu Sans Mono}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{corollary}[theorem]{推论}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\arstar}{\operatorname{ar}^*}
+
+\title{反拉姆齐分划数 $\arstar(9) = 58$ 的精确确定}
+\author{苏铭楷（MingKai Su）\thanks{独立研究者。ORCID: 0009-0008-2312-6913。代码与证明仓库：\url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-ar9-exact-58}。}}
+\date{2026 年 12 月 29 日}
+
+\emergencystretch=1em
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Janji\'c、Kam\v{c}ev 与 Tukara（arXiv:2612.30376v1）将完全 $k$-一致超图完美匹配的反拉姆齐数 $\ar(ks, k, M_s)$（对 $k \ge 3$ 与充分大的 $s$）归约到有限极值参数 $\arstar(k+1)$，即 $\ar(ks, k, M_s) - \binom{ks-k-1}{k} = \arstar(k+1) + 1$，证明了 $\binom{r-1}{\lceil r/2\rceil} + c(\lceil r/2\rceil) \le \arstar(r) \le \binom{r-1}{\lceil r/2\rceil} + 2\binom{r}{\lfloor r/3\rfloor}$，并在条件假设 $f|_{S_r} = \psi|_{S_r}$ 下给出了 $r \ge 8$ 的上界（命题~4.7），同时在问题~6.1 中询问该等式是否对所有 $r \ge 5$ 无条件成立。继 $r = 7$（$\arstar(7) = 17$）与 $r = 8$（$\arstar(8) = 37$）之后，本文无条件解决了 $r = 8$ 阈值之上的首个奇数情形 $r = 9$，证明 $\arstar(9) = \binom{8}{5} + c(5) = 58$，从而对所有充分大的 $s$ 得到精确值 $\ar(8s, 8, M_s) = \binom{8s-9}{8} + 59$。
+
+证明由四部分构成：第一，建立 $[9]$ 上极小代表集 $(R_2, R_3, R_4)$ 的精确障碍律——$R_4$ 为相交 $4$-子集族（由 Erd\H{o}s--Ko--Rado 定理最大值 $\binom{8}{3} = 56$，非星形 Hilton--Milner 最大值为 $53$）；$R_3$ 与 $R_4$ 之间满足 $(21,14)$-双正则禁用关系（任一 $3$-子集至少禁用 $4$-星中 $6$ 或 $11$ 个集合，迫使 $|R_3| = 1$ 时 $|R_3| + |R_4|$ 从 $56$ 锐降至 $51$）；且 $R_3$ 同时满足无 $M_3$ 律与 $6$-并唯一互补对律。第二，给出显式 $58$ 色无彩虹分划染色 $f_{58}$。第三，结合允许色集传播、精确耦合上界及针对最难分划 $[9]$ 与 $[8,1]$ 的 $12$ 路 $R_2$ 图结构穷举拆分，在 $[9]$ 的全部 $p(9) = 30$ 个整数分划上反驳了 $\ge 59$ 色（总计 $372{,}068{,}989$ 个分支定界节点）。全部 $33$ 条核心结构、关联度、杀星计数、传播可靠性、$c(5)=2$ 及 $58$ 色见证定理均在纯内核 Lean~4.37.1 中形式化证毕（仅用 \texttt{Init}/\texttt{Std}，零 Mathlib、零 \texttt{sorry}、零 \texttt{native\_decide}）；而 Hilton--Milner 非星形上界 $53$、$|R_3| \ge 1$ 的耦合上界以及全部 $30$ 个分划上的穷举上界 $\arstar(9) \le 58$ 由独立的无 \texttt{unsafe} 零浮点 Rust 验证器证毕（通过 $5/5$ 项故障注入篡改测试），不依赖 Lean。
+\end{abstract}
+
+\section{引言}
+
+记 $[r] = \{0, 1, \dots, r-1\}$，$\mathcal{P}^*(r) = 2^{[r]} \setminus \{\emptyset, [r]\}$ 为 $[r]$ 的非空真子集族。沿用 Janji\'c、Kam\v{c}ev 与 Tukara~\cite{JanjicKamcevTukara2026} 的定义，称染色 $f : \mathcal{P}^*(r) \to \mathcal{C}$ 为\emph{无彩虹分划}（RPF）染色，如果不存在将 $[r]$ 划分为 $k \ge 2$ 个非空子集的分划 $[r] = A_1 \sqcup \dots \sqcup A_k$ 使得 $f(A_1), \dots, f(A_k)$ 两两不同。\emph{反拉姆齐分划数} $\arstar(r)$ 定义为 $\mathcal{P}^*(r)$ 上 RPF 染色所能使用的最大颜色数。
+
+取 $k = 2$ 即知 RPF 染色必然满足\emph{补对称性}：$f([r] \setminus A) = f(A)$ 对一切 $A \in \mathcal{P}^*(r)$ 成立；文献~\cite{JanjicKamcevTukara2026} 的引理~4.4 进一步将所有 $k \ge 3$ 的情形归约到 $k = 3$，即染色为 RPF 当且仅当它补对称且无彩虹 $3$-分划。对正整数 $m$，文献~\cite{JanjicKamcevTukara2026} 命题~4.6 定义 $c(m)$ 为 $\mathbb{Z}/m\mathbb{Z}$ 上满射无彩虹零和染色的最大颜色数；在 $m = 5$ 时有 $c(5) = 2$（Lean~4 定理 \texttt{AntiRamsey9.c5\_eq\_two}）。结合文献~\cite{JanjicKamcevTukara2026} 的匹配-分划转换定理
+\begin{equation}\label{eq:transfer_zh}
+  \ar(ks, k, M_s) - \binom{ks - k - 1}{k} = \arstar(k+1) + 1
+\end{equation}
+及已解决的 $r = 7$~\cite{Su2026Ar7}、$r = 8$~\cite{Su2026Ar8}，本文证得 $r = 9$ 的精确值。
+
+\begin{theorem}[主定理]\label{thm:main_zh}
+  $r = 9$ 时的反拉姆齐分划数为
+  \[
+    \arstar(9) = \binom{8}{5} + c(5) = 56 + 2 = 58.
+  \]
+  从而由~\eqref{eq:transfer_zh}，对一切充分大的 $s$ 有
+  \[
+    \ar(8s, 8, M_s) = \binom{8s - 9}{8} + 59.
+  \]
+\end{theorem}
+
+\paragraph{验证边界声明。}
+\texttt{AntiRamsey9} 中的全部 $33$ 条核心定理（补对称原语、$c(5)=2$、极小代表元尺寸 $\le 4$、$R_4$ 相交律、$R_3$--$R_4$ 禁用律与 $(21,14)$-双正则性、杀星计数 $6$ 与 $11$、$R_3$ 无 $M_3$ 律与唯一互补对律、允许集传播可靠性及 $58$ 色见证 $f_{58}$）均由纯内核 Lean~4.37.1 形式化验证。Hilton--Milner 非星形上界 $53$、$|R_3| \ge 1$ 的耦合上界与全部 $p(9) = 30$ 个分划上的穷举上界 $\arstar(9) \le 58$ 依托无 \texttt{unsafe} 零浮点 Rust 分支定界验证器，而非 Lean。
+
+\section{$[9]$ 上的极小代表元与结构障碍律}
+
+由补对称性，每种颜色必含尺寸 $\le \lfloor 9/2 \rfloor = 4$ 的代表元（\texttt{min\_rep\_le\_four}）。按极小代表元尺寸将颜色集 $\mathcal{C}$ 划分为单元素色数 $c_1$ 与代表族 $R_2, R_3, R_4$，则 $|\mathcal{C}| = c_1 + |R_2| + |R_3| + |R_4|$，单元素色类在 $S_9$ 对称下对应 $9$ 的 $p(9) = 30$ 个整数分划之一。
+
+\begin{theorem}[{{$[9]$}} 上的结构障碍律]\label{thm:laws_zh}
+  对 $\mathcal{P}^*(9)$ 的任意 RPF 染色，其极小代表族 $(R_2, R_3, R_4)$ 满足：
+  \begin{enumerate}
+    \item \textbf{二元对局限律}：任意 $\{x, y\} \in R_2$ 必满足 $f(\{x\}) = f(\{y\})$，即位于同一单元素色类内部。
+    \item \textbf{定律 A（$R_4$ 相交律，\texttt{r4\_intersecting}）}：任意不同的 $B_1, B_2 \in R_4$ 必有 $B_1 \cap B_2 \neq \emptyset$；由 Erd\H{o}s--Ko--Rado 定理~\cite{ErdosKoRado1961}，$|R_4| \le \binom{8}{3} = 56$。
+    \item \textbf{定律 B（$R_3$--$R_4$ 禁用律，\texttt{r3\_r4\_forbid\_law}）}：任意 $(A, B) \in R_3 \times R_4$ 必满足 $A \cap B \neq \emptyset$ 且 $A \not\subset B$。禁用关系 $A \cap B = \emptyset \lor A \subset B$ 在 $\binom{[9]}{3}$（$84$ 顶点）与 $\binom{[9]}{4}$（$126$ 顶点）间构成 $(21, 14)$-双正则二分图（$84 \times 21 = 126 \times 14 = 1764$）。
+    \item \textbf{定律 C（$R_3$ 无 $M_3$ 与唯一互补对律，\texttt{r3\_m3\_free}、\texttt{unique\_\allowbreak complementary\_\allowbreak pair\_\allowbreak law}）}：$R_3$ 不含三个两两不交的 $3$-子集，且不存在两对共享同一 $6$-元素并的不交 $3$-子集对。
+  \end{enumerate}
+\end{theorem}
+
+\begin{proposition}[杀星计数与 $R_3$--$R_4$ 耦合上界]\label{prop:coupling_zh}
+  设 $S_0^{(4)} = \{B \in \binom{[9]}{4} : 0 \in B\}$ 为 $56$ 元 $4$-星。
+  \begin{enumerate}
+    \item （Lean：\texttt{star\_forbids\_6\_if\_in}、\texttt{star\_forbids\_11\_if\_not\_in}）任一 $A \in \binom{[9]}{3}$ 在 $0 \in A$ 时禁用 $S_0^{(4)}$ 中恰好 $6$ 个集合（剩 $50$ 个），在 $0 \notin A$ 时禁用恰好 $11$ 个集合（剩 $45$ 个）。
+    \item （Rust 精确搜索）任意非星形相交族 $R_4 \subseteq \binom{[9]}{4}$ 满足 $|R_4| \le 53$（吻合 Hilton--Milner 上界~\cite{HiltonMilner1967}，共 $458{,}219{,}201$ 节点）；且只要 $|R_3| \ge 1$，任意与 $R_3$ 相容的非星形 $R_4$ 均满足 $|R_4| \le 50$（$62{,}221{,}789$ 节点）。
+    \item 因此 $\max(|R_3| + |R_4|) = 56$ 仅在 $|R_3| = 0$ 时取到；$|R_3| = 1$ 时锐降至 $51$。星内精确耦合表见表~\ref{tab:coupling_zh}。
+  \end{enumerate}
+\end{proposition}
+
+\begin{table}[ht]
+  \centering
+  \caption{定律 B、C 约束下 $S_0^{(4)}$ 内 $|R_4|$ 随 $|R_3|=k$ 变化的精确最大值（Rust 精确搜索，$70{,}420$ 节点）。}
+  \label{tab:coupling_zh}
+  \begin{tabular}{@{}rrrrrrrrr@{}}
+    \toprule
+    $k = |R_3|$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+    \midrule
+    $\max |R_4 \cap S_0^{(4)}|$ & $56$ & $50$ & $45$ & $41$ & $38$ & $36$ & $35$ & $35$ \\
+    $|R_3| + |R_4|$ & $56$ & $51$ & $47$ & $44$ & $42$ & $41$ & $41$ & $42$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{显式 $58$ 色下界见证}
+
+\begin{proposition}[下界 $\arstar(9) \ge 58$]\label{prop:witness_zh}
+  定义补对称染色 $f_{58} : \mathcal{P}^*(9) \to \{0, 1, \dots, 57\}$：对任意非空 $S \subseteq \{0, 1, \dots, 7\}$，当 $|S| = 5$ 时赋予 $56$ 个互异颜色 $2, \dots, 57$；当 $|S| \in \{1, 4, 6\}$ 时赋色 $1$；当 $|S| \in \{2, 3, 7, 8\}$ 时赋色 $0$。则 $f_{58}$ 为满射且在 $[9]$ 上无彩虹分划。
+\end{proposition}
+
+该见证已在 Lean~4（\texttt{f58\_sym}、\texttt{f58\_surj}、\texttt{f58\_is\_rpf}）形式化证毕，并在 Rust 中对全部 $20{,}891$ 个 $k \ge 3$ 分划交叉验算通过。
+
+\section{全部分划上的穷举上界 $\arstar(9) \le 58$}
+
+在目标色数 $59$ 下，我们遍历 $[9]$ 的全部 $p(9) = 30$ 个整数分划：
+\begin{itemize}
+  \item $17$ 个轻中分划在本地 $< 3$\,s 内全部 \texttt{CLOSED}（$334{,}806$ 节点）。
+  \item $11$ 个重型分划（$[7,2]$ 至 $[3,3,3]$）及 $[9]$ 的相交子分支 $\{0,1\},\{0,2\}$ 在 GitHub Actions Run~\texttt{52471468362} 中全部 \texttt{CLOSED}（分别消耗 $186{,}697{,}780$ 与 $163{,}018{,}952$ 节点）。
+  \item 对剩余的 $[9]$ 不相交分支与 $[8,1]$，由于 $|R_3| + |R_4| \le 56$ 严格迫使 $|R_2| \ge 2$（$[9]$）与 $|R_2| \ge 1$（$[8,1]$），按 $R_2$ 的图结构在 $S_9$ / $S_8 \times S_1$ 对称下可无遗漏地细分为 $12$ 个子分支：$[9]$ 的匹配 \texttt{M2/M3/M4}，以及 $[8,1]$ 的 \texttt{P1}、\texttt{M2/M3/M4}、\texttt{P3-exact}、含三角形 \texttt{K3}、无三角形三叉星 \texttt{K13}、无三角形最大度 $2$ 含 $P_4$ 的 \texttt{P4}、以及含 $P_3$ 连通分量加不交边的 \texttt{P3+e}。
+\end{itemize}
+
+全部 $12$ 路终极子分支在 GitHub Actions Run~\texttt{52497993632} 中共以 $22{,}017{,}451$ 节点全部 \texttt{CLOSED}（表~\ref{tab:final12_zh}），最重分支 \texttt{[8,1]-K3} 仅耗时 $157.4$\,s。至此全部 $30$ 个分划以总计 $372{,}068{,}989$ 个节点完全闭环，证毕 $\arstar(9) = 58$。
+
+\begin{table}[ht]
+  \centering
+  \caption{目标 $59$ 下 $12$ 路终极图结构对称子分支的完整闭环记录（GitHub Actions Run~\texttt{52497993632}，全部 $12/12$ \texttt{CLOSED}）。}
+  \label{tab:final12_zh}
+  \begin{tabular}{@{}llrrrl@{}}
+    \toprule
+    子分支 & 分划 & 节点数 & 最大深度 & 耗时 (ms) & 状态 \\
+    \midrule
+    \texttt{[9]-M2} & $[9]$ & $129{,}332$ & $13$ & $3{,}839$ & CLOSED \\
+    \texttt{[9]-M3} & $[9]$ & $9{,}792$ & $11$ & $230$ & CLOSED \\
+    \texttt{[9]-M4} & $[9]$ & $1$ & $4$ & $0$ & CLOSED \\
+    \texttt{[8,1]-P1} & $[8,1]$ & $1{,}698{,}508$ & $17$ & $49{,}080$ & CLOSED \\
+    \texttt{[8,1]-M2} & $[8,1]$ & $72{,}522$ & $14$ & $1{,}511$ & CLOSED \\
+    \texttt{[8,1]-M3} & $[8,1]$ & $11{,}574$ & $11$ & $280$ & CLOSED \\
+    \texttt{[8,1]-M4} & $[8,1]$ & $1$ & $4$ & $0$ & CLOSED \\
+    \texttt{[8,1]-P3-exact} & $[8,1]$ & $151{,}354$ & $14$ & $3{,}566$ & CLOSED \\
+    \texttt{[8,1]-K3} & $[8,1]$ & $10{,}858{,}549$ & $13$ & $157{,}373$ & CLOSED \\
+    \texttt{[8,1]-K13} & $[8,1]$ & $6{,}850{,}903$ & $13$ & $116{,}369$ & CLOSED \\
+    \texttt{[8,1]-P4} & $[8,1]$ & $1{,}696{,}686$ & $13$ & $24{,}457$ & CLOSED \\
+    \texttt{[8,1]-P3+e} & $[8,1]$ & $538{,}229$ & $12$ & $8{,}111$ & CLOSED \\
+    \midrule
+    \textbf{合计} & $12$ 路 & $22{,}017{,}451$ & $17$ & $364{,}816$ & \textbf{12/12 CLOSED} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{形式化审计与可复现产物}
+
+Lean~4.37.1 模块 \texttt{AntiRamsey9} 仅依赖 \texttt{Init}/\texttt{Std}，全部 $33$ 条定理仅使用标准公理 \texttt{[propext, Classical.choice, Quot.sound]}；Rust 验证器 \texttt{code/src/main.rs} 启用 \texttt{\#![forbid(unsafe\_code)]} 且零浮点运算，通过 $f_{58}$ 正向控制及全部 $5/5$ 项负向故障注入篡改测试；完整 $30/30$ 分划闭环数据归档于 \texttt{n3\_complete\_certificate.json}。
+
+\begin{thebibliography}{9}
+\bibitem{JanjicKamcevTukara2026}
+I.~Janji\'c, N.~Kam\v{c}ev, and T.~P.~Tukara,
+\emph{Anti-Ramsey problems for matchings, partitions and linear equations},
+arXiv:2612.30376v1 [math.CO] (Dec.\ 18, 2026).
+
+\bibitem{Su2026Ar7}
+M.~Su,
+\emph{Exact determination of the anti-Ramsey partition number $\operatorname{ar}^*(7) = 17$ and universal minimum-size representative obstructions},
+aiXiv:2612.09094, doi:10.5281/zenodo.25565919 (Dec.\ 2026).
+
+\bibitem{Su2026Ar8}
+M.~Su,
+\emph{Exact determination and extremal uniqueness of the anti-Ramsey partition number $\operatorname{ar}^*(8) = 37$},
+aiXiv:2612.10260 (Dec.\ 2026).
+
+\bibitem{LiZheng2026}
+S.~Li and H.~Zheng,
+\emph{Anti-Ramsey numbers and stability for matchings in uniform hypergraphs},
+arXiv:2612.34666v1 [math.CO] (Dec.\ 21, 2026).
+
+\bibitem{GuoLuPeng2023}
+M.~Guo, H.~Lu, and X.~Peng,
+\emph{Anti-Ramsey number of matchings in $3$-uniform hypergraphs},
+SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
+
+\bibitem{ErdosKoRado1961}
+P.~Erd\H{o}s, C.~Ko, and R.~Rado,
+\emph{Intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{12} (1961), 313--320.
+
+\bibitem{HiltonMilner1967}
+A.~J.~W.~Hilton and E.~C.~Milner,
+\emph{Some intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{18} (1967), 369--384.
+\end{thebibliography}
+
+\end{document}

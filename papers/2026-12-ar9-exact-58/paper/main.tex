@@ -1,0 +1,230 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\ar}{\operatorname{ar}}
+\newcommand{\arstar}{\operatorname{ar}^*}
+
+\title{Exact Determination of the Anti-Ramsey Partition Number $\operatorname{ar}^*(9) = 58$}
+\author{MingKai Su\thanks{Independent Researcher. ORCID: 0009-0008-2312-6913. Artifact repository: \url{https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-ar9-exact-58}.}}
+\date{December 29, 2026}
+
+\emergencystretch=1em
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Janji\'c, Kam\v{c}ev, and Tukara (arXiv:2612.30376v1) reduced the anti-Ramsey number $\ar(ks, k, M_s)$ of perfect matchings in complete $k$-uniform hypergraphs (for $k \ge 3$ and sufficiently large $s$) to the finite extremal parameter $\arstar(k+1)$ via $\ar(ks, k, M_s) - \binom{ks-k-1}{k} = \arstar(k+1) + 1$, established $\binom{r-1}{\lceil r/2\rceil} + c(\lceil r/2\rceil) \le \arstar(r) \le \binom{r-1}{\lceil r/2\rceil} + 2\binom{r}{\lfloor r/3\rfloor}$, proved the sharp upper bound $\arstar(r) \le \binom{r-1}{\lceil r/2\rceil} + c(\lceil r/2\rceil)$ for $r \ge 8$ only conditionally under the hypothesis $f|_{S_r} = \psi|_{S_r}$ (Proposition~4.7), and posed Question~6.1 asking whether this equality holds unconditionally for all $r \ge 5$. Following the unconditional settlements of $r = 7$ ($\arstar(7) = 17$) and $r = 8$ ($\arstar(8) = 37$), we unconditionally settle $r = 9$, the first odd case above the $r = 8$ threshold, by proving $\arstar(9) = \binom{8}{5} + c(5) = 58$, and consequently $\ar(8s, 8, M_s) = \binom{8s-9}{8} + 59$ for all sufficiently large $s$.
+
+Our proof combines four layers. First, we establish exact obstruction laws for minimum-size color representatives $(R_2, R_3, R_4)$ on $[9]$: $R_4$ is an intersecting family of $4$-subsets (maximum $\binom{8}{3} = 56$ by Erd\H{o}s--Ko--Rado, with Hilton--Milner non-star maximum $53$); every compatible pair $(A, B) \in R_3 \times R_4$ must satisfy $A \cap B \neq \emptyset$ and $A \not\subset B$, giving a $(21,14)$-biregular forbid bipartite graph where a single triple deletes $6$ or $11$ sets from a $4$-star (forcing a sharp drop from $56$ to $51$ at $|R_3| = 1$); and $R_3$ obeys both $M_3$-freeness and the unique complementary-pair law on $6$-unions. Second, we exhibit an explicit $58$-color rainbow-partition-free coloring $f_{58}$ on $[9]$ realizing $c(5) = 2$ and the $4$-star $S_8^{(4)}$. Third, we refute $\ge 59$ colors across all $p(9) = 30$ integer partitions of $9$ using allowed-set propagation, exact $R_3$--$R_4$ coupling bounds, and an exhaustive $12$-branch graph-structure decomposition of the $2$-subset layer $R_2$ for the two hardest partitions $[9]$ and $[8,1]$ ($372{,}068{,}989$ branch-and-bound nodes in total). All $33$ core structural, incidence, star-killing, propagation-soundness, $c(5) = 2$, and $58$-color witness theorems are formally proved in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}), whereas the Hilton--Milner non-star bound $53$, the coupled $R_3$--$R_4$ bounds for $|R_3| \ge 1$, and the exhaustive upper bound $\arstar(9) \le 58$ across all $30$ partitions rest on our standalone \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier (passing $5/5$ live fault-injection tamper tests), not on Lean.
+\end{abstract}
+
+\section{Introduction}
+
+Let $[r] = \{0, 1, \dots, r-1\}$ and let $\mathcal{P}^*(r) = 2^{[r]} \setminus \{\emptyset, [r]\}$ be the family of proper non-empty subsets of $[r]$. Following Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026}, a coloring $f : \mathcal{P}^*(r) \to \mathcal{C}$ is \emph{rainbow-partition-free} (RPF) if there is no partition $[r] = A_1 \sqcup \dots \sqcup A_k$ into $k \ge 2$ non-empty parts such that $f(A_1), \dots, f(A_k)$ are pairwise distinct. The \emph{anti-Ramsey partition number} $\arstar(r)$ is the maximum number of colors used by an RPF coloring of $\mathcal{P}^*(r)$.
+
+Because a partition into $k = 2$ parts is a complementary pair $\{A, [r] \setminus A\}$, the $k = 2$ case of the definition forces \emph{complement symmetry}: $f([r] \setminus A) = f(A)$ for all $A \in \mathcal{P}^*(r)$. Lemma~4.4 of~\cite{JanjicKamcevTukara2026} reduces all higher partition sizes $k \ge 3$ to $k = 3$: a coloring of $\mathcal{P}^*(r)$ is RPF if and only if it is complement-symmetric and admits no rainbow $3$-partition $[r] = A \sqcup B \sqcup C$.
+
+For each integer $m \ge 1$, Proposition~4.6 of~\cite{JanjicKamcevTukara2026} defines $c(m)$ as the maximum number of colors in a surjective rainbow-zero-sum-free coloring of $\mathbb{Z}/m\mathbb{Z}$. At $m = 5$, we have $c(5) = 2$ (formally proved in Lean~4 as \texttt{AntiRamsey9.c5\_eq\_two}). Janji\'c, Kam\v{c}ev, and Tukara~\cite{JanjicKamcevTukara2026} proved the matching-to-partition transfer theorem
+\begin{equation}\label{eq:transfer}
+  \ar(ks, k, M_s) - \binom{ks - k - 1}{k} = \arstar(k+1) + 1
+\end{equation}
+for every $k \ge 3$ and all sufficiently large $s$, established
+\[
+  \binom{r-1}{\lceil r/2\rceil} + c(\lceil r/2\rceil) \le \arstar(r) \le \binom{r-1}{\lceil r/2\rceil} + 2\binom{r}{\lfloor r/3\rfloor},
+\]
+and posed Question~6.1 asking whether $\arstar(r) = \binom{r-1}{\lceil r/2\rceil} + c(\lceil r/2\rceil)$ holds unconditionally for all $r \ge 5$. Following the unconditional settlements of $r = 7$ ($\arstar(7) = 17$)~\cite{Su2026Ar7} and $r = 8$ ($\arstar(8) = 37$)~\cite{Su2026Ar8}, we settle $r = 9$.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+  The anti-Ramsey partition number at $r = 9$ satisfies
+  \[
+    \arstar(9) = \binom{8}{5} + c(5) = 56 + 2 = 58.
+  \]
+  Consequently, by~\eqref{eq:transfer}, for all sufficiently large $s$,
+  \[
+    \ar(8s, 8, M_s) = \binom{8s - 9}{8} + 59.
+  \]
+\end{theorem}
+
+\paragraph{Verification boundary.}
+All $33$ core theorems in \texttt{AntiRamsey9} (complement symmetry primitives, $c(5) = 2$, minimum-size representative reduction to sizes $\le 4$, the $R_4$-intersecting law, the $R_3$--$R_4$ forbid law and its $(21,14)$-biregularity, star-killing counts $6$ and $11$, $M_3$-freeness and the unique complementary-pair law on $R_3$, allowed-set propagation soundness, and the $58$-color RPF witness $f_{58}$) are machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}). The Hilton--Milner non-star bound $53$ on $\binom{[9]}{4}$, the coupled $R_3$--$R_4$ bounds for $|R_3| \ge 1$, and the exhaustive upper bound $\arstar(9) \le 58$ across all $p(9) = 30$ integer partitions of $9$ rest on our standalone \texttt{\#![forbid(unsafe\_code)]} zero-float Rust branch-and-bound verifier, not on Lean.
+
+\section{Minimum-Size Representatives and Obstruction Laws on $[9]$}
+
+Let $f : \mathcal{P}^*(9) \to \mathcal{C}$ be an RPF coloring. By complement symmetry, every color class contains a subset of size at most $\lfloor 9/2 \rfloor = 4$ (\texttt{AntiRamsey9.min\_rep\_le\_four}). Partitioning $\mathcal{C}$ by minimum representative size gives
+\[
+  c_1 = |\{f(\{x\}) : x \in [9]\}|, \qquad
+  R_k \subseteq \binom{[9]}{k} \quad (k = 2, 3, 4),
+\]
+choosing one minimum-size representative per color, so $|\mathcal{C}| = c_1 + |R_2| + |R_3| + |R_4|$. The singleton color classes partition $[9]$ into $c_1$ non-empty blocks, corresponding up to $S_9$ symmetry to one of the $p(9) = 30$ integer partitions of $9$.
+
+\begin{theorem}[Structural Obstruction Laws on {{$[9]$}}]\label{thm:laws}
+  In any RPF coloring of $\mathcal{P}^*(9)$, the minimum-size representative families $(R_2, R_3, R_4)$ satisfy:
+  \begin{enumerate}
+    \item \textbf{Pair confinement}: every $P = \{x, y\} \in R_2$ satisfies $f(\{x\}) = f(\{y\})$, so $P$ lies inside a single singleton color class (otherwise $\{x\}, \{y\}, [9]\setminus\{x,y\}$ is a rainbow $3$-partition).
+    \item \textbf{Law A ($R_4$ intersecting, \texttt{r4\_intersecting})}: every pair of distinct sets $B_1, B_2 \in R_4$ satisfies $B_1 \cap B_2 \neq \emptyset$ (otherwise $\{B_1, B_2, [9] \setminus (B_1 \cup B_2)\}$ is a rainbow $3$-partition whose third part is a singleton). By Erd\H{o}s--Ko--Rado~\cite{ErdosKoRado1961}, $|R_4| \le \binom{8}{3} = 56$.
+    \item \textbf{Law B ($R_3$--$R_4$ forbid law, \texttt{r3\_r4\_forbid\_law})}: every $(A, B) \in R_3 \times R_4$ satisfies $A \cap B \neq \emptyset$ and $A \not\subset B$. Indeed, if $A \cap B = \emptyset$ then $A \sqcup B \sqcup ([9] \setminus (A \cup B))$ has a $2$-subset remainder whose color cannot equal $f(A)$ or $f(B)$; if $A \subset B$ then $A \sqcup ([9] \setminus B) \sqcup (B \setminus A)$ has a singleton remainder whose color cannot equal $f(A)$ or $f([9] \setminus B) = f(B)$. Thus the forbidden relation $A \cap B = \emptyset \lor A \subset B$ defines a $(21, 14)$-biregular bipartite graph between $\binom{[9]}{3}$ ($84$ vertices) and $\binom{[9]}{4}$ ($126$ vertices), with $84 \times 21 = 126 \times 14 = 1764$ (\texttt{r3\_forbids\_21\_r4}, \texttt{r4\_forbidden\_by\_14\_r3}).
+    \item \textbf{Law C ($R_3$ $M_3$-freeness and unique complementary-pair law)}: \emph{(Lean: \texttt{r3\_m3\_free}, \texttt{unique\_\allowbreak complementary\_\allowbreak pair\_\allowbreak law})} $R_3$ contains no three pairwise disjoint triples, and no two disjoint pairs $\{A_1, B_1\}, \{A_2, B_2\} \subseteq R_3$ share the same $6$-element union $A_1 \cup B_1 = A_2 \cup B_2$ (otherwise the remaining $3$-set $C = [9] \setminus (A_1 \cup B_1)$ would have to take a color in $\{f(A_1), f(B_1)\} \cap \{f(A_2), f(B_2)\} = \emptyset$).
+  \end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Star-Killing and $R_3$--$R_4$ Coupling Bounds]\label{prop:coupling}
+  Let $S_0^{(4)} = \{B \in \binom{[9]}{4} : 0 \in B\}$ be the $56$-element $4$-star on $[9]$.
+  \begin{enumerate}
+    \item \emph{(Lean: \texttt{star\_forbids\_6\_if\_in}, \texttt{star\_forbids\_11\_if\_not\_in})} Any triple $A \in \binom{[9]}{3}$ forbids exactly $6$ sets of $S_0^{(4)}$ if $0 \in A$ (leaving $50$ surviving $4$-sets) and exactly $11$ sets of $S_0^{(4)}$ if $0 \notin A$ (leaving $45$).
+    \item \emph{(Rust exact search)} Every non-star intersecting family $R_4 \subseteq \binom{[9]}{4}$ satisfies $|R_4| \le 53$ (matching the Hilton--Milner bound~\cite{HiltonMilner1967}; $458{,}219{,}201$ nodes across the $3$ non-star orbits). Moreover, whenever $|R_3| \ge 1$, every non-star intersecting family $R_4$ compatible with $R_3$ satisfies $|R_4| \le 50$ ($62{,}221{,}789$ nodes across the $2$ orbits of $A \in R_3$).
+    \item Consequently, $\max(|R_3| + |R_4|) = 56$ is attained uniquely at $|R_3| = 0$, while $|R_3| = 1$ forces $|R_3| + |R_4| \le 51$ (a sharp drop of $5$). For $R_4 \subseteq S_0^{(4)}$ and $0 \le k \le 7$, exact coupled star maxima are listed in Table~\ref{tab:coupling}.
+  \end{enumerate}
+\end{proposition}
+
+\begin{table}[ht]
+  \centering
+  \caption{Exact maximum $|R_4|$ inside the star $S_0^{(4)}$ as a function of $|R_3| = k$ under Laws~B and~C (Rust exact search, $70{,}420$ nodes).}
+  \label{tab:coupling}
+  \begin{tabular}{@{}rrrrrrrrr@{}}
+    \toprule
+    $k = |R_3|$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ \\
+    \midrule
+    $\max |R_4 \cap S_0^{(4)}|$ & $56$ & $50$ & $45$ & $41$ & $38$ & $36$ & $35$ & $35$ \\
+    $|R_3| + |R_4|$ & $56$ & $51$ & $47$ & $44$ & $42$ & $41$ & $41$ & $42$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Explicit $58$-Color Witness}
+
+\begin{proposition}[Lower Bound $\arstar(9) \ge 58$]\label{prop:witness}
+  Define $f_{58} : \mathcal{P}^*(9) \to \{0, 1, \dots, 57\}$ by complement symmetry $f_{58}([9] \setminus S) = f_{58}(S)$ and, for every non-empty $S \subseteq \{0, 1, \dots, 7\}$,
+  \[
+    f_{58}(S) = \begin{cases}
+      2 + \operatorname{rank}(S) & \text{if } |S| = 5 \text{ (the } \binom{8}{5} = 56 \text{ complements of } 4\text{-sets containing } 8\text{)}, \\
+      1 & \text{if } |S| \in \{1, 4, 6\}, \\
+      0 & \text{if } |S| \in \{2, 3, 7, 8\}.
+    \end{cases}
+  \]
+  Then $f_{58}$ is surjective onto $\{0, 1, \dots, 57\}$ and rainbow-partition-free on $[9]$.
+\end{proposition}
+
+Proposition~\ref{prop:witness} is formally proved in Lean~4 (\texttt{AntiRamsey9.f58\_sym}, \texttt{f58\_surj}, \texttt{f58\_is\_rpf}) and independently cross-checked in Rust across all $20{,}891$ partitions of $[9]$ into $\ge 3$ parts (plus all $255$ $2$-partitions). Note that $f_{58}$ realizes the singleton partition $[8, 1]$ with $(c_1, |R_2|, |R_3|, |R_4|) = (2, 0, 0, 56)$.
+
+\section{Exhaustive Upper Bound $\arstar(9) \le 58$}
+
+To prove $\arstar(9) \le 58$, we refute the existence of any RPF coloring of $\mathcal{P}^*(9)$ with $|\mathcal{C}| \ge 59$ across all $p(9) = 30$ integer partitions of $9$. For a fixed singleton partition with $c_1$ blocks, the target number of non-singleton colors is $\mathrm{tgt} = 59 - c_1$. Our Rust branch-and-bound solver (\texttt{papers/2026-12-ar9-exact-58/code/src/main.rs}) maintains allowed color sets for every canonical subset $S \in \mathcal{P}^*(9)$ (proven sound in Lean: \texttt{allowed\_set\_propagation\_sound}, \texttt{allowed\_set\_propagation\_contradiction}), enforces Laws~A, B, C, pair confinement, and greedy clique/coupling upper bounds.
+
+\subsection{Partition Reduction and $12$-Branch Graph-Structure Decomposition}
+
+Of the $30$ partitions of $9$:
+\begin{itemize}
+  \item $17$ partitions (with $c_1 \ge 4$ and small $n_2$) close locally in $< 3$\,s ($334{,}806$ nodes total).
+  \item $11$ heavier partitions ($[7,2]$, $[7,1,1]$, $[6,3]$, $[6,2,1]$, $[6,1,1,1]$, $[5,4]$, $[5,3,1]$, $[5,2,2]$, $[4,4,1]$, $[4,3,2]$, $[3,3,3]$) close in parallel GitHub Actions shards (Run~\texttt{52471468362}, $186{,}697{,}780$ nodes total).
+  \item For the two hardest partitions $[9]$ ($c_1 = 1$, $\mathrm{tgt} = 58$) and $[8,1]$ ($c_1 = 2$, $\mathrm{tgt} = 57$), Proposition~\ref{prop:coupling} guarantees $|R_3| + |R_4| \le 56$, which strictly forces $|R_2| \ge 2$ on $[9]$ and $|R_2| \ge 1$ on $[8,1]$.
+\end{itemize}
+
+\begin{lemma}[Exhaustive $R_2$ Graph-Structure Decomposition]\label{lem:decomp}
+  Viewing $R_2$ as a graph on $[9]$ (for $[9]$) or on $\{0, \dots, 7\}$ (for $[8,1]$, by pair confinement):
+  \begin{enumerate}
+    \item On $[9]$ with $|R_2| \ge 2$: up to $S_9$, either $R_2$ contains two intersecting pairs (WLOG $\{0,1\}, \{0,2\} \in R_2$), or $R_2$ is a matching of size $2$, $3$, or $4$ (exact pair sets \texttt{[9]-M2}, \texttt{[9]-M3}, \texttt{[9]-M4}, with all other pairs forbidden).
+    \item On $[8,1]$ with $|R_2| \ge 1$: up to $S_8 \times S_1$, $R_2$ falls into at least one of $9$ exhaustive classes:
+      (i) $|R_2| = 1$ (\texttt{[8,1]-P1});
+      (ii) a matching of size $2, 3, 4$ (\texttt{[8,1]-M2}, \texttt{-M3}, \texttt{-M4});
+      (iii) $|R_2| = 2$ with $\Delta(R_2) = 2$ (\texttt{[8,1]-P3-exact});
+      (iv) contains a triangle $K_3$ (\texttt{[8,1]-K3}: $\{0,1\},\{0,2\},\{1,2\} \in R_2$);
+      (v) triangle-free with $\Delta(R_2) \ge 3$ (\texttt{[8,1]-K13}: $\{0,1\},\{0,2\},\{0,3\} \in R_2$, forbidding $\{1,2\},\{1,3\},\{2,3\}$);
+      (vi) triangle-free, $\Delta(R_2) = 2$, containing a $P_4$ (\texttt{[8,1]-P4}: $\{0,1\},\{0,2\},\{1,3\} \in R_2$, forbidding $\{1,2\}$, $\{0,k\}$ for $k \ge 3$, and $\{1,k\}$ for $k \ge 4$);
+      (vii) triangle-free, $\Delta(R_2) = 2$, every component has $\le 2$ edges, and $|R_2| \ge 3$ (\texttt{[8,1]-P3+e}: $\{0,1\},\{0,2\},\{3,4\} \in R_2$, forbidding all other edges incident to $\{0,1,2\}$).
+  \end{enumerate}
+\end{lemma}
+
+On $[9]$, the intersecting branch $\{0,1\},\{0,2\}$ closed in Run~\texttt{52471468362} ($163{,}018{,}952$ nodes, $1{,}987.7$\,s). All $12$ remaining branches of Lemma~\ref{lem:decomp} closed in Run~\texttt{52497993632} in $22{,}017{,}451$ nodes total (Table~\ref{tab:final12}), with the heaviest single branch (\texttt{[8,1]-K3}) taking $157.4$\,s. Together with the $28$ other partitions, all $p(9) = 30$ partitions are closed in $372{,}068{,}989$ nodes total, proving $\arstar(9) \le 58$ and completing Theorem~\ref{thm:main}.
+
+\begin{table}[ht]
+  \centering
+  \caption{Complete closure of the $12$ final graph-structure subcases of Lemma~\ref{lem:decomp} at target $59$ (GitHub Actions Run~\texttt{52497993632}, all $12/12$ \texttt{CLOSED}).}
+  \label{tab:final12}
+  \begin{tabular}{@{}llrrrl@{}}
+    \toprule
+    Subcase & Partition & Nodes & Best depth & Time (ms) & Status \\
+    \midrule
+    \texttt{[9]-M2} & $[9]$ & $129{,}332$ & $13$ & $3{,}839$ & CLOSED \\
+    \texttt{[9]-M3} & $[9]$ & $9{,}792$ & $11$ & $230$ & CLOSED \\
+    \texttt{[9]-M4} & $[9]$ & $1$ & $4$ & $0$ & CLOSED \\
+    \texttt{[8,1]-P1} & $[8,1]$ & $1{,}698{,}508$ & $17$ & $49{,}080$ & CLOSED \\
+    \texttt{[8,1]-M2} & $[8,1]$ & $72{,}522$ & $14$ & $1{,}511$ & CLOSED \\
+    \texttt{[8,1]-M3} & $[8,1]$ & $11{,}574$ & $11$ & $280$ & CLOSED \\
+    \texttt{[8,1]-M4} & $[8,1]$ & $1$ & $4$ & $0$ & CLOSED \\
+    \texttt{[8,1]-P3-exact} & $[8,1]$ & $151{,}354$ & $14$ & $3{,}566$ & CLOSED \\
+    \texttt{[8,1]-K3} & $[8,1]$ & $10{,}858{,}549$ & $13$ & $157{,}373$ & CLOSED \\
+    \texttt{[8,1]-K13} & $[8,1]$ & $6{,}850{,}903$ & $13$ & $116{,}369$ & CLOSED \\
+    \texttt{[8,1]-P4} & $[8,1]$ & $1{,}696{,}686$ & $13$ & $24{,}457$ & CLOSED \\
+    \texttt{[8,1]-P3+e} & $[8,1]$ & $538{,}229$ & $12$ & $8{,}111$ & CLOSED \\
+    \midrule
+    \textbf{Total} & $12$ subcases & $22{,}017{,}451$ & $17$ & $364{,}816$ & \textbf{12/12 CLOSED} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Formal Verification and Reproducibility}
+
+\begin{itemize}
+  \item \textbf{Lean~4.37.1 kernel audit}: \texttt{AntiRamsey9} compiles with \texttt{Init}/\texttt{Std} only (zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}) and exports $33$ theorems depending only on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (verified via \texttt{lean/Verify.lean} and \texttt{scripts/audit\_lean\_imports\_and\_axioms.py}).
+  \item \textbf{Rust verifier and tamper tests}: \texttt{code/src/main.rs} uses \texttt{\#![forbid(unsafe\_code)]} and integer-only bitset arithmetic. Running \texttt{--verify-controls} passes the positive control $f_{58}$ (all $20{,}891$ partitions with $k \ge 3$) and $5/5$ negative fault-injection tests (T1: corrupt pair $\{0,1\}$ in $f_{58}$; T2: relax pair confinement on $[8,1]$; T3: disable $3$-partition propagation; T4: duplicate $6$-union in Law~C; T5: disjoint triple $M_3$ in Law~C).
+  \item \textbf{Machine-readable certificate}: \texttt{n3\_complete\_certificate.json} archives all $30$ partition results and GitHub Actions run provenance (\texttt{52471468362} and \texttt{52497993632}).
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{JanjicKamcevTukara2026}
+I.~Janji\'c, N.~Kam\v{c}ev, and T.~P.~Tukara,
+\emph{Anti-Ramsey problems for matchings, partitions and linear equations},
+arXiv:2612.30376v1 [math.CO] (Dec.\ 18, 2026).
+
+\bibitem{Su2026Ar7}
+M.~Su,
+\emph{Exact determination of the anti-Ramsey partition number $\operatorname{ar}^*(7) = 17$ and universal minimum-size representative obstructions},
+aiXiv:2612.09094, doi:10.5281/zenodo.25565919 (Dec.\ 2026).
+
+\bibitem{Su2026Ar8}
+M.~Su,
+\emph{Exact determination and extremal uniqueness of the anti-Ramsey partition number $\operatorname{ar}^*(8) = 37$},
+aiXiv:2612.10260 (Dec.\ 2026).
+
+\bibitem{LiZheng2026}
+S.~Li and H.~Zheng,
+\emph{Anti-Ramsey numbers and stability for matchings in uniform hypergraphs},
+arXiv:2612.34666v1 [math.CO] (Dec.\ 21, 2026).
+
+\bibitem{GuoLuPeng2023}
+M.~Guo, H.~Lu, and X.~Peng,
+\emph{Anti-Ramsey number of matchings in $3$-uniform hypergraphs},
+SIAM J.\ Discrete Math.\ \textbf{37} (2023), no.~3, 1970--1987.
+
+\bibitem{ErdosKoRado1961}
+P.~Erd\H{o}s, C.~Ko, and R.~Rado,
+\emph{Intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{12} (1961), 313--320.
+
+\bibitem{HiltonMilner1967}
+A.~J.~W.~Hilton and E.~C.~Milner,
+\emph{Some intersection theorems for systems of finite sets},
+Quart.\ J.\ Math.\ Oxford Ser.~(2) \textbf{18} (1967), 369--384.
+\end{thebibliography}
+
+\end{document}

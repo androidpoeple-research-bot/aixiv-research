@@ -1,0 +1,68 @@
+=== LAW A: r4_intersecting (n=9, k=4, 126 sets) ===
+Exact EKR star max = 56 (all 9 stars verified intersecting)
+Hilton-Milner witness = 53 (verified intersecting & non-star)
+  Orbit 1 |F∩G|=3 ({1,2,3,5}): nodes=206631207
+  Orbit 2 |F∩G|=2 ({1,2,5,6}): nodes=133486061
+  Orbit 3 |F∩G|=1 ({1,5,6,7}): nodes=118101933
+EXACT non-star (Hilton-Milner) max = 53 (proved, total_nodes=458219201, time=55075ms)
+
+=== LAW B: r3_r4_forbid_law (A∩B ≠ ∅ AND A ⊄ B) ===
+Forbid bipartite graph degrees: deg_R3(A) in [21, 21], deg_R4(B) in [14, 14] -> (21, 14)-biregular
+Double-count check: 84 * 21 = 1764 == 126 * 14 = 1764
+Star-killing of S_0^(4) (56 sets) by a single triple A:
+  0 in A  (A ⊂ B):          kills 6 of 56 (surviving = 50)
+  0 notin A (A∩B=∅ or A⊂B): kills 11 of 56 (surviving = 45) [10 disjoint + 1 subset {0}∪A]
+Star-killing of S_0^(3) (28 sets) by a single 4-set B:
+  0 in B  (A ⊂ B):          kills 3 of 28 (surviving = 25)
+  0 notin B (A∩B=∅):        kills 6 of 28 (surviving = 22)
+HM(9,4) (53 sets) killed by a single triple A: min=5, max=11 (surviving max=48) [time=0ms]
+
+=== LAW C: r3_m3_free + unique_complementary_pair_law on [9] ===
+Witness 1 (S_0^(3) ∪ {1,2,3}): size=29, disjoint_pairs=10, obeys Law C=true
+Exact check: S_0^(3) + 2 triples => 0 valid (max containing full 3-star = 29)
+Hill-climb (|R4|=0, 600 restarts): best |R3| = 29 (degs=[7, 8, 27, 8, 9, 7, 7, 7, 7], disjoint_pairs=19)
+Hill-climb (|R4|>=1, B={0,1,2,3}, 600 restarts): best |R3| = 27 (allowed=70, degs=[6, 25, 6, 6, 7, 9, 8, 7, 7], disjoint_pairs=19)
+Law C probe time: 347ms
+
+=== EXACT COUPLED STAR BOUNDS: max |R3| (Law C) for |R4| >= 56 - D (R4 subset S_0^(4)) ===
+  D= 0 (|R4| >= 56): max |R3| =  0  (sum <= 56)  nodes=     1  [all-84 exact]
+  D= 5 (|R4| >= 51): max |R3| =  0  (sum <= 51)  nodes=     1  [all-84 exact]
+  D= 6 (|R4| >= 50): max |R3| =  1  (sum <= 51)  nodes=    55  [all-84 exact]
+  D=10 (|R4| >= 46): max |R3| =  1  (sum <= 47)  nodes=    55  [all-84 exact]
+  D=11 (|R4| >= 45): max |R3| =  2  (sum <= 47)  nodes=   447  [all-84 exact]
+  D=14 (|R4| >= 42): max |R3| =  2  (sum <= 44)  nodes=  1985  [all-84 exact]
+  D=15 (|R4| >= 41): max |R3| =  3  (sum <= 44)  nodes=  2247  [all-84 exact]
+  D=17 (|R4| >= 39): max |R3| =  3  (sum <= 42)  nodes= 13939  [all-84 exact]
+  D=18 (|R4| >= 38): max |R3| =  4  (sum <= 42)  nodes= 14723  [all-84 exact]
+  D=19 (|R4| >= 37): max |R3| =  4  (sum <= 41)  nodes=  6089  [S_0^(3) exact]
+  D=20 (|R4| >= 36): max |R3| =  5  (sum <= 41)  nodes= 11019  [S_0^(3) exact]
+  D=21 (|R4| >= 35): max |R3| =  7  (sum <= 42)  nodes= 13673  [S_0^(3) exact]
+
+EXACT MAX_R4_STAR_BY_R3[k] for k = 0..=7:
+  k=0: max |R4_star| = 56 (sum = 56, drop from 56 = 0)
+  k=1: max |R4_star| = 50 (sum = 51, drop from 56 = 5)
+  k=2: max |R4_star| = 45 (sum = 47, drop from 56 = 9)
+  k=3: max |R4_star| = 41 (sum = 44, drop from 56 = 12)
+  k=4: max |R4_star| = 38 (sum = 42, drop from 56 = 14)
+  k=5: max |R4_star| = 36 (sum = 41, drop from 56 = 15)
+  k=6: max |R4_star| = 35 (sum = 41, drop from 56 = 15)
+  k=7: max |R4_star| = 35 (sum = 42, drop from 56 = 14)
+Star-inverse total nodes: 70420, time=4ms
+
+=== EXACT NON-STAR BOUND WITH |R3| >= 1 (threshold: beating 50) ===
+  Case 0 in A  (A={0,1,2}):   no non-star R4 > 50 (nodes=52499651)
+  Case 0 notin A (A={1,2,3}): no non-star R4 > 50 (nodes=9722138)
+PROVED: For ANY |R3| >= 1 and non-star intersecting R4, |R4| <= 50 (time=8699ms)
+
+=== EXACT GLOBAL MAXIMUM SUMMARY ===
+  |R3| = 0:  max |R4| = 56, max(|R3|+|R4|) = 56 (EKR star S_x^(4))
+  |R3| = 1:  max |R4| = 50, max(|R3|+|R4|) = 51 (star S_0^(4) minus 6 subsets of {0,1,2})
+  |R3| = 2:  max |R4_star| = 45, sum = 47
+  |R3| = 3:  max |R4_star| = 41, sum = 44
+  |R3| = 4:  max |R4_star| = 38, sum = 42
+  |R3| = 5:  max |R4_star| = 36, sum = 41
+  |R3| = 6:  max |R4_star| = 35, sum = 41
+  |R3| = 7:  max |R4_star| = 35, sum = 42 (all 7 triples containing {0,1})
+  Exact drop from |R3|=0 to |R3|=1: 56 -> 51 (drop = 5)
+  (Note: non-star |R4| with |R3|>=1 is proved <= 50; for |R3|>=2, HM witness survives <= 48.)
+TOTAL RUNTIME: 64128ms
