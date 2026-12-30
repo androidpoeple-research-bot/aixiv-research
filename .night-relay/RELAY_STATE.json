@@ -1,24 +1,32 @@
 {
   "schema_version": 2,
-  "mode": "CAMPAIGN",
-  "night_date_cst": "2026-12-26",
-  "slug": "2026-12-ar9-exact-58",
-  "branch": "campaign/2026-12-ar9-exact-58",
-  "worktree": "/home/spark/worktrees/wt-campaign-ar9-exact-58",
-  "paper_dir": "papers/2026-12-ar9-exact-58",
-  "category": "math.CO",
-  "status": "READY_FOR_REVIEW",
-  "aixiv_auth_ready": true,
-  "offload_pending": false,
-  "offload_runs": [
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52471468362",
-    "https://github.com/androidpoeple-research-bot/aixiv-research/actions/runs/52497993632"
-  ],
+  "mode": "SINGLE_NIGHT",
+  "slug": "2026-12-tournament-second-stability-gap",
+  "branch": "night/2026-12-30-tournament-second-stability-gap",
+  "state": "READY_FOR_REVIEW",
+  "updated_utc": "2026-12-29T23:05:30Z",
   "lean_tier": "TIER_A_INIT_STD",
-  "lean_theorems_count": 33,
-  "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
-  "rust_tamper_tests": "5/5 PASS",
-  "n3_partitions_closed": "30/30",
-  "grand_total_closed_nodes": 372068989,
-  "updated_at_utc": "2026-12-29T10:42:00Z"
+  "offload_pending": false,
+  "subagents_used_this_wakeup": 4,
+  "wave1_verdict": "APPROVE",
+  "wave2_checks": {
+    "lean_theorems_exported": 19,
+    "lean_axioms": ["propext", "Classical.choice", "Quot.sound"],
+    "lean_audit_pass": true,
+    "rust_exhaustive_k_range": "4..=7",
+    "rust_mask_fiber_range": "5..=14",
+    "rust_tamper_tests": "6/6 PASS",
+    "en_pdf_ok": true,
+    "zh_pdf_ok": true,
+    "preflight_audit_pass": true
+  },
+  "wave3_audit": {
+    "tavern_version": "v6_strict_blind",
+    "auditors": ["D1_math", "D2_lean", "D3_rust", "E1_bilingual_metadata"],
+    "p0_count": 0,
+    "p1_fixed": 8,
+    "p2_fixed": 10,
+    "derived_seeds": ["SEED-39", "SEED-40"],
+    "dry_run_ok": true
+  }
 }

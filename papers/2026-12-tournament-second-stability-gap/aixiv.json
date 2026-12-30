@@ -1,0 +1,26 @@
+{
+  "title": "The Second Quantitative Stability Gap and S4-Equality Rigidity for Tournament Seidel Switching",
+  "authors": [
+    {
+      "name": "MingKai Su",
+      "orcid": "https://orcid.org/0009-0008-2312-6913"
+    }
+  ],
+  "category": "math.CO",
+  "abstract": "For a k-vertex tournament T, let Delta(T) := (k-3)c_3(T) - 2c_4(T) be the Seidel-switching-invariant count of induced 4-subtournaments with a unique 3-cycle. We prove the sharp second quantitative stability gap Delta(T) in {0, k-3} U [2(k-4), infty) for all k >= 6 (together with Delta(T) in {0, 2} at k = 5), yielding the third-maximum skew-doubling barrier c_4(D(T)) <= c_4(D(U_k)) - 16(k-4). The proof rests on two new switching-class bounds for m >= 5: a second alternating-triple gap c_3(U_m^X) in {0, m-2} U [2(m-3), infty) and a unique-C_3 switching-class gap c_3(B^X) in {1} U [m-3, infty). We further prove second-level S_4-equality rigidity for k >= 6 (Delta(T) = 2(k-4) iff T is switching-equivalent to a (c_3=2, c_4=1) tournament, uniquely represented by U_k^{(0,3)}) and classify the exact (c_3=2, c_4=1) fiber inside [U_k^{(0,3)}]_sw, uncovering a 2x fiber collapse at k = 6 (6 representatives vs. k-3 for k >= 7) that gives 11,520 labeled extremal tournaments at k = 6 and k! * 2^{k-1} for all k >= 7. Nineteen core theorems are machine-checked in pure-Init Lean 4.37.1, complemented by a zero-float Rust verifier covering all 2,131,008 labeled tournaments for 4 <= k <= 7 and exact mask/fiber sweeps up to m, k <= 14.",
+  "keywords": [
+    "tournaments",
+    "Seidel switching",
+    "quantitative stability",
+    "equality rigidity",
+    "skew doubling",
+    "Lean 4 formalization"
+  ],
+  "pdf": "paper/main.pdf",
+  "pdf_zh": "paper/main_zh.pdf",
+  "repository": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-tournament-second-stability-gap",
+  "license": "CC-BY-4.0",
+  "auto_publish": false,
+  "zenodo_doi": null,
+  "aixiv_id": null
+}

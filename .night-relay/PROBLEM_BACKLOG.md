@@ -198,3 +198,19 @@
 - **Exact Statement**: Determine the exact finite-fiber expansion of the directed $5$-cycle count $c_5(D(A))$ over $s$-vertex subsets of $A$ ($s \in \{2, 3, 4, 5\}$) as a linear combination of $\binom{k}{s}$ and induced subtournament invariants ($c_3(A), c_4(A), c_5(A)$, plus any mixed $5$-vertex motifs if $s = 5$ does not collapse). Determine the sharpest modulus $2^{r(k)}$ making $c_5(D(A)) \bmod 2^{r(k)}$ independent of $A$, and test whether $D^{(m)}(A)$ exhibits a linear-in-$m$ $2$-adic rigidity tower.
 - **Why Non-Trivial**: Unlike $c_3$ and $c_4$, $5$-cycles wrap asymmetrically between the two copies of $A$ (profiles $(4,1)$ and $(3,2)$), testing whether skew doubling's cancellation persists beyond $4$-cycles or forces a new invariant at the first non-trivial power of $2$.
 - **Rust Probe & Lean 4 Tier**: Exhaustive zero-float Rust enumeration across all $33{,}867$ tournaments for $k \le 6$ directly solves for exact fiber coefficients and $2$-adic valuation; pure-`Init` Lean 4 (`TIER_A_INIT_STD`) via finite-fiber case splits on `Fin s -> Bool`.
+
+## [SEED-39] Third Quantitative Stability Gap $\Delta_3(k)$ & Spectral Multiplicity Splitting at $k = 9$
+- **Origin**: Distilled via Wave 3 `D1` audit from `papers/2026-12-tournament-second-stability-gap` (`night/2026-12-30-tournament-second-stability-gap`, `2026-12-30`).
+- **Exact Statement**: For $k \ge 8$, determine the exact third positive spectral minimum $\Delta_3(k) := \min\{\Delta(T) : \Delta(T) > 2(k-4)\}$ above the second quantitative stability gap. Three minimal $(c_3, c_4)$ tournament representatives compete:
+  1. two disjoint $3$-cycles $(c_3=2, c_4=0)$ giving $\Delta = 2(k-3)$;
+  2. the strong $5$-tournament $S_5$ with $(c_3=3, c_4=2)$ giving $\Delta = 3k - 13$;
+  3. the gap-$4$ single-arc reversal $U_k^{(0,4)}$ with $(c_3=3, c_4=3)$ giving $\Delta = 3(k-5)$.
+  Note that $3(k-5) < 2(k-3)$ for $k = 8$ ($9 < 10$), they **collide** at $k = 9$ ($3(9-5) = 12 = 2(9-3)$), and $2(k-3) < 3(k-5)$ for all $k \ge 10$! Determine whether $\Delta_3(k) = \min(3(k-5), 2(k-3))$ for all $k \ge 8$, and whether single-class rigidity splits into a multi-class equality phase at $k = 9$ before re-stabilizing to disjoint-$C_3$ rigidity for $k \ge 10$.
+- **Rust Probe & Lean 4 Tier**: Exhaustive zero-float Rust spectrum scan at $k = 6, 7$ plus targeted switching-class enumeration at $k = 8, 9, 10$; pure-`Init` Lean 4 (`TIER_A_INIT_STD`) via third-level $c_3$-switching gaps on $U_m$, $U_m^{(0,2)}$, and $U_m^{(0,3)}$.
+
+## [SEED-40] Uniform Higher-Order Fiber Collapse at $k = 2d$ for Gap-$d$ Reversals $U_k^{(0,d)}$ ($d \ge 3$)
+- **Origin**: Distilled via Wave 3 `D1` audit from Theorem 4 of `papers/2026-12-tournament-second-stability-gap` ($|\mathcal{F}_6| = 6 = 2(6-3)$ vs. $|\mathcal{F}_k| = k - 3$ for all $k \ge 7$ at $d = 3$).
+- **Exact Statement**: For fixed $d \ge 3$ and $k \ge d + 3$, let $\mathcal{F}_k^{(d)}$ be the fiber (modulo complementation) of switching masks $X \subseteq [k]$ such that $(U_k^{(0,d)})^X$ attains the minimal $(c_3, c_4)$ pair $\bigl(d - 1,\, \binom{d-1}{2}\bigr)$ of $U_k^{(0,d)}$. Determine whether:
+  1. $|\mathcal{F}_k^{(d)}| = k - d$ for all $k > 2d$ (only constant-on-$Q$ prefix cuts survive), and
+  2. an exact $2\times$ (or higher) symmetry fiber collapse occurs at $k = 2d$ (generalizing $|\mathcal{F}_6^{(3)}| = 6 = 2(6-3)$ via balanced $|Q' \cap Q| = |Q' \cap O|$ swapping between the reversed block $Q$ of size $d+1$ and outer block $O$ of size $k - d - 1$).
+- **Rust Probe & Lean 4 Tier**: Zero-float Rust exact mask sweeps for $d = 4$ ($7 \le k \le 14$) and $d = 5$ ($8 \le k \le 14$) directly test the $k = 2d$ threshold ($k = 8$ for $d = 4$, $k = 10$ for $d = 5$); structural proof and enumeration fit `TIER_A_INIT_STD` Lean 4.
