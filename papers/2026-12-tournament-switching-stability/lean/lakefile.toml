@@ -1,0 +1,15 @@
+name = "tournament_switching_stability"
+version = "0.1.0"
+defaultTargets = ["Verify"]
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_lib]]
+name = "Stability"
+
+[[lean_lib]]
+name = "EqualityRigidity"
+
+[[lean_lib]]
+name = "Verify"

@@ -1,0 +1,31 @@
+{
+  "title": "Sharp Quantitative Stability and Equality Rigidity for Tournament Seidel Switching",
+  "short_title": "2026-12: Sharp Quantitative Stability & Equality Rigidity for Tournament Seidel Switching",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO"
+  ],
+  "problem": "sharp-quantitative-stability-and-equality-rigidity-for-tournament-seidel-switching",
+  "license": "CC-BY-4.0",
+  "abstract": "For a labeled k-vertex tournament T (k >= 4), let c_3(T) be the number of directed 3-cycles, c_4(T) the number of induced strong 4-subtournaments, and Delta(T) := (k-3)*c_3(T) - 2*c_4(T), which counts induced non-strong, non-transitive 4-subtournaments (C_3^+ and C_3^-) and is invariant under Seidel switching. It also governs the exact 4-cycle defect c_4(D(U_k)) - c_4(D(T)) = 8*Delta(T) in the skew-doubled tournament D(T). We prove four results for all k >= 4: (1) a self-contained combinatorial proof that Delta(T) = 0 iff T is Seidel-switching-equivalent to the transitive tournament U_k; (2) the sharp quantitative stability gap Delta(T) = 0 or Delta(T) >= k - 3, yielding the exact second-maximum barrier c_4(D(T)) <= c_4(D(U_k)) - 8*(k - 3) for skew-doubled tournaments; (3) complete equality rigidity, Delta(T) = k - 3 iff T is switching-equivalent to a tournament with a unique directed 3-cycle (c_3 = 1); and (4) the exact closed-form spectrum Delta(U_k^(i,j)) = (d - 1)*(k - 1 - d) for single-arc reversals of gap d = j - i in U_k. All 15 exported theorems are machine-checked in pure-Init Lean 4.37.1 (zero Mathlib, zero sorry, zero native_decide, standard axioms only) and cross-verified by a zero-unsafe, zero-float Rust verifier across 33,864 source-normalized tournaments (2,131,008 labeled tournaments) for 4 <= k <= 7, 1,326 single-arc-reversal pairs (4 <= k <= 20), exact switching-class fiber counts (4 <= k <= 12), and 6/6 negative tamper tests.",
+  "repository_url": "https://github.com/androidpoeple-research-bot/aixiv-research/tree/main/papers/2026-12-tournament-switching-stability",
+  "ai_contribution": "ai-derived",
+  "ai_models": "Gemini, Lean 4.37.1, Rust",
+  "repo": "androidpoeple-research-bot/aixiv-research",
+  "zenodo_doi": null,
+  "aixiv_id": null,
+  "auto_publish": false,
+  "ai_statement": "AI tools assisted with proof exploration, pure-Init Lean 4.37.1 formalization, zero-unsafe Rust verifier engineering, and bilingual manuscript preparation; all 15 exported Lean theorems, all exact Rust checks, and all 6/6 negative tamper tests were deterministically verified.",
+  "keywords": [
+    "tournaments",
+    "Seidel switching",
+    "oriented two-graphs",
+    "quantitative stability",
+    "extremal combinatorics",
+    "skew-doubling",
+    "Lean 4"
+  ]
+}
