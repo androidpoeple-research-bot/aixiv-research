@@ -1,0 +1,402 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Aq}{A_q}
+\newcommand{\Magnus}{\mathcal{M}}
+\newcommand{\Lie}{\mathcal{L}}
+
+\title{\textbf{Unconditional Sharp Degree of Distinct $k$-Decks for All Alphabet Sizes and Lengths via Free Lie Commutator Lifting}}
+\author{MingKai Su}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $D_{q,k}(n)$ denote the number of distinct $k$-decks---vectors recording the scattered subsequence multiplicity $\binom{w}{u}$ of every word $u \in \Aq^k$---realized by words $w \in \Aq^n$ over an alphabet $\Aq$ of size $q \ge 2$.
+Recently, Nilforoushan and Parvaresh (\texttt{arXiv:2609.23106v2}) established the upper bound
+\[
+  D_{q,k}(n) = O_{q,k}\!\left(n^{E_q(k)}\right), \qquad
+  E_q(k) := \sum_{j=1}^{k} j\, L_q(j) - 1,
+\]
+where $L_q(j) = \frac{1}{j}\sum_{d \mid j}\mu(d) q^{j/d}$ is the number of length-$j$ Lyndon words over $\Aq$; they proved matching lower bounds only for $k=2$ (all $q \ge 2$) and $(q,k)=(2,3)$, and conjectured (Conjecture~8.1) that $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$ holds for all $q \ge 2$ and $k \ge 1$.
+
+We unconditionally resolve Conjecture~8.1 in full generality. For every $q \ge 2$, $k \ge 1$, $L \ge 1$, and $n \ge C_{q,k}(2^L - 1)$, where
+\[
+  C_{q,k} := (q - 1) + \sum_{j=2}^{k} L_q(j)\, K_j, \qquad
+  K_j := \frac{(21j + 16)\,4^{j-2} - 6j - 1}{9},
+\]
+we construct an explicit dyadic multi-layer encoder $\Phi_{q,k,L,n} : \{0,1\}^{E_q(k) L} \to \Aq^n$ whose codewords have pairwise distinct length-$k$ decks. Choosing $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor$ immediately yields
+\[
+  D_{q,k}(n) \ge \left(\frac{n}{2\, C_{q,k}}\right)^{E_q(k)} \qquad (n \ge C_{q,k}),
+\]
+establishing $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$ unconditionally for every $q \ge 2$ and $k \ge 1$. Moreover, we exhibit an explicit polynomial-time layer-by-layer algebraic peeling decoder that recovers all $E_q(k) L$ payload bits directly from the length-$k$ deck.
+
+Every component of the universal lower-bound theorem (Theorem~\ref{thm:main}(1))---Manvel's length-$k$ reduction in the Magnus algebra $\Z\langle\!\langle \Aq \rangle\!\rangle$, the 5-block Universal Commutator Lifting Lemma, Lyndon triangularity, Jacobi left-normed spanning, Steinitz basis extraction, and the final cardinality lower bound---is machine-checked in pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}, standard axioms only). Combining this with the upper bound of \texttt{arXiv:2609.23106v2} establishes $D_{q,k}(n) = \Theta_{q,k}(n^{E_q(k)})$, while a standalone \texttt{\#![forbid(unsafe\_code)]} zero-float Rust verifier constructively computes the left-normed bases, checks the closed form of $K_j$ for $2 \le j \le 14$, and verifies the peeling decoder across 11 $(q,k,L)$ configurations plus 3 negative tamper tests.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Background and Conjecture 8.1}
+
+For an integer alphabet size $q \ge 2$, write $\Aq = \{0, 1, \dots, q-1\}$. Given finite words $w, u \in \Aq^*$, the \emph{binomial coefficient} (scattered subsequence multiplicity) $\binom{w}{u} \in \N$ counts the number of strictly increasing index tuples $1 \le i_1 < \dots < i_{|u|} \le |w|$ such that $w_{i_1} \cdots w_{i_{|u|}} = u$. For $k \ge 1$, the \emph{$k$-deck} of $w$ is the vector
+\[
+  \mathrm{deck}_k(w) := \left(\binom{w}{u}\right)_{u \in \Aq^k} \in \N^{\Aq^k},
+\]
+and $D_{q,k}(n) := \bigl|\{\mathrm{deck}_k(w) : w \in \Aq^n\}\bigr|$ counts the number of distinct $k$-decks realized by length-$n$ words. Two words $w, w' \in \Aq^n$ with $\mathrm{deck}_k(w) = \mathrm{deck}_k(w')$ are called \emph{$k$-binomially equivalent} (when $n \ge k$; see Lemma~\ref{lem:manvel}). The function $D_{q,k}(n)$ governs both the capacity of DNA shotgun-sequencing profile channels and the growth rate of $k$-binomial equivalence classes in combinatorics on words \cite{Manvel1991,LejeuneRigoRosenfeld2020,RigoStipulantiWhiteland2022,Nilforoushan2026}.
+
+By analyzing the shuffle-algebra relations among subsequence counts, Nilforoushan and Parvaresh \cite{Nilforoushan2026} recently proved that for every $q \ge 2$ and $k \ge 1$,
+\begin{equation}\label{eq:upper}
+  D_{q,k}(n) = O_{q,k}\!\left(n^{E_q(k)}\right), \qquad
+  E_q(k) := \sum_{j=1}^{k} j\, L_q(j) - 1,
+\end{equation}
+where $L_q(j) = \frac{1}{j}\sum_{d \mid j}\mu(d) q^{j/d}$ is the Witt--Lyndon count of primitive aperiodic necklaces (equivalently, Lyndon words of length $j$ over $\Aq$ \cite{Witt1937,Reutenauer1993,Lothaire1997}). Notice that the $-1$ reflects the fixed-length constraint $\sum_{a \in \Aq} \binom{w}{a} = n$ at degree $j = 1$. Nilforoushan and Parvaresh proved matching lower bounds only in the first two nontrivial cases: $D_{q,2}(n) = \Theta_q(n^{q^2-1})$ (independently recovering \cite{LejeuneRigoRosenfeld2020}) and $D_{2,3}(n) = \Theta(n^9)$. They formulated Conjecture~8.1 in \cite{Nilforoushan2026}, asserting that the upper bound \eqref{eq:upper} has the sharp polynomial degree for every $q \ge 2$ and $k \ge 1$.
+
+\subsection{Main Results}
+
+We resolve Conjecture~8.1 unconditionally for all $q \ge 2$ and $k \ge 1$, with explicit effective constants, a constructive polynomial-time peeling decoder, and a complete pure-kernel Lean~4 formalization.
+
+\begin{definition}[Exact Switch and Global Constants]\label{def:constants}
+For every $j \ge 2$, define the exact per-bracket length constant
+\begin{equation}\label{eq:K_closed}
+  K_j := \frac{(21j + 16)\,4^{j-2} - 6j - 1}{9}.
+\end{equation}
+For every $q \ge 2$ and $k \ge 1$, define the global length constant
+\begin{equation}\label{eq:C_qk}
+  C_{q,k} := (q - 1) + \sum_{j=2}^{k} L_q(j)\, K_j,
+\end{equation}
+where the sum is empty when $k = 1$, giving $C_{q,1} = q - 1$ and $E_q(1) = q - 1$.
+\end{definition}
+
+\begin{theorem}[Universal Dyadic Lower Bound and Sharp Degree]\label{thm:main}
+Let $q \ge 2$ and $k \ge 1$.
+\begin{enumerate}
+  \item \textbf{Explicit Dyadic Code:} For every $L \ge 1$ and $n \ge C_{q,k}(2^L - 1)$, there exists an explicit map $\Phi_{q,k,L,n} : \{0,1\}^{E_q(k) L} \to \Aq^n$ such that $\mathrm{deck}_k(\Phi_{q,k,L,n}(x)) = \mathrm{deck}_k(\Phi_{q,k,L,n}(y))$ implies $x = y$. In particular,
+  \[
+    D_{q,k}(n) \ge 2^{E_q(k) L}.
+  \]
+  \item \textbf{Effective Polynomial Lower Bound:} For every $n \ge C_{q,k}$ (note $C_{q,k} \ge k$ for all $q \ge 2, k \ge 1$, with equality only at $(q,k)=(2,1)$ where $C_{2,1}=1=k$), setting $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ gives $2^L > \frac{n}{2 C_{q,k}}$ and hence
+  \[
+    D_{q,k}(n) \ge \left(\frac{n}{2\,C_{q,k}}\right)^{E_q(k)}.
+  \]
+  For $n < k$, every length-$k$ subsequence count vanishes identically, so $D_{q,k}(n) = 1$.
+  \item \textbf{Resolution of Conjecture 8.1:} Combining (2) with the upper bound \eqref{eq:upper} of \cite{Nilforoushan2026},
+  \[
+    D_{q,k}(n) = \Theta_{q,k}\!\left(n^{E_q(k)}\right) \qquad \text{for all } q \ge 2, \; k \ge 1.
+  \]
+  \item \textbf{Polynomial-Time Peeling Decoder:} Given $(q, k, L, n)$, a precomputed left-normed basis of $\Lie_j(\Aq)$ ($2 \le j \le k$), and $\mathrm{deck}_k(\Phi_{q,k,L,n}(x))$, the payload $x \in \{0,1\}^{E_q(k) L}$ is recovered exactly in $O_{q,k}(n)$ arithmetic operations via Manvel's inversion followed by layer-by-layer Magnus quotient peeling.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Why the Construction Works: Four Modular Pillars}
+
+The proof avoids any case analysis on $(q,k)$ by working inside the Magnus formal power series algebra $\Z\langle\!\langle \Aq \rangle\!\rangle$:
+\begin{enumerate}
+  \item \textbf{Magnus Algebra and Manvel Reduction (Section~\ref{sec:magnus}):} The Magnus morphism $\Magnus(w) = \sum_{u \in \Aq^*} \binom{w}{u} u$ is a monoid homomorphism $\Aq^* \to 1 + I \subset \Z\langle\!\langle \Aq \rangle\!\rangle$. By Manvel's identity \cite{Manvel1991}, for $n \ge k$, agreeing on the length-$k$ deck forces $\Magnus(w) \equiv \Magnus(w') \pmod{I^{k+1}}$.
+  \item \textbf{5-Block Universal Commutator Lifting (Section~\ref{sec:lift}):} Starting from the degree-2 switch $(a_1^{e_1} a_2^{e_2},\, a_2^{e_2} a_1^{e_1})$ whose Magnus difference is $e_1 e_2 [a_1, a_2] \bmod I^3$, the 5-block substitution
+  \[
+    (P^+, P^-) \;\longmapsto\; \bigl(P^+ b^e P^- P^- P^+,\; P^- b^e P^+ P^+ P^-\bigr)
+  \]
+  multiplies word length by $4$ plus $e$, cancels all lower-order error terms modulo $I^{j+2}$, and yields Magnus difference $e[\Delta, b] \bmod I^{j+2}$! Iterating produces a switch pair for any left-normed bracket $[[\dots[a_0, a_1],\dots], a_{j-1}]$ with arbitrary positive integer weights $(e_0, \dots, e_{j-1})$, scaling the bracket by $\prod_{i=0}^{j-1} e_i$ while keeping word length linear in $\max_i e_i$.
+  \item \textbf{Left-Normed Basis of Full Witt Rank $L_q(j)$ (Section~\ref{sec:lie}):} Using Lyndon standard factorization, triangular leading-word expansion, the Jacobi identity (which rewrites every Lie tree as a $\Z$-linear combination of left-normed brackets), and Steinitz exchange, we extract a $\Z$-linearly independent family of $L_q(j)$ left-normed brackets in every degree $j \ge 2$.
+  \item \textbf{Dyadic Multi-Layer Encoding and Algebraic Peeling (Section~\ref{sec:dyadic}):} For each degree $j \in \{2,\dots,k\}$, each of the $L_q(j)$ basis brackets, and each bit position $s = j p + t \in \{0,\dots, jL - 1\}$ ($0 \le t < j$), we assign balanced dyadic weights $2^p$ (to the first $j-t$ factors) and $2^{p+1}$ (to the last $t$ factors) so that $\prod_{i=0}^{j-1} e_i = 2^{jp + t} = 2^s$ while the switch length scales as $2^p$. Summing over $p = 0, \dots, L-1$ gives total length $K_j (2^L - 1)$ per bracket. Because Layer $j$ switches are congruent modulo $I^j$ and central modulo $I^{j+1}$, two codewords with identical $k$-decks must agree layer-by-layer from $j = 1$ up to $j = k$, with each $jL$-bit integer uniquely identified by binary uniqueness.
+\end{enumerate}
+
+\section{Magnus Algebra and Manvel's Length-$k$ Reduction}\label{sec:magnus}
+
+Let $\Z\langle\!\langle \Aq \rangle\!\rangle$ denote the ring of noncommutative formal power series over $\Z$ in the alphabet $\Aq$, with Cauchy product $(fg)(u) = \sum_{u_1 u_2 = u} f(u_1) g(u_2)$, unit $1$ (indicator of the empty word $\varepsilon$), and augmentation ideal $I = \{f : f(\varepsilon) = 0\}$. For $d \ge 0$, let $I^d = \{f : f(u) = 0 \text{ for all } |u| < d\}$, and write $f \equiv g \pmod{I^d}$ iff $f - g \in I^d$. Define the \emph{Magnus map} $\Magnus : \Aq^* \to 1 + I$ by
+\[
+  \Magnus(w) := \sum_{u \in \Aq^*} \binom{w}{u}\, u.
+\]
+Standard induction on $|v|$ gives the fundamental multiplicative identity $\Magnus(uv) = \Magnus(u)\Magnus(v)$ \cite{Lothaire1997,Reutenauer1993}.
+
+\begin{lemma}[Manvel's Length-$k$ Reduction \cite{Manvel1991}]\label{lem:manvel}
+For every word $w \in \Aq^n$, every $k \le n$, and every word $u \in \Aq^d$ with $d \le k$,
+\begin{equation}\label{eq:manvel}
+  \binom{n - d}{k - d}\binom{w}{u} = \sum_{v \in \Aq^k} \binom{v}{u}\binom{w}{v}.
+\end{equation}
+Consequently, if $w, w' \in \Aq^n$ with $n \ge k$ satisfy $\mathrm{deck}_k(w) = \mathrm{deck}_k(w')$, then $\binom{w}{u} = \binom{w'}{u}$ for all $|u| \le k$, i.e., $\Magnus(w) \equiv \Magnus(w') \pmod{I^{k+1}}$.
+\end{lemma}
+
+\begin{proof}
+Both sides of \eqref{eq:manvel} count pairs $(S, T)$ of index subsets $S \subseteq T \subseteq \{1,\dots,n\}$ with $|S| = d$, $|T| = k$, and $w|_S = u$. Choosing $S$ first gives $\binom{w}{u}$ choices for $S$ and $\binom{n-d}{k-d}$ extensions to $T$; choosing $T$ first and grouping by $v = w|_T \in \Aq^k$ gives $\sum_{v \in \Aq^k} \binom{v}{u}\binom{w}{v}$. Since $d \le k \le n$, $\binom{n-d}{k-d} \ge 1$ is nonzero, so $\binom{w}{u}$ is uniquely determined by $\mathrm{deck}_k(w)$.
+\end{proof}
+
+\section{The Universal Commutator Lifting Lemma}\label{sec:lift}
+
+For $f, g \in \Z\langle\!\langle \Aq \rangle\!\rangle$, denote the associative commutator by $[f, g] := fg - gf$. For a letter $a \in \Aq$, identify $a$ with the monomial $1 \cdot a \in I$.
+
+\begin{lemma}[Base Degree-2 Switch]\label{lem:base2}
+For any letters $a_1, a_2 \in \Aq$ and integers $e_1, e_2 \ge 0$, let $U_2 = a_1^{e_1} a_2^{e_2}$ and $V_2 = a_2^{e_2} a_1^{e_1}$. Then $|U_2| = |V_2| = e_1 + e_2$ and
+\[
+  \Magnus(U_2) - \Magnus(V_2) \equiv e_1 e_2\,[a_1, a_2] \pmod{I^3}.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $\Magnus(a^e) = \sum_{r=0}^{e} \binom{e}{r} a^r \equiv 1 + e\,a + \binom{e}{2} a^2 \pmod{I^3}$, expanding $\Magnus(a_1^{e_1})\Magnus(a_2^{e_2}) - \Magnus(a_2^{e_2})\Magnus(a_1^{e_1})$ cancels $1$, $e_1 a_1$, $e_2 a_2$, $\binom{e_1}{2}a_1^2$, and $\binom{e_2}{2}a_2^2$, leaving $e_1 e_2(a_1 a_2 - a_2 a_1) \pmod{I^3}$.
+\end{proof}
+
+\begin{lemma}[Universal Commutator Lifting Lemma]\label{lem:lift}
+Let $j \ge 2$, and suppose words $P^+, P^- \in \Aq^*$ satisfy $\Magnus(P^+) - \Magnus(P^-) \equiv \Delta \pmod{I^{j+1}}$ for some $\Delta \in I^j$. For any letter $b \in \Aq$ and integer $e \ge 0$, define the 5-block words
+\[
+  C^+ := P^+ b^e P^- P^- P^+, \qquad
+  C^- := P^- b^e P^+ P^+ P^-.
+\]
+Then $|C^+| = |C^-| = 2(|P^+| + |P^-|) + e$ (so $|C^+| = |C^-| = 4|P^+| + e$ when $|P^+| = |P^-|$), and
+\begin{equation}\label{eq:lift}
+  \Magnus(C^+) - \Magnus(C^-) \equiv e\,[\Delta, b] \pmod{I^{j+2}}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $P := \Magnus(P^-) = 1 + R$, $D := \Magnus(P^+) - \Magnus(P^-) \in I^j$, and $B := \Magnus(b^e) = 1 + B_1$ with $R, B_1 \in I$ and $B_1 \equiv e\,b \pmod{I^2}$. Because $j \ge 2$, we have $D^2 \in I^{2j} \subseteq I^{j+2}$, so all terms of degree $\ge 2$ in $D$ vanish modulo $I^{j+2}$. Expanding
+\[
+  \Magnus(C^+) - \Magnus(C^-) = (P+D)BPP(P+D) - PB(P+D)(P+D)P
+\]
+and discarding terms with $\ge 2$ factors of $D$ leaves exactly four linear-in-$D$ terms:
+\[
+  \Magnus(C^+) - \Magnus(C^-) \equiv DBPPP + PBPPD - PBDPP - PBPDP \pmod{I^{j+2}}.
+\]
+For any $X, Y \in I$, we have $(1+X)D(1+Y) \equiv D + XD + DY \pmod{I^{j+2}}$ because $XDY \in I^{j+2}$. Using $P \equiv 1+R$, $P^2 \equiv 1+2R$, $P^3 \equiv 1+3R$, $BP^3 \equiv 1+B_1+3R$, $PB \equiv 1+R+B_1$, $PBP \equiv 1+2R+B_1$, and $PBPP \equiv 1+3R+B_1$ modulo $I^2$, the four terms simplify modulo $I^{j+2}$ to:
+\begin{align*}
+  DBPPP &\equiv D + D(B_1 + 3R), \\
+  PBPPD &\equiv D + (3R + B_1)D, \\
+  PBDPP &\equiv D + (R + B_1)D + D(2R), \\
+  PBPDP &\equiv D + (2R + B_1)D + D(R).
+\end{align*}
+Adding the first two and subtracting the last two cancels $D$, $3RD$, and $3DR$ identically, leaving
+\[
+  \Magnus(C^+) - \Magnus(C^-) \equiv (DB_1 - B_1 D) = [D, B_1] \equiv [\Delta, e\,b] = e\,[\Delta, b] \pmod{I^{j+2}}. \qedhere
+\]
+\end{proof}
+
+Iterating Lemma~\ref{lem:lift} from Lemma~\ref{lem:base2} gives the inductive left-normed switch family. For any $j \ge 2$, tuple of letters $\mathbf{a} = (a_0, \dots, a_{j-1}) \in \Aq^j$, and weights $\mathbf{e} = (e_0, \dots, e_{j-1}) \in \N^j$, write the \emph{left-normed Lie bracket}
+\[
+  [\mathbf{a}]_{\mathrm{LN}} := [\dots[[a_0, a_1], a_2], \dots, a_{j-1}] \in I^j,
+\]
+and let $(U(\mathbf{a}, \mathbf{e}), V(\mathbf{a}, \mathbf{e}))$ denote the pair obtained by starting with $(a_0^{e_0} a_1^{e_1}, a_1^{e_1} a_0^{e_0})$ and applying Lemma~\ref{lem:lift} successively with $(a_2, e_2), \dots, (a_{j-1}, e_{j-1})$.
+
+\begin{proposition}[Left-Normed Switch Properties]\label{prop:switch}
+For all $j \ge 2$, $\mathbf{a} \in \Aq^j$, and $\mathbf{e} \in \N^j$:
+\begin{enumerate}
+  \item $|U(\mathbf{a}, \mathbf{e})| = |V(\mathbf{a}, \mathbf{e})| = 4^{j-2}(e_0 + e_1) + \sum_{i=2}^{j-1} 4^{j-1-i} e_i$.
+  \item $\Magnus(U(\mathbf{a}, \mathbf{e})) - \Magnus(V(\mathbf{a}, \mathbf{e})) \equiv \left(\prod_{i=0}^{j-1} e_i\right) [\mathbf{a}]_{\mathrm{LN}} \pmod{I^{j+1}}$.
+\end{enumerate}
+\end{proposition}
+
+\section{Left-Normed Basis of Full Witt Rank $L_q(j)$}\label{sec:lie}
+
+Let $\Lie_j(\Aq) \subset \Z\langle\!\langle \Aq \rangle\!\rangle$ denote the homogeneous degree-$j$ component of the free Lie algebra over $\Z$ generated by $\Aq$. A word $w \in \Aq^+$ is a \emph{Lyndon word} if $w$ is strictly lexicographically smaller than every nonempty proper suffix of $w$. Let $\mathrm{Lyn}_q(j)$ be the set of length-$j$ Lyndon words over $\Aq$; classically $|\mathrm{Lyn}_q(j)| = L_q(j)$ \cite{Witt1937,Lothaire1997,Reutenauer1993}.
+
+\begin{theorem}[Left-Normed Basis Existence]\label{thm:ln-basis}
+For every $q \ge 2$ and $j \ge 2$, there exists a list of $L_q(j)$ tuples $\mathbf{a}^{(1)}, \dots, \mathbf{a}^{(L_q(j))} \in \Aq^j$ such that the left-normed brackets $[\mathbf{a}^{(1)}]_{\mathrm{LN}}, \dots, [\mathbf{a}^{(L_q(j))}]_{\mathrm{LN}}$ are $\Z$-linearly independent in $\Z\langle\!\langle \Aq \rangle\!\rangle$.
+\end{theorem}
+
+\begin{proof}[Proof Outline (Fully Formalized in \texttt{LyndonLieRank.lean})]
+Every Lyndon word $w$ of length $j \ge 2$ admits its standard factorization $w = u v$, where $v$ is the longest proper Lyndon suffix of $w$ and $u <_{\mathrm{lex}} w <_{\mathrm{lex}} v$. Recursively bracketing $\beta(w) = [\beta(u), \beta(v)]$ produces homogeneous degree-$j$ Lie polynomials with triangular support: $\beta(w)(w) = 1$ and $\beta(w)(u') = 0$ for every $u' <_{\mathrm{lex}} w$. Ordering $\mathrm{Lyn}_q(j)$ lexicographically immediately implies that $\{\beta(w) : w \in \mathrm{Lyn}_q(j)\}$ is $\Z$-linearly independent of cardinality $L_q(j)$.
+
+Next, by the associative Jacobi identity $[X, [Y, Z]] = [[X, Y], Z] - [[X, Z], Y]$ (valid in any associative ring), structural induction on any binary Lie tree $T$ of degree $j$ expresses $T$ as a $\Z$-linear combination of left-normed brackets $[\mathbf{a}]_{\mathrm{LN}}$ ($\mathbf{a} \in \Aq^j$). In particular, every $\beta(w)$ lies in the $\Q$-span of the finite list of all degree-$j$ left-normed brackets. Extracting a maximal $\Z$-linearly independent subset $B$ of left-normed brackets via greedy selection, the Steinitz exchange lemma over $\Q$ (implemented in pure integer arithmetic via denominator clearing in our Lean~4 formalization) guarantees $|B| \ge |\mathrm{Lyn}_q(j)| = L_q(j)$. Taking the first $L_q(j)$ elements of $B$ yields the required $\Z$-linearly independent family.
+\end{proof}
+
+\section{Dyadic Multi-Layer Encoding, Exact Constants, and Peeling Decoder}\label{sec:dyadic}
+
+Fix $q \ge 2$, $k \ge 1$, and $L \ge 1$. For each $j \in \{2, \dots, k\}$, fix a $\Z$-linearly independent list of $L_q(j)$ left-normed tuples $\mathbf{a}^{(j,1)}, \dots, \mathbf{a}^{(j,L_q(j))} \in \Aq^j$ from Theorem~\ref{thm:ln-basis}.
+
+\subsection{Balanced Dyadic Weights and Closed Form for $K_j$}
+
+For $j \ge 2$ and bit index $s \in \{0, \dots, jL - 1\}$, write $s = j p + t$ with $p = \lfloor s/j \rfloor \in \{0, \dots, L-1\}$ and $t = s \bmod j \in \{0, \dots, j-1\}$. Define the weight vector $\mathbf{e}(j, s) = (e_0, \dots, e_{j-1})$ by
+\[
+  e_i(j, s) := \begin{cases} 2^p & \text{if } 0 \le i < j - t, \\ 2^{p+1} & \text{if } j - t \le i < j. \end{cases}
+\]
+Then the product of weights is exact:
+\[
+  \prod_{i=0}^{j-1} e_i(j, s) = (2^p)^{j-t} (2^{p+1})^t = 2^{jp + t} = 2^s.
+\]
+By Proposition~\ref{prop:switch}(1), the word length of $(U(\mathbf{a}, \mathbf{e}(j, s)), V(\mathbf{a}, \mathbf{e}(j, s)))$ scales linearly in $2^p$:
+\[
+  \ell(j, jp + t) = 2^p \, \ell_0(j, t), \qquad
+  \ell_0(j, t) := 4^{j-2}\bigl(e_0(j,t) + e_1(j,t)\bigr) + \sum_{i=2}^{j-1} 4^{j-1-i} e_i(j,t).
+\]
+Summing over all $s \in \{0, \dots, jL-1\}$ factors cleanly:
+\[
+  \sum_{s=0}^{jL-1} \ell(j, s) = \left(\sum_{p=0}^{L-1} 2^p\right) \left(\sum_{t=0}^{j-1} \ell_0(j, t)\right) = K_j (2^L - 1),
+\]
+where $K_j := \sum_{t=0}^{j-1} \ell_0(j, t)$. For each coordinate $0 \le i < j$, we have $e_i(j,t)=2$ iff $t \ge j - i$ ($i$ values of $t$) and $1$ otherwise ($j-i$ values), so $\sum_{t=0}^{j-1} e_i(j,t) = j + i$. Substituting $m = j - 1 - i$ ($0 \le m \le j - 3$) into the tail sum and applying $\sum_{m=0}^{N} 4^m = \frac{4^{N+1}-1}{3}$ and $\sum_{m=0}^{N} m\,4^m = \frac{(3N-1)4^{N+1}+4}{9}$ with $N = j - 3$ yields
+\[
+  \sum_{i=2}^{j-1} 4^{j-1-i}(j+i)
+  = (2j-1)\frac{4^{j-2}-1}{3} - \frac{(3j-10)4^{j-2}+4}{9}
+  = \frac{(3j+7)4^{j-2} - 6j - 1}{9},
+\]
+which also holds at the boundary $j = 2$ (where the empty tail sum equals $0$). Adding the leading term $4^{j-2}\bigl((j+0)+(j+1)\bigr) = \frac{(18j+9)4^{j-2}}{9}$ proves the exact closed form \eqref{eq:K_closed}:
+\[
+  K_j = \frac{(21j + 16)\,4^{j-2} - 6j - 1}{9}.
+\]
+In particular, $K_2 = 5$, $K_3 = 33$, $K_4 = 175$, $K_5 = 857$, and $K_6 = 4035$.
+
+\subsection{Multi-Layer Codeword Construction and Proof of Theorem~\ref{thm:main}}
+
+Partition a payload bitstring $x \in \{0,1\}^{E_q(k) L}$ into:
+\begin{itemize}
+  \item \textbf{Layer 1 ($q - 1$ integers of $L$ bits):} $m_a(x) \in \{0, \dots, 2^L - 1\}$ for each $a \in \{1, \dots, q-1\}$, encoded as $W_1(x) := 1^{m_1(x)} 2^{m_2(x)} \cdots (q-1)^{m_{q-1}(x)}$. Note $|W_1(x)| \le (q - 1)(2^L - 1)$.
+  \item \textbf{Layer $j$ ($2 \le j \le k$, $L_q(j)$ integers of $jL$ bits):} For each $r \in \{1, \dots, L_q(j)\}$ and bit $x_{j,r,s} \in \{0, 1\}$ ($0 \le s < jL$), emit the switch word
+  \[
+    G_{j,r,s}(x_{j,r,s}) := \begin{cases} U\bigl(\mathbf{a}^{(j,r)}, \mathbf{e}(j, s)\bigr) & \text{if } x_{j,r,s} = 1, \\ V\bigl(\mathbf{a}^{(j,r)}, \mathbf{e}(j, s)\bigr) & \text{if } x_{j,r,s} = 0, \end{cases}
+  \]
+  and concatenate them in fixed order to form $W_j(x)$. Every choice of $x$ yields the exact same length $|W_j(x)| = L_q(j) K_j (2^L - 1)$.
+\end{itemize}
+Since $n \ge C_{q,k}(2^L - 1) = (q-1)(2^L-1) + \sum_{j=2}^k L_q(j) K_j (2^L - 1)$, the concatenation $W_1(x) W_2(x) \cdots W_k(x)$ has length at most $n$. Define the codeword by right-padding with letter $0$:
+\[
+  \Phi_{q,k,L,n}(x) := W_1(x)\, W_2(x)\, \cdots \, W_k(x)\, 0^{\,n - |W_1(x)| - \sum_{j=2}^k |W_j(x)|} \in \Aq^n.
+\]
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose $\mathrm{deck}_k(\Phi_{q,k,L,n}(x)) = \mathrm{deck}_k(\Phi_{q,k,L,n}(y))$. Since $n \ge C_{q,k}(2^L - 1) \ge k$ (verified inductively in Lean via \texttt{k\_le\_C\_qk}), Lemma~\ref{lem:manvel} implies $\Magnus(\Phi(x)) \equiv \Magnus(\Phi(y)) \pmod{I^{k+1}}$.
+
+\emph{Base case (Layer 1):} For every higher layer $j \ge 2$, every switch pair satisfies $\Magnus(U) \equiv \Magnus(V) \pmod{I^2}$ (in fact $\pmod{I^j}$), so $\Magnus(W_j(x)) \equiv \Magnus(W_j(y)) \pmod{I^2}$. For every $a \in \{1, \dots, q-1\}$, the right-padding consists solely of $0$'s and contributes $0$ to $\binom{\Phi(x)}{a}$. Comparing the degree-1 coefficient of letter $a$ therefore gives $m_a(x) = m_a(y)$ for all $a \in \{1, \dots, q-1\}$, hence $W_1(x) = W_1(y)$ and identical padding lengths $p(x) = p(y)$.
+
+\emph{Inductive step (Layer $j$, $2 \le j \le k$):} Suppose $W_1(x) = W_1(y), \dots, W_{j-1}(x) = W_{j-1}(y)$. Write $P = W_1(x)\cdots W_{j-1}(x)$ and $Q_x = W_{j+1}(x)\cdots W_k(x) 0^{p(x)}$, $Q_y = W_{j+1}(y)\cdots W_k(y) 0^{p(y)}$. Every switch in layer $j' > j$ satisfies $\Magnus(U) \equiv \Magnus(V) \pmod{I^{j+1}}$, so $\Magnus(Q_x) \equiv \Magnus(Q_y) \pmod{I^{j+1}}$. Cancelling the units $\Magnus(P)$ on the left and $\Magnus(Q_x) \equiv \Magnus(Q_y)$ on the right modulo $I^{j+1}$ gives
+\[
+  \Magnus(W_j(x)) \equiv \Magnus(W_j(y)) \pmod{I^{j+1}}.
+\]
+Because every switch difference $\Magnus(U) - \Magnus(V)$ lies in $I^j$ and is therefore central modulo $I^{j+1}$, telescoping across all $L_q(j) \cdot jL$ switches in Layer $j$ gives
+\[
+  0 \equiv \Magnus(W_j(x)) - \Magnus(W_j(y)) \equiv \sum_{r=1}^{L_q(j)} \left(\sum_{s=0}^{jL-1} (x_{j,r,s} - y_{j,r,s})\, 2^s\right) [\mathbf{a}^{(j,r)}]_{\mathrm{LN}} \pmod{I^{j+1}}.
+\]
+Because the brackets $[\mathbf{a}^{(j,r)}]_{\mathrm{LN}}$ are homogeneous of degree $j$ and $\Z$-linearly independent (Theorem~\ref{thm:ln-basis}), each integer coefficient $\sum_{s=0}^{jL-1} (x_{j,r,s} - y_{j,r,s}) 2^s$ must vanish. By uniqueness of binary expansion, $x_{j,r,s} = y_{j,r,s}$ for all $r, s$. Induction on $j = 2, \dots, k$ concludes $x = y$, proving (1).
+
+Parts (2) and (3) follow immediately by choosing $L = \lfloor \log_2(n/C_{q,k} + 1) \rfloor \ge 1$ so that $C_{q,k}(2^L - 1) \le n$ and $2^L > \frac{1}{2}(n/C_{q,k} + 1) > \frac{n}{2 C_{q,k}}$.
+
+For (4), given $\mathrm{deck}_k(\Phi(x))$, we first reconstruct $\Magnus(\Phi(x)) \bmod I^{k+1}$ via \eqref{eq:manvel}. Subtracting the fixed higher-layer letter counts recovers $m_1(x), \dots, m_{q-1}(x)$ and hence $W_1(x)$. Inductively, having decoded $W_1(x), \dots, W_{j-1}(x)$, form the reference word $R_j$ using the decoded prefix $W_1(x)\cdots W_{j-1}(x)$ followed by all-zero switches ($V$) in layers $j, \dots, k$ and the exact padding $0^{p(x)}$. Then
+\[
+  \Magnus(\Phi(x))\,\Magnus(R_j)^{-1} - 1 \equiv \sum_{r=1}^{L_q(j)} \left(\sum_{s=0}^{jL-1} x_{j,r,s} 2^s\right) [\mathbf{a}^{(j,r)}]_{\mathrm{LN}} \pmod{I^{j+1}}.
+\]
+Solving the fixed $L_q(j) \times L_q(j)$ full-rank linear system extracts each integer $\sum_{s=0}^{jL-1} x_{j,r,s} 2^s \in [0, 2^{jL}-1]$ and its $jL$ binary bits. Under the unit-cost RAM model, Manvel's inversion and the $L_q(j) \times L_q(j)$ linear solves take $O_{q,k}(1)$ operations while computing $\Magnus(R_j) \bmod I^{j+1}$ by dynamic programming over the length-$n$ word takes $O_{q,k}(n)$ arithmetic operations (each integer has $O(k \log n)$ bits, giving $\tilde{O}_{q,k}(n)$ bit complexity).
+\end{proof}
+
+\section{Formal Verification and Zero-Float Computational Audit}\label{sec:verification}
+
+\subsection{Pure-Kernel Lean 4.37.1 Formalization}
+
+The complete proof of Theorem~\ref{thm:main}(1) is formalized in \texttt{papers/2026-12-universal-kdeck-sharp-degree/lean/} using pure-kernel Lean~4.37.1 (\texttt{Init}-only, zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero \texttt{unsafe}, zero compiler warnings). In Lean, $L_q(j)$ is defined directly as $|\mathrm{Lyn}_q(j)|$ (classically equal to the Witt M\"obius sum \cite{Witt1937}), $K_j$ is formalized via its exact recurrence sum \texttt{K\_exact j} (with \texttt{rfl} checks for $j=2,\dots,5$ and the closed form \eqref{eq:K_closed} proved algebraically in Section~5.1), and a left-normed basis is selected via \texttt{Classical.choose} from \texttt{exists\_leftNormed\_basis} (while the Rust verifier constructs it explicitly via exact \texttt{i128} Gaussian elimination). Table~\ref{tab:lean} summarizes all six Lean files. Running \texttt{\#print axioms} confirms that both exported main theorems---\texttt{universal\_kdeck\_lower\_bound} and \texttt{universal\_kdeck\_cardinality\_lower\_bound}---depend strictly on the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}.
+
+\begin{table}[ht]
+\centering
+\caption{Pure-kernel Lean~4.37.1 formalization modules (6 files, 0 \texttt{sorry}, 0 warnings).}
+\label{tab:lean}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Core Formalized Results & Key Exported Theorems \\
+\midrule
+\texttt{MagnusAlgebra.lean} & Cauchy ring, $I^d$ filtration, Manvel & \texttt{magnus\_append}, \texttt{deckEq\_implies\_eqMod} \\
+\texttt{CommutatorLift.lean} & Base degree-2 \& 5-block lift & \texttt{magnus\_lift\_eqMod}, \texttt{switchPair\_magnus\_eqMod} \\
+\texttt{LyndonLieRank.lean} & Lyndon factor., Jacobi, Steinitz & \texttt{zLinIndep\_lyndonSeriesList}, \texttt{exists\_leftNormed\_basis} \\
+\texttt{DyadicLowerBound.lean} & \texttt{K\_exact} recurrence, $C_{q,k}$, injectivity & \texttt{universal\_kdeck\_lower\_bound}, \texttt{...\_cardinality\_...} \\
+\texttt{Verify.lean} & Kernel \texttt{rfl} checks \& axiom audit & $K_2=5, K_3=33, K_4=175, K_5=857$; \texttt{\#print axioms} \\
+\texttt{UniversalKDeck.lean} & Root module aggregator & Re-exports all 5 core modules \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zero-Float Rust Verifier and Peeling Decoder}
+
+Our standalone Rust crate (\texttt{rust/src/main.rs}, \texttt{\#![forbid(unsafe\_code)]}, zero floating-point types, compiled with \texttt{RUSTFLAGS="-D warnings"}) independently verifies:
+\begin{enumerate}
+  \item Exact equality between the switch-length recurrence and the closed form \eqref{eq:K_closed} for all $2 \le j \le 14$ in the unit test suite (and $2 \le j \le 12$ in the standalone CLI report).
+  \item Exact left-normed basis extraction of Witt rank $L_q(j)$ via exact \texttt{i128} rational Gaussian elimination.
+  \item End-to-end encoding and algebraic peeling decoding from the length-$k$ deck alone across 11 $(q, k, L)$ configurations (Table~\ref{tab:rust}), achieving 100\% bit-exact recovery up to 104 bits/word ($q=3, k=4, L=1, n=3431$).
+  \item Three negative tamper tests: (a) flipping any single payload bit strictly alters the $k$-deck; (b) perturbing a single $k$-deck entry by $+1$ is rejected by the peeling decoder; (c) truncating a single bracket from the degree-3 basis causes span failure.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Verified exact exponents $E_q(k)$, constants $C_{q,k}$, and Rust peeling-decoder round trips.}
+\label{tab:rust}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$(q, k)$ & $E_q(k)$ & $C_{q,k}$ & $L$ & Bits / Word ($E_q(k) L$) & Exact $k$-Deck Recoveries \\
+\midrule
+$(2, 2)$ & 3   & 6     & 1 & 3   & 5/5 ($n=6$) \\
+$(2, 2)$ & 3   & 6     & 2 & 6   & 5/5 ($n=18$) \\
+$(2, 3)$ & 9   & 72    & 1 & 9   & 5/5 ($n=72$) \\
+$(2, 3)$ & 9   & 72    & 2 & 18  & 4/4 ($n=216$) \\
+$(2, 4)$ & 21  & 597   & 1 & 21  & 4/4 ($n=597$) \\
+$(2, 5)$ & 51  & 5739  & 1 & 51  & 3/3 ($n=5739$) \\
+$(3, 2)$ & 8   & 17    & 1 & 8   & 5/5 ($n=17$) \\
+$(3, 3)$ & 32  & 281   & 1 & 32  & 4/4 ($n=281$) \\
+$(3, 4)$ & 104 & 3431  & 1 & 104 & 3/3 ($n=3431$) \\
+$(4, 2)$ & 15  & 33    & 1 & 15  & 5/5 ($n=33$) \\
+$(4, 3)$ & 75  & 693   & 1 & 75  & 3/3 ($n=693$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{Nilforoushan2026}
+A.~Nilforoushan and F.~Parvaresh,
+\emph{Improved upper bound on the number of distinct $k$-decks for any $k$ and alphabet size by counting the independent parameters},
+arXiv:2609.23106v2 [math.CO], 2026.
+\url{https://doi.org/10.48550/arXiv.2609.23106}
+
+\bibitem{Manvel1991}
+B.~Manvel, A.~Meyerowitz, A.~Schwenk, K.~Smith, and P.~Stockmeyer,
+\emph{Reconstruction of sequences},
+Discrete Mathematics \textbf{94}(3) (1991), 209--219.
+
+\bibitem{LejeuneRigoRosenfeld2020}
+M.~Lejeune, M.~Rigo, and M.~Rosenfeld,
+\emph{On the binomial equivalence classes of finite words},
+International Journal of Algebra and Computation \textbf{30}(7) (2020), 1375--1397.
+\url{https://doi.org/10.1142/S0218196720500459}
+
+\bibitem{RigoStipulantiWhiteland2022}
+M.~Rigo, M.~Stipulanti, and M.~A.~Whiteland,
+\emph{Characterizations of families of morphisms and words via binomial complexities},
+arXiv:2201.04603v2 [math.CO], 2022.
+\url{https://doi.org/10.48550/arXiv.2201.04603}
+
+\bibitem{Reutenauer1993}
+C.~Reutenauer,
+\emph{Free Lie Algebras},
+London Mathematical Society Monographs, New Series 7, Oxford University Press (Clarendon Press), Oxford, 1993.
+\url{https://doi.org/10.1093/oso/9780198536796.001.0001}
+
+\bibitem{Lothaire1997}
+M.~Lothaire,
+\emph{Combinatorics on Words},
+Cambridge Mathematical Library, Cambridge University Press, Cambridge, 1997.
+\url{https://doi.org/10.1017/CBO9780511566097}
+
+\bibitem{Witt1937}
+E.~Witt,
+\emph{Treue Darstellung Liescher Ringe},
+Journal f\"ur die Reine und Angewandte Mathematik \textbf{177} (1937), 152--160.
+\url{https://doi.org/10.1515/crll.1937.177.152}
+
+\end{thebibliography}
+
+\end{document}

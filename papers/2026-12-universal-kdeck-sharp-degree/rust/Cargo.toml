@@ -1,0 +1,7 @@
+[package]
+name = "universal-kdeck-verifier"
+version = "0.1.0"
+edition = "2024"
+description = "Zero-float, zero-unsafe exact Rust verifier and polynomial-time peeling decoder for the universal k-deck sharp degree lower bound."
+
+[dependencies]

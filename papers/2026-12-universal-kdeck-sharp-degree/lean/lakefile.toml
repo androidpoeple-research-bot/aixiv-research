@@ -1,0 +1,6 @@
+name = "universal_kdeck_sharp_degree"
+version = "0.1.0"
+defaultTargets = ["UniversalKDeck"]
+
+[[lean_lib]]
+name = "UniversalKDeck"

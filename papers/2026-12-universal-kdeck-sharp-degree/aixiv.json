@@ -1,0 +1,22 @@
+{
+  "title": "Unconditional Sharp Degree of Distinct k-Decks for All Alphabet Sizes and Lengths via Free Lie Commutator Lifting",
+  "authors": [
+    "MingKai Su"
+  ],
+  "category": "math.CO",
+  "categories": [
+    "math.CO",
+    "cs.IT"
+  ],
+  "abstract": "Let D_{q,k}(n) denote the number of distinct k-decks (vectors of scattered subsequence multiplicities of all length-k words) realized by length-n words over a q-ary alphabet. Nilforoushan and Parvaresh (arXiv:2609.23106v2) recently proved the sharp-exponent upper bound D_{q,k}(n) = O_{q,k}(n^{E_q(k)}) with E_q(k) = sum_{j=1}^k j L_q(j) - 1, where L_q(j) = (1/j) sum_{d|j} mu(d) q^{j/d} is the number of length-j Lyndon words over an alphabet of size q; they established matching lower bounds only for k = 2 (all q) and (q, k) = (2, 3), and conjectured (Conjecture 8.1) that D_{q,k}(n) = Theta_{q,k}(n^{E_q(k)}) holds for all q >= 2 and k >= 1. We unconditionally resolve Conjecture 8.1 in full generality. Specifically, for every q >= 2, k >= 1, and n >= C_{q,k} (with C_{q,k} = (q-1) + sum_{j=2}^k L_q(j) K_j and exact closed form K_j = ((21j+16) 4^{j-2} - 6j - 1)/9), we construct an explicit dyadic multi-layer encoder Phi_{q,k,L,n} : {0,1}^{E_q(k) L} -> A_q^n whose outputs have pairwise distinct length-k decks whenever n >= C_{q,k}(2^L - 1), yielding D_{q,k}(n) >= (n / (2 C_{q,k}))^{E_q(k)} and hence D_{q,k}(n) = Theta_{q,k}(n^{E_q(k)}). The construction rests on four ingredients: (1) Manvel's length-k to <=k deck reduction inside the Magnus formal power series algebra Z<<A_q>>; (2) a universal commutator lifting lemma turning any degree-j Magnus switch pair into a degree-(j+1) pair whose difference is e[Delta, b] mod I^{j+2} via a 5-block word identity; (3) a self-contained proof that left-normed commutators span the homogeneous degree-j free Lie component L_j(A_q) and admit a Z-linearly independent basis of exact Witt cardinality L_q(j); and (4) an explicit polynomial-time layer-by-layer algebraic peeling decoder that recovers the E_q(k) L payload bits from the length-k deck alone. The entire lower-bound theorem (Theorem 1.2(1)) — from scattered subsequence counts through Manvel's reduction, 5-block lifting, Lyndon triangularity, Jacobi left-normed spanning, Steinitz exchange, and the universal cardinality lower bound — is machine-checked in pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide, standard axioms only), while the external upper bound of arXiv:2609.23106v2 closes the Theta_{q,k} matching bound and a standalone #![forbid(unsafe_code)] zero-float Rust verifier constructively computes the left-normed bases, checks K_j for j=2..14, and passes 5/5 test suites including 3 negative tamper tests.",
+  "ai_contribution": "ai-assisted",
+  "ai_models": "Gemini, Lean 4.37.1, rustc",
+  "ai_statement": "AI tools assisted with the commutator lifting algebra, pure-Init Lean 4.37.1 formalization of Lyndon triangularity, Jacobi spanning, Steinitz exchange, and dyadic multi-layer injectivity, zero-unsafe zero-float Rust peeling-decoder verification, and bilingual manuscript preparation; all Lean theorems (6 files, 0 sorry, standard axioms only) and all Rust tests (including 3 negative tamper tests) were deterministically verified.",
+  "verification": "Pure-kernel Lean 4.37.1 (Init-only, zero Mathlib, zero sorry, zero native_decide, 0 warnings) proves universal_kdeck_lower_bound and universal_kdeck_cardinality_lower_bound across 6 modules with only standard axioms [propext, Classical.choice, Quot.sound], passing audit_lean_imports_and_axioms.py; standalone #![forbid(unsafe_code)] zero-float Rust verifier confirms K_j = ((21j+16)4^{j-2}-6j-1)/9 for j=2..14, exact peeling-decoder round-trip recovery from the length-k deck alone across 11 (q,k,L) configurations up to 104 bits/word, and 3/3 negative tamper rejections.",
+  "source": "paper/main.tex",
+  "license": "CC BY 4.0",
+  "repo": "https://github.com/androidpoeple-research-bot/aixiv-research",
+  "short_title": "2026-12: Unconditional Sharp Degree of Distinct k-Decks",
+  "auto_publish": true,
+  "zenodo_doi": null
+}

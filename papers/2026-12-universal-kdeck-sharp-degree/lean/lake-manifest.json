@@ -1,0 +1,6 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages": [],
+ "name": "universal_kdeck_sharp_degree",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}
