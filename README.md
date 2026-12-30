@@ -17,35 +17,59 @@ Machine-checked theoretical physics and mathematics research artifacts with full
 
 ## Papers Index
 
-<details>
-<summary><strong>Published &amp; Indexed Papers (24 papers)</strong> — click to expand</summary>
+All **30 papers** on `main` are organized into three tiers: **Flagship Papers** (primary original formulations, structural theorems, and complete classifications), **Formalized Notes & Follow-ups** (targeted case resolutions, companion notes, and incremental extensions), and **Early Migrations & SOS Benchmarks** (initial migrated repositories and rational sum-of-squares benchmark certificates).
+
+<details open>
+<summary><strong>Flagship Papers (9 papers)</strong> — core structural results &amp; complete classifications</summary>
 
 | Paper | Formal Verification | Reproducibility Log | Zenodo DOI |
 | :--- | :--- | :--- | :--- |
-| [2026-12: Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31](papers/2026-12-upstar-octal-spa/) ([aiXiv:2612.10639](https://aixiv.online/abs/2612.10639)) | Lean 4.37.1 (pure `Init`, 9 thms) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25745452`](https://doi.org/10.5281/zenodo.25745452) |
-| [2026-12: Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games](papers/2026-12-partizan-octal-spa/) ([aiXiv:2612.10263](https://aixiv.online/abs/2612.10263)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending Zenodo* |
+| [2026-12: Minimally Non-Cyclic Carmichael Numbers (v6)](papers/2026-12-minimally-noncyclic-carmichael/) ([aiXiv:2612.07860](https://aixiv.online/abs/2612.07860)) | Lean 4.37.1 (pure `Init`, 30 thms) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25579596`](https://doi.org/10.5281/zenodo.25579596) |
+| [2026-12: Exact Determination of the Anti-Ramsey Partition Number ar*(9) = 58](papers/2026-12-ar9-exact-58/) ([aiXiv:2612.12265](https://aixiv.online/abs/2612.12265)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (30/30) | PR #74 | *Pending aiXiv review* |
+| [2026-12: Non-Abelian Dihedral-Gram Multi-Entropy & Dicyclic Bounds](papers/2026-12-nonabelian-gram-multientropy/) ([aiXiv:2612.09088](https://aixiv.online/abs/2612.09088)) | Lean 4.37.1 (pure `Init`, 15 thms) + Zero-Float Rust (6/6) | PR #35 | [`10.5281/zenodo.25580940`](https://doi.org/10.5281/zenodo.25580940) |
+| [2026-12: Analytic m -> 1 Replica Limit, Sharp Continuity, and Monotonicity Dichotomy of Non-Abelian Dihedral-Gram Multi-Entropy (q >= 4)](papers/2026-12-dihedral-gram-replica-limit/) | Lean 4.37.1 + Zero-Float Rust | PR #67 | *Pending aiXiv submission* |
+| [2026-12: Alternating Shortest Odd Cycles in Generalized Mycielskians](papers/2026-12-mycielskian-alternating-odd-cycles/) ([aiXiv:2612.09079](https://aixiv.online/abs/2612.09079)) | Lean 4.37.1 (pure `Init`, 20 thms) + Zero-Float Rust (6/6) | PR #32 | [`10.5281/zenodo.25550061`](https://doi.org/10.5281/zenodo.25550061) |
+| [2026-12: Exact Finite-Fiber 4-Cycle Decomposition, Sharp Mod-8/Mod-16 Rigidity, and the 2^(4m-1)-Adic Tower for Iterated Skew-Doubled Tournaments](papers/2026-12-skew-doubling-c4-rigidity/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels](papers/2026-12-coloring-channel-sunflower-t4/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Sharp Structural Obstructions in Subexponential ECDLP Algorithms](papers/2026-12-ecdlp-structural-obstructions/) ([aiXiv:2612.07816](https://aixiv.online/abs/2612.07816)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25570882`](https://doi.org/10.5281/zenodo.25570882) |
+| [2026-12: Exact 2D Bounds for Triangular J1-J2-J3 Heisenberg AF](papers/2026-12-triangular-j1j2-hex7/) ([aiXiv:2612.07486](https://aixiv.online/abs/2612.07486)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (43/43) | [Discussion #3](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3) | [`10.5281/zenodo.25445808`](https://doi.org/10.5281/zenodo.25445808) |
+
+</details>
+
+<details>
+<summary><strong>Formalized Notes &amp; Follow-ups (14 papers)</strong> — click to expand</summary>
+
+| Paper | Formal Verification | Reproducibility Log | Zenodo DOI |
+| :--- | :--- | :--- | :--- |
 | [2026-12: Exact Anti-Ramsey Partition Number ar*(8) = 37](papers/2026-12-ar8-exact-37/) ([aiXiv:2612.10260](https://aixiv.online/abs/2612.10260)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv review* |
 | [2026-12: Exact Anti-Ramsey Partition Number ar*(7) = 17](papers/2026-12-anti-ramsey-partition-exact/) ([aiXiv:2612.09094](https://aixiv.online/abs/2612.09094)) | Lean 4.37.1 (pure `Init`, 16 thms) + Zero-Float Rust (6/6) | PR #36 | [`10.5281/zenodo.25565919`](https://doi.org/10.5281/zenodo.25565919) |
-| [2026-12: Non-Abelian Dihedral-Gram Multi-Entropy & Dicyclic Bounds](papers/2026-12-nonabelian-gram-multientropy/) ([aiXiv:2612.09088](https://aixiv.online/abs/2612.09088)) | Lean 4.37.1 (pure `Init`, 15 thms) + Zero-Float Rust (6/6) | PR #35 | [`10.5281/zenodo.25580940`](https://doi.org/10.5281/zenodo.25580940) |
-| [2026-12: Obstructions to Half-Duplex Fooling Sets](papers/2026-12-half-duplex-fooling-obstructions/) ([aiXiv:2612.09085](https://aixiv.online/abs/2612.09085)) | Lean 4.37.1 (pure `Init`, 17 thms) + Zero-Float Rust (6/6) | PR #34 | [`10.5281/zenodo.25575109`](https://doi.org/10.5281/zenodo.25575109) |
 | [2026-12: Iterated Mycielskians and Triangle-Free Separation](papers/2026-12-iterated-mycielskian-separation/) ([aiXiv:2612.09082](https://aixiv.online/abs/2612.09082)) | Lean 4.37.1 (pure `Init`, 19 thms) + Zero-Float Rust (6/6) | PR #33 | [`10.5281/zenodo.25576843`](https://doi.org/10.5281/zenodo.25576843) |
-| [2026-12: Alternating Shortest Odd Cycles in Generalized Mycielskians](papers/2026-12-mycielskian-alternating-odd-cycles/) ([aiXiv:2612.09079](https://aixiv.online/abs/2612.09079)) | Lean 4.37.1 (pure `Init`, 20 thms) + Zero-Float Rust (6/6) | PR #32 | [`10.5281/zenodo.25550061`](https://doi.org/10.5281/zenodo.25550061) |
-| [2026-12: Minimally Non-Cyclic Carmichael Numbers (v6)](papers/2026-12-minimally-noncyclic-carmichael/) ([aiXiv:2612.07860](https://aixiv.online/abs/2612.07860)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25579596`](https://doi.org/10.5281/zenodo.25579596) |
-| [2026-12: Sharp Structural Obstructions in Subexponential ECDLP Algorithms](papers/2026-12-ecdlp-structural-obstructions/) ([aiXiv:2612.07816](https://aixiv.online/abs/2612.07816)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25570882`](https://doi.org/10.5281/zenodo.25570882) |
+| [2026-12: 1-Mono-2-Colorability of Double Generalized Mycielskians](papers/2026-12-double-mycielskian-classification/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Critical-Boundary Goodness Threshold and Arbitrary Odd-Girth Separation of Alternating Odd Cycles in Iterated Generalized Mycielskians](papers/2026-12-mycielskian-goodness-threshold/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Unconditional Up-Star Three-State One-Counter SPA Classification for the Partizan Octal Games 0.53:0.31 and 0.55:0.31](papers/2026-12-upstar-octal-spa/) ([aiXiv:2612.10639](https://aixiv.online/abs/2612.10639)) | Lean 4.37.1 (pure `Init`, 9 thms) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25745452`](https://doi.org/10.5281/zenodo.25745452) |
+| [2026-12: Unconditional One-Counter Semilinear Automaton Classification for Six Partizan Octal Games](papers/2026-12-partizan-octal-spa/) ([aiXiv:2612.10263](https://aixiv.online/abs/2612.10263)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25745062`](https://doi.org/10.5281/zenodo.25745062) |
+| [2026-12: Unconditional One-Counter SPA Classification for the Partizan Octal Games 0.55:0.33 and 0.53:0.33](papers/2026-12-octal-33-spa/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: The Second Quantitative Stability Gap and S4-Equality Rigidity for Tournament Seidel Switching](papers/2026-12-tournament-second-stability-gap/) | Lean 4.37.1 (pure `Init`, 19 thms) + Zero-Float Rust (6/6) | PR #79 | *Pending aiXiv submission* |
+| [2026-12: Parity Obstruction for Dicyclic Replica Partition Functions](papers/2026-12-dicyclic-parity-obstruction/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Obstructions to Half-Duplex Fooling Sets](papers/2026-12-half-duplex-fooling-obstructions/) ([aiXiv:2612.09085](https://aixiv.online/abs/2612.09085)) | Lean 4.37.1 (pure `Init`, 17 thms) + Zero-Float Rust (6/6) | PR #34 | [`10.5281/zenodo.25575109`](https://doi.org/10.5281/zenodo.25575109) |
 | [2026-12: Exact Maximal Energy of Multi-Prime Even-Omega Integral Circulant Graphs](papers/2026-12-icg-odd-maximal-energy/) ([aiXiv:2612.07499](https://aixiv.online/abs/2612.07499)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | [`10.5281/zenodo.25445831`](https://doi.org/10.5281/zenodo.25445831) |
-| [2026-12: Exact 2D Bounds for Triangular J1-J2-J3 Heisenberg AF](papers/2026-12-triangular-j1j2-hex7/) ([aiXiv:2612.07486](https://aixiv.online/abs/2612.07486)) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust (43/43) | [Discussion #3](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/3) | [`10.5281/zenodo.25445808`](https://doi.org/10.5281/zenodo.25445808) |
+| [2026-12: Bi-Distinct Directed Terraces in Finite Abelian Groups](papers/2026-12-bidistinct-abelian-terraces/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
+| [2026-12: Exact Telescoping Bounds for Permutation-Invariant QECCs](papers/2026-12-pi-qecc-bounds/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | [Discussion #1](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/1) | *Pending aiXiv submission* |
+
+</details>
+
+<details>
+<summary><strong>Early Migrations &amp; SOS Benchmarks (7 papers)</strong> — click to expand</summary>
+
+| Paper | Formal Verification | Reproducibility Log | Zenodo DOI |
+| :--- | :--- | :--- | :--- |
 | [2026-12: Exact Rational SOS Certificates for Pattern-Forming & Soliton Lattices (v2)](papers/2026-12-pattern-soliton-sos-lean4/) ([aiXiv:2612.03861](https://aixiv.online/abs/2612.03861)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/pattern-soliton-sos-lean4@c60ef98f3e` | [`10.5281/zenodo.25582169`](https://doi.org/10.5281/zenodo.25582169) |
 | [2026-12: Formal Sum-of-Squares Certificates for Chaotic Flows](papers/2026-12-chaotic-flows-sos-lean4/) ([aiXiv:2612.03474](https://aixiv.online/abs/2612.03474)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/chaotic-flows-sos-lean4@0e24a27a25` | [`10.5281/zenodo.25568374`](https://doi.org/10.5281/zenodo.25568374) |
 | [2026-12: Exact Rational SOS Certificates for Frustrated Magnets](papers/2026-12-frustrated-magnets-sos-lean4/) ([aiXiv:2612.03473](https://aixiv.online/abs/2612.03473)) | Lean 4 + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/frustrated-magnets-sos-lean4@c36808833e` | [`10.5281/zenodo.25692779`](https://doi.org/10.5281/zenodo.25692779) |
 | [2026-12: Ten New Pure Qutrit Entanglement-Assisted Quantum Codes](papers/2026-12-qutrit-eaqecc-lean4/) ([aiXiv:2612.03230](https://aixiv.online/abs/2612.03230)) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/qutrit-eaqecc-lean4@75d0f8f830` | [`10.5281/zenodo.25583171`](https://doi.org/10.5281/zenodo.25583171) |
 | [2026-12: Sparse-Pair Dilation Spillover in the Lonely Runner Conjecture](papers/2026-12-lrc-chowla-lean4/) ([aiXiv:2612.03227](https://aixiv.online/abs/2612.03227)) | Lean 4 (Mathlib + `Init`) | Migrated from `androidpoeple-agent-bot/lrc-chowla-lean4@50f8e49e44` | [`10.5281/zenodo.25578367`](https://doi.org/10.5281/zenodo.25578367) |
-| [2026-12: Exact Telescoping Bounds for Permutation-Invariant QECCs](papers/2026-12-pi-qecc-bounds/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | [Discussion #1](https://github.com/androidpoeple-research-bot/aixiv-research/discussions/1) | *Pending aiXiv submission* |
 | [2026-12: Exact Rational Certificates for Classical & Quantum Integrable Chains](papers/2026-12-integrable-chains-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/integrable-chains-sos-lean4@bfa214def2` | *Pending aiXiv submission* |
-| [2026-12: 1-Mono-2-Colorability of Double Generalized Mycielskians](papers/2026-12-double-mycielskian-classification/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
-| [2026-12: Parity Obstruction for Dicyclic Replica Partition Functions](papers/2026-12-dicyclic-parity-obstruction/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
-| [2026-12: Settling the t=4 Uniform Sunflower Conjecture for Coloring Channels](papers/2026-12-coloring-channel-sunflower-t4/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
 | [2026-12: Zero-Float Hankel-SOS Bootstrap Certificates (QM & Matrix Models)](papers/2026-12-bootstrap-sos-lean4/) | Lean 4 (pure `Init`) + Zero-Float Rust | Migrated from `androidpoeple-agent-bot/bootstrap-sos-lean4@ae04dc1261` | *Pending aiXiv submission* |
-| [2026-12: Bi-Distinct Directed Terraces in Finite Abelian Groups](papers/2026-12-bidistinct-abelian-terraces/) | Lean 4.37.1 (pure `Init`) + Zero-Float Rust | GitHub PR / Discussions | *Pending aiXiv submission* |
 
 </details>
 
